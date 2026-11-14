@@ -11,6 +11,10 @@ Copy on all pages follows [Terminology and formatting](TERMINOLOGY.md), includin
 - **Screens — Light / Dark / Hebrew (RTL)**: one section per feature. Dark and Hebrew show expected results only; Compose derives them from the theme and layout direction.
 - **Onboarding**: reference pages plus a spec card per page. **Widgets**: Glance widgets, tile, launcher icon.
 
+## Designing a change
+
+Design work for a task goes on its own page named after the task (e.g. "TASK-57.2 — Redesign the day sheet and Zmanim screen"), built from instances of the existing components, variables and text styles; local building blocks go in a "Building blocks" section on that page. The Components and Screens pages are the production design and change only when the owner accepts the design: then the building blocks move into Components and the frames replace the old ones in Screens (TASK-52.4 and TASK-57.2 set the precedent).
+
 ## Implementing a design
 
 1. Read the frame through the Figma MCP (`get_design_context`, with the `figma-design-to-code` skill).
