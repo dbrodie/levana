@@ -64,12 +64,14 @@ None apply. Checked against fdroiddata's `config/antiFeatures.yml`:
 | NoSourceSince | no |
 
 **Update check:** a daily WorkManager job (`UpdateCheckWorker`) asks the GitHub Releases API for
-the latest version and offers a link to the release page. It skips the check when the installer
-is Play (`com.android.vending`) or F-Droid (`org.fdroid.fdroid`) (`UpdateSource.kt`), because
-those update the app themselves. It sends no identifiers. GitHub is a free-of-charge public
-service, and the check is not required for any feature, so we don't expect an anti-feature
-for it. Gap: other F-Droid clients (for example F-Droid Basic, `org.fdroid.basic`, or Droid-ify)
-aren't recognised yet, so those installs still run the GitHub check. TASK-63 tracks this.
+the latest version and offers a link to the release page. It runs only for manual installs:
+no installer of record (`adb install`) or the system package installer
+(`com.google.android.packageinstaller` / `com.android.packageinstaller`, used when the APK is
+tapped in a browser or file manager). Any other installer skips it (`UpdateSource.kt`,
+TASK-63): Play, F-Droid, other F-Droid clients such as F-Droid Basic or Droid-ify, and
+unrecognised installers, because those update the app themselves. It sends no identifiers.
+GitHub is a free-of-charge public service, and the check is not required for any feature, so we
+don't expect an anti-feature for it.
 
 **Location name:** when the user picks *Current location*, the app asks the platform
 `android.location.Geocoder` for the place name (`ReverseGeocoder.kt`). The app opens no
@@ -140,7 +142,6 @@ The images follow F-Droid's layout:
    authorization required): a GitLab account, a public fork, and the branch with
    `metadata/ninja.doskey.app.levana.yml`. Its pipeline must pass `fdroid build` on the real
    buildserver image. If a newer release exists by then, replace the build entry with it.
-2. Follow-up, not blocking: TASK-63 (update check with other F-Droid clients).
 
 `fdroid-version.txt` is published for v0.4.4, and v0.4.4 has both the `findByName` fix and the
 approved listing, so those earlier blockers are resolved.

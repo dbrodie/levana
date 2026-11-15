@@ -27,7 +27,8 @@ class UpdateCheckWorker(
         when (updateChecker.detectUpdateSource()) {
             UpdateSource.GitHubRelease -> Unit
             UpdateSource.PlayStore,
-            UpdateSource.FDroid -> return Result.success()
+            UpdateSource.FDroid,
+            UpdateSource.OtherInstaller -> return Result.success()
         }
 
         val latestVersion = updateChecker.fetchLatestVersion()

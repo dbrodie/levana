@@ -7,7 +7,21 @@ class UpdateSourceTest {
 
     @Test
     fun `no installer (adb) is a GitHub release`() {
+        // Observed on API 36: adb install records installerPackageName=null.
         assertEquals(UpdateSource.GitHubRelease, UpdateSource.fromInstaller(null))
+    }
+
+    @Test
+    fun `system package installer (APK tapped in browser or file manager) is a GitHub release`() {
+        // Observed on API 36 when tapping the APK in the Files app.
+        assertEquals(
+            UpdateSource.GitHubRelease,
+            UpdateSource.fromInstaller("com.google.android.packageinstaller")
+        )
+        assertEquals(
+            UpdateSource.GitHubRelease,
+            UpdateSource.fromInstaller("com.android.packageinstaller")
+        )
     }
 
     @Test
@@ -21,34 +35,31 @@ class UpdateSourceTest {
     }
 
     @Test
-    fun `system package installer (APK tapped in browser or file manager) is a GitHub release`() {
-        // Observed on API 36 when tapping the release APK in the Files app.
+    fun `other F-Droid clients skip the GitHub check`() {
+        listOf("org.fdroid.basic", "com.looker.droidify", "com.machiav3lli.fdroid").forEach {
+            assertEquals(it, UpdateSource.OtherInstaller, UpdateSource.fromInstaller(it))
+        }
+    }
+
+    @Test
+    fun `Obtainium skips the GitHub check`() {
         assertEquals(
-            UpdateSource.GitHubRelease,
-            UpdateSource.fromInstaller("com.google.android.packageinstaller")
-        )
-        assertEquals(
-            UpdateSource.GitHubRelease,
-            UpdateSource.fromInstaller("com.android.packageinstaller")
+            UpdateSource.OtherInstaller,
+            UpdateSource.fromInstaller("dev.imranr.obtainium")
         )
     }
 
     @Test
-    fun `Chrome is a GitHub release`() {
-        assertEquals(UpdateSource.GitHubRelease, UpdateSource.fromInstaller("com.android.chrome"))
+    fun `apps installing through their own session skip the GitHub check`() {
+        listOf("com.android.chrome", "com.google.android.documentsui", "com.mixplorer").forEach {
+            assertEquals(it, UpdateSource.OtherInstaller, UpdateSource.fromInstaller(it))
+        }
     }
 
     @Test
-    fun `file managers are a GitHub release`() {
-        assertEquals(
-            UpdateSource.GitHubRelease,
-            UpdateSource.fromInstaller("com.google.android.documentsui")
-        )
-        assertEquals(UpdateSource.GitHubRelease, UpdateSource.fromInstaller("com.mixplorer"))
-    }
-
-    @Test
-    fun `Obtainium is a GitHub release`() {
-        assertEquals(UpdateSource.GitHubRelease, UpdateSource.fromInstaller("dev.imranr.obtainium"))
+    fun `unrecognised installers skip the GitHub check`() {
+        listOf("", "com.android.shell", "com.miui.packageinstaller", "com.example.store").forEach {
+            assertEquals(it, UpdateSource.OtherInstaller, UpdateSource.fromInstaller(it))
+        }
     }
 }
