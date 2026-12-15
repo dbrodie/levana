@@ -1,0 +1,6 @@
+• Shabbat Mevarchim named in the day sheet, visible without expanding it
+• Holiday reminders say “begins tomorrow” only for the first day
+• A blocked permission now opens system settings instead of doing nothing
+• Walkthrough: Next shows the rest of a long page before moving on
+• Current location named in your language; times that can’t be computed at high latitudes show as --:--
+• Hebrew interface: consistent terms, fixed Today widget date line and month widget weekday names
