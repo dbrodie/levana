@@ -112,7 +112,9 @@ class LevanaAppNavigationTest : ScreenshotTest(Variant.EN_LIGHT) {
         awaitGone(menu)
         compose.onNode(back).performClick()
         await(hasContentDescription(string(R.string.design_add_event)))
-        awaitGone(hasText(string(R.string.nav_zmanim)) and onScreen())
+        // The day sheet's times card is titled like the Zmanim screen; the back arrow marks the screen
+        awaitGone(back)
+        await(menu)
     }
 
     private fun awaitDrawerClosed() = awaitGone(hasText(string(R.string.design_manage_cities)) and onScreen())

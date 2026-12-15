@@ -342,6 +342,15 @@ class ZmanimRepository {
         )
 
         /**
+         * Shown only in the Shabbat / Yom Tov day card, never as a selectable zman row
+         * (TASK-57.2); a saved selection drops them on read.
+         */
+        val DAY_CARD_TIMES: Set<String> = setOf(CANDLE_LIGHTING.english, HAVDALAH.english)
+
+        /** The zmanim Settings → Halachic times offers for the day panel, in display order. */
+        val SELECTABLE_ZMAN_NAMES: List<ZmanName> = ZMAN_NAMES.filter { it.english !in DAY_CARD_TIMES }
+
+        /**
          * Persisted `selectedZmanim` keys of zmanim that were renamed, mapped to their
          * current English name, so a saved selection keeps working after a rename.
          */

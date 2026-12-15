@@ -36,7 +36,7 @@ internal fun rememberPaneLayout(viewModel: PaneSplitViewModel = koinViewModel())
 
 /**
  * The day panel beside the list: the expanded day sheet's content as it is, for [date], without
- * the sheet's drag handle. A newly shown day starts at the top; a fold or rotation keeps the
+ * the sheet's drag handle, its header always shown. A newly shown day starts at the top; a fold or rotation keeps the
  * place, as the sheet does.
  */
 @Composable
@@ -45,6 +45,8 @@ internal fun DayPanel(
     date: LocalDate,
     onShowZmanim: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
+    /** The header's ‹ › arrows; without it the header has none. */
+    onStepDay: ((Long) -> Unit)? = null,
 ) {
     val scrollState = rememberScrollState()
     var shownDate by rememberSaveable { mutableStateOf(date) }
@@ -61,7 +63,7 @@ internal fun DayPanel(
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .padding(top = 8.dp)
     ) {
-        DayDetailContent(state = state, onShowAllZmanim = onShowZmanim, scrollState = scrollState)
+        DayDetailContent(state = state, onShowAllZmanim = onShowZmanim, scrollState = scrollState, onStepDay = onStepDay)
     }
 }
 

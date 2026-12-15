@@ -190,6 +190,38 @@ class CalendarMonthSwipeTest {
         assertTrue(states.any { it.isLoading && it.monthDays.isEmpty() })
     }
 
+    @Test
+    fun `the day sheet's arrows step the selected day and the grid follows into the next month`() {
+        val calendar = calendarViewModel(hebrew = false)
+        val month = calendar.state.value.currentMonth
+        calendar.onIntent(CalendarIntent.SelectDay(month.atEndOfMonth()))
+
+        calendar.onIntent(CalendarIntent.StepDay(1))
+        awaitUntil { !calendar.state.value.isLoading && calendar.state.value.currentMonth == month.plusMonths(1) }
+        assertEquals(month.plusMonths(1).atDay(1), calendar.state.value.selectedDate)
+
+        calendar.onIntent(CalendarIntent.StepDay(-1))
+        awaitUntil { !calendar.state.value.isLoading && calendar.state.value.currentMonth == month }
+        assertEquals(month.atEndOfMonth(), calendar.state.value.selectedDate)
+
+        // Within the month the browsed month stays as it is
+        calendar.onIntent(CalendarIntent.StepDay(-1))
+        assertEquals(month.atEndOfMonth().minusDays(1), calendar.state.value.selectedDate)
+        assertEquals(month, calendar.state.value.currentMonth)
+    }
+
+    @Test
+    fun `in the Hebrew calendar mode a step past the month's last day shows the next Hebrew month`() {
+        val calendar = calendarViewModel(hebrew = true)
+        val month = calendar.state.value.hebrewYearMonth!!
+        val last = calendar.state.value.monthDays.last().gregorianDate
+        calendar.onIntent(CalendarIntent.SelectDay(last))
+
+        calendar.onIntent(CalendarIntent.StepDay(1))
+        awaitUntil { !calendar.state.value.isLoading && calendar.state.value.hebrewYearMonth == month.next() }
+        assertEquals(last.plusDays(1), calendar.state.value.selectedDate)
+    }
+
     private fun awaitUntil(condition: () -> Boolean) {
         val deadline = System.currentTimeMillis() + 10_000
         while (true) {

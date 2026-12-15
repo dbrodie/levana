@@ -118,6 +118,25 @@ class AppShellScreenshotTest(variant: Variant) : ScreenshotTest(variant) {
         capture("app_zmanim")
     }
 
+    @Test
+    fun daySheetShabbat() {
+        // The collapsed peek is the first card (TASK-57.2): Shabbat with its havdalah, no header
+        launchCalendar()
+        val shabbat = TODAY.plusDays(4)
+        compose.onAllNodes(hasContentDescription(
+            shabbat.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(app.resources.configuration.locales[0])),
+            substring = true,
+        ))[0].performClick()
+        awaitText(string(R.string.sheet_shabbat))
+        capture("app_day_sheet_shabbat_peek")
+
+        // Expanded, the header names the day and the place
+        compose.onNodeWithContentDescription(string(R.string.sheet_expand)).performClick()
+        await(hasContentDescription(string(R.string.sheet_collapse)))
+        await(hasContentDescription(string(R.string.sheet_next_day)))
+        capture("app_day_sheet_shabbat_expanded")
+    }
+
     private fun awaitWeekdayHeader() {
         val locale = app.resources.configuration.locales[0]
         listOf(DayOfWeek.SUNDAY, DayOfWeek.SATURDAY).forEach {

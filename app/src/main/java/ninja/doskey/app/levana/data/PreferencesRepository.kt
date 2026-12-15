@@ -514,9 +514,13 @@ internal object IsraelModeMigration : DataMigration<Preferences> {
     override suspend fun cleanUp() = Unit
 }
 
-/** Saved zman keys, with renamed zmanim mapped to their current names. */
+/**
+ * Saved zman keys, with renamed zmanim mapped to their current names. Candle lighting and
+ * Havdalah are no longer selectable (the day card shows them, TASK-57.2), so they are dropped.
+ */
 internal fun parseSelectedZmanim(saved: Set<String>?): Set<String> =
     saved?.mapTo(mutableSetOf()) { ZmanimRepository.RENAMED_ZMAN_KEYS[it] ?: it }
+        ?.apply { removeAll(ZmanimRepository.DAY_CARD_TIMES) }
         ?: setOf("Netz hachama", "Shkia", "Tzeit hakochavim")
 
 /** The stored theme mode; a missing or unrecognised value follows the system. */

@@ -58,7 +58,7 @@ class AgendaTwoPaneSelectionTest : ScreenshotTest(Variant.EN_LIGHT, FoldableSize
         await(day("November 21, 2026") and hasClickAction())
         compose.onAllNodes(day("November 21, 2026") and hasClickAction())[0].performClick()
         assertSelected("November 21, 2026")
-        awaitShown("Vayetzei")
+        awaitShown(SHABBAT_PARASHA)
     }
 
     @Test
@@ -77,7 +77,7 @@ class AgendaTwoPaneSelectionTest : ScreenshotTest(Variant.EN_LIGHT, FoldableSize
         compose.waitForIdle()
         assertSelected("November 21, 2026")
         assertEquals(0, compose.onAllNodes(day("November 17, 2026") and isSelected()).fetchSemanticsNodes().size)
-        awaitShown("Vayetzei")
+        awaitShown(SHABBAT_PARASHA)
     }
 
     @Test
@@ -93,7 +93,7 @@ class AgendaTwoPaneSelectionTest : ScreenshotTest(Variant.EN_LIGHT, FoldableSize
         awaitGone(hasSetTextAction())
         await(day("December 15, 2025") and hasClickAction())
         // The list is far from the 21st, whose Shabbat only the panel still shows; nothing in view is selected
-        awaitShown("Vayetzei")
+        awaitShown(SHABBAT_PARASHA)
         assertEquals(0, compose.onAllNodes(isSelected() and day("2025")).fetchSemanticsNodes().size)
 
         // A holiday card opens the Month on its day, as on a phone
@@ -112,7 +112,7 @@ class AgendaTwoPaneSelectionTest : ScreenshotTest(Variant.EN_LIGHT, FoldableSize
         back()
         assertSelected("November 21, 2026")
         assertEquals(0, compose.onAllNodes(day("November 20, 2026") and isSelected()).fetchSemanticsNodes().size)
-        awaitShown("Vayetzei")
+        awaitShown(SHABBAT_PARASHA)
 
         // Thursday's event: its editor
         card("Anniversary").performClick()
@@ -120,6 +120,9 @@ class AgendaTwoPaneSelectionTest : ScreenshotTest(Variant.EN_LIGHT, FoldableSize
         back()
         assertSelected("November 21, 2026")
         assertEquals(0, compose.onAllNodes(day("November 19, 2026") and isSelected()).fetchSemanticsNodes().size)
-        awaitShown("Vayetzei")
+        awaitShown(SHABBAT_PARASHA)
     }
 }
+
+/** The day panel's parasha line for Shabbat the 21st (TASK-57.2 day card). */
+private const val SHABBAT_PARASHA = "Parashat Vayetzei · פרשת ויצא"

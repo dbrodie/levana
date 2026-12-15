@@ -20,11 +20,13 @@ class TerminologyTest {
     fun oldSelectionsKeepAllTimesAndUnknownKeys() {
         val old = setOf("Sunrise", "Sunset", "Nightfall", "Candle Lighting", "Chatzot", "Sof Zman Tefillah", "future-time")
         assertEquals(
-            setOf("Netz hachama", "Shkia", "Tzeit hakochavim", "Candle lighting", "Chatzot hayom", "Sof zman tefillah (GRA)", "future-time"),
+            setOf("Netz hachama", "Shkia", "Tzeit hakochavim", "Chatzot hayom", "Sof zman tefillah (GRA)", "future-time"),
             parseSelectedZmanim(old)
         )
         assertEquals(emptySet<String>(), parseSelectedZmanim(emptySet()))
-        ZmanimRepository.RENAMED_ZMAN_KEYS.forEach { (old, current) ->
+        // Candle lighting and Havdalah moved to the day card (TASK-57.2): saved selections drop them
+        assertEquals(setOf("Shkia"), parseSelectedZmanim(setOf("Shkia", "Candle Lighting", "Candle lighting", "Havdalah")))
+        ZmanimRepository.RENAMED_ZMAN_KEYS.filterValues { it !in ZmanimRepository.DAY_CARD_TIMES }.forEach { (old, current) ->
             assertTrue(current in ZmanimRepository.ZMAN_NAMES.map { it.english })
             assertEquals(setOf(current), parseSelectedZmanim(setOf(old)))
             assertEquals(setOf(current), parseSelectedZmanim(parseSelectedZmanim(setOf(old))))

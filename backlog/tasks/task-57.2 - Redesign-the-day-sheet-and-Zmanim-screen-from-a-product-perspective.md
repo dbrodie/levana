@@ -1,10 +1,11 @@
 ---
 id: TASK-57.2
 title: Redesign the day sheet and Zmanim screen from a product perspective
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-15T21:27:39Z'
+updated_date: '2026-12-15T21:30:32Z'
 labels:
   - design-review
   - store-listing
@@ -71,6 +72,27 @@ Implementation notes for the task agent: `DayDetailContent` keeps one column wit
 - [x] #2 Figma designs updated (light, dark, Hebrew)
 - [ ] #3 Implemented and verified on the emulator
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Implementation plan (task agent, 2026-12-15). Figma MCP is not authorized in this agent session, so the work follows the design text (points 1–10) and node descriptions recorded above.
+
+State / view model (MVI):
+- `DayDetailState` gains `isToday`, `cityName`, `hebrewLeading` (calendar-mode setting), `zmanRows: List<ZmanRow>` (zman + `ZmanRowStatus` Default/Next/Past), `dayCards: List<DayCardModel>` (built in the VM: Yom Tov/Chol Hamoed, Shabbat with parasha/special Shabbat/Mevarchim+molad, other holidays incl. Rosh Chodesh <month>, Chanukah, fasts, with "day n of m" from adjacent days; Omer; candle lighting / havdalah as key times on the first holy-day card) and `tonight: TonightModel?`.
+- Next/past: on today only, rows dated as `selectedZmanimOn` does; past = before now, Next = first remaining (same rule as `nextSelectedZman`, limited to the day's own rows). Evening = today and now ≥ sunset: Tonight card from the next day's `DayInfo` (Hebrew date, Shabbat/Yom Tov/holidays, Omer day, Chanukah night, parasha, havdalah/candle lighting key times of the incoming day).
+- While resumed on today, the VM re-evaluates at the next boundary (next row, sunset, midnight) so Next/Past/Tonight move on their own; stops when the boundary doesn't advance (fixed clocks in tests).
+- `CalendarIntent.StepDay(days)`: select the adjacent day, scrolling the month pager when it leaves the browsed month. The Agenda panel shows the header without arrows (its selection is a list item).
+
+UI (`DayDetailContent`, one column, 16dp spacing):
+- Remove `DaySheetBadges`, `QuickZmanimCards`, `ShabbatTimeCard`, `ParshaSection`, `MoladSection`, `OmerSection`; add `DaySheetHeader` (‹ › arrows, title = weekday + leading date, line 2 = other date · city, "<city> time" note), `DayCard` (icon, title, subtitle lines, up to two `KeyTimeRow`s, tertiary highlight, detail; Surface or Tonal style), `KeyTimeRow` (label, Hebrew label in English UI, time).
+- Order: day cards → times card (rows with Next badge / dimmed past, "All halachic times") → Tonight card (tonal) → My events → Phone calendar.
+- Phone sheet: header only when expanded, its height following the sheet offset (not composed when collapsed); peek = drag handle + first card (measured), capped; plain day ≈185dp showing the top rows of the times card. Tablet/agenda panel: header always.
+- Settings: Candle lighting and Havdalah leave the selectable list (`SELECTABLE_ZMAN_NAMES`), saved selections drop them on read (`parseSelectedZmanim`), row text "Shown in the day panel". The Zmanim screen keeps its full list.
+- Strings in English and Hebrew per specs/TERMINOLOGY.md.
+
+Tests: VM unit tests (next/past, evening Tonight, day cards incl. Mevarchim/molad, Rosh Chodesh, day n of m), CalendarViewModel StepDay, selection migration; Roborazzi: component snapshots of DayDetailContent for ordinary day, Friday, Shabbat Mevarchim, Yom Tov, Rosh Chodesh + Omer, evening, in EN/HE (light/dark for key states); existing calendar/foldable/store baselines re-recorded deliberately (collapsed peek, tablet panel). Then emulator verification per the brief.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
