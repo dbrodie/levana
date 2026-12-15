@@ -127,6 +127,16 @@ class DayCardsTest {
     }
 
     @Test
+    fun `Friday evening's havdalah and tomorrow's first zman are labelled tomorrow`() {
+        // Friday 4 Dec 2026 after sunset: Saturday's havdalah is not tonight's
+        val next = info(LocalDate.of(2026, 12, 5))
+        val netz = ZmanTime("Netz hachama", "הנץ החמה", LocalTime.of(7, 5), ZmanCategory.MORNING)
+        val tonight = buildTonight(next, dayInfoOn, nextZman = netz)
+        assertEquals(listOf("Netz hachama", ZmanimRepository.HAVDALAH.english), tonight.keyTimes.map { it.name.english })
+        assertTrue(tonight.keyTimes.all { it.tomorrow })
+    }
+
+    @Test
     fun `on today the next selected zman is marked and earlier ones are past`() {
         val zone = ZoneId.of("America/New_York")
         val date = LocalDate.of(2026, 12, 15)

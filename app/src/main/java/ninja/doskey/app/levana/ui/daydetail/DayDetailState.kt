@@ -39,8 +39,11 @@ enum class ZmanRowStatus { DEFAULT, NEXT, PAST }
 
 data class ZmanRow(val zman: ZmanTime, val status: ZmanRowStatus = ZmanRowStatus.DEFAULT)
 
-/** Candle lighting or havdalah in a day card; null [time] when it can't be computed. */
-data class KeyTime(val name: ZmanName, val time: LocalTime?)
+/**
+ * Candle lighting or havdalah in a day card, or the next zman in the Tonight card; null [time]
+ * when it can't be computed. [tomorrow] labels a time on the next civil day ("Havdalah, tomorrow").
+ */
+data class KeyTime(val name: ZmanName, val time: LocalTime?, val tomorrow: Boolean = false)
 
 /** A day card's content, decided by the view model; the UI only lays it out. */
 sealed interface DayCardModel {
@@ -72,7 +75,8 @@ sealed interface DayCardModel {
 
 /**
  * The evening of today, after sunset: [nextDay] begins. [chanukahNight] is tonight's candle,
- * [keyTimes] the incoming day's candle lighting or havdalah.
+ * [keyTimes] tomorrow's next selected zman (once today's are all past) and the incoming day's
+ * candle lighting or havdalah, all labelled "tomorrow".
  */
 data class TonightModel(
     val nextDay: DayInfo,

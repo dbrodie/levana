@@ -7,6 +7,7 @@ import ninja.doskey.app.levana.domain.model.Holiday
 import ninja.doskey.app.levana.domain.model.HolidayCategory
 import ninja.doskey.app.levana.domain.model.ShabbatInfo
 import ninja.doskey.app.levana.domain.model.ZmanCategory
+import ninja.doskey.app.levana.domain.model.ZmanName
 import ninja.doskey.app.levana.domain.model.ZmanTime
 import java.time.DayOfWeek
 import java.time.Instant
@@ -85,8 +86,12 @@ internal fun buildDayCards(day: DayInfo, nextDay: DayInfo, dayInfoOn: (LocalDate
     return holy + others + listOfNotNull(day.omerDay?.let { DayCardModel.Omer(it) })
 }
 
-/** The Tonight card: [nextDay] (with its Shabbat info) begins at today's sunset. */
-internal fun buildTonight(nextDay: DayInfo, dayInfoOn: (LocalDate) -> DayInfo): TonightModel {
+/**
+ * The Tonight card: [nextDay] (with its Shabbat info) begins at today's sunset. [nextZman] is
+ * tomorrow's first selected zman, given once none of today's remain. Every key time here is on
+ * the next civil day, so each says "tomorrow" (Friday evening's havdalah is Saturday's).
+ */
+internal fun buildTonight(nextDay: DayInfo, dayInfoOn: (LocalDate) -> DayInfo, nextZman: ZmanTime? = null): TonightModel {
     val chanukah = nextDay.holidays.firstOrNull { it.name == CHANUKAH }
     return TonightModel(
         nextDay = nextDay,
@@ -95,7 +100,8 @@ internal fun buildTonight(nextDay: DayInfo, dayInfoOn: (LocalDate) -> DayInfo): 
         // Night n is lit on the evening before Chanukah's day n
         chanukahNight = chanukah?.let { festivalSpan(it, nextDay.gregorianDate, dayInfoOn).first },
         roshChodeshMonth = if (nextDay.holidays.any { it.name == ROSH_CHODESH }) roshChodeshMonth(nextDay, dayInfoOn) else null,
-        keyTimes = keyTimes(nextDay.shabbatInfo),
+        keyTimes = (listOfNotNull(nextZman?.let { KeyTime(ZmanName(it.name, it.hebrewName), it.time) }) +
+            keyTimes(nextDay.shabbatInfo)).map { it.copy(tomorrow = true) },
     )
 }
 

@@ -150,6 +150,14 @@ class DayDetailViewModel(
             val evening = now != null && sunset != null && now >= sunset
             val rows = zmanRows(halachicTimes, date, zone, now)
 
+            // In the evening, once today's rows are all past, Tonight names tomorrow's first one
+            val nextZman = if (evening && rows.none { it.status == ZmanRowStatus.NEXT }) {
+                zmanimRepository.getZmanim(nextDate, location, prefs.candleLightingOffset, prefs.isInIsrael)
+                    .filter { it.name in prefs.selectedZmanim }
+                    .minByOrNull { zmanInstant(it, nextDate, zone) ?: Instant.MAX }
+                    ?.takeIf { it.time != null }
+            } else null
+
             // On today the marks change at the next selected zman, sunset or midnight
             nextBoundary = if (isToday) {
                 (halachicTimes.mapNotNull { zmanInstant(it, date, zone) } + listOfNotNull(sunset, deviceNow.nextMidnight))
@@ -165,7 +173,7 @@ class DayDetailViewModel(
                 halachicTimes = halachicTimes,
                 zmanRows = rows,
                 dayCards = buildDayCards(day, nextDay, dayInfoOn),
-                tonight = if (evening) buildTonight(nextDay, dayInfoOn) else null,
+                tonight = if (evening) buildTonight(nextDay, dayInfoOn, nextZman) else null,
                 isToday = isToday,
                 cityName = location.name,
                 hebrewLeading = prefs.calendarHebrewMode,

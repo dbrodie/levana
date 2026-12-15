@@ -125,4 +125,4 @@ class AgendaTwoPaneSelectionTest : ScreenshotTest(Variant.EN_LIGHT, FoldableSize
 }
 
 /** The day panel's parasha line for Shabbat the 21st (TASK-57.2 day card). */
-private const val SHABBAT_PARASHA = "Parashat Vayetzei · פרשת ויצא"
+private const val SHABBAT_PARASHA = "Parashat Vayetzei · ויצא"
