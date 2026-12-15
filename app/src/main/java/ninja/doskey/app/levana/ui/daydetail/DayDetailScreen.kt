@@ -26,14 +26,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.ArrowForwardIos
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Cake
 import androidx.compose.material.icons.filled.Event
-import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.Celebration
 import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.Grain
 import androidx.compose.material.icons.outlined.LocalFireDepartment
+import androidx.compose.material.icons.outlined.NightsStay
 import androidx.compose.material.icons.outlined.NoFood
+import androidx.compose.material.icons.outlined.Stars
 import androidx.compose.material.icons.outlined.WbTwilight
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -85,6 +86,7 @@ import ninja.doskey.app.levana.domain.model.DayInfo
 import ninja.doskey.app.levana.domain.model.HebrewMonth
 import ninja.doskey.app.levana.domain.model.Holiday
 import ninja.doskey.app.levana.domain.model.HolidayCategory
+import ninja.doskey.app.levana.domain.model.Molad
 import ninja.doskey.app.levana.domain.model.SystemCalendarEvent
 import ninja.doskey.app.levana.domain.model.displayName
 import ninja.doskey.app.levana.ui.openDeviceCalendarEvent
@@ -138,7 +140,7 @@ fun DayDetailContent(
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                 ) {
                     CollapsingHeader(headerProgress) {
-                        DaySheetHeader(state, dayInfo, onStepDay, Modifier.padding(bottom = 12.dp))
+                        DaySheetHeader(state, dayInfo, onStepDay, Modifier.padding(bottom = 20.dp))
                     }
                     val firstCard = Modifier.onSizeChanged { onFirstCardHeight(it.height) }
                     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -195,13 +197,17 @@ internal fun DaySheetHeader(state: DayDetailState, dayInfo: DayInfo, onStepDay: 
     val hebrewUi = isHebrewUi()
     val hebrewDate = if (hebrewUi) dayInfo.hebrewDay.hebrewFormatted else dayInfo.hebrewDay.transliterated
     val date = dayInfo.gregorianDate
+    // Saturday is "Shabbat"; the month bar already gives the year, so the title leaves it out
+    val weekday = if (date.dayOfWeek == java.time.DayOfWeek.SATURDAY) stringResource(R.string.sheet_shabbat)
+        else date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
     val title: String
     val otherDate: String
     if (state.hebrewLeading) {
-        title = "${date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)}, $hebrewDate"
+        title = "$weekday, $hebrewDate"
         otherDate = date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
     } else {
-        title = date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale))
+        val dayMonth = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMMM"), locale)
+        title = "$weekday, ${date.format(dayMonth)}"
         otherDate = hebrewDate
     }
     val city = state.cityName.takeIf { it.isNotEmpty() }?.let { placeName(it) }
@@ -229,7 +235,7 @@ internal fun DaySheetHeader(state: DayDetailState, dayInfo: DayInfo, onStepDay: 
                 Text(
                     stringResource(R.string.zmanim_city_clock, placeName(it)),
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.tertiary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
             }
@@ -259,37 +265,41 @@ private fun DayCardFor(card: DayCardModel, dayInfo: DayInfo, modifier: Modifier)
     val context = LocalContext.current
     val hebrewUi = isHebrewUi()
     when (card) {
-        is DayCardModel.Shabbat -> {
+        // On Friday too the card is the coming Shabbat's, with its candle lighting
+        is DayCardModel.Shabbat -> DayCard(
+            icon = Icons.AutoMirrored.Outlined.MenuBook,
+            title = stringResource(R.string.sheet_shabbat),
+            subtitles = listOfNotNull(parashaLine(card.parsha, card.parshaHebrew)),
+            keyTimes = card.keyTimes,
+            highlight = shabbatHighlight(if (hebrewUi) card.specialShabbatHebrew else card.specialShabbat, card.molad),
+            detail = card.molad?.let { moladLine(it) },
+            modifier = modifier,
+        )
+        is DayCardModel.Observance -> {
+            val holiday = card.holiday
+            val cholHamoedOf = CHOL_HAMOED_FESTIVALS[holiday.name]
             val title = when {
-                card.isErev -> stringResource(R.string.sheet_erev_shabbat)
-                card.molad != null -> stringResource(R.string.sheet_shabbat_mevarchim, moladMonthName(context, card.molad))
-                else -> stringResource(R.string.sheet_shabbat)
+                card.roshChodeshMonth != null -> stringResource(R.string.sheet_rosh_chodesh, monthName(card.roshChodeshMonth, hebrewUi))
+                cholHamoedOf != null -> if (hebrewUi) cholHamoedOf.second else cholHamoedOf.first
+                else -> if (hebrewUi) holiday.hebrewName else holiday.name
             }
-            val subtitles = listOfNotNull(
-                parashaLine(card.parsha, card.parshaHebrew),
-                card.molad?.let { stringResource(R.string.sheet_molad, moladTimeText(context, it, DateFormat.is24HourFormat(context))) },
-            )
+            val dayOf = if (card.dayCount > 1) stringResource(R.string.sheet_day_of, card.dayNumber, card.dayCount) else null
+            val subtitle = listOfNotNull(
+                if (cholHamoedOf != null) stringResource(R.string.sheet_chol_hamoed) else null,
+                dayOf,
+                // The Hebrew name beside the transliteration, as the parasha has it
+                if (card.roshChodeshMonth != null && !hebrewUi) "ראש חודש ${card.roshChodeshMonth.hebrewName}" else null,
+            ).joinToString(" · ").takeIf { it.isNotEmpty() }
             DayCard(
-                icon = Icons.Outlined.LocalFireDepartment,
+                icon = observanceIcon(holiday),
                 title = title,
-                subtitles = subtitles,
+                subtitles = listOfNotNull(subtitle),
                 keyTimes = card.keyTimes,
-                highlight = if (hebrewUi) card.specialShabbatHebrew else card.specialShabbat,
                 modifier = modifier,
             )
         }
-        is DayCardModel.Observance -> DayCard(
-            icon = observanceIcon(card.holiday),
-            title = card.roshChodeshMonth?.let { stringResource(R.string.sheet_rosh_chodesh, monthName(it, hebrewUi)) }
-                ?: if (hebrewUi) card.holiday.hebrewName else card.holiday.name,
-            subtitles = listOfNotNull(
-                if (card.dayCount > 1) stringResource(R.string.sheet_day_of, card.dayNumber, card.dayCount) else null,
-            ),
-            keyTimes = card.keyTimes,
-            modifier = modifier,
-        )
         is DayCardModel.Omer -> DayCard(
-            icon = Icons.Outlined.Grain,
+            icon = Icons.Outlined.Stars,
             title = stringResource(R.string.sefirat_haomer),
             subtitles = listOf(omerCardText(context, card.day)),
             modifier = modifier,
@@ -297,56 +307,84 @@ private fun DayCardFor(card: DayCardModel, dayInfo: DayInfo, modifier: Modifier)
     }
 }
 
-/** Tonight (TASK-57.2 point 7): what the evening begins, with its Hebrew date and key times. */
+/** The special Shabbat and "Shabbat Mevarchim <month>", in the card's tertiary highlight line. */
+@Composable
+private fun shabbatHighlight(specialShabbat: String?, molad: Molad?): String? = listOfNotNull(
+    specialShabbat,
+    molad?.let { stringResource(R.string.sheet_shabbat_mevarchim, moladMonthName(LocalContext.current, it)) },
+).joinToString(" · ").takeIf { it.isNotEmpty() }
+
+@Composable
+private fun moladLine(molad: Molad): String {
+    val context = LocalContext.current
+    return stringResource(R.string.sheet_molad, moladTimeText(context, molad, DateFormat.is24HourFormat(context)))
+}
+
+/**
+ * Tonight (TASK-57.2 point 7): "Tonight: Shabbat" (or the holiday, Rosh Chodesh, Chanukah night
+ * that begins), the incoming Hebrew date with the parasha, and tomorrow's key times, each
+ * labelled "tomorrow" so Friday evening's havdalah reads as Saturday's.
+ */
 @Composable
 private fun TonightCard(tonight: TonightModel) {
     val context = LocalContext.current
     val hebrewUi = isHebrewUi()
     val next = tonight.nextDay
-    val lines = buildList {
-        add(if (hebrewUi) next.hebrewDay.hebrewFormatted else next.hebrewDay.transliterated)
-        if (next.shabbatInfo?.isShabbat == true || next.dayOfWeek == java.time.DayOfWeek.SATURDAY) {
-            add(stringResource(R.string.sheet_shabbat_begins))
-        }
+    val isShabbat = next.dayOfWeek == java.time.DayOfWeek.SATURDAY
+    val names = buildList {
+        if (isShabbat) add(stringResource(R.string.sheet_shabbat))
         next.holidays.filter { it.category == HolidayCategory.TORAH || it.category == HolidayCategory.FAST || it.category == HolidayCategory.MODERN_ISRAELI }
             .forEach { add(if (hebrewUi) it.hebrewName else it.name) }
         tonight.roshChodeshMonth?.let { add(stringResource(R.string.sheet_rosh_chodesh, monthName(it, hebrewUi))) }
         tonight.chanukahNight?.let { add(stringResource(R.string.sheet_chanukah_night, it)) }
+    }
+    val hebrewDate = if (hebrewUi) next.hebrewDay.hebrewFormatted else next.hebrewDay.transliterated
+    val parasha = tonight.parsha?.let { stringResource(R.string.agenda_parsha, if (hebrewUi) tonight.parshaHebrew ?: it else it) }
+    val lines = buildList {
+        add(listOfNotNull(hebrewDate, parasha).joinToString(" · "))
+        addAll(names.drop(1))
         next.omerDay?.let { add(omerCardText(context, it)) }
-        parashaLine(tonight.parsha, tonight.parshaHebrew)?.let { add(it) }
     }
     DayCard(
-        icon = Icons.Outlined.Bedtime,
-        title = stringResource(R.string.sheet_tonight),
+        icon = Icons.Outlined.DarkMode,
+        title = names.firstOrNull()?.let { stringResource(R.string.sheet_tonight_of, it) } ?: stringResource(R.string.sheet_tonight),
         subtitles = lines,
         keyTimes = tonight.keyTimes,
+        highlight = if (isShabbat) shabbatHighlight(if (hebrewUi) next.specialShabbatHebrew else next.specialShabbat, next.molad) else null,
         tonal = true,
     )
 }
 
-/** "Parashat Vayishlach" with the Hebrew name beside it in the English UI; Hebrew alone in Hebrew. */
+/** "Parashat Vayishlach · וישלח" in the English UI; "פרשת וישלח" in Hebrew. */
 @Composable
 private fun parashaLine(parsha: String?, parshaHebrew: String?): String? {
     if (parsha == null) return null
     return if (isHebrewUi()) {
         stringResource(R.string.agenda_parsha, parshaHebrew ?: parsha)
     } else {
-        stringResource(R.string.agenda_parsha, parsha) + (parshaHebrew?.let { " · פרשת $it" } ?: "")
+        stringResource(R.string.agenda_parsha, parsha) + (parshaHebrew?.let { " · $it" } ?: "")
     }
 }
 
 private fun monthName(month: HebrewMonth, hebrewUi: Boolean) = if (hebrewUi) month.hebrewName else month.englishName
 
+/** Chol Hamoed days carry their festival's name as the title, "Chol Hamoed" in the subtitle. */
+private val CHOL_HAMOED_FESTIVALS = mapOf(
+    "Chol HaMoed Pesach" to ("Pesach" to "פסח"),
+    "Chol HaMoed Sukkot" to ("Sukkot" to "סוכות"),
+)
+
 private fun observanceIcon(holiday: Holiday): ImageVector = when {
-    holiday.name == "Rosh Chodesh" -> Icons.Outlined.DarkMode
+    holiday.name == "Rosh Chodesh" -> Icons.Outlined.NightsStay
     holiday.name == "Chanukah" -> Icons.Outlined.LocalFireDepartment
     holiday.category == HolidayCategory.FAST -> Icons.Outlined.NoFood
     else -> Icons.Outlined.Celebration
 }
 
 /**
- * A day card: icon, title, subtitle lines, up to two [KeyTimeRow]s, a tertiary highlight and a
- * detail line. [tonal] is the Tonight card's container.
+ * A day card (Figma `Day sheet / Day card`): 24dp primary icon beside the title (titleSmall
+ * bold) and subtitle lines, then up to two [KeyTimeRow]s, a tertiary highlight and a detail
+ * line, 8dp apart. [tonal] is the Tonight card's container.
  */
 @Composable
 internal fun DayCard(
@@ -361,61 +399,60 @@ internal fun DayCard(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
+        shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(
-            containerColor = if (tonal) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
-            contentColor = if (tonal) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
+            containerColor = if (tonal) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
         )
     ) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.Top) {
-                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 1.dp).size(22.dp))
+                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
                         modifier = Modifier.semantics { heading() })
                     subtitles.forEach {
                         Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
-            if (keyTimes.isNotEmpty()) {
-                Spacer(Modifier.height(6.dp))
-                keyTimes.take(2).forEach { KeyTimeRow(it) }
-            }
+            keyTimes.take(2).forEach { KeyTimeRow(it) }
             highlight?.let {
-                Spacer(Modifier.height(6.dp))
-                Text(it, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.tertiary,
-                    modifier = Modifier.padding(start = 34.dp))
+                Text(it, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.tertiary)
             }
             detail?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 34.dp))
+                Text(it, style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
 }
 
-/** Candle lighting or havdalah in a day card: the name (Hebrew beside it in the English UI) and the time. */
+/**
+ * Candle lighting, havdalah or Tonight's next zman in a day card (Figma `Day sheet / Key time`):
+ * the name (bodyLarge, ", tomorrow" when [KeyTime.tomorrow]) over its Hebrew name in the English
+ * UI, and the time in titleMedium.
+ */
 @Composable
 internal fun KeyTimeRow(keyTime: KeyTime) {
     val context = LocalContext.current
     val time = clockTimeFormat(context)
     val name = keyTime.name.displayName(isHebrewUi())
+    val label = if (keyTime.tomorrow) stringResource(R.string.sheet_tomorrow_time, name.primary) else name.primary
     Row(
-        Modifier.fillMaxWidth().padding(start = 34.dp, top = 2.dp, bottom = 2.dp).semantics(mergeDescendants = true) {},
+        Modifier.fillMaxWidth().padding(vertical = 4.dp).semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(name.primary, style = MaterialTheme.typography.bodyLarge)
-        if (name.secondary.isNotEmpty()) {
-            Spacer(Modifier.width(8.dp))
-            Text(name.secondary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.bodyLarge)
+            if (name.secondary.isNotEmpty()) {
+                Text(name.secondary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.width(12.dp))
         Text(
             keyTime.time?.let(time) ?: MISSING_TIME,
-            style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum", textDirection = TextDirection.Ltr),
-            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum", textDirection = TextDirection.Ltr),
         )
     }
 }
@@ -455,20 +492,23 @@ private fun HalachicTimesSection(
                     val name = row.zman.displayName(isHebrewUi())
                     val past = row.status == ZmanRowStatus.PAST
                     val next = row.status == ZmanRowStatus.NEXT
+                    // Next in primary with its badge, past rows in onSurfaceVariant
+                    val rowColor = when {
+                        next -> MaterialTheme.colorScheme.primary
+                        past -> MaterialTheme.colorScheme.onSurfaceVariant
+                        else -> MaterialTheme.colorScheme.onSurface
+                    }
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .then(if (next) Modifier.background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)) else Modifier)
                             .padding(horizontal = 16.dp, vertical = 6.dp)
-                            .graphicsLayer { alpha = if (past) 0.5f else 1f }
                             .semantics(mergeDescendants = true) {
                                 if (past) stateDescription = pastLabel
                             },
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(text = name.primary, style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = if (next) FontWeight.SemiBold else FontWeight.Normal)
+                            Text(text = name.primary, style = MaterialTheme.typography.bodyMedium, color = rowColor)
                             if (name.secondary.isNotEmpty()) Text(
                                 text = name.secondary,
                                 style = MaterialTheme.typography.bodySmall,
@@ -477,19 +517,20 @@ private fun HalachicTimesSection(
                         }
                         if (next) {
                             Surface(
-                                shape = RoundedCornerShape(6.dp),
-                                color = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                                shape = RoundedCornerShape(8.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             ) {
                                 Text(nextLabel, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
                             }
-                            Spacer(Modifier.width(10.dp))
+                            Spacer(Modifier.width(8.dp))
                         }
                         Text(
                             text = row.zman.time?.let(time) ?: MISSING_TIME,
                             style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum"),
-                            fontWeight = if (next) FontWeight.Bold else FontWeight.Medium
+                            fontWeight = FontWeight.Medium,
+                            color = rowColor,
                         )
                     }
                 }

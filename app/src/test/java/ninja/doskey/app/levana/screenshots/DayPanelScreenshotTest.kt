@@ -15,6 +15,7 @@ import ninja.doskey.app.levana.domain.model.DayInfo
 import ninja.doskey.app.levana.ui.daydetail.DayDetailContent
 import ninja.doskey.app.levana.ui.daydetail.DayDetailState
 import ninja.doskey.app.levana.ui.daydetail.buildDayCards
+import ninja.doskey.app.levana.ui.daydetail.ZmanRowStatus
 import ninja.doskey.app.levana.ui.daydetail.buildTonight
 import ninja.doskey.app.levana.ui.daydetail.zmanRows
 import ninja.doskey.app.levana.ui.theme.LevanaTheme
@@ -66,13 +67,17 @@ class DayPanelScreenshotTest(private val variant: ScreenshotTest.Variant) {
         val times = all.filter { it.name in selected }
         val instant = now?.let { ZonedDateTime.of(date, it, zone).toInstant() }
         val sunset = all.first { it.name == ZmanimRepository.SUNSET.english }.time!!
+        val rows = zmanRows(times, date, zone, instant)
+        // As the view model does: once today's rows are all past, Tonight names tomorrow's first
+        val nextZman = zmanim.getZmanim(date.plusDays(1), NEW_YORK, 18.0, false).firstOrNull { it.name in selected }
+            .takeIf { rows.none { it.status == ZmanRowStatus.NEXT } }
         return DayDetailState(
             dayInfo = day,
             allZmanim = all,
             halachicTimes = times,
-            zmanRows = zmanRows(times, date, zone, instant),
+            zmanRows = rows,
             dayCards = buildDayCards(day, next, dayInfoOn),
-            tonight = if (now != null && now >= sunset) buildTonight(next, dayInfoOn) else null,
+            tonight = if (now != null && now >= sunset) buildTonight(next, dayInfoOn, nextZman) else null,
             isToday = now != null,
             cityName = NEW_YORK.name,
             isLoading = false,

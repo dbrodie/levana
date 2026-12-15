@@ -64,8 +64,8 @@ class DayDetailSemanticsTest {
         val steps = mutableListOf<Long>()
         compose.setContent { LevanaTheme(darkTheme = false) { DayDetailContent(eveningState(), onStepDay = { steps += it }) } }
 
-        compose.onNode(hasText("Friday, December 4, 2026") and isHeading()).assertExists()
-        listOf("Erev Shabbat", "Halachic times", "Tonight").forEach { compose.onNode(hasText(it) and isHeading()).assertExists() }
+        compose.onNode(hasText("Friday, December 4") and isHeading()).assertExists()
+        listOf("Shabbat", "Halachic times", "Tonight: Shabbat").forEach { compose.onNode(hasText(it) and isHeading()).assertExists() }
 
         compose.onNode(hasContentDescription("Previous day") and hasClickAction()).performClick()
         compose.onNode(hasContentDescription("Next day") and hasClickAction()).performClick()
