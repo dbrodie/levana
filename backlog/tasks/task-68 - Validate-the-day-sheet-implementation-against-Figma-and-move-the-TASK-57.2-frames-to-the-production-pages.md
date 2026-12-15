@@ -3,11 +3,11 @@ id: TASK-68
 title: >-
   Validate the day sheet implementation against Figma and move the TASK-57.2
   frames to the production pages
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-15T22:34:19Z'
-updated_date: '2026-12-15T22:55:19Z'
+updated_date: '2026-12-15T23:24:20Z'
 labels:
   - design-review
   - store-listing
