@@ -36,7 +36,7 @@ set -a && . ./.env && set +a && ./gradlew :app:assembleDebug :app:testDebugUnitT
 ## Task Workflow
 
 - **One task → one agent, branch and worktree/workspace**, created through Paseo. Group only with explicit user instruction; sequence dependent tasks or queue them when concurrency is limited. Do not nest worktrees.
-- **Task agent:** claim the task, record its implementation plan in Backlog.md before implementation, then implement, verify and commit on the task branch. Leave merging, pushing and completion to the coordinator.
+- **Task agent:** claim the task, record its implementation plan in Backlog.md before implementation, then implement, verify and commit on the task branch. File anything else you find as a draft, not a task. Leave merging, pushing and completion to the coordinator.
 - **Verification:** the build and test commands above, plus runtime checks with the `android-debug` skill when the change is visible on a device. Each task uses its own emulator. Record the tested commit, results, limitations and evidence in the task notes; keep larger artifacts outside the worktree and reference their paths.
 - **Store listing:** nothing under `fastlane/` (store text, screenshots, images, changelogs) is committed without the owner's explicit approval. A task that visibly changes a screen in a store screenshot, a claim in the store text, or a walkthrough feature gets the label `store-listing` and a one-line "Store listing:" note; the coordinator handles it at release. See `specs/STORE_LISTING.md`.
 - **Coordinator:** review changes/evidence, integrate sequentially and test the combined result. With authorization: merge to `master` → push/confirm → mark the task Done and push the task update → archive workspace/agent → delete merged branch. Do not request approval already granted. Retain the workspace if blocked or awaiting approval.
@@ -49,5 +49,7 @@ Use Backlog.md (`backlog`) for all task tracking. Tasks live in `backlog/` and a
 - Find work with `backlog task list --plain` and read it with `backlog task <id> --plain`.
 - Assign the task and mark it `In Progress` when starting. Keep requirements, acceptance criteria, design, implementation plans, progress, verification evidence and handoff notes in the task.
 - For larger changes, use a parent task for the overall requirements and design, with subtasks for implementation.
-- File new discoveries as tasks, using dependencies only for work that actually blocks them.
+- File new discoveries as drafts (`backlog draft create`), never as tasks: bugs noticed during other work, follow-ups, proposed spikes, review and audit findings. Write the full description, repro, evidence paths and a reference to the originating task, as for a task. Drafts stay off `task list`, so agents only pick up validated work.
+- Only the owner validates drafts: `backlog draft list --plain`, then `backlog draft promote <id>` (to `To Do`) or `backlog draft archive <id>`. The coordinator may promote a draft only when the owner says so in the session. `backlog task demote <id>` returns a task to drafts.
+- Tasks are created directly only for work the owner asks for, and for subtasks that break down a parent task the owner already validated. Use dependencies only for work that actually blocks.
 - Only the coordinator marks tasks `Done`, after verification, integration and a confirmed push. Agent completion alone does not mark a task Done.
