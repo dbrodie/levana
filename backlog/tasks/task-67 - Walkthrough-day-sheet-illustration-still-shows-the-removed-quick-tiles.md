@@ -5,8 +5,9 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-15T21:41:56Z'
-updated_date: '2026-12-15T22:45:57Z'
-labels: []
+updated_date: '2026-12-15T22:46:02Z'
+labels:
+  - store-listing
 dependencies: []
 ---
 
