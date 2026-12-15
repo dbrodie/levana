@@ -5,11 +5,21 @@
     <string name="sheet_candles">נרות</string>
     <string name="sheet_tzeit">צאת</string>
     <string name="sheet_zmanim">זמני היום</string>
-    <string name="sheet_calendar_events">אירועים מהיומן</string>
+    <string name="sheet_calendar_events">יומן הטלפון</string>
     <string name="sheet_yahrzeit">יארצייט</string>
     <string name="sheet_shabbat">שבת</string>
     <string name="sheet_expand">הרחבת פרטי היום</string>
     <string name="sheet_collapse">צמצום פרטי היום</string>
     <string name="sheet_more_times">כל זמני היום</string>
     <string name="sheet_all_day">כל היום</string>
+    <string name="sheet_previous_day">היום הקודם</string>
+    <string name="sheet_next_day">היום הבא</string>
+    <string name="sheet_next">הבא</string>
+    <string name="sheet_past">עבר</string>
+    <string name="sheet_tonight">הערב</string>
+    <string name="sheet_erev_shabbat">ערב שבת</string>
+    <string name="sheet_shabbat_begins">כניסת שבת</string>
+    <string name="sheet_day_of">יום %1$d מתוך %2$d</string>
+    <string name="sheet_rosh_chodesh">ראש חודש %1$s</string>
+    <string name="sheet_chanukah_night">נר %1$d של חנוכה</string>
 </resources>

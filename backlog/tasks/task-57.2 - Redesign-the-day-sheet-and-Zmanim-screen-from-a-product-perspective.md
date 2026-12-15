@@ -1,10 +1,11 @@
 ---
 id: TASK-57.2
 title: Redesign the day sheet and Zmanim screen from a product perspective
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-15T21:27:39Z'
+updated_date: '2026-12-15T22:14:48Z'
 labels:
   - design-review
   - store-listing
@@ -69,11 +70,61 @@ Implementation notes for the task agent: `DayDetailContent` keeps one column wit
 <!-- AC:BEGIN -->
 - [x] #1 Product decisions recorded in this task
 - [x] #2 Figma designs updated (light, dark, Hebrew)
-- [ ] #3 Implemented and verified on the emulator
+- [x] #3 Implemented and verified on the emulator
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Implementation plan (task agent, 2026-12-15). Figma MCP is not authorized in this agent session, so the work follows the design text (points 1–10) and node descriptions recorded above.
+
+State / view model (MVI):
+- `DayDetailState` gains `isToday`, `cityName`, `hebrewLeading` (calendar-mode setting), `zmanRows: List<ZmanRow>` (zman + `ZmanRowStatus` Default/Next/Past), `dayCards: List<DayCardModel>` (built in the VM: Yom Tov/Chol Hamoed, Shabbat with parasha/special Shabbat/Mevarchim+molad, other holidays incl. Rosh Chodesh <month>, Chanukah, fasts, with "day n of m" from adjacent days; Omer; candle lighting / havdalah as key times on the first holy-day card) and `tonight: TonightModel?`.
+- Next/past: on today only, rows dated as `selectedZmanimOn` does; past = before now, Next = first remaining (same rule as `nextSelectedZman`, limited to the day's own rows). Evening = today and now ≥ sunset: Tonight card from the next day's `DayInfo` (Hebrew date, Shabbat/Yom Tov/holidays, Omer day, Chanukah night, parasha, havdalah/candle lighting key times of the incoming day).
+- While resumed on today, the VM re-evaluates at the next boundary (next row, sunset, midnight) so Next/Past/Tonight move on their own; stops when the boundary doesn't advance (fixed clocks in tests).
+- `CalendarIntent.StepDay(days)`: select the adjacent day, scrolling the month pager when it leaves the browsed month. The Agenda panel shows the header without arrows (its selection is a list item).
+
+UI (`DayDetailContent`, one column, 16dp spacing):
+- Remove `DaySheetBadges`, `QuickZmanimCards`, `ShabbatTimeCard`, `ParshaSection`, `MoladSection`, `OmerSection`; add `DaySheetHeader` (‹ › arrows, title = weekday + leading date, line 2 = other date · city, "<city> time" note), `DayCard` (icon, title, subtitle lines, up to two `KeyTimeRow`s, tertiary highlight, detail; Surface or Tonal style), `KeyTimeRow` (label, Hebrew label in English UI, time).
+- Order: day cards → times card (rows with Next badge / dimmed past, "All halachic times") → Tonight card (tonal) → My events → Phone calendar.
+- Phone sheet: header only when expanded, its height following the sheet offset (not composed when collapsed); peek = drag handle + first card (measured), capped; plain day ≈185dp showing the top rows of the times card. Tablet/agenda panel: header always.
+- Settings: Candle lighting and Havdalah leave the selectable list (`SELECTABLE_ZMAN_NAMES`), saved selections drop them on read (`parseSelectedZmanim`), row text "Shown in the day panel". The Zmanim screen keeps its full list.
+- Strings in English and Hebrew per specs/TERMINOLOGY.md.
+
+Tests: VM unit tests (next/past, evening Tonight, day cards incl. Mevarchim/molad, Rosh Chodesh, day n of m), CalendarViewModel StepDay, selection migration; Roborazzi: component snapshots of DayDetailContent for ordinary day, Friday, Shabbat Mevarchim, Yom Tov, Rosh Chodesh + Omer, evening, in EN/HE (light/dark for key states); existing calendar/foldable/store baselines re-recorded deliberately (collapsed peek, tablet panel). Then emulator verification per the brief.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-15: Owner approved the revised Figma frames (comment threads of 2026-11-15 applied). Implementation authorized; agent spawned on branch task-57.2-day-sheet-redesign.
+
+2026-12-16 — Implementation and verification (task agent).
+
+Tested commit: 120fdd1 (implementation 3b2a274 + fix 120fdd1). `./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug` passed on 120fdd1: 1373 unit tests, 0 failures; lint clean; all baselines verify.
+
+Figma: the Figma MCP server was not authorized in this agent session, so the frames were not opened; the implementation follows the design text (points 1–10), the node descriptions and the implementation notes above. The coordinator/owner should compare against the frames.
+
+What changed:
+- `DayDetailContent`: header (`DaySheetHeader`: weekday + leading date per the calendar-mode setting, other date · city, "<city> time", ‹ › arrows), day cards (`DayCard` + `KeyTimeRow`), times card with Next / dimmed Past rows on today, Tonight card (tonal) after sunset on today, then My events and Phone calendar. Removed `DaySheetBadges`, `QuickZmanimCards`, `ShabbatTimeCard`, `ParshaSection`, `MoladSection`, `OmerSection`.
+- Card decisions in `DayCards.kt` (tested): Shabbat card first (Erev Shabbat on Friday with the coming parasha; Shabbat Mevarchim <month> with the molad line, special Shabbat as highlight), then Yom Tov / Chol Hamoed with day n of m over the whole festival (Pesach + Chol Hamoed, Sukkot + Hoshana Rabba), other observances (Rosh Chodesh <month>, the 30th naming the next month; Chanukah day n of 8; fasts by name), Omer. Candle lighting / havdalah go on the first Shabbat/Yom Tov card.
+- `DayDetailViewModel`: zmanRows/dayCards/tonight/isToday/cityName/hebrewLeading; re-marks at the next boundary (selected zman, sunset, midnight) while resumed, and on resume only if a boundary passed.
+- Phone sheet: header only when expanded, height and alpha following the sheet offset (not composed when collapsed); peek = handle + first card (day card measured, at least ~185dp, at most 42% of the window), plain day 185dp. Stepping with the arrows keeps the sheet expanded; the grid follows across months (`CalendarIntent.StepDay`). Tablet/foldable panel: header always. Agenda panel: header without arrows (its selection is a list item).
+- Settings: Candle lighting and Havdalah removed from the selectable zmanim (`SELECTABLE_ZMAN_NAMES`); `parseSelectedZmanim` drops them from saved selections; row text "Shown in the day panel" / "מוצגים בחלונית היום". The Zmanim screen keeps its full list.
+- Strings EN/HE added; "Calendar events" card renamed "Phone calendar" / "יומן הטלפון".
+
+Tests: DayCardsTest (ordinary, Friday, Mevarchim, RC on Shabbat, 30th RC during Chanukah, Chanukah+RC Friday, Chol Hamoed + Omer, Friday of Chol Hamoed, Yom Tov, Tonight, Next/Past incl. night chatzot), DayDetailTodayTest (VM at noon / after sunset / other day), DayDetailSemanticsTest (headings, arrow labels, one stop per row, "Passed" state), CalendarMonthSwipeTest StepDay (Gregorian and Hebrew month), TerminologyTest migration. Roborazzi: new `day_panel_*` (ordinary today, Friday, Shabbat Mevarchim, Yom Tov, Rosh Chodesh + Omer, Chanukah + Rosh Chodesh Friday, evening) × EN/HE × light/dark, and `app_day_sheet_shabbat_peek_*` / `app_day_sheet_shabbat_expanded_*`; re-recorded deliberately: app_calendar*, app_drawer*, foldable_calendar/picker/agenda/font200, listdetail_month/agenda (panel), picker_go_to_date, settings_* (row text, list without Candle lighting/Havdalah). Tests waiting for the bare "Vayetzei" text now wait for the card's parasha line; the deep-link navigation test checks the back arrow, since the times card shares the Zmanim screen's title.
+
+Emulator verification (Levana_Agent_Template_API_36_1 phone, Levana_Fold8_API_36_1 inner display; city Jerusalem, location denied): collapsed and expanded sheet; ‹ › stepping incl. across a month (Dec 30 → Jan 1) staying expanded, RTL arrows; Friday (Erev Shabbat + candle lighting); Shabbat Mevarchim (2026-12-05 Mevarchim Tevet + Chanukah, Hebrew; 2027-01-02 Mevarchim Shevat, English) with title and molad at peek height; Rosh Chodesh Shevat on Shabbat 2027-01-09 (note: that date is Rosh Chodesh, not Mevarchim); Pesach 2027-04-22 (Israel: day 1 of 7, havdalah); Chol Hamoed Friday + Omer day 1; Next marker on today; live midnight tick (the shown day dropped its marks and Tonight at 00:00); resume after a clock change re-marked rows; evening via Developer date override (2026-12-04 at 18:30: Tonight = 25 Kislev, Shabbat begins, Chanukah night 1, parasha, havdalah); Settings row text; foldable panel in EN light and HE dark with stepping. English light and Hebrew dark on device; all four variants in Roborazzi.
+
+Limitations:
+- TalkBack: enabled on the phone emulator, but adb-injected taps/swipes bypass explore-by-touch and TalkBack keyboard shortcuts were ignored, so a spoken walk-through could not be driven. Instead: accessibility node dump of the expanded evening sheet (reading order and labels) and DayDetailSemanticsTest (headings, labelled arrows, merged rows, past state). A manual TalkBack pass on a real device is still advisable.
+- Emulator time set with `cmd alarm set-time` (no root); the evening check used the Developer date override plus that clock.
+- Not implemented (per design, follow-ups): fast start/end times, Chanukah candle counts, tappable zman rows (TASK-57.7 / 57.31), Zmanim screen header/stepping (N2).
+- Open design point: the Tonight card's key time is the incoming day's (e.g. Saturday's havdalah on Friday evening), without a day label.
+- Drafts filed: DRAFT-1 walkthrough illustration still shows the removed quick tiles; DRAFT-2 widgets lose Candle lighting / Havdalah rows after the selection change. (First drafts in the repo; ids may collide with drafts from other branches at merge.)
+
+Evidence: /Users/daniel/.paseo/evidence/task-57.2/ (phone_*, fold8_inner_*, settings_en_light_shown_in_day_panel.png, a11y_tree_evening_dec4_expanded.xml; *_small.png are reduced captures from the pre-fix build 3b2a274's code).
+
+Store listing: the day sheet changes visibly in store screenshots 2 (Gregorian month with the collapsed sheet) and 5 (day sheet on erev Shabbat), and any shot showing the sheet behind the grid; the coordinator regenerates them at release with owner approval. Nothing under fastlane/ was touched.
 <!-- SECTION:NOTES:END -->

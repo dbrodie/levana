@@ -52,7 +52,7 @@ internal fun HalachicTimesSection(
         Text(stringResource(R.string.zmanim_selection_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         val hebrewUi = LocalConfiguration.current.locales[0].language in setOf("he", "iw")
         // Single line: the name in the app language. Keys are the English names
-        ZmanimRepository.ZMAN_NAMES.forEach { zmanName ->
+        ZmanimRepository.SELECTABLE_ZMAN_NAMES.forEach { zmanName ->
             val name = zmanName.english
             val checked = name in selectedZmanim
             Card(

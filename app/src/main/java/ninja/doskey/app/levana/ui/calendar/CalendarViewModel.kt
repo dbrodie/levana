@@ -129,6 +129,24 @@ class CalendarViewModel(
             is CalendarIntent.SelectDay -> {
                 _state.value = _state.value.copy(selectedDate = intent.date)
             }
+            is CalendarIntent.StepDay -> {
+                val date = _state.value.selectedDate.plusDays(intent.days)
+                _state.value = _state.value.copy(selectedDate = date)
+                // The grid follows a step into the next or previous month
+                if (currentPrefs.calendarHebrewMode) {
+                    val target = HebrewYearMonth.from(date)
+                    if (target != _state.value.hebrewYearMonth) {
+                        _hebrewScrollTarget.trySend(target)
+                        loadHebrewMonth(target)
+                    }
+                } else {
+                    val target = YearMonth.from(date)
+                    if (target != _state.value.currentMonth) {
+                        _gregorianScrollTarget.trySend(target)
+                        loadMonth(target)
+                    }
+                }
+            }
             is CalendarIntent.SetCalendarHebrewMode -> {
                 if (intent.hebrew != currentPrefs.calendarHebrewMode) {
                     viewModelScope.launch { preferencesRepository.saveCalendarHebrewMode(intent.hebrew) }

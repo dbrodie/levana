@@ -29,6 +29,9 @@ import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -55,13 +58,14 @@ internal fun CalendarDayLayout(
     state: DayDetailState,
     selectedDate: LocalDate,
     onShowZmanim: (LocalDate) -> Unit,
+    onStepDay: (Long) -> Unit,
     panes: PaneLayout?,
     modifier: Modifier,
     header: @Composable () -> Unit,
     calendar: @Composable (Modifier) -> Unit,
 ) {
     if (panes == null) {
-        CalendarDaySheet(state, selectedDate, onShowZmanim, modifier, header, calendar)
+        CalendarDaySheet(state, selectedDate, onShowZmanim, onStepDay, modifier, header, calendar)
         return
     }
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
@@ -70,7 +74,7 @@ internal fun CalendarDayLayout(
             panes = panes,
             modifier = Modifier.weight(1f),
             list = { ScrollingGrid(Modifier.fillMaxSize(), calendar) },
-            detail = { DayPanel(state, selectedDate, onShowZmanim) },
+            detail = { DayPanel(state, selectedDate, onShowZmanim, onStepDay = onStepDay) },
         )
     }
 }
@@ -94,6 +98,7 @@ private fun CalendarDaySheet(
     state: DayDetailState,
     selectedDate: LocalDate,
     onShowZmanim: (LocalDate) -> Unit,
+    onStepDay: (Long) -> Unit,
     modifier: Modifier,
     header: @Composable () -> Unit,
     calendar: @Composable (Modifier) -> Unit,
@@ -101,23 +106,53 @@ private fun CalendarDaySheet(
     val scaffoldState = rememberBottomSheetScaffoldState()
     val scrollState = rememberScrollState()
     val scope = rememberCoroutineScope()
-    val fontScale = LocalDensity.current.fontScale
-    val hasBadges = state.dayInfo?.let { it.holidays.isNotEmpty() || it.shabbatInfo?.isShabbat == true } == true
-    val peekHeight = (136 + (if (hasBadges) 38 else 0) + (fontScale - 1).coerceAtLeast(0f) * 100).dp
-    // A newly selected day starts collapsed at the top; a fold or rotation keeps the sheet as it was
+    val density = LocalDensity.current
+    val fontScale = density.fontScale
+    // The collapsed peek is the first card (TASK-57.2): a day card whole, with its key time; on a
+    // plain day the top rows of the times card. The month grid keeps the rest of the window.
+    var firstCardPx by remember { mutableIntStateOf(0) }
+    var layoutPx by remember { mutableIntStateOf(0) }
+    var contentPx by remember { mutableIntStateOf(0) }
+    val plainPeek = (PLAIN_PEEK_DP + (fontScale - 1).coerceAtLeast(0f) * 100).dp
+    val peekHeight = if (state.dayCards.isNotEmpty() && firstCardPx > 0) {
+        val card = with(density) { firstCardPx.toDp() } + DRAG_HANDLE + CONTENT_TOP + PEEK_SLACK
+        val cap = if (layoutPx > 0) with(density) { (layoutPx * MAX_PEEK_FRACTION).toDp() } else card
+        minOf(card, cap).coerceAtLeast(plainPeek.coerceAtMost(cap))
+    } else plainPeek
+    val sheetState = scaffoldState.bottomSheetState
+    // How far the sheet has risen from its peek to fully expanded, which reveals the header
+    val headerProgress = {
+        val offset = runCatching { sheetState.requireOffset() }.getOrNull()
+        val collapsedY = layoutPx - with(density) { peekHeight.toPx() }
+        val expandedY = (layoutPx - contentPx - with(density) { DRAG_HANDLE.toPx() }).coerceAtLeast(0f)
+        val settled = sheetState.currentValue == sheetState.targetValue
+        when {
+            // At rest it is all or nothing, whatever the insets add to the sheet's height
+            settled && sheetState.currentValue == SheetValue.Expanded -> 1f
+            settled && sheetState.currentValue == SheetValue.PartiallyExpanded -> 0f
+            offset == null || layoutPx == 0 || contentPx == 0 ->
+                if (sheetState.currentValue == SheetValue.Expanded) 1f else 0f
+            collapsedY <= expandedY -> 1f
+            else -> ((collapsedY - offset) / (collapsedY - expandedY)).coerceIn(0f, 1f)
+        }
+    }
+    // A day selected on the grid starts collapsed at the top; one stepped to with the header's
+    // arrows stays expanded. A fold or rotation keeps the sheet as it was.
     var sheetDate by rememberSaveable { mutableStateOf(selectedDate) }
+    var stepped by remember { mutableStateOf(false) }
     LaunchedEffect(selectedDate) {
         if (selectedDate == sheetDate) return@LaunchedEffect
         sheetDate = selectedDate
         scrollState.scrollTo(0)
-        scaffoldState.bottomSheetState.partialExpand()
+        if (!stepped) scaffoldState.bottomSheetState.partialExpand()
+        stepped = false
     }
     BackHandler(scaffoldState.bottomSheetState.currentValue == SheetValue.Expanded) {
         scope.launch { scaffoldState.bottomSheetState.partialExpand() }
     }
     BottomSheetScaffold(
         scaffoldState = scaffoldState,
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().onSizeChanged { layoutPx = it.height },
         topBar = header,
         containerColor = MaterialTheme.colorScheme.background,
         sheetContainerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -130,7 +165,7 @@ private fun CalendarDaySheet(
             val expanded = scaffoldState.bottomSheetState.currentValue == SheetValue.Expanded
             val actionLabel = stringResource(if (expanded) R.string.sheet_collapse else R.string.sheet_expand)
             Box(
-                Modifier.fillMaxWidth().height(48.dp).semantics { contentDescription = actionLabel }.clickable(role = Role.Button, onClickLabel = actionLabel) {
+                Modifier.fillMaxWidth().height(DRAG_HANDLE).semantics { contentDescription = actionLabel }.clickable(role = Role.Button, onClickLabel = actionLabel) {
                     scope.launch {
                         if (expanded) scaffoldState.bottomSheetState.partialExpand()
                         else scaffoldState.bottomSheetState.expand()
@@ -148,10 +183,22 @@ private fun CalendarDaySheet(
                 state = state,
                 onShowAllZmanim = onShowZmanim,
                 scrollState = scrollState,
-                modifier = Modifier.fillMaxHeight(.92f),
+                modifier = Modifier.fillMaxHeight(.92f).onSizeChanged { contentPx = it.height },
+                headerProgress = headerProgress,
+                onStepDay = { stepped = true; onStepDay(it) },
+                onFirstCardHeight = { firstCardPx = it },
             )
         },
     ) { padding ->
         ScrollingGrid(Modifier.fillMaxSize().padding(padding), calendar)
     }
 }
+
+private val DRAG_HANDLE = 48.dp
+/** DayDetailContent's top padding above the first card. */
+private val CONTENT_TOP = 8.dp
+private val PEEK_SLACK = 8.dp
+/** About the owner-approved ~185dp (TASK-57.2, within the earlier 175–199dp). */
+private const val PLAIN_PEEK_DP = 185
+/** The peek never takes more than this share of the window from the grid. */
+private const val MAX_PEEK_FRACTION = 0.42f

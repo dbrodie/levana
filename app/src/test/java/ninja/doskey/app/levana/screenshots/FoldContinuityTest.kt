@@ -164,12 +164,12 @@ class FoldContinuityTest(private val device: Device) : ScreenshotTest(Variant.EN
         await(day("November 21, 2026") and hasClickAction())
         compose.onAllNodes(day("November 21, 2026") and hasClickAction())[0].performClick()
         assertSelected("November 21, 2026")
-        awaitShown("Vayetzei")
+        awaitShown(SHABBAT_PARASHA)
 
         throughEverySize {
             if (twoPanes) {
                 assertSelected("November 21, 2026")
-                awaitShown("Vayetzei")
+                awaitShown(SHABBAT_PARASHA)
             } else {
                 // No panel and no selection on phone-sized windows
                 assertEquals(0, compose.onAllNodes(day("November 21, 2026") and isSelected()).fetchSemanticsNodes().size)
@@ -355,3 +355,6 @@ class FoldContinuityZoneNoticeTest : ScreenshotTest(Variant.EN_LIGHT, FoldableSi
         }
     }
 }
+
+/** The day panel's parasha line for Shabbat the 21st (TASK-57.2 day card). */
+private const val SHABBAT_PARASHA = "Parashat Vayetzei · פרשת ויצא"

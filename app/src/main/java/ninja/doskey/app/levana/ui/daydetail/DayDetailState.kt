@@ -2,17 +2,83 @@ package ninja.doskey.app.levana.ui.daydetail
 
 import ninja.doskey.app.levana.domain.model.CalendarEvent
 import ninja.doskey.app.levana.domain.model.DayInfo
+import ninja.doskey.app.levana.domain.model.Holiday
+import ninja.doskey.app.levana.domain.model.HebrewMonth
+import ninja.doskey.app.levana.domain.model.Molad
 import ninja.doskey.app.levana.domain.model.SystemCalendarEvent
+import ninja.doskey.app.levana.domain.model.ZmanName
 import ninja.doskey.app.levana.domain.model.ZmanTime
+import java.time.LocalTime
 
 data class DayDetailState(
     val dayInfo: DayInfo? = null,
     val calendarEvents: List<CalendarEvent> = emptyList(),
     val systemEvents: List<SystemCalendarEvent> = emptyList(),
-    /** Full location-derived list; the compact sheet needs reliable sunrise/sunset. */
+    /** Full location-derived list, as the Zmanim screen shows it. */
     val allZmanim: List<ZmanTime> = emptyList(),
     val halachicTimes: List<ZmanTime> = emptyList(),
+    /** [halachicTimes] as the times card's rows; on today they carry Next / Past. */
+    val zmanRows: List<ZmanRow> = emptyList(),
+    /** The day's cards above the times card: Yom Tov and Shabbat first, then the rest. */
+    val dayCards: List<DayCardModel> = emptyList(),
+    /** Today after sunset: the incoming day (TASK-57.2 point 7). */
+    val tonight: TonightModel? = null,
+    /** The day shown is the device's today. */
+    val isToday: Boolean = false,
+    /** The selected city whose times are shown (canonical name, see [ninja.doskey.app.levana.ui.placeName]). */
+    val cityName: String = "",
+    /** The calendar-mode setting: the Hebrew date leads the header. */
+    val hebrewLeading: Boolean = false,
     /** Set when the city's clock differs from the device's; see [ninja.doskey.app.levana.ui.otherClockCityName]. */
     val otherClockCityName: String? = null,
     val isLoading: Boolean = true
+)
+
+/** How a selected zman's row is marked: on today, the next upcoming one and those already past. */
+enum class ZmanRowStatus { DEFAULT, NEXT, PAST }
+
+data class ZmanRow(val zman: ZmanTime, val status: ZmanRowStatus = ZmanRowStatus.DEFAULT)
+
+/** Candle lighting or havdalah in a day card; null [time] when it can't be computed. */
+data class KeyTime(val name: ZmanName, val time: LocalTime?)
+
+/** A day card's content, decided by the view model; the UI only lays it out. */
+sealed interface DayCardModel {
+    /** Shabbat, or on Friday the coming Shabbat ([isErev]); its parasha and Mevarchim with molad. */
+    data class Shabbat(
+        val isErev: Boolean,
+        val parsha: String?,
+        val parshaHebrew: String?,
+        val specialShabbat: String?,
+        val specialShabbatHebrew: String?,
+        val molad: Molad?,
+        val keyTimes: List<KeyTime> = emptyList(),
+    ) : DayCardModel
+
+    /**
+     * A holiday, fast, Chol Hamoed or Rosh Chodesh: day [dayNumber] of [dayCount] of the
+     * festival. [roshChodeshMonth] names the month a Rosh Chodesh begins.
+     */
+    data class Observance(
+        val holiday: Holiday,
+        val dayNumber: Int = 1,
+        val dayCount: Int = 1,
+        val roshChodeshMonth: HebrewMonth? = null,
+        val keyTimes: List<KeyTime> = emptyList(),
+    ) : DayCardModel
+
+    data class Omer(val day: Int) : DayCardModel
+}
+
+/**
+ * The evening of today, after sunset: [nextDay] begins. [chanukahNight] is tonight's candle,
+ * [keyTimes] the incoming day's candle lighting or havdalah.
+ */
+data class TonightModel(
+    val nextDay: DayInfo,
+    val parsha: String?,
+    val parshaHebrew: String?,
+    val chanukahNight: Int? = null,
+    val roshChodeshMonth: HebrewMonth? = null,
+    val keyTimes: List<KeyTime> = emptyList(),
 )

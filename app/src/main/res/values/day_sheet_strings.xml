@@ -5,11 +5,21 @@
     <string name="sheet_candles">Candles</string>
     <string name="sheet_tzeit">Tzeit</string>
     <string name="sheet_zmanim">Halachic times</string>
-    <string name="sheet_calendar_events">Calendar events</string>
+    <string name="sheet_calendar_events">Phone calendar</string>
     <string name="sheet_yahrzeit">Yahrzeit</string>
     <string name="sheet_shabbat">Shabbat</string>
     <string name="sheet_expand">Expand day details</string>
     <string name="sheet_collapse">Collapse day details</string>
     <string name="sheet_more_times">All halachic times</string>
     <string name="sheet_all_day">All day</string>
+    <string name="sheet_previous_day">Previous day</string>
+    <string name="sheet_next_day">Next day</string>
+    <string name="sheet_next">Next</string>
+    <string name="sheet_past">Passed</string>
+    <string name="sheet_tonight">Tonight</string>
+    <string name="sheet_erev_shabbat">Erev Shabbat</string>
+    <string name="sheet_shabbat_begins">Shabbat begins</string>
+    <string name="sheet_day_of">Day %1$d of %2$d</string>
+    <string name="sheet_rosh_chodesh">Rosh Chodesh %1$s</string>
+    <string name="sheet_chanukah_night">Chanukah, night %1$d</string>
 </resources>

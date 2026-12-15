@@ -265,6 +265,7 @@ private fun GregorianCalendarContent(
         state = dayDetailState,
         selectedDate = state.selectedDate,
         onShowZmanim = onShowZmanim,
+        onStepDay = { onIntent(CalendarIntent.StepDay(it)) },
         panes = panes,
         modifier = modifier,
         header = {
@@ -332,6 +333,7 @@ private fun HebrewCalendarContent(
         state = dayDetailState,
         selectedDate = state.selectedDate,
         onShowZmanim = onShowZmanim,
+        onStepDay = { onIntent(CalendarIntent.StepDay(it)) },
         panes = panes,
         modifier = modifier,
         header = {

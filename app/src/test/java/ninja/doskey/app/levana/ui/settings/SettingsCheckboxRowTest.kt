@@ -198,7 +198,7 @@ class SettingsCheckboxRowTest {
     @Test
     fun halachicTimesSectionExposesOneCheckboxPerZman() {
         val toggles = mutableListOf<Pair<String, Boolean>>()
-        val first = ZmanimRepository.ZMAN_NAMES.first().english
+        val first = ZmanimRepository.SELECTABLE_ZMAN_NAMES.first().english
         compose.setContent {
             MaterialTheme {
                 var selected by remember { mutableStateOf(setOf(first)) }
@@ -209,7 +209,7 @@ class SettingsCheckboxRowTest {
             }
         }
 
-        compose.onAllNodes(isToggleable()).assertCountEquals(ZmanimRepository.ZMAN_NAMES.size)
+        compose.onAllNodes(isToggleable()).assertCountEquals(ZmanimRepository.SELECTABLE_ZMAN_NAMES.size)
         val firstRow = compose.onAllNodes(isToggleable())[0]
         firstRow.assertIsOn().performClick()
         assertEquals(listOf(first to false), toggles)

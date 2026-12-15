@@ -1,0 +1,133 @@
+package ninja.doskey.app.levana.ui.daydetail
+
+import ninja.doskey.app.levana.data.ZmanimRepository
+import ninja.doskey.app.levana.domain.model.DayInfo
+import ninja.doskey.app.levana.domain.model.HebrewMonth
+import ninja.doskey.app.levana.domain.model.Holiday
+import ninja.doskey.app.levana.domain.model.HolidayCategory
+import ninja.doskey.app.levana.domain.model.ShabbatInfo
+import ninja.doskey.app.levana.domain.model.ZmanCategory
+import ninja.doskey.app.levana.domain.model.ZmanTime
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
+
+/*
+ * The day panel's content decisions (TASK-57.2), kept out of the view model so they can be
+ * tested on fixed dates. [dayInfoOn] reads another day's [DayInfo] with the same settings.
+ */
+
+/** A festival's days count together: Pesach with its Chol Hamoed, Sukkot with Hoshana Rabba. */
+private fun festivalKey(holiday: Holiday): String = when (holiday.name) {
+    "Pesach", "Chol HaMoed Pesach" -> "Pesach"
+    "Sukkot", "Chol HaMoed Sukkot", "Hoshana Rabba" -> "Sukkot"
+    else -> holiday.name
+}
+
+/** Day n of m of [holiday]'s festival around [date]: the consecutive days that share it. */
+internal fun festivalSpan(holiday: Holiday, date: LocalDate, dayInfoOn: (LocalDate) -> DayInfo): Pair<Int, Int> {
+    val key = festivalKey(holiday)
+    fun observed(d: LocalDate) = dayInfoOn(d).holidays.any { festivalKey(it) == key }
+    val before = (1..MAX_FESTIVAL_DAYS).takeWhile { observed(date.minusDays(it.toLong())) }.size
+    val after = (1..MAX_FESTIVAL_DAYS).takeWhile { observed(date.plusDays(it.toLong())) }.size
+    return (before + 1) to (before + 1 + after)
+}
+
+/** Candle lighting and havdalah of a day, as key times. */
+internal fun keyTimes(info: ShabbatInfo?): List<KeyTime> = buildList {
+    if (info?.showCandleLighting == true) add(KeyTime(ZmanimRepository.CANDLE_LIGHTING, info.candleLightingTime))
+    if (info?.showHavdalah == true) add(KeyTime(ZmanimRepository.HAVDALAH, info.havdalahTime))
+}
+
+/**
+ * [day]'s cards, in order: Shabbat (on Friday the coming one, from [nextDay]), Yom Tov / Chol
+ * Hamoed and other Torah-festival days, then the other observances (Rosh Chodesh, Chanukah,
+ * fasts, …) and the Omer. Candle lighting and havdalah go on the first of the Shabbat and
+ * Yom Tov cards, so the collapsed sheet shows them. An ordinary weekday has none.
+ */
+internal fun buildDayCards(day: DayInfo, nextDay: DayInfo, dayInfoOn: (LocalDate) -> DayInfo): List<DayCardModel> {
+    val observances = day.holidays.map { holiday ->
+        val (n, m) = festivalSpan(holiday, day.gregorianDate, dayInfoOn)
+        val roshChodeshMonth = if (holiday.name == ROSH_CHODESH) roshChodeshMonth(day, dayInfoOn) else null
+        DayCardModel.Observance(holiday, n, m, roshChodeshMonth)
+    }
+    val shabbat = when (day.dayOfWeek) {
+        DayOfWeek.SATURDAY -> DayCardModel.Shabbat(
+            isErev = false,
+            parsha = day.parsha, parshaHebrew = day.parshaHebrew,
+            specialShabbat = day.specialShabbat, specialShabbatHebrew = day.specialShabbatHebrew,
+            molad = day.molad,
+        )
+        DayOfWeek.FRIDAY -> DayCardModel.Shabbat(
+            isErev = true,
+            parsha = nextDay.parsha, parshaHebrew = nextDay.parshaHebrew,
+            specialShabbat = nextDay.specialShabbat, specialShabbatHebrew = nextDay.specialShabbatHebrew,
+            molad = null,
+        )
+        else -> null
+    }
+    // Shabbat first when there is one: its candles or havdalah are Shabbat's, even on Chol Hamoed
+    val holy: MutableList<DayCardModel> =
+        (listOfNotNull(shabbat) + observances.filter { it.holiday.category == HolidayCategory.TORAH }).toMutableList()
+    val times = keyTimes(day.shabbatInfo)
+    if (times.isNotEmpty()) {
+        if (holy.isEmpty()) holy += DayCardModel.Observance(YOM_TOV)
+        holy[0] = when (val first = holy[0]) {
+            is DayCardModel.Shabbat -> first.copy(keyTimes = times)
+            is DayCardModel.Observance -> first.copy(keyTimes = times)
+            is DayCardModel.Omer -> first
+        }
+    }
+    val others = observances.filter { it.holiday.category != HolidayCategory.TORAH }
+    return holy + others + listOfNotNull(day.omerDay?.let { DayCardModel.Omer(it) })
+}
+
+/** The Tonight card: [nextDay] (with its Shabbat info) begins at today's sunset. */
+internal fun buildTonight(nextDay: DayInfo, dayInfoOn: (LocalDate) -> DayInfo): TonightModel {
+    val chanukah = nextDay.holidays.firstOrNull { it.name == CHANUKAH }
+    return TonightModel(
+        nextDay = nextDay,
+        parsha = nextDay.parsha,
+        parshaHebrew = nextDay.parshaHebrew,
+        // Night n is lit on the evening before Chanukah's day n
+        chanukahNight = chanukah?.let { festivalSpan(it, nextDay.gregorianDate, dayInfoOn).first },
+        roshChodeshMonth = if (nextDay.holidays.any { it.name == ROSH_CHODESH }) roshChodeshMonth(nextDay, dayInfoOn) else null,
+        keyTimes = keyTimes(nextDay.shabbatInfo),
+    )
+}
+
+/** The month a Rosh Chodesh on [day] begins: the 30th is the first day of the next month's. */
+private fun roshChodeshMonth(day: DayInfo, dayInfoOn: (LocalDate) -> DayInfo): HebrewMonth =
+    if (day.hebrewDay.day == 30) dayInfoOn(day.gregorianDate.plusDays(1)).hebrewDay.month else day.hebrewDay.month
+
+/** When [zman] on [date] happens; a night zman before noon is after civil midnight. */
+internal fun zmanInstant(zman: ZmanTime, date: LocalDate, zone: ZoneId): Instant? = zman.time?.let { time ->
+    val day = if (zman.category == ZmanCategory.NIGHT && time < LocalTime.NOON) date.plusDays(1) else date
+    ZonedDateTime.of(day, time, zone).toInstant()
+}
+
+/**
+ * The times card's rows. With [now] (today only), rows already past are dimmed and the first
+ * one still ahead is Next, the rule `nextSelectedZman` applies to the day's own rows.
+ */
+internal fun zmanRows(times: List<ZmanTime>, date: LocalDate, zone: ZoneId, now: Instant?): List<ZmanRow> {
+    if (now == null) return times.map { ZmanRow(it) }
+    val at = times.map { zmanInstant(it, date, zone) }
+    val next = at.withIndex().filter { (_, t) -> t != null && t > now }.minByOrNull { it.value!! }?.index
+    return times.mapIndexed { i, zman ->
+        val status = when {
+            i == next -> ZmanRowStatus.NEXT
+            at[i] != null && at[i]!! <= now -> ZmanRowStatus.PAST
+            else -> ZmanRowStatus.DEFAULT
+        }
+        ZmanRow(zman, status)
+    }
+}
+
+private const val MAX_FESTIVAL_DAYS = 9
+private const val ROSH_CHODESH = "Rosh Chodesh"
+private const val CHANUKAH = "Chanukah"
+private val YOM_TOV = Holiday("Yom Tov", "יום טוב", HolidayCategory.TORAH)

@@ -260,11 +260,10 @@ fun SettingsContent(
         )
         }
 
-        val selectedCount = state.selectedZmanim.size
         SettingsGroup(stringResource(R.string.settings_group_halachic_times)) {
         ListItem(
             headlineContent = { Text(stringResource(R.string.settings_halachic_times_title)) },
-            supportingContent = { Text(stringResource(R.string.settings_halachic_times_count, selectedCount)) },
+            supportingContent = { Text(stringResource(R.string.settings_halachic_times_shown)) },
             leadingContent = {
                 Icon(Icons.Outlined.WbTwilight, contentDescription = null)
             },
