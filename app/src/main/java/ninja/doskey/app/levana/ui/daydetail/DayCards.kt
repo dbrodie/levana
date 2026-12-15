@@ -43,10 +43,10 @@ internal fun keyTimes(info: ShabbatInfo?): List<KeyTime> = buildList {
 }
 
 /**
- * [day]'s cards, in order: Yom Tov / Chol Hamoed and other Torah-festival days, Shabbat (on
- * Friday the coming one, from [nextDay]), then the other observances (Rosh Chodesh, Chanukah,
- * fasts, …) and the Omer. Candle lighting and havdalah go on the first of the Yom Tov and
- * Shabbat cards, so the collapsed sheet shows them. An ordinary weekday has none.
+ * [day]'s cards, in order: Shabbat (on Friday the coming one, from [nextDay]), Yom Tov / Chol
+ * Hamoed and other Torah-festival days, then the other observances (Rosh Chodesh, Chanukah,
+ * fasts, …) and the Omer. Candle lighting and havdalah go on the first of the Shabbat and
+ * Yom Tov cards, so the collapsed sheet shows them. An ordinary weekday has none.
  */
 internal fun buildDayCards(day: DayInfo, nextDay: DayInfo, dayInfoOn: (LocalDate) -> DayInfo): List<DayCardModel> {
     val observances = day.holidays.map { holiday ->
@@ -54,22 +54,24 @@ internal fun buildDayCards(day: DayInfo, nextDay: DayInfo, dayInfoOn: (LocalDate
         val roshChodeshMonth = if (holiday.name == ROSH_CHODESH) roshChodeshMonth(day, dayInfoOn) else null
         DayCardModel.Observance(holiday, n, m, roshChodeshMonth)
     }
-    val holy: MutableList<DayCardModel> = observances.filter { it.holiday.category == HolidayCategory.TORAH }.toMutableList()
-    when (day.dayOfWeek) {
-        DayOfWeek.SATURDAY -> holy += DayCardModel.Shabbat(
+    val shabbat = when (day.dayOfWeek) {
+        DayOfWeek.SATURDAY -> DayCardModel.Shabbat(
             isErev = false,
             parsha = day.parsha, parshaHebrew = day.parshaHebrew,
             specialShabbat = day.specialShabbat, specialShabbatHebrew = day.specialShabbatHebrew,
             molad = day.molad,
         )
-        DayOfWeek.FRIDAY -> holy += DayCardModel.Shabbat(
+        DayOfWeek.FRIDAY -> DayCardModel.Shabbat(
             isErev = true,
             parsha = nextDay.parsha, parshaHebrew = nextDay.parshaHebrew,
             specialShabbat = nextDay.specialShabbat, specialShabbatHebrew = nextDay.specialShabbatHebrew,
             molad = null,
         )
-        else -> Unit
+        else -> null
     }
+    // Shabbat first when there is one: its candles or havdalah are Shabbat's, even on Chol Hamoed
+    val holy: MutableList<DayCardModel> =
+        (listOfNotNull(shabbat) + observances.filter { it.holiday.category == HolidayCategory.TORAH }).toMutableList()
     val times = keyTimes(day.shabbatInfo)
     if (times.isNotEmpty()) {
         if (holy.isEmpty()) holy += DayCardModel.Observance(YOM_TOV)

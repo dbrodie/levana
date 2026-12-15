@@ -86,10 +86,24 @@ class DayCardsTest {
     fun `Chol Hamoed counts within the whole festival, with the Omer after it`() {
         val date = JewishDate(5787, JewishDate.NISSAN, 17).localDate
         val cards = cards(date)
-        val cholHamoed = cards[0] as DayCardModel.Observance
+        val cholHamoed = cards.filterIsInstance<DayCardModel.Observance>().first()
         assertEquals("Chol HaMoed Pesach", cholHamoed.holiday.name)
         assertEquals(3 to 8, cholHamoed.dayNumber to cholHamoed.dayCount)
         assertEquals(DayCardModel.Omer(2), cards.last())
+    }
+
+    @Test
+    fun `a Friday of Chol Hamoed lights Shabbat's candles on the Shabbat card, shown first`() {
+        // 16 Nisan 5787 in Israel, Friday 23 April 2027
+        val date = JewishDate(5787, JewishDate.NISSAN, 16).localDate
+        val israel = { d: LocalDate -> calendar.getDayInfo(d, true, true) }
+        val day = israel(date).copy(shabbatInfo = zmanim.getShabbatInfo(date, newYork, 18.0, true))
+        val cards = buildDayCards(day, israel(date.plusDays(1)), israel)
+        val shabbat = cards[0] as DayCardModel.Shabbat
+        assertEquals(listOf(ZmanimRepository.CANDLE_LIGHTING), shabbat.keyTimes.map { it.name })
+        val cholHamoed = cards[1] as DayCardModel.Observance
+        assertEquals(emptyList<KeyTime>(), cholHamoed.keyTimes)
+        assertEquals(2 to 7, cholHamoed.dayNumber to cholHamoed.dayCount)
     }
 
     @Test
