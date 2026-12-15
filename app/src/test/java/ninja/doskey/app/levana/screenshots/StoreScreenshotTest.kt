@@ -119,7 +119,12 @@ class StoreScreenshotTest(private val shot: Shot) : ScreenshotTest(shot.variant)
     @Test
     fun store() {
         when (shot) {
-            Shot.HEBREW_MONTHS, Shot.GREGORIAN_MONTH, Shot.HEBREW_INTERFACE -> launchCalendar()
+            // Shabbat selected, so the peek shows a whole Shabbat card (owner, 2026-12-16)
+            Shot.HEBREW_MONTHS, Shot.GREGORIAN_MONTH, Shot.HEBREW_INTERFACE -> {
+                launchCalendar()
+                compose.onAllNodes(day(FRIDAY.plusDays(1)))[0].performClick()
+                await(hasText("Vayetzei", substring = true) or hasText("ויצא", substring = true))
+            }
             Shot.AGENDA -> {
                 launchCalendar()
                 openDrawer()

@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Cake
@@ -150,8 +151,8 @@ private fun SampleShabbatCard(erev: Boolean) {
     // The sample Friday's coming Shabbat, Vayera
     val shabbat = SAMPLE_DAY.plusDays(1)
     DayCard(
-        icon = Icons.Outlined.LocalFireDepartment,
-        title = stringResource(if (erev) R.string.sheet_erev_shabbat else R.string.sheet_shabbat),
+        icon = Icons.AutoMirrored.Outlined.MenuBook,
+        title = stringResource(R.string.sheet_shabbat),
         subtitles = listOfNotNull(parashaLine(parasha(shabbat, hebrew = false), parasha(shabbat, hebrew = true))),
         keyTimes = listOf(
             if (erev) KeyTime(ZmanimRepository.CANDLE_LIGHTING, LocalTime.parse(SAMPLE_CANDLES))
