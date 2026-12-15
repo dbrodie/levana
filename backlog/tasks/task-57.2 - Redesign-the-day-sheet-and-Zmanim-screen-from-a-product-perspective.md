@@ -4,7 +4,7 @@ title: Redesign the day sheet and Zmanim screen from a product perspective
 status: To Do
 assignee: []
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-11-14T21:50:00Z'
+updated_date: '2026-12-15T21:27:39Z'
 labels:
   - design-review
   - store-listing
@@ -71,3 +71,9 @@ Implementation notes for the task agent: `DayDetailContent` keeps one column wit
 - [x] #2 Figma designs updated (light, dark, Hebrew)
 - [ ] #3 Implemented and verified on the emulator
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-15: Owner approved the revised Figma frames (comment threads of 2026-11-15 applied). Implementation authorized; agent spawned on branch task-57.2-day-sheet-redesign.
+<!-- SECTION:NOTES:END -->
