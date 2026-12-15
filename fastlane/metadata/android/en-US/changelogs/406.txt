@@ -1,0 +1,4 @@
+• Redesigned day sheet: date and city header with day arrows, a Shabbat or holiday card with candle lighting and havdalah, Shabbat Mevarchim and the molad, and your chosen halachic times with the next one marked
+• After sunset a Tonight card shows the incoming day
+• Tablet and foldable day panel updated to match
+• Walkthrough illustrations show the new sheet
