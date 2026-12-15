@@ -56,7 +56,6 @@
     <string name="walkthrough_sample_nightfall">Tzeit hakochavim</string>
     <string name="walkthrough_sample_candles">Candles</string>
     <string name="walkthrough_sample_yahrzeit">Yahrzeit</string>
-    <string name="walkthrough_sample_parasha">Torah reading</string>
     <string name="walkthrough_sample_shabbat">Shabbat %1$s</string>
     <string name="walkthrough_sample_auto_detect">Israel · detected automatically</string>
     <string name="walkthrough_sample_current_location">Current location</string>

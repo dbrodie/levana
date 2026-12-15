@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="sheet_netz">הנץ</string>
-    <string name="sheet_shkia">שקיעה</string>
-    <string name="sheet_candles">נרות</string>
     <string name="sheet_tzeit">צאת</string>
     <string name="sheet_zmanim">זמני היום</string>
     <string name="sheet_calendar_events">יומן הטלפון</string>

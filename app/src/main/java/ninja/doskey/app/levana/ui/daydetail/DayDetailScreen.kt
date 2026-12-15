@@ -326,7 +326,7 @@ private fun TonightCard(tonight: TonightModel) {
 
 /** "Parashat Vayishlach" with the Hebrew name beside it in the English UI; Hebrew alone in Hebrew. */
 @Composable
-private fun parashaLine(parsha: String?, parshaHebrew: String?): String? {
+internal fun parashaLine(parsha: String?, parshaHebrew: String?): String? {
     if (parsha == null) return null
     return if (isHebrewUi()) {
         stringResource(R.string.agenda_parsha, parshaHebrew ?: parsha)
@@ -346,7 +346,8 @@ private fun observanceIcon(holiday: Holiday): ImageVector = when {
 
 /**
  * A day card: icon, title, subtitle lines, up to two [KeyTimeRow]s, a tertiary highlight and a
- * detail line. [tonal] is the Tonight card's container.
+ * detail line. [tonal] is the Tonight card's container. [formatTime] overrides the device clock
+ * format (the walkthrough's sample times are fixed).
  */
 @Composable
 internal fun DayCard(
@@ -358,6 +359,7 @@ internal fun DayCard(
     detail: String? = null,
     tonal: Boolean = false,
     modifier: Modifier = Modifier,
+    formatTime: ((LocalTime) -> String)? = null,
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -381,7 +383,7 @@ internal fun DayCard(
             }
             if (keyTimes.isNotEmpty()) {
                 Spacer(Modifier.height(6.dp))
-                keyTimes.take(2).forEach { KeyTimeRow(it) }
+                keyTimes.take(2).forEach { KeyTimeRow(it, formatTime) }
             }
             highlight?.let {
                 Spacer(Modifier.height(6.dp))
@@ -398,9 +400,9 @@ internal fun DayCard(
 
 /** Candle lighting or havdalah in a day card: the name (Hebrew beside it in the English UI) and the time. */
 @Composable
-internal fun KeyTimeRow(keyTime: KeyTime) {
+internal fun KeyTimeRow(keyTime: KeyTime, formatTime: ((LocalTime) -> String)? = null) {
     val context = LocalContext.current
-    val time = clockTimeFormat(context)
+    val time = formatTime ?: clockTimeFormat(context)
     val name = keyTime.name.displayName(isHebrewUi())
     Row(
         Modifier.fillMaxWidth().padding(start = 34.dp, top = 2.dp, bottom = 2.dp).semantics(mergeDescendants = true) {},
@@ -422,16 +424,18 @@ internal fun KeyTimeRow(keyTime: KeyTime) {
 
 /**
  * The user's selected zmanim in time order, uncapped. On today the next one is marked Next and
- * those past are dimmed; "All halachic times" opens the Zmanim screen.
+ * those past are dimmed; "All halachic times" opens the Zmanim screen (left out without
+ * [onShowAll]). [formatTime] overrides the device clock format.
  */
 @Composable
-private fun HalachicTimesSection(
+internal fun HalachicTimesSection(
     rows: List<ZmanRow>,
-    onShowAll: () -> Unit,
+    onShowAll: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    formatTime: ((LocalTime) -> String)? = null,
 ) {
     val context = LocalContext.current
-    val time = clockTimeFormat(context)
+    val time = formatTime ?: clockTimeFormat(context)
     val nextLabel = stringResource(R.string.sheet_next)
     val pastLabel = stringResource(R.string.sheet_past)
 
@@ -493,19 +497,21 @@ private fun HalachicTimesSection(
                         )
                     }
                 }
-                HorizontalDivider(modifier = Modifier.padding(top = 4.dp))
+                if (onShowAll != null) HorizontalDivider(modifier = Modifier.padding(top = 4.dp))
             }
-            TextButton(
-                onClick = onShowAll,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(stringResource(R.string.sheet_more_times))
-                Spacer(modifier = Modifier.width(4.dp))
-                Icon(
-                    Icons.AutoMirrored.Outlined.ArrowForwardIos,
-                    contentDescription = null,
-                    modifier = Modifier.size(14.dp)
-                )
+            if (onShowAll != null) {
+                TextButton(
+                    onClick = onShowAll,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.sheet_more_times))
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Icon(
+                        Icons.AutoMirrored.Outlined.ArrowForwardIos,
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp)
+                    )
+                }
             }
         }
     }

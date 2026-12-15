@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="sheet_netz">Netz</string>
-    <string name="sheet_shkia">Shkia</string>
-    <string name="sheet_candles">Candles</string>
     <string name="sheet_tzeit">Tzeit</string>
     <string name="sheet_zmanim">Halachic times</string>
     <string name="sheet_calendar_events">Phone calendar</string>
