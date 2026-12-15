@@ -1,11 +1,11 @@
 ---
 id: TASK-67
 title: Walkthrough day-sheet illustration still shows the removed quick tiles
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-15T21:41:56Z'
-updated_date: '2026-12-15T22:46:02Z'
+updated_date: '2026-12-15T22:49:43Z'
 labels:
   - store-listing
 dependencies: []
