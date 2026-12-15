@@ -1,7 +1,7 @@
 ---
-id: DRAFT-1
+id: TASK-67
 title: Walkthrough day-sheet illustration still shows the removed quick tiles
-status: Draft
+status: To Do
 assignee: []
 created_date: '2026-12-15T21:41:56Z'
 labels: []
