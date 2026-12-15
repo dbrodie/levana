@@ -19,12 +19,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Cake
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.CheckBoxOutlineBlank
-import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Lock
@@ -70,6 +72,19 @@ import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import com.kosherjava.zmanim.hebrewcalendar.JewishDate
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import ninja.doskey.app.levana.data.ZmanimRepository
+import ninja.doskey.app.levana.domain.model.ZmanCategory
+import ninja.doskey.app.levana.domain.model.ZmanName
+import ninja.doskey.app.levana.domain.model.ZmanTime
+import ninja.doskey.app.levana.ui.daydetail.DayCard
+import ninja.doskey.app.levana.ui.daydetail.HalachicTimesSection
+import ninja.doskey.app.levana.ui.daydetail.KeyTime
+import ninja.doskey.app.levana.ui.daydetail.ZmanRow
+import ninja.doskey.app.levana.ui.daydetail.ZmanRowStatus
+import ninja.doskey.app.levana.ui.daydetail.parashaLine
+import ninja.doskey.app.levana.ui.formatClockTime
+import ninja.doskey.app.levana.ui.placeName
 import java.util.Locale
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.ui.theme.DarkColorScheme
@@ -77,13 +92,14 @@ import ninja.doskey.app.levana.ui.theme.HolidayTheme
 import ninja.doskey.app.levana.ui.theme.LightColorScheme
 
 // Live mini-UIs for the walkthrough's illustration cards. They use the app's theme and fixed
-// sample data around Friday 30 October 2026 (19 Cheshvan 5787, erev Shabbat Vayera), so they
+// sample data (the day sheet's own cards where they show it) around Friday 30 October 2026 (19 Cheshvan 5787, erev Shabbat Vayera), so they
 // look the same on every device and day.
 
 private val SAMPLE_DAY: LocalDate = LocalDate.of(2026, 10, 30)
 private const val SAMPLE_CANDLES = "16:23"
-private const val SAMPLE_SUNRISE = "6:12"
+private const val SAMPLE_SUNRISE = "06:12"
 private const val SAMPLE_SUNSET = "16:41"
+private const val SAMPLE_NIGHTFALL = "17:13"
 private const val SAMPLE_HAVDALAH = "17:34"
 
 @Composable
@@ -110,6 +126,40 @@ private fun parasha(shabbat: LocalDate, hebrew: Boolean): String =
 
 private fun dayLine(date: LocalDate, locale: Locale): String =
     date.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", locale))
+
+/** The sample times on a 24-hour clock, isolated in Hebrew like the day sheet's own. */
+@Composable
+private fun sampleTimeFormat(): (LocalTime) -> String {
+    val hebrew = locale().isHebrew()
+    return { formatClockTime(it, use24Hour = true, hebrewUi = hebrew) }
+}
+
+/**
+ * The real day sheet and agenda composables at a slightly smaller text size, so a phone-width
+ * sheet fits the illustration card.
+ */
+@Composable
+private fun SheetScale(content: @Composable () -> Unit) {
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * 0.85f), content = content)
+}
+
+/** The day sheet's Shabbat card (TASK-57.2): on Friday Erev Shabbat with candle lighting, on Shabbat with havdalah. */
+@Composable
+private fun SampleShabbatCard(erev: Boolean) {
+    // The sample Friday's coming Shabbat, Vayera
+    val shabbat = SAMPLE_DAY.plusDays(1)
+    DayCard(
+        icon = Icons.Outlined.LocalFireDepartment,
+        title = stringResource(if (erev) R.string.sheet_erev_shabbat else R.string.sheet_shabbat),
+        subtitles = listOfNotNull(parashaLine(parasha(shabbat, hebrew = false), parasha(shabbat, hebrew = true))),
+        keyTimes = listOf(
+            if (erev) KeyTime(ZmanimRepository.CANDLE_LIGHTING, LocalTime.parse(SAMPLE_CANDLES))
+            else KeyTime(ZmanimRepository.HAVDALAH, LocalTime.parse(SAMPLE_HAVDALAH))
+        ),
+        formatTime = sampleTimeFormat(),
+    )
+}
 
 // ── 1 Welcome: a two-week Hebrew month strip and today's times ────────────────────────────
 
@@ -150,14 +200,26 @@ internal fun WelcomeIllustration() {
             Spacer(Modifier.height(4.dp))
         }
         Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            // The day panel's own labels
-            TimeTile(stringResource(R.string.sheet_netz), SAMPLE_SUNRISE, highlighted = false)
-            TimeTile(stringResource(R.string.sheet_shkia), SAMPLE_SUNSET, highlighted = false)
-            TimeTile(stringResource(R.string.sheet_candles), SAMPLE_CANDLES, highlighted = true)
+        // Today's day sheet: the Erev Shabbat card, then the selected times with Next and past rows
+        SheetScale {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SampleShabbatCard(erev = true)
+                HalachicTimesSection(
+                    rows = listOf(
+                        sampleRow(ZmanimRepository.SUNRISE, SAMPLE_SUNRISE, ZmanCategory.MORNING, ZmanRowStatus.PAST),
+                        sampleRow(ZmanimRepository.SUNSET, SAMPLE_SUNSET, ZmanCategory.EVENING, ZmanRowStatus.NEXT),
+                        sampleRow(ZmanimRepository.NIGHTFALL, SAMPLE_NIGHTFALL, ZmanCategory.NIGHT, ZmanRowStatus.DEFAULT),
+                    ),
+                    onShowAll = null,
+                    formatTime = sampleTimeFormat(),
+                )
+            }
         }
     }
 }
+
+private fun sampleRow(name: ZmanName, time: String, category: ZmanCategory, status: ZmanRowStatus) =
+    ZmanRow(ZmanTime(name.english, name.hebrew, LocalTime.parse(time), category), status)
 
 @Composable
 private fun RowScope.DayCell(date: LocalDate, today: Boolean, chip: String?) {
@@ -202,31 +264,6 @@ private fun RowScope.DayCell(date: LocalDate, today: Boolean, chip: String?) {
                     .padding(horizontal = 2.dp, vertical = 1.dp),
             )
         }
-    }
-}
-
-@Composable
-private fun RowScope.TimeTile(label: String, time: String, highlighted: Boolean) {
-    val colors = MaterialTheme.colorScheme
-    Column(
-        Modifier
-            .weight(1f)
-            .clip(RoundedCornerShape(16.dp))
-            .background(if (highlighted) colors.primary else colors.surfaceContainerLowest)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-    ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.labelSmall,
-            color = if (highlighted) colors.onPrimary else colors.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            time,
-            style = MaterialTheme.typography.titleLarge,
-            color = if (highlighted) colors.onPrimary else colors.onSurface,
-        )
     }
 }
 
@@ -307,23 +344,13 @@ private fun CityRow(name: Int, detail: Int, time: String) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun DaysIllustration() {
-    val locale = locale()
-    val hebrew = locale.isHebrew()
     val colors = MaterialTheme.colorScheme
     Decorative {
-        Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(colors.surfaceContainerLowest).padding(16.dp)
-        ) {
-            Text(dayLine(SAMPLE_DAY, locale), style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
-            Text(hebrewDate(SAMPLE_DAY, hebrew), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
-            Spacer(Modifier.height(10.dp))
-            DetailRow(
-                Icons.Outlined.AutoStories,
-                stringResource(R.string.walkthrough_sample_parasha),
-                parasha(SAMPLE_DAY.plusDays(1), hebrew),
-            )
-            DetailRow(Icons.Outlined.WbTwilight, stringResource(R.string.candle_lighting), SAMPLE_CANDLES, emphasised = true)
-            DetailRow(Icons.Outlined.WbTwilight, stringResource(R.string.havdalah), SAMPLE_HAVDALAH)
+        // The expanded day sheet on Shabbat: its header and the Shabbat card with havdalah
+        SheetScale {
+            SampleSheetHeader(SAMPLE_DAY.plusDays(1))
+            Spacer(Modifier.height(8.dp))
+            SampleShabbatCard(erev = false)
         }
         Spacer(Modifier.height(12.dp))
         // Sized to their labels and wrapped, so long Hebrew names are never cut
@@ -353,19 +380,29 @@ internal fun DaysIllustration() {
     }
 }
 
+/** The day sheet's header as drawn when expanded: ‹ date › with the Hebrew date and the city. */
 @Composable
-private fun DetailRow(icon: ImageVector, label: String, value: String, emphasised: Boolean = false) {
+private fun SampleSheetHeader(date: LocalDate) {
+    val locale = locale()
     val colors = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(12.dp))
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = colors.onSurface, modifier = Modifier.weight(1f))
-        Text(
-            value,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = if (emphasised) FontWeight.Bold else FontWeight.Medium,
-            color = if (emphasised) colors.primary else colors.onSurface,
-        )
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.size(24.dp))
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale)),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.onSurface,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                hebrewDate(date, locale.isHebrew()) + " · " + placeName("Jerusalem"),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.size(24.dp))
     }
 }
 
@@ -804,9 +841,8 @@ internal fun AgendaIllustration() {
     )
     // The real list at a slightly smaller text size, so a phone-width row fits the frame;
     // times in the same 24-hour form as the other illustrations' samples
-    val density = LocalDensity.current
     Decorative {
-        CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * 0.85f)) {
+        SheetScale {
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
                     .background(MaterialTheme.colorScheme.surfaceContainerLowest).padding(horizontal = 4.dp, vertical = 8.dp)
