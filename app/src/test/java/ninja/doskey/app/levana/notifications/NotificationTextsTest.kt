@@ -4,6 +4,7 @@ import android.app.LocaleManager
 import android.app.NotificationManager
 import android.content.Context
 import android.os.LocaleList
+import android.provider.Settings
 import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import ninja.doskey.app.levana.data.HolidayMapper
 import ninja.doskey.app.levana.domain.model.Holiday
@@ -54,6 +55,45 @@ class NotificationTextsTest {
     @After
     fun resetAppLanguage() {
         localeManager.applicationLocales = LocaleList.getEmptyLocaleList()
+    }
+
+    /** Sets the device's 12/24-hour setting ("12" or "24"), as Settings > Date & time does. */
+    private fun deviceClock(hours: String) {
+        Settings.System.putString(app.contentResolver, Settings.System.TIME_12_24, hours)
+    }
+
+    @Test
+    fun timesFollowTheDeviceSettingInEitherLanguage() {
+        deviceClock("24")
+        assertEquals("18:06", notificationTime(english(), candles))
+        assertEquals(
+            "Candle lighting at 18:06 · Shabbat ends 19:12",
+            candleLightingNotificationText(english(), friday, candles, shabbatEnd).body
+        )
+        deviceClock("12")
+        val pm = java.time.format.DateTimeFormatter.ofPattern("a", hebrew().resources.configuration.locales[0]).format(candles)
+        assertEquals("\u20686:06 $pm\u2069", notificationTime(hebrew(), candles))
+    }
+
+    /**
+     * The expanded notification puts each part on its own line, so on a 12-hour clock the
+     * Hebrew body can't wrap between "5:18" and "PM" (TASK-57.11); the one-line body keeps " · ".
+     */
+    @Test
+    fun expandedBodyHasOnePartPerLine() {
+        deviceClock("12")
+        assertEquals(
+            "Candle lighting at 6:06 PM\nYom Tov ends Sunday 7:12 PM",
+            candleLightingNotificationText(english(), friday, candles, yomTovEndSunday).expanded
+        )
+        assertEquals("Candle lighting at 6:06 PM", candleLightingNotificationText(english(), friday, candles, null).expanded)
+        assertEquals(
+            "Tzom Gedaliah\nBegins 5:02 AM\nEnds 7:12 PM",
+            fastNotificationText(english(), gedaliah, LocalTime.of(5, 2), havdalah).expanded
+        )
+        val candle = candleLightingNotificationText(hebrew(), friday, candles, shabbatEnd)
+        assertEquals(candle.body.replace(" · ", "\n"), candle.expanded)
+        assertEquals(2, candle.expanded.lines().size)
     }
 
     @Test

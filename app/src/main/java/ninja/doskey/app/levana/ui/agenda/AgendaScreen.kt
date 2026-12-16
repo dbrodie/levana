@@ -2,7 +2,6 @@ package ninja.doskey.app.levana.ui.agenda
 
 import ninja.doskey.app.levana.ui.placeName
 import android.content.Context
-import android.text.format.DateFormat
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -102,7 +101,7 @@ import ninja.doskey.app.levana.ui.calendar.CalendarModeSelector
 import ninja.doskey.app.levana.ui.calendar.CalendarHeaderFormatter
 import ninja.doskey.app.levana.ui.agendaMevarchimText
 import ninja.doskey.app.levana.ui.MISSING_TIME
-import ninja.doskey.app.levana.ui.formatClockTime
+import ninja.doskey.app.levana.ui.currentClockTimeFormat
 import ninja.doskey.app.levana.ui.calendar.holidayCategoryColor
 import ninja.doskey.app.levana.ui.datepicker.HebrewDatePickerDialog
 import ninja.doskey.app.levana.ui.datepicker.LeadingCalendar
@@ -520,8 +519,6 @@ internal fun DayRow(
     otherClockCityName: String?,
     onClickItem: (AgendaItem) -> Unit,
     clickLabel: String?,
-    /** Times in 24-hour form; null follows the device setting. */
-    use24Hour: Boolean? = null,
     /** The day the panel beside the list shows (TASK-52.6). */
     selected: Boolean = false,
     /** Shows this day in the panel beside the list; null without a panel. */
@@ -546,7 +543,7 @@ internal fun DayRow(
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             day.items.forEach { item ->
-                AgendaCard(item, otherClockCityName, clickLabel, use24Hour) { onClickItem(item) }
+                AgendaCard(item, otherClockCityName, clickLabel) { onClickItem(item) }
             }
         }
     }
@@ -627,10 +624,9 @@ private fun AgendaCard(
     item: AgendaItem,
     otherClockCityName: String?,
     clickLabel: String?,
-    use24Hour: Boolean?,
     onClick: () -> Unit,
 ) {
-    val content = cardContent(item, otherClockCityName, use24Hour)
+    val content = cardContent(item, otherClockCityName)
     val scheme = MaterialTheme.colorScheme
     val container = when (content.style) {
         CardStyle.OUTLINED -> scheme.surface
@@ -679,12 +675,11 @@ private fun AgendaCard(
 }
 
 @Composable
-private fun cardContent(item: AgendaItem, otherClockCityName: String?, use24Hour: Boolean?): CardContent {
+private fun cardContent(item: AgendaItem, otherClockCityName: String?): CardContent {
     val context = LocalContext.current
     val hebrewUi = CalendarHeaderFormatter.isHebrew(LocalConfiguration.current.locales[0])
-    val clock24 = use24Hour ?: DateFormat.is24HourFormat(context)
-    fun time(t: LocalTime) = formatClockTime(t, clock24, hebrewUi)
-    fun timeOrMissing(t: LocalTime?) = t?.let(::time) ?: MISSING_TIME
+    val time = currentClockTimeFormat()
+    fun timeOrMissing(t: LocalTime?) = t?.let(time) ?: MISSING_TIME
     // Candle lighting and havdalah are the selected city's; label its clock when it differs
     val cityClock = otherClockCityName?.let { stringResource(R.string.zmanim_city_clock, placeName(it)) }
     fun describe(vararg parts: String?) = parts.filterNot { it.isNullOrBlank() }.joinToString(", ")
@@ -714,7 +709,7 @@ private fun cardContent(item: AgendaItem, otherClockCityName: String?, use24Hour
             val title = stringResource(R.string.agenda_parsha, if (hebrewUi) item.parshaHebrew ?: item.parsha else item.parsha)
             val havdalah = if (item.hasHavdalah) stringResource(R.string.agenda_havdalah_at, timeOrMissing(item.havdalah)) else null
             val secondary = listOfNotNull(havdalah, cityClock.takeIf { havdalah != null }).joinToString(" · ").ifEmpty { null }
-            val mevarchim = item.molad?.let { agendaMevarchimText(context, it, clock24) }
+            val mevarchim = item.molad?.let { agendaMevarchimText(context, it) }
             CardContent(Icons.AutoMirrored.Outlined.MenuBook, title, secondary, null, CardStyle.TONAL,
                 describe(stringResource(R.string.agenda_type_shabbat), title, secondary, mevarchim), detail = mevarchim)
         }
@@ -743,7 +738,7 @@ private fun cardContent(item: AgendaItem, otherClockCityName: String?, use24Hour
         is AgendaItem.DeviceEventItem -> {
             val trailing = when {
                 item.event.allDay -> stringResource(R.string.sheet_all_day)
-                else -> item.time?.let(::time)
+                else -> item.time?.let(time)
             }
             val location = item.event.location.takeIf { it.isNotBlank() }
             CardContent(Icons.Outlined.Event, item.event.title, location, trailing, CardStyle.OUTLINED,

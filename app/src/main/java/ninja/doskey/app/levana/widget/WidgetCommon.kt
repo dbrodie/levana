@@ -3,7 +3,6 @@ package ninja.doskey.app.levana.widget
 import android.app.LocaleManager
 import android.content.Context
 import android.content.Intent
-import android.text.format.DateFormat
 import androidx.core.text.layoutDirection
 import androidx.glance.action.Action
 import androidx.glance.appwidget.action.actionStartActivity
@@ -14,7 +13,7 @@ import java.util.Locale
 import ninja.doskey.app.levana.MainActivity
 import ninja.doskey.app.levana.notifications.NotificationPoster
 import ninja.doskey.app.levana.ui.MISSING_TIME
-import ninja.doskey.app.levana.ui.formatClockTime
+import ninja.doskey.app.levana.ui.clockTimeFormat
 
 /** The app language, which the widgets follow. */
 internal fun Context.widgetLocale(): Locale = resources.configuration.locales[0]
@@ -71,9 +70,8 @@ internal fun widgetLocationSuffix(city: String, hebrewUi: Boolean): String {
     return "$direction · $FIRST_STRONG_ISOLATE$city$POP_DIRECTIONAL_ISOLATE$POP_DIRECTIONAL_ISOLATE"
 }
 
-/** Formats a time on the device's 12/24-hour clock, isolated in the Hebrew UI. */
+/** The shared [clockTimeFormat] for a widget's zoned times. */
 internal fun widgetTimeFormat(context: Context): (ZonedDateTime) -> String {
-    val use24Hour = DateFormat.is24HourFormat(context)
-    val hebrewUi = context.widgetLocale().isHebrewUi()
-    return { formatClockTime(it.toLocalTime(), use24Hour, hebrewUi) }
+    val format = clockTimeFormat(context)
+    return { format(it.toLocalTime()) }
 }

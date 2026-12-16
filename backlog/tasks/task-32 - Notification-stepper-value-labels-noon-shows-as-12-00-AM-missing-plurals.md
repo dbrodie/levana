@@ -3,8 +3,8 @@ id: TASK-32
 title: 'Notification stepper value labels: noon shows as 12:00 AM; missing plurals'
 status: To Do
 assignee: []
-created_date: "2026-10-23T06:33:00Z"
-updated_date: "2026-10-23T06:33:00Z"
+created_date: '2026-10-23T06:33:00Z'
+updated_date: '2026-12-16T08:14:01Z'
 labels:
   - i18n
   - settings
@@ -37,3 +37,9 @@ Found while verifying levana-419 (emulator, English). settings_at_morning_time r
   "original_priority": 3
 }
 ```
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-16 coordinator: TASK-57.11 fixed the noon label (now '12:00 PM') via the shared clock formatter; the missing plurals remain.
+<!-- SECTION:NOTES:END -->

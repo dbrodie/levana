@@ -1,8 +1,9 @@
 package ninja.doskey.app.levana.ui.settings
 
 import android.app.Application
+import android.content.Context
+import android.provider.Settings
 import androidx.test.core.app.ApplicationProvider
-import ninja.doskey.app.levana.R
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -10,42 +11,37 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Pins the current morning-time labels on the Settings stepper rows, including
- * the noon label "12:00 AM" (TASK-32). Update these when that bug is fixed.
+ * The morning-time labels on the Settings stepper rows follow the device's 12/24-hour
+ * setting (TASK-57.11); noon reads PM, no longer "12:00 AM" (TASK-32).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)
 class SettingsTimeFormatTest {
 
-    private fun label(minutesOfDay: Int): String =
-        ApplicationProvider.getApplicationContext<Application>()
-            .getString(R.string.settings_at_morning_time, *morningTimeFormatArgs(minutesOfDay))
-
-    @Test
-    fun argsAreTwelveHourHourMinutesAndTwentyFourHourHour() {
-        assertEquals(listOf(12, 0, 0), morningTimeFormatArgs(0).toList())
-        assertEquals(listOf(6, 0, 6), morningTimeFormatArgs(360).toList())
-        assertEquals(listOf(9, 30, 9), morningTimeFormatArgs(570).toList())
-        assertEquals(listOf(11, 30, 11), morningTimeFormatArgs(690).toList())
-        assertEquals(listOf(12, 0, 12), morningTimeFormatArgs(720).toList())
-        assertEquals(listOf(1, 30, 13), morningTimeFormatArgs(810).toList())
+    private fun label(minutesOfDay: Int, hours: String): String {
+        val context = ApplicationProvider.getApplicationContext<Application>() as Context
+        Settings.System.putString(context.contentResolver, Settings.System.TIME_12_24, hours)
+        return morningTimeLabel(context, minutesOfDay)
     }
 
     @Test
-    fun englishLabelsAcrossTheStepperRange() {
-        assertEquals("At 6:00 AM", label(360))
-        assertEquals("At 6:30 AM", label(390))
-        assertEquals("At 9:00 AM", label(540))
-        assertEquals("At 11:30 AM", label(690))
-        // Noon currently reads AM (TASK-32)
-        assertEquals("At 12:00 AM", label(720))
+    fun englishTwelveHour() {
+        assertEquals("At 6:00 AM", label(360, "12"))
+        assertEquals("At 6:30 AM", label(390, "12"))
+        assertEquals("At 11:30 AM", label(690, "12"))
+        assertEquals("At 12:00 PM", label(720, "12"))
+    }
+
+    @Test
+    fun englishTwentyFourHour() {
+        assertEquals("At 06:00", label(360, "24"))
+        assertEquals("At 12:00", label(720, "24"))
     }
 
     @Test
     @Config(qualifiers = "iw")
-    fun hebrewLabelsUseTheTwentyFourHourHour() {
-        assertEquals("בשעה 6:00", label(360))
-        assertEquals("בשעה 11:30", label(690))
-        assertEquals("בשעה 12:00", label(720))
+    fun hebrewIsIsolated() {
+        assertEquals("בשעה ⁨06:00⁩", label(360, "24"))
+        assertEquals("בשעה ⁨11:30⁩", label(690, "24"))
     }
 }

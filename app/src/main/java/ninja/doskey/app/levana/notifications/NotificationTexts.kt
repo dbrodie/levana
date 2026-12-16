@@ -1,11 +1,10 @@
 package ninja.doskey.app.levana.notifications
 
 import android.content.Context
-import android.text.format.DateFormat
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.domain.model.Holiday
 import ninja.doskey.app.levana.domain.model.ObservanceEnd
-import ninja.doskey.app.levana.ui.formatClockTime
+import ninja.doskey.app.levana.ui.clockTimeFormat
 import ninja.doskey.app.levana.ui.omerDayLabel
 import ninja.doskey.app.levana.ui.omerWeeksText
 import java.time.LocalDate
@@ -19,27 +18,29 @@ import java.time.format.TextStyle
  * returns the title and body from string resources, so names and times are in that
  * language too.
  */
-data class NotificationText(val title: String, val body: String)
+data class NotificationText(
+    val title: String,
+    val body: String,
+    /** The expanded (big text) body: [body] with each part on its own line. */
+    val expanded: String = body,
+)
 
 private const val SEPARATOR = " · "
+
+/**
+ * [body]'s parts, which the strings join with " · ", one per line for the expanded
+ * notification. Each line is short, so no time lands at a line end: on a 12-hour clock the
+ * Hebrew body otherwise wrapped between "5:18" and "PM" (TASK-57.11). A no-break space or
+ * word joiner can't prevent that, as the shade still broke there for the app's posts.
+ */
+private fun linePerPart(body: String): String = body.replace(SEPARATOR, "\n")
 
 /** True when [this] context's language is Hebrew. */
 internal fun Context.isHebrewLanguage(): Boolean =
     resources.configuration.locales[0].language in setOf("he", "iw")
 
-/**
- * A notification time. In Hebrew this follows the app's screens (24-hour unless the device
- * forces 12-hour). In English it stays `h:mm a`, as notifications always were.
- */
-fun notificationTime(context: Context, time: LocalTime): String {
-    val hebrew = context.isHebrewLanguage()
-    return formatClockTime(
-        time,
-        use24Hour = hebrew && DateFormat.is24HourFormat(context),
-        hebrewUi = hebrew,
-        markerLocale = context.resources.configuration.locales[0]
-    )
-}
+/** A notification time in the shared [clockTimeFormat] (the device's 12/24-hour setting). */
+fun notificationTime(context: Context, time: LocalTime): String = clockTimeFormat(context)(time)
 
 /** A holiday or fast name in [context]'s language, from [ninja.doskey.app.levana.data.HolidayMapper]. */
 fun holidayDisplayName(context: Context, holiday: Holiday): String =
@@ -78,7 +79,7 @@ fun candleLightingNotificationText(
     } else {
         context.getString(R.string.notification_candle_lighting_body, time)
     }
-    return NotificationText(context.getString(R.string.notification_candle_lighting_title), body)
+    return NotificationText(context.getString(R.string.notification_candle_lighting_title), body, linePerPart(body))
 }
 
 fun holidayNotificationText(context: Context, holiday: Holiday, daysUntil: Int): NotificationText {
@@ -113,7 +114,8 @@ fun fastNotificationText(
     }
     return NotificationText(
         context.getString(R.string.notification_fast_title),
-        parts.joinToString(SEPARATOR)
+        parts.joinToString(SEPARATOR),
+        parts.joinToString("\n")
     )
 }
 

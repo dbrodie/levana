@@ -70,7 +70,7 @@
     <string name="settings_notify_mode">Notify mode</string>
     <string name="settings_notification_time">Notification time</string>
     <!-- %1$d = hour on a 12-hour clock, %2$d = minutes, %3$d = hour on a 24-hour clock -->
-    <string name="settings_at_morning_time" formatted="true">At %1$d:%2$02d AM</string>
+    <string name="settings_at_morning_time">At %1$s</string>
     <string name="settings_earlier">Earlier</string>
     <string name="settings_later">Later</string>
     <string name="settings_decrease">Decrease</string>
