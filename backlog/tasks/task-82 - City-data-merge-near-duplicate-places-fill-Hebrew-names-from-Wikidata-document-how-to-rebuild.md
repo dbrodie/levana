@@ -3,11 +3,11 @@ id: TASK-82
 title: >-
   City data: merge near-duplicate places, fill Hebrew names from Wikidata,
   document how to rebuild
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T14:55:38Z'
-updated_date: '2026-12-16T15:39:45Z'
+updated_date: '2026-12-16T15:46:56Z'
 labels:
   - city-picker
   - data
@@ -71,4 +71,6 @@ Scope:
 Store listing: no change (the city picker is not a store screenshot; 8_cities.png shows New York and London, whose names are unchanged; the store text makes no claim this affects). Only the Roborazzi baselines changed. Handover: backlog/handover/TASK-82.md (4 drafts: stale third-party notices, more copied-population ghosts, Israeli Wikidata names to review, same place under two English names).
 
 Coordinator, merge 2026-12-16: reviewed the code and a sample of the Wikidata names. Handover drafts filed as DRAFT-57..60.
+
+CI run 49836073859 passed on master.
 <!-- SECTION:NOTES:END -->
