@@ -3,11 +3,11 @@ id: TASK-84
 title: >-
   City data: Israeli names and missing communities; merge the same place listed
   under two names
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T15:39:42Z'
-updated_date: '2026-12-16T16:31:38Z'
+updated_date: '2026-12-16T16:39:18Z'
 labels:
   - city-picker
   - data
@@ -82,4 +82,6 @@ Part C:
 **Store listing:** no label. No store screenshot or text shows these places.
 
 Coordinator, merge 2026-12-16: reviewed the merge list and decisions. Neria kept as its own place (a separate community). Shimron dropped as reasoned. Handover drafts filed as DRAFT-60 (Neve Yaakov point; the CLI reused the id of the archived DRAFT-60) and DRAFT-61 (Mevo Shillo); the THIRD_PARTY_NOTICES finding duplicates DRAFT-57.
+
+CI run 49847579356 passed on master.
 <!-- SECTION:NOTES:END -->
