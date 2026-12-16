@@ -1,9 +1,12 @@
 ---
-id: DRAFT-48
-title: One fan-out for boot, time-change and date-change broadcasts
-status: Draft
+id: TASK-90
+title: >-
+  Boot, time-change and midnight receivers share one refresh function; drop the
+  dead DATE_CHANGED filter
+status: To Do
 assignee: []
 created_date: '2026-12-16T13:25:57Z'
+updated_date: '2026-12-16T19:22:32Z'
 labels:
   - state-machine
   - notifications
@@ -29,3 +32,17 @@ Tests to add: a unit test of the table with fake surfaces; `DateChangeReceiver` 
 
 Review: specs/reviews/2026-12-16-state-machines.md §4 M9, M4, M11, §5.5.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 BootReceiver, TimeChangeReceiver and DateChangeReceiver call one shared function; each receiver's hand-written list is gone
+- [ ] #2 The dead DATE_CHANGED manifest filter is removed or its comment corrected
+- [ ] #3 Unit test of the reason → surfaces table with fakes; gate passes; emulator check of a time-zone change and of midnight (icon and widget update)
+<!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Owner, 2026-12-16 (state-machine review follow-up): focus on simplicity and bug fixing. Do not add new state machines, types or layers beyond what this scope names; prefer deleting and merging code. Reproduce a hypothesised bug before fixing it; if it does not reproduce, say so and stop that part. Scope below supersedes the Proposal above.
+Scope: one function the three receivers call with the reason (boot, time set, zone changed, midnight) and one small table of what each refreshes (alarms, icon, roll-over, widgets, tile); delete the manifest DATE_CHANGED filter that is never delivered on API 26+ (or fix its comment if it must stay). Keep current behaviour unless the table shows an obvious gap (e.g. boot not refreshing widgets): fix that only if reproduced.
+<!-- SECTION:NOTES:END -->

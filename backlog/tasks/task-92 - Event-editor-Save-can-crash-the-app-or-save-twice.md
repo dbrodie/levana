@@ -1,11 +1,10 @@
 ---
-id: DRAFT-46
-title: >-
-  Event editor — explicit phase and a safe Save (no failure path, no double-save
-  guard)
-status: Draft
+id: TASK-92
+title: 'Event editor: Save can crash the app or save twice'
+status: To Do
 assignee: []
 created_date: '2026-12-16T13:25:57Z'
+updated_date: '2026-12-16T19:22:33Z'
 labels:
   - state-machine
   - events
@@ -32,3 +31,17 @@ Tests to add, in `ui/events/AddEditEventViewModelTest.kt`: two Save intents → 
 
 Review: specs/reviews/2026-12-16-state-machines.md §4 M19.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Two Save intents in a row insert one event
+- [ ] #2 A repository that throws shows a localized error, no crash, and Save works again
+- [ ] #3 Process death right after a save does not insert a second copy; gate passes
+<!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Owner, 2026-12-16 (state-machine review follow-up): focus on simplicity and bug fixing. Do not add new state machines, types or layers beyond what this scope names; prefer deleting and merging code. Reproduce a hypothesised bug before fixing it; if it does not reproduce, say so and stop that part. Scope below supersedes the Proposal above.
+Scope: fix the bugs with the smallest change: catch the save failure and show a localized message (as TASK-79 does), ignore Save while a save is in progress (in the view model, not only the button), and don't restore a draft of an event that was already saved. Replace isLoading/isSaving/saved/errorMessage with one phase field only if that is the smaller change.
+<!-- SECTION:NOTES:END -->

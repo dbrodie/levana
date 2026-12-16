@@ -1,9 +1,13 @@
 ---
-id: DRAFT-47
-title: Device position with the fix's age and a single location refresher
-status: Draft
-assignee: []
+id: TASK-89
+title: >-
+  One place refreshes the device location, and a fix is stored only after a real
+  move
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T13:25:57Z'
+updated_date: '2026-12-16T19:22:39Z'
 labels:
   - state-machine
   - location
@@ -40,3 +44,17 @@ Tests to add:
 
 Review: specs/reviews/2026-12-16-state-machines.md §4 M7, §5.1, §5.3.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 The shell, Locations settings and the walkthrough use one shared location refresh; the duplicated fetch/permission/store code is gone
+- [ ] #2 A new fix within about 500 m with the same names writes nothing (no preferences emission), so no Fasts refresh, alarm reconcile or widget redraw follows; a real move still updates
+- [ ] #3 Gate passes; emulator check: reopening the app at the same mock location causes no re-post or widget redraw (logcat), moving the mock location updates the city
+<!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Owner, 2026-12-16 (state-machine review follow-up): focus on simplicity and bug fixing. Do not add new state machines, types or layers beyond what this scope names; prefer deleting and merging code. Reproduce a hypothesised bug before fixing it; if it does not reproduce, say so and stop that part. Scope below supersedes the Proposal above.
+Scope: (1) one shared function/singleton does fetch + permission check + store; the shell, Locations settings and the walkthrough call it instead of their own copies (keep the shell's 60 s throttle behaviour). (2) Store a new fix only if it moved more than about 500 m or its names changed, so location jitter stops triggering fast-notice refreshes, alarm reconciles and widget redraws (DRAFT-42, archived). Out of scope: a new DevicePosition type, fix timestamps, a staleness rule, re-grant handling (DRAFT-35 stays a draft).
+<!-- SECTION:NOTES:END -->

@@ -1,9 +1,11 @@
 ---
-id: DRAFT-52
+id: TASK-91
 title: Date picker mode as one field (grid, year list, typed input)
-status: Draft
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T13:25:58Z'
+updated_date: '2026-12-16T19:22:39Z'
 labels:
   - state-machine
   - ui
@@ -23,3 +25,16 @@ Tests to add, in `ui/datepicker/DatePickerReducerTest.kt`: `ToggleYearList` in i
 
 Review: specs/reviews/2026-12-16-state-machines.md §3 X1.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 The picker state has one mode field; ToggleYearList in typed input is a no-op
+- [ ] #2 Existing reducer tests pass; date picker screenshots unchanged; gate passes
+<!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Owner, 2026-12-16 (state-machine review follow-up): focus on simplicity and bug fixing. Do not add new state machines, types or layers beyond what this scope names; prefer deleting and merging code. Reproduce a hypothesised bug before fixing it; if it does not reproduce, say so and stop that part. Scope below supersedes the Proposal above.
+Scope as in the Proposal: replace yearListOpen + input with one mode; no visible change.
+<!-- SECTION:NOTES:END -->

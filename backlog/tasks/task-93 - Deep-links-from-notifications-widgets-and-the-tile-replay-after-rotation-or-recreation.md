@@ -1,11 +1,12 @@
 ---
-id: DRAFT-44
+id: TASK-93
 title: >-
-  Notification, widget and tile deep links replay after rotation, fold or
-  process recreation
-status: Draft
+  Deep links from notifications, widgets and the tile replay after rotation or
+  recreation
+status: To Do
 assignee: []
 created_date: '2026-12-16T13:25:57Z'
+updated_date: '2026-12-16T19:22:33Z'
 labels:
   - state-machine
   - bug
@@ -26,3 +27,16 @@ Tests to add: a Robolectric test (in `ui/navigation/LevanaAppNavigationTest.kt` 
 
 Review: specs/reviews/2026-12-16-state-machines.md §4 M14, §5.4.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Reproduced (or shown not to happen, with evidence)
+- [ ] #2 If reproduced: after opening from a deep link, navigating away and rotating or recreating the activity keeps the current screen; the first open still lands on the linked day; Robolectric test; gate passes
+<!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Owner, 2026-12-16 (state-machine review follow-up): focus on simplicity and bug fixing. Do not add new state machines, types or layers beyond what this scope names; prefer deleting and merging code. Reproduce a hypothesised bug before fixing it; if it does not reproduce, say so and stop that part. Scope below supersedes the Proposal above.
+Scope: reproduce first (open from a notification, go to Settings, rotate). If it reproduces: consume the link once (clear the intent extras or remember it in saved state). No new state types.
+<!-- SECTION:NOTES:END -->

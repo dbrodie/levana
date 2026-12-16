@@ -1,11 +1,10 @@
 ---
-id: DRAFT-50
-title: >-
-  A shared permission-ask reducer for notifications, location, contacts and
-  calendar
-status: Draft
+id: TASK-94
+title: One shared permission-ask helper instead of a copy per screen
+status: To Do
 assignee: []
 created_date: '2026-12-16T13:25:58Z'
+updated_date: '2026-12-16T19:22:33Z'
 labels:
   - state-machine
   - ui
@@ -37,3 +36,16 @@ Tests to add: reducer tests for every transition, including the full blocked →
 
 Review: specs/reviews/2026-12-16-state-machines.md §4 M5, M6, §3 X2.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 The listed screens use one shared helper; the duplicated flag handling is gone and the net line count drops
+- [ ] #2 Unit tests cover the blocked → system settings → granted → switch on round trip; all existing permission tests and screenshots unchanged; gate passes
+<!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Owner, 2026-12-16 (state-machine review follow-up): focus on simplicity and bug fixing. Do not add new state machines, types or layers beyond what this scope names; prefer deleting and merging code. Reproduce a hypothesised bug before fixing it; if it does not reproduce, say so and stop that part. Scope below supersedes the Proposal above.
+Scope: replace the per-screen copies of 'ask / denied / blocked / back from system settings' (notification switches, Locations, Events contacts, calendar selection, contact-birthday editor, walkthrough) with one shared helper, so invalid combinations of flags can't happen. Behaviour and screenshots unchanged. The result must be less code overall; if a screen's copy is already trivial, leave it.
+<!-- SECTION:NOTES:END -->

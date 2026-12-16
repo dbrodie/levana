@@ -1,9 +1,11 @@
 ---
-id: DRAFT-45
-title: Re-plan reminder alarms when the process starts
-status: Draft
-assignee: []
+id: TASK-86
+title: Re-plan reminder alarms when the app process starts
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T13:25:57Z'
+updated_date: '2026-12-16T19:22:39Z'
 labels:
   - state-machine
   - notifications
@@ -23,3 +25,16 @@ Tests to add: process start with an empty AlarmManager (shadow) and a registry l
 
 Review: specs/reviews/2026-12-16-state-machines.md §4 M1, M4, §5.5.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 When the process starts, reminder alarms are re-planned once (idempotent, nothing posted); a test with an empty AlarmManager and a registry listing alarms shows them set again, and a second start adds no duplicates
+- [ ] #2 Gate passes; device check after a force-stop: opening the app restores the alarms (adb shell dumpsys alarm)
+<!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Owner, 2026-12-16 (state-machine review follow-up): focus on simplicity and bug fixing. Do not add new state machines, types or layers beyond what this scope names; prefer deleting and merging code. Reproduce a hypothesised bug before fixing it; if it does not reproduce, say so and stop that part. Scope below supersedes the Proposal above.
+Scope: one unconditional rebuild + reconcileEvents at NotificationRescheduling.start() (or let the first value through instead of drop(1)). Nothing else.
+<!-- SECTION:NOTES:END -->

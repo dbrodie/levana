@@ -1,11 +1,12 @@
 ---
-id: DRAFT-43
+id: TASK-87
 title: >-
-  One delivery contract for every reminder kind (dismissed notices come back;
-  candle lighting can post twice)
-status: Draft
+  One record of posted reminders, keyed by the notification tag (dismissed
+  notices come back; candle lighting can post twice)
+status: To Do
 assignee: []
 created_date: '2026-12-16T13:25:57Z'
+updated_date: '2026-12-16T19:22:32Z'
 labels:
   - state-machine
   - notifications
@@ -46,3 +47,17 @@ Tests to add:
 
 Review: specs/reviews/2026-12-16-state-machines.md §4 M2, M3, §5.2.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Every posting path goes through one deliverOnce keyed by the notification tag; the three old encodings and their code are gone
+- [ ] #2 Tests: alarm + late worker post → once; two worker runs on one date → once; reboot after a dismissed notice → not re-posted; candle-lighting westward move → not re-posted; repeated Fasts refresh on the day before a fast → posted once
+- [ ] #3 Gate passes; device check: dismiss a holiday or fast notice, reboot the emulator, it does not come back
+<!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Owner, 2026-12-16 (state-machine review follow-up): focus on simplicity and bug fixing. Do not add new state machines, types or layers beyond what this scope names; prefer deleting and merging code. Reproduce a hypothesised bug before fixing it; if it does not reproduce, say so and stop that part. Scope below supersedes the Proposal above.
+Scope: replace the four encodings in NotificationDeliveryLog (Omer set, personal-event set, last candle-lighting day, nothing for holidays/fasts/birthdays) with ONE set keyed by NotificationKey.tag with a retention, and one deliverOnce(key) used by every posting path (alarm receiver, daily worker categories, late posts). Policy (coordinator default, simplest): every kind is posted at most once per tag; no silent updates; candle lighting is never re-posted for the same date after travel (as the Omer). Migrate the old keys or let them expire; a one-off re-post after upgrade is acceptable only if unavoidable, say so. This also covers DRAFT-42's re-alerting fast notice (archived into this task and TASK-89). Net code in notifications/ should shrink.
+<!-- SECTION:NOTES:END -->

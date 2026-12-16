@@ -1,9 +1,12 @@
 ---
-id: DRAFT-53
-title: Typed candle-lighting reminder mode and atomic settings edits
-status: Draft
+id: TASK-88
+title: >-
+  Candle-lighting reminder mode as an enum; zman toggles edit the stored set
+  atomically
+status: To Do
 assignee: []
 created_date: '2026-12-16T13:25:58Z'
+updated_date: '2026-12-16T19:22:32Z'
 labels:
   - state-machine
   - notifications
@@ -26,3 +29,17 @@ Tests to add: an unknown stored mode reads as MORNING and plans the alarm; two `
 
 Review: specs/reviews/2026-12-16-state-machines.md §4 M1, §5.6.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 An unknown stored mode reads as the default and still plans the candle-lighting alarm; stored strings are unchanged
+- [ ] #2 Two quick zman toggles keep both changes (test with a real DataStore)
+- [ ] #3 Gate passes
+<!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Owner, 2026-12-16 (state-machine review follow-up): focus on simplicity and bug fixing. Do not add new state machines, types or layers beyond what this scope names; prefer deleting and merging code. Reproduce a hypothesised bug before fixing it; if it does not reproduce, say so and stop that part. Scope below supersedes the Proposal above.
+Scope as in the Proposal (it is already small): enum with a default when parsing (stored strings unchanged), and toggleSelectedZman inside one dataStore.edit.
+<!-- SECTION:NOTES:END -->
