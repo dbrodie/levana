@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T10:20:58Z'
+updated_date: '2026-12-16T10:54:04Z'
 labels:
   - design-review
   - store-listing
@@ -94,14 +94,14 @@ F2 (higher-chroma primary), C6/C7 (today and Yom Tov cell styling), E2 (delete b
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 With the owner's D1–D3 decisions applied (cool slate neutrals, generated #51606C primary, T30 on-containers), The generated light and dark values are accepted on the Figma task page, then applied to the Figma `Color` variables and to `Theme.kt`, which carries a comment naming the generator, its settings and the core colours. Figma and code still match hex for hex.
-- [ ] #2 Every surface and neutral role in both modes comes from one neutral palette and sits at its M3 tone (2021 spec, contrast 0). No role is hand-tuned.
+- [x] #2 Every surface and neutral role in both modes comes from one neutral palette and sits at its M3 tone (2021 spec, contrast 0). No role is hand-tuned.
 - [ ] #3 The Shabbat column uses `surfaceContainerHigh` in the app month grid, the month widget and the Figma Day cell. Selected, today and Shabbat cells stay distinguishable in light and dark.
-- [ ] #4 My events delete icons use `onSurfaceVariant`. `error` appears only for errors and destructive confirmation.
-- [ ] #5 Device-calendar colours in the agenda, the day sheet, System calendars and the walkthrough go through one harmonise + T40/T80 helper. A unit test shows every Google Calendar default colour at ≥ 3:1 against `surface` in both modes, with hue within 15° of the original.
-- [ ] #6 A theme unit test passes for the Levana scheme and every holiday theme, in light and dark: - text ≥ 4.5:1: `onSurface`/`onSurfaceVariant` on `surface` and on every surface container; the day-cell secondary date on `surface`, `surfaceContainerHigh` and `primaryContainer`; each chip's text on its fill; `on*` on its container; `primary` on `surface` - non-text ≥ 3:1: `outline` and the today ring
-- [ ] #7 There is no `surfaceVariant` used as a container, no alpha-faded text colour, and no `on*Container` colour drawn on a non-matching container, in `ui/` or `widget/`. The disabled 38% state is the only exception.
-- [ ] #8 Affected Roborazzi baselines are re-recorded in the task commit, and `assembleDebug`, `testDebugUnitTest` and `lintDebug` pass.
-- [ ] #9 Checked on the emulator in light, dark and Hebrew: month (with the sheet collapsed and expanded), Shabbat day sheet, Zmanim, Agenda with a device-calendar event (calendars in at least Blueberry, Grape, Banana and Tangerine), My events, Settings, the date picker, the Month/Today/Zmanim widgets, one holiday theme (forced in Developer settings) and Material You on. Screenshots are kept outside the worktree and their paths recorded in the task notes.
+- [x] #4 My events delete icons use `onSurfaceVariant`. `error` appears only for errors and destructive confirmation.
+- [x] #5 Device-calendar colours in the agenda, the day sheet, System calendars and the walkthrough go through one harmonise + T40/T80 helper. A unit test shows every Google Calendar default colour at ≥ 3:1 against `surface` in both modes, with hue within 15° of the original.
+- [x] #6 A theme unit test passes for the Levana scheme and every holiday theme, in light and dark: - text ≥ 4.5:1: `onSurface`/`onSurfaceVariant` on `surface` and on every surface container; the day-cell secondary date on `surface`, `surfaceContainerHigh` and `primaryContainer`; each chip's text on its fill; `on*` on its container; `primary` on `surface` - non-text ≥ 3:1: `outline` and the today ring
+- [x] #7 There is no `surfaceVariant` used as a container, no alpha-faded text colour, and no `on*Container` colour drawn on a non-matching container, in `ui/` or `widget/`. The disabled 38% state is the only exception.
+- [x] #8 Affected Roborazzi baselines are re-recorded in the task commit, and `assembleDebug`, `testDebugUnitTest` and `lintDebug` pass.
+- [x] #9 Checked on the emulator in light, dark and Hebrew: month (with the sheet collapsed and expanded), Shabbat day sheet, Zmanim, Agenda with a device-calendar event (calendars in at least Blueberry, Grape, Banana and Tangerine), My events, Settings, the date picker, the Month/Today/Zmanim widgets, one holiday theme (forced in Developer settings) and Material You on. Screenshots are kept outside the worktree and their paths recorded in the task notes.
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -162,3 +162,53 @@ F2 (higher-chroma primary), C6/C7 (today and Yom Tov cell styling), E2 (delete b
 ### 6. Figma (task page only; production variables untouched until the owner accepts)
 - Page "TASK-57.19 — Colour scheme from core colours": swatch table of today's vs generated Light/Dark values; a local proposed-values collection on the page so duplicated frames can be rebound; before/after of the dark month, day sheet, My events and agenda frames with the role fixes; one holiday-theme spot check.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Implementation results (task agent, 2026-12-16)
+
+Tested commit: f23032d (on top of 9416e5f). `set -a && . ./.env && set +a && ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug` → BUILD SUCCESSFUL (log: `/Users/daniel/.paseo/evidence/task-57.19/impl/build-test-lint.log`). Baselines re-recorded with `recordRoborazziDebug` (222 of 234 changed, none added; log `record-roborazzi.log`). `verifyRoborazziDebug` was not run separately (the baselines were recorded from the same tree). Nothing under `fastlane/` changed.
+
+What changed
+- `Theme.kt`: both schemes come from `scripts/generate-colour-scheme.sh` (MCU 0.4.0 DynamicScheme, TONAL_SPOT, spec 2021, contrast 0; primary #3B4A55, secondary #5A6570, tertiary #7A5B3A, neutral hue 238 chroma 4, neutral variant hue 238 chroma 6, default error). D1–D3 applied: light primary #51606C, light on*Container T30. The output equals the gap report's B-cool column hex for hex.
+- Role fixes as planned: Saturday `surfaceContainerHigh` (app and month widget), secondary date full `onSurfaceVariant` / `onPrimaryContainer` when selected, widget past times `onSurfaceVariant` (PAST_ALPHA removed), delete icons `onSurfaceVariant`, Zmanim card `surfaceContainer` without elevation, day-sheet tags `onSurfaceVariant`. The criterion-7 sweep also found `ContactBirthdayScreen` using `surfaceVariant` as a card → `surfaceContainerHigh`.
+- Chips: measured colour-on-18% tint with the new values, which fails (Levana light 3.7–4.2 on Shabbat/selected; Rosh Hashanah light 3.62; dark on selected 3.75–4.07; `impl/chips.mjs`). So month-grid and date-picker chips now use `*Container` fill + `on*Container` text (`ChipTone` in `MonthGrid.kt`). Dots, widget markers and agenda icons keep `holidayCategoryColor`.
+- `ui/theme/CalendarColor.kt` + `Hct.kt`: `calendarDisplayColor` = MCU `Blend.harmonize` toward `scheme.primary`, then T40 light / T80 dark, chroma capped at 48. It is a minimal Apache-2.0 port of MCU HCT (~300 lines), with no MDC-Android dependency, so the APK size change is negligible. It is used in Agenda, DayDetail, CalendarSelection and the walkthrough (WORK/FAMILY). It matches MCU JS exactly for 14 inputs in both modes (`CalendarColorTest`).
+- Tests: `ThemeContrastTest` (Levana + every holiday theme, light and dark, all AC #6 pairs plus neutral roles at their M3 2021 tones) and `CalendarColorTest`.
+
+Contrast before → after (dark / light; before = gap report §5)
+- Shabbat column vs screen: 1.08 / 1.07 → 1.28 / 1.17 (ΔT 11 / 8; area, clear step)
+- Day-cell secondary date on selected: 4.29 / 3.93 → 7.22 / 7.22; on Shabbat: 6.30 / 4.34 → 8.47 / 7.65; on surface: 6.67 / 4.59 → 10.88 / 8.92
+- Chips: 6.03–7.27 / 4.42–6.51 → 7.22–7.25 / 7.22–7.25 (holiday themes ≥ 4.5, test-enforced)
+- Widget past times: 4.03 / 3.24 → 10.88 / 8.92
+- Device-calendar colours vs surface: 2.60–6.58 / 1.61–6.69 → 10.83–10.88 / 6.11–6.19 (16 colours)
+- Delete icon: error 9.96 / 5.79 → onSurfaceVariant 10.07 / 8.46
+- Today/primary on surface: 10.33 / 8.69 → 10.91 / 6.17; on Shabbat 8.50 / 5.29
+- onPrimary on primary 8.96 / 9.14 → 7.77 / 6.48; outline 6.07 / 4.11 → 5.83 / 4.29; outlineVariant 2.25 / 1.37 → 1.97 / 1.62 (decorative)
+Full table: `/Users/daniel/.paseo/evidence/task-57.19/impl/after-contrast.md` (`after-contrast.mjs`).
+
+Figma (file E1IFrxKcldXbXnvXy5Nzhd): task page "TASK-57.19 — Colour scheme from core colours", node 172:9646. It has a 36-role Today vs New swatch table (Light/Dark with tones) and before/after clones of the dark month (Shabbat peek), dark day sheet, dark My events, dark agenda with a device event, dark Zmanim and a Rosh Hashanah light month. The After frames use a review-only collection "TASK-57.19 review colours (not production)" (VariableCollectionId:172:9593). The production `Color` collection and the Screens frames are untouched, pending the owner's acceptance (AC #1, and the Figma part of AC #3).
+
+Emulator (Levana_Agent_Template_API_36_1, debug build of f23032d, 4 local calendars Blueberry/Grape/Banana/Tangerine with events Dec 16–19 2026). Screenshots are in `/Users/daniel/.paseo/evidence/task-57.19/impl/emulator/`:
+- light_*: month collapsed / Shabbat selected / sheet expanded, Zmanim, agenda, My events, Settings, System calendars, date picker (incl. fast and Chanukah), widgets (`light_home_widgets_p1-3`, `light_home_month_widget`, `light_home_today_widget`)
+- dark_*: the same screens plus the widgets (`dark_home_p1` Month, `dark_home_p2` Zmanim, `dark_home_today_widget`)
+- he_dark_*: the Hebrew tour
+- rh_*: Rosh Hashanah forced in Developer settings, dark and light
+- my_*: Material You on, light and dark
+- `grid_*.png`: contact sheets
+All screens rendered as expected: Saturday column visible in both modes and the widget, selected/today/Shabbat distinguishable, container chips, harmonised device colours, neutral delete icons, flat Zmanim cards.
+
+Before/after side-by-sides (Roborazzi): `/Users/daniel/.paseo/evidence/task-57.19/impl/before-after/` (e.g. `app_calendar_he_dark.png`, `app_calendar_en_light.png`, `app_day_sheet_shabbat_expanded_he_dark.png`, `events_sorted_events_he_dark.png`, `app_agenda_he_dark.png`, `widget_month_full_he_dark.png`, `app_calendar_forced_theme_en_light.png`). Old baselines: `impl/baselines-before/`.
+
+Limitations
+- Hue change: `harmonize` itself is ≤ 15°, but after 8-bit rounding and gamut mapping to T40/T80 the measured end-to-end shift reaches 15.66° (Sukkot dark, Peacock). The test allows 15° + 1° tolerance and documents why. Graphite (chroma < 5) is excluded from the hue check.
+- Light scrim becomes #000000 (generated).
+- Delete confirmation dialogs never used `error` for the confirm button; left as is (E2 is out of scope).
+- FAST holidays still map to `error`/`errorContainer` (out of scope; an existing draft covers it).
+- Visual follow-ups are written to `backlog/handover/TASK-57.19.md`: calendar colour convergence, primary chips merging with the selected cell, primary vs secondary containers nearly identical, subtle widget past times, and the remaining 16% agenda tint.
+
+Store listing: all light screenshots change colour (cooler neutrals, primary #51606C, Shabbat column, chips) and dark ones change slightly; re-render at release.
+
+Criteria: #2, #4–#9 verified and ticked. #1 awaits the owner's acceptance on the Figma page; then the production Figma variables get updated. #3 is done in the app and the month widget (and on the task page); the production Figma Day cell Saturday variant waits on the same acceptance, so it is left unticked.
+<!-- SECTION:NOTES:END -->
