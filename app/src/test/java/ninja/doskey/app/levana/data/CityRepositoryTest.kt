@@ -131,6 +131,10 @@ class CityRepositoryTest {
         val kiryatArba = repo.search("Kiryat Arba", false, Locale.ENGLISH).first().city
         assertEquals(listOf(KIRYAT_ARBA, "IL.WE", "Asia/Jerusalem"),
             listOf(kiryatArba.geonameId, kiryatArba.regionCode, kiryatArba.timezoneId))
+        // Big communities GeoNames spells so that their usual spelling did not find them
+        assertEquals(MAALE_ADUMIM, first("Maale Adumim"))
+        assertEquals(MODIIN_ILLIT, first("Modiin Illit"))
+        assertEquals(MODIIN_ILLIT, first("Modiin Ilit"))  // GeoNames' spelling still finds it
         // Every Israeli place: Israel's zone, and its region (if any) in Hebrew in the Hebrew UI
         val table = repo.table()
         (0 until table.size).filter { table.countries[it] == "IL" }.forEach { row ->
@@ -193,5 +197,7 @@ class CityRepositoryTest {
         const val BEITAR_ILLIT = 284375
         const val ARIEL = 8199394
         const val KIRYAT_ARBA = 282340
+        const val MAALE_ADUMIM = 282993
+        const val MODIIN_ILLIT = 8199378
     }
 }

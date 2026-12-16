@@ -1,10 +1,10 @@
 levana-places-1	18
 2867714	120793	7805498	-10500608	2117	-14330	13060	7905134	-7917038	707	1328	7915019	-7915079	3966227	701246	-541892	718685	-411021
-Munich	Paris	Bruchim Qela' Alon	Tel Aviv	Bnei Brak	Jerusalem	Mevo Beiter	Modiin Ilit	Qiryat Arba‘	Kokhav HaShaẖar	Beitar Illit	Ariel	Bethlehem	Springfield	Springfield	Springfield	New York	Paris
+Munich	Paris	Bruchim Qela' Alon	Tel Aviv	Bnei Brak	Jerusalem	Mevo Beiter	Modi'in Illit	Qiryat Arba‘	Kokhav HaShaẖar	Beitar Illit	Ariel	Bethlehem	Springfield	Springfield	Springfield	New York	Paris
 DE	FR	IL	IL	IL	IL	IL	IL	IL	IL	IL	IL	PS	US	US	US	US	US
 02	11	03	05	05	06	06	06	WE	WE	WE	WE	WE	IL	MA	MO	NY	TX
 48137	716	-15722	-1050	0	-312	-47	210	-404	432	-260	406	-401	8097	2299	-4886	3499	-7053
 11575	-9226	33333	-901	53	382	-109	-63	75	230	-232	67	20	-124848	17054	-20708	19292	-21550
 Europe/Berlin	Europe/Paris	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Hebron	America/Chicago	America/New_York	America/Chicago	America/New_York	America/Chicago
 1505005	2138551	0	432892	229996	971800	1153	89627	0	2122	56746	20540	29019	114394	154341	170188	8804190	24782
-munchen		kela alon|קלע|קלע גולן	tel aviv yafo|tel aviv yaffo|tell afif|tell abib|תל אביב יפו|תל אביב	benei beraq|beney beraq|benai beraq|bene beraq	zion|ariel|al quds|yerushalayim|yirushalayim|el quds esh sherif|el kuds|al kuds|kouds|שלם|מוריה|יבוס|ירושלם|ציון|איליה קפיטולינה|הקדש	mevo betar|mevoot beitar|mevoot betar|mevoot beiter|mevo beter|mevo beitar|מבוא ביתר		kiryat arba	nahal kochav hashahar|kochav shachar|kochav hashachar	betar|betar illit		bayt lahm|bethleem|beit lahm|beit lehem		agawome|agawam|nayasset|springfield city	north springfield	new york city|big apple|the big apple|neu jorck|nouvelle yorck|new yorke|new yorc|new orange|kanon no	
+munchen		kela alon|קלע|קלע גולן	tel aviv yafo|tel aviv yaffo|tell afif|tell abib|תל אביב יפו|תל אביב	benei beraq|beney beraq|benai beraq|bene beraq	zion|ariel|al quds|yerushalayim|yirushalayim|el quds esh sherif|el kuds|al kuds|kouds|שלם|מוריה|יבוס|ירושלם|ציון|איליה קפיטולינה|הקדש	mevo betar|mevoot beitar|mevoot betar|mevoot beiter|mevo beter|mevo beitar|מבוא ביתר	modiin ilit	kiryat arba	nahal kochav hashahar|kochav shachar|kochav hashachar	betar|betar illit		bayt lahm|bethleem|beit lahm|beit lehem		agawome|agawam|nayasset|springfield city	north springfield	new york city|big apple|the big apple|neu jorck|nouvelle yorck|new yorke|new yorc|new orange|kanon no	

@@ -120,6 +120,9 @@ class BuildCityDataTest(unittest.TestCase):
                          self.hebrew["281184"])
         self.assertEqual("OVERRIDE", self.hebrew["293397"])  # testdata/hebrew_overrides.tsv
         self.assertIn("8199378", self.hebrew)  # Modi'in Illit: GeoNames flags its only name historic
+        # An English override that only respells keeps GeoNames' name searchable
+        self.assertEqual("Modi'in Illit", self.places[8199378]["name"])
+        self.assertIn("modiin ilit", self.places[8199378]["keys"])
         self.assertIn("294244", self.hebrew)  # an untagged Hebrew-script name in Israel
         for name in self.hebrew.values():
             self.assertFalse(build_city_data.has_niqqud(name), name)

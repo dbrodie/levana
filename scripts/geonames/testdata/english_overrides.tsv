@@ -1,2 +1,3 @@
-# Test English overrides: GeoNames id, English name, note
-284375	Beitar Illit	Battir: the Palestinian village next to it
+# Test English overrides: GeoNames id, English name, keep or drop GeoNames' name in search, note
+284375	Beitar Illit	drop	Battir: the Palestinian village next to it
+8199378	Modi'in Illit	keep	Modiin Ilit

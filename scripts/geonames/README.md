@@ -57,10 +57,12 @@ not in `admin1CodesASCII.txt`).
   canonical spellings (`specs/SPELLINGS.md`) of cities the app featured before TASK-57.17 where
   GeoNames differs or has none, corrects clear typos in GeoNames' Hebrew names (GeoNames' own
   name stays searchable) and adds a few missing ones.
-- `english_overrides.tsv` (GeoNames id, English name, note) corrects clearly wrong English
-  names only: another place's name (GeoNames calls Beitar Illit "Battir", the Palestinian
-  village next to it) or broken capitalization. GeoNames' transliterations (*Qiryat*,
-  *Ma‘ale*) stay, as for the rest of Israel. The wrong name is no longer a search key.
+- `english_overrides.tsv` (GeoNames id, English name, `keep`/`drop`, note) corrects clearly
+  wrong English names: another place's name (GeoNames calls Beitar Illit "Battir", the
+  Palestinian village next to it; `drop` takes it out of search), broken capitalization, and
+  the official name of a big community whose usual spelling did not find GeoNames' (Ma'ale
+  Adumim, Modi'in Illit). GeoNames' transliterations (*Qiryat*, *Ma‘ale*) otherwise stay, as
+  for the rest of Israel, and stay searchable (`keep`).
 - `region_overrides.tsv` (`country.admin1`, English name or empty for GeoNames', Hebrew name)
   names every Israeli region, so no Israeli place shows a region in another script in the
   Hebrew UI, and IL.WE reads "Judea and Samaria" / "יהודה ושומרון".

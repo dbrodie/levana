@@ -304,6 +304,21 @@ def load_region_overrides(path: Path = REGION_OVERRIDES) -> dict[str, tuple[str,
     return overrides
 
 
+def load_english_overrides(path: Path = ENGLISH_OVERRIDES) -> tuple[dict[int, str], set[int]]:
+    """GeoNames id -> English name, and the ids whose GeoNames name is dropped from search"""
+    names, dropped = {}, set()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        cols = line.split("\t")
+        if cols[2] not in ("keep", "drop"):
+            sys.exit(f"{path.name}: third column must be keep or drop: {line}")
+        names[int(cols[0])] = cols[1].strip()
+        if cols[2] == "drop":
+            dropped.add(int(cols[0]))
+    return names, dropped
+
+
 def display_name(place: Place, english: dict[int, str]) -> str:
     """The English name: the override, else GeoNames' preferred English name, else its name."""
     if place.id in english:
@@ -330,10 +345,10 @@ def hebrew_name(place: Place, overrides: dict[int, str]) -> str:
     return best_hebrew(place.hebrew)
 
 
-def search_keys(place: Place, name: str, hebrew: str, renamed: bool) -> list[str]:
+def search_keys(place: Place, name: str, hebrew: str, drop_geonames_name: bool) -> list[str]:
     keys: list[str] = []
-    # An English override replaces a wrong GeoNames name in search too, wherever it is listed
-    wrong = {normalize(place.name), normalize(place.ascii)} - {normalize(name)} if renamed else set()
+    # Another place's name (english_overrides.tsv "drop") is no search key, wherever it is listed
+    wrong = {normalize(place.name), normalize(place.ascii)} - {normalize(name)} if drop_geonames_name else set()
 
     def add(text: str) -> bool:
         key = normalize(text)
@@ -375,7 +390,7 @@ def build(source_dir: Path, out_dir: Path, verify: bool = True, overrides_path: 
     region_ids = {gid: key for key, (_, gid) in regions.items()}
     region_hebrew = load_alternates(source_dir, places, region_ids)
     overrides = load_overrides(overrides_path)
-    english = load_overrides(english_path)
+    english, dropped = load_english_overrides(english_path)
     region_overrides = load_region_overrides(region_path)
     for path, ids in ((overrides_path, overrides), (english_path, english)):
         missing = sorted(set(ids) - set(places))
@@ -395,7 +410,7 @@ def build(source_dir: Path, out_dir: Path, verify: bool = True, overrides_path: 
         name = display_name(p, english)
         hebrew = hebrew_name(p, overrides)
         derived = {normalize(name), normalize(hebrew)}
-        extra = [key for key in search_keys(p, name, hebrew, p.id in english) if key not in derived]
+        extra = [key for key in search_keys(p, name, hebrew, p.id in dropped) if key not in derived]
         lat, lon = millidegrees(p.lat), millidegrees(p.lon)
         for column, value in zip(columns, (
             p.id - prev_id, name, p.country, p.admin1, lat - prev_lat, lon - prev_lon,
