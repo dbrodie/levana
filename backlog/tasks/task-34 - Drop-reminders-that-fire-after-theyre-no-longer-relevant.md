@@ -1,10 +1,11 @@
 ---
 id: TASK-34
 title: Drop reminders that fire after they're no longer relevant
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-10-23T07:25:39Z'
-updated_date: '2026-12-16T09:27:08Z'
+updated_date: '2026-12-16T09:38:07Z'
 labels: []
 dependencies: []
 references:
