@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T11:07:49Z'
+updated_date: '2026-12-16T11:17:13Z'
 labels:
   - design-review
   - store-listing
@@ -260,4 +260,15 @@ Verification screenshots: `/Users/daniel/.paseo/evidence/task-57.19/impl/figma-a
 The final scans of the Components, Screens (Light/Dark/Hebrew), Onboarding and task pages found no remaining use of the removed tokens or the review collection, no `error` on delete icons, and no Saturday or selected Day cell override left on the old roles.
 
 Criteria #1 and #3 ticked (Figma Day cell Saturday variant now surfaceContainerHigh).
+
+## Merge with master (2026-12-16)
+
+`git merge origin/master` (master bc63f04: TASK-57.18, 57.30, 32, 34, 72, 73, 74, 75, 76) → merge commit **688d60e**, the tested commit.
+- Conflict in `CalendarSelectionScreen.kt`: imports only. Kept TASK-73's `TextAlign` centring and TASK-57.19's `calendarDisplayColor`; the `Color` import stays removed because it is unused.
+- Screenshot baselines: rather than picking a side, re-recorded everything with `./gradlew :app:recordRoborazziDebug` on the merged tree (log: `/Users/daniel/.paseo/evidence/task-57.19/impl/merge-record-roborazzi.log`). Against the branch before the merge, 220 of 234 baselines are byte-identical and 14 changed:
+  - The 8 conflicting System calendars / Birthdays baselines (including permission_blocked). Side-by-side with master shows the same layout, with TASK-73's centred body, in the new colours (`/tmp/mergecmp/conflicts.png`, a scratch file).
+  - Correction to the earlier notes: `widget_month_{full,compact}_{en_light,he_dark}` and `walkthrough_next_scroll_large_font_{top,scrolled}` had not been re-recorded in f23032d. That record used `--tests '*.screenshots.*'`, so these six were still in the old colours on the branch, and `verifyRoborazziDebug` would have failed there. They now show the new scheme, colour-only changes.
+  - Against master, 228 of 234 differ (colour). The 6 equal to master are orphan `event_reminder_*_{en_dark,he_light}` files that no test records since TASK-69. They still show the old colours and are left in place, see the handover draft. The live `event_reminder_*_{en_light,he_dark}` baselines are in the new colours.
+- Colour roles master added since the branch point: TASK-73's two centred permission bodies use `onSurfaceVariant` on `surface` (10.9 / 8.9:1). TASK-57.30's notifications-off notice card (already on the branch) uses `errorContainer` / `onErrorContainer` (7.24:1 in both modes, covered by `ThemeContrastTest` for every scheme). No new alpha-faded text, `surfaceVariant` containers or mismatched `on*Container` pairs.
+- Gate on 688d60e: `set -a && . ./.env && set +a && ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug` → BUILD SUCCESSFUL, lint did not crash (log: `/Users/daniel/.paseo/evidence/task-57.19/impl/merge-gate.log`). ThemeContrastTest 6/6 and CalendarColorTest 3/3 passed. Nothing under `fastlane/` changed.
 <!-- SECTION:NOTES:END -->

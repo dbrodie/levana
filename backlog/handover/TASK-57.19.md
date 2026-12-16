@@ -35,3 +35,10 @@ labels: design-review, ui
 
 Found in TASK-57.19's alpha sweep. `AgendaScreen.kt:635` builds the TINTED card fill as `tint.copy(alpha = 0.16f).compositeOver(surface)`. It is a fill, not text, so it does not break TASK-57.19's criterion, but it is the last hand-made tint left now that chips use container roles, and it has no Figma variable (the 16/18% tint tokens could otherwise be retired).
 Proposal: use the category's `*Container` role for tinted agenda cards, and remove the `tint/*-16`/`-18` Figma variables if nothing else uses them.
+
+## Draft: Six orphan event-reminder screenshot baselines are never recorded or verified
+labels: testing, screenshots
+
+Found while merging master into TASK-57.19 and re-recording all Roborazzi baselines.
+`app/src/test/screenshots/event_reminder_{on,settings_off,time_dialog}_{en_dark,he_light}.png` were committed by TASK-10 (13d5d2d). TASK-69 later limited `ScreenshotHarness.BASELINE_VARIANTS` to EN_LIGHT and HE_DARK, so no test writes or verifies these six files any more. `recordRoborazziDebug` leaves them alone, and they still show the old hand-picked colours (dark surface #131517) after the TASK-57.19 scheme change, so they misrepresent the app.
+Proposal: delete the six orphan PNGs, and add a check (e.g. a unit test or Gradle task) that fails when `app/src/test/screenshots` holds a baseline that no test produces.
