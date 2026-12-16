@@ -3,7 +3,9 @@ package ninja.doskey.app.levana.notifications
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import ninja.doskey.app.levana.data.PersonalEventRepository
 import ninja.doskey.app.levana.data.PreferencesRepository
+import ninja.doskey.app.levana.data.db.PersonalEvent
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import ninja.doskey.app.levana.domain.model.ObservanceEnd
 import java.time.LocalDate
@@ -18,13 +20,17 @@ import org.koin.core.component.inject
 class NotificationAlarmReceiver : BroadcastReceiver(), KoinComponent {
 
     private val preferencesRepository: PreferencesRepository by inject()
+    private val personalEventRepository: PersonalEventRepository by inject()
 
     override fun onReceive(receiverContext: Context, intent: Intent) {
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.Default).launch {
             try {
                 val prefs = preferencesRepository.preferences.first()
-                deliverAlarm(receiverContext, intent, prefs, NotificationDeliveryLog(receiverContext))
+                deliverAlarm(
+                    receiverContext, intent, prefs, NotificationDeliveryLog(receiverContext),
+                    personalEvents = { personalEventRepository.getById(it) }
+                )
             } finally {
                 pendingResult.finish()
             }
@@ -42,7 +48,8 @@ internal suspend fun deliverAlarm(
     receiverContext: Context,
     intent: Intent,
     prefs: UserPreferences,
-    deliveryLog: NotificationDeliveryLog
+    deliveryLog: NotificationDeliveryLog,
+    personalEvents: suspend (Long) -> PersonalEvent? = { null }
 ): Boolean {
     val date = LocalDate.ofEpochDay(
         intent.getLongExtra(NotificationAlarmScheduler.EXTRA_DATE_EPOCH_DAY, 0L)
@@ -58,6 +65,21 @@ internal suspend fun deliverAlarm(
             val evening = intent.action == NotificationAlarmScheduler.ACTION_OMER
             deliveryLog.deliverOmerOnce(OmerDelivery.of(evening, date, omerDay)) {
                 deliverIfEnabled(receiverContext, intent, prefs)
+            }
+        }
+        NotificationAlarmScheduler.ACTION_PERSONAL_EVENT -> {
+            if (!isAlarmEnabled(intent.action, prefs)) return false
+            val eventId = intent.getLongExtra(NotificationAlarmScheduler.EXTRA_EVENT_ID, -1L)
+            val daysBefore = intent.getIntExtra(NotificationAlarmScheduler.EXTRA_DAYS_BEFORE, -1)
+            // The event as stored now: deleted, switched off or changed means no reminder
+            val event = personalEvents(eventId)
+            val occurrence = standingOccurrence(event, date, daysBefore, prefs.yahrzeitRules)
+            if (event == null || occurrence == null) return false
+            deliveryLog.deliverPersonalEventOnce(PersonalEventDelivery(eventId, date, daysBefore)) {
+                NotificationPoster.postPersonalEvent(
+                    receiverContext.withAppLocale(), date, eventId, event.title, occurrence.label,
+                    daysBefore
+                )
             }
         }
         else -> false

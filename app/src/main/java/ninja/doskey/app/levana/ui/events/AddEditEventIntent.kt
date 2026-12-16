@@ -22,5 +22,12 @@ sealed interface AddEditEventIntent {
         val month: Int,
         val year: Int
     ) : AddEditEventIntent
+    data class SetReminderEnabled(val enabled: Boolean) : AddEditEventIntent
+    data class SetReminderDaysBefore(val days: Int) : AddEditEventIntent
+    data object OpenTimePicker : AddEditEventIntent
+    data object DismissTimePicker : AddEditEventIntent
+
+    /** A time picked in the time picker (minutes after midnight), which closes it. */
+    data class SetReminderTime(val minutes: Int) : AddEditEventIntent
     data object Save : AddEditEventIntent
 }

@@ -143,6 +143,20 @@
     <string name="notification_fast_ends">Ends %1$s</string>
     <string name="notification_personal_event_title">Personal event</string>
     <string name="notification_personal_event_body">Today is %1$s</string>
+    <string name="notification_personal_event_tomorrow">%1$s is tomorrow</string>
+    <plurals name="notification_personal_event_in_days">
+        <item quantity="one">%1$s is in %2$d day</item>
+        <item quantity="other">%1$s is in %2$d days</item>
+    </plurals>
+    <!-- Event editor: reminder section (TASK-10) -->
+    <string name="event_reminder">Reminder</string>
+    <string name="event_reminder_description">A notification for this event every year</string>
+    <string name="event_reminder_settings_off">Personal event reminders are off in Settings</string>
+    <string name="event_reminder_on_the_day">On the day</string>
+    <plurals name="event_reminder_days_before">
+        <item quantity="one">%1$d day before</item>
+        <item quantity="other">%1$d days before</item>
+    </plurals>
     <string name="notification_omer_title">Sefirat haomer</string>
     <string name="notification_omer_tonight">Tonight is day %1$s of the Omer</string>
     <string name="notification_omer_tonight_with_weeks">Tonight is day %1$s of the Omer (%2$s)</string>

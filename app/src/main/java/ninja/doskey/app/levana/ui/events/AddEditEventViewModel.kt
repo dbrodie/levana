@@ -12,7 +12,10 @@ import kotlinx.coroutines.async
 import ninja.doskey.app.levana.data.db.PersonalEvent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -27,7 +30,9 @@ class AddEditEventViewModel(
      * Holds the route (the event to edit) and keeps unsaved input if the process is
      * killed (TASK-52.3).
      */
-    private val savedState: SavedStateHandle = SavedStateHandle()
+    private val savedState: SavedStateHandle = SavedStateHandle(),
+    /** Settings' Personal events switch, the master switch of every event's reminder. */
+    personalEventReminders: Flow<Boolean> = flowOf(true)
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(AddEditEventState())
@@ -68,6 +73,11 @@ class AddEditEventViewModel(
             if (!yearChosen) setDate(year = SupportedHebrewYears.coerce(year), chosen = false)
         }
         viewModelScope.launch {
+            personalEventReminders.collect { on ->
+                _state.update { it.copy(reminderSettingsOff = !on) }
+            }
+        }
+        viewModelScope.launch {
             // Nothing to keep while loading: a process killed then loads the event again
             _state.collect { if (!it.isLoading) savedState[KEY_DRAFT] = Json.encodeToString(draft(it)) }
         }
@@ -84,6 +94,11 @@ class AddEditEventViewModel(
         val notes: String,
         val useYahrzeitRules: Boolean,
         val showDatePicker: Boolean,
+        // Defaulted, so a draft saved before reminders existed still restores
+        val reminderEnabled: Boolean = true,
+        val reminderDaysBefore: Int = 0,
+        val reminderTime: Int = PersonalEvent.DEFAULT_REMINDER_TIME,
+        val showTimePicker: Boolean = false,
         val yearChosen: Boolean,
         val prefilled: Boolean,
         val preservedDate: List<Int>?,
@@ -98,6 +113,10 @@ class AddEditEventViewModel(
         notes = s.notes,
         useYahrzeitRules = s.useYahrzeitRules,
         showDatePicker = s.showDatePicker,
+        reminderEnabled = s.reminderEnabled,
+        reminderDaysBefore = s.reminderDaysBefore,
+        reminderTime = s.reminderTime,
+        showTimePicker = s.showTimePicker,
         yearChosen = yearChosen,
         prefilled = prefilled,
         preservedDate = preservedDate?.toList(),
@@ -116,7 +135,11 @@ class AddEditEventViewModel(
             hebrewYear = d.year,
             notes = d.notes,
             useYahrzeitRules = d.useYahrzeitRules,
+            reminderEnabled = d.reminderEnabled,
+            reminderDaysBefore = d.reminderDaysBefore,
+            reminderTime = d.reminderTime,
             showDatePicker = d.showDatePicker,
+            showTimePicker = d.showTimePicker,
         )
     }
 
@@ -140,6 +163,21 @@ class AddEditEventViewModel(
             is AddEditEventIntent.SetUseYahrzeitRules ->
                 _state.value = _state.value.copy(
                     useYahrzeitRules = intent.enabled
+                )
+            is AddEditEventIntent.SetReminderEnabled ->
+                _state.value = _state.value.copy(reminderEnabled = intent.enabled)
+            is AddEditEventIntent.SetReminderDaysBefore ->
+                _state.value = _state.value.copy(
+                    reminderDaysBefore = intent.days.coerceIn(PersonalEvent.REMINDER_DAYS_BEFORE)
+                )
+            is AddEditEventIntent.OpenTimePicker ->
+                _state.value = _state.value.copy(showTimePicker = true)
+            is AddEditEventIntent.DismissTimePicker ->
+                _state.value = _state.value.copy(showTimePicker = false)
+            is AddEditEventIntent.SetReminderTime ->
+                _state.value = _state.value.copy(
+                    reminderTime = intent.minutes.coerceIn(0, 24 * 60 - 1),
+                    showTimePicker = false
                 )
             is AddEditEventIntent.PreFillDate -> {
                 if (prefilled) return
@@ -226,7 +264,11 @@ class AddEditEventViewModel(
                 hebrewMonth = month,
                 hebrewYear = year,
                 notes = event.notes,
-                useYahrzeitRules = event.useYahrzeitRules
+                useYahrzeitRules = event.useYahrzeitRules,
+                reminderEnabled = event.reminderEnabled,
+                reminderDaysBefore = event.reminderDaysBefore,
+                reminderTime = event.reminderTime,
+                reminderSettingsOff = _state.value.reminderSettingsOff
             )
         }
     }
@@ -248,7 +290,10 @@ class AddEditEventViewModel(
                 hebrewMonth = month,
                 hebrewYear = year,
                 notes = s.notes,
-                useYahrzeitRules = s.useYahrzeitRules
+                useYahrzeitRules = s.useYahrzeitRules,
+                reminderEnabled = s.reminderEnabled,
+                reminderDaysBefore = s.reminderDaysBefore,
+                reminderTime = s.reminderTime
             )
             if (s.isEditing) {
                 repository.update(event)

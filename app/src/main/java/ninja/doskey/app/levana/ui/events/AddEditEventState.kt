@@ -3,6 +3,7 @@ package ninja.doskey.app.levana.ui.events
 import com.kosherjava.zmanim.hebrewcalendar.JewishDate
 import ninja.doskey.app.levana.device.DeviceContext
 import ninja.doskey.app.levana.data.HebrewDateMatcher
+import ninja.doskey.app.levana.data.db.PersonalEvent
 import java.time.LocalDate
 
 data class AddEditEventState(
@@ -19,7 +20,15 @@ data class AddEditEventState(
     val hebrewYear: Int = HebrewDateMatcher.hebrewYearOf(DeviceContext.realToday()),
     val notes: String = "",
     val useYahrzeitRules: Boolean = false,
+    /** The event's own reminder; new events get the defaults every event had before. */
+    val reminderEnabled: Boolean = true,
+    val reminderDaysBefore: Int = 0,
+    /** Minutes after midnight. */
+    val reminderTime: Int = PersonalEvent.DEFAULT_REMINDER_TIME,
+    /** Settings' Personal events switch is off, so no event reminder is posted. */
+    val reminderSettingsOff: Boolean = false,
     val showDatePicker: Boolean = false,
+    val showTimePicker: Boolean = false,
     val isSaving: Boolean = false,
     val saved: Boolean = false,
     val errorMessage: String? = null

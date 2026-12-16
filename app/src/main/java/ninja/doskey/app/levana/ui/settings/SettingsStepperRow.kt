@@ -9,6 +9,8 @@ import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemColors
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -42,7 +44,8 @@ internal fun SettingsStepperRow(
     decreaseAction: String,
     increaseAction: String,
     onValueChange: (Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    colors: ListItemColors = ListItemDefaults.colors()
 ) {
     val inputModeManager = LocalInputModeManager.current
     val decreaseFocus = remember { FocusRequester() }
@@ -85,6 +88,7 @@ internal fun SettingsStepperRow(
                 )
             }
         },
+        colors = colors,
         modifier = modifier.semantics(mergeDescendants = true) {}
     )
 }

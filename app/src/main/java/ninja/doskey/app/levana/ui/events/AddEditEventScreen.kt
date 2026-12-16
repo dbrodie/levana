@@ -189,6 +189,10 @@ fun AddEditEventScreen(
             maxLines = 4
         )
 
+        Spacer(modifier = Modifier.height(16.dp))
+
+        EventReminderSection(state, viewModel::onIntent)
+
         Spacer(modifier = Modifier.height(24.dp))
 
         Button(

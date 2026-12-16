@@ -3,6 +3,9 @@ package ninja.doskey.app.levana.notifications
 import android.content.Context
 import android.util.Log
 import ninja.doskey.app.levana.data.CalendarRepository
+import ninja.doskey.app.levana.data.PersonalEventRepository
+import ninja.doskey.app.levana.data.db.PersonalEvent
+import ninja.doskey.app.levana.domain.model.YahrzeitRules
 import ninja.doskey.app.levana.data.PreferencesRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.device.DeviceContext
@@ -78,13 +81,60 @@ internal fun isAlarmEnabled(action: String?, prefs: UserPreferences): Boolean = 
     NotificationAlarmScheduler.ACTION_CANDLE_LIGHTING -> prefs.notifyCandleLighting
     NotificationAlarmScheduler.ACTION_OMER -> prefs.notifyOmer && prefs.notifyOmerTzait
     NotificationAlarmScheduler.ACTION_OMER_MORNING -> prefs.notifyOmer && prefs.notifyOmerMorning
+    NotificationAlarmScheduler.ACTION_PERSONAL_EVENT -> prefs.notifyPersonalEvents
     else -> false
 }
 
 /**
- * Owns the pending candle-lighting and Omer alarms: [rebuild] replaces them with the ones the
- * current preferences call for, planned on the [deviceContext]. It never posts a notification
- * itself.
+ * The preferences that decide which personal-event alarms are pending, besides the
+ * [AlarmSettings] every alarm follows: Settings' Personal events switch (their master
+ * switch) and the yahrzeit rules (the day a yahrzeit falls on).
+ */
+internal data class EventAlarmSettings(val notifyPersonalEvents: Boolean, val yahrzeitRules: YahrzeitRules)
+
+/**
+ * Calls [reconcile] each time an [EventAlarmSettings] preference changes. The value present
+ * when collection starts is skipped; other preference changes are ignored.
+ */
+internal suspend fun reconcileOnEventAlarmSettingsChange(
+    preferences: Flow<UserPreferences>,
+    reconcile: suspend () -> Unit
+) {
+    preferences
+        .map { EventAlarmSettings(it.notifyPersonalEvents, it.yahrzeitRules) }
+        .distinctUntilChanged()
+        .drop(1)
+        .conflate()
+        .collect { reconcile() }
+}
+
+/**
+ * Calls [reconcile] with the ids of the personal events added, changed or deleted each time
+ * [events] (the stored events) changes. The value present when collection starts is skipped.
+ */
+internal suspend fun reconcileOnEventChanges(
+    events: Flow<List<PersonalEvent>>,
+    reconcile: suspend (Set<Long>) -> Unit
+) {
+    var previous: Map<Long, PersonalEvent>? = null
+    events
+        .map { list -> list.associateBy { it.id } }
+        .distinctUntilChanged()
+        .conflate()
+        .collect { current ->
+            val before = previous
+            previous = current
+            if (before == null) return@collect
+            val changed = (before.keys + current.keys).filter { before[it] != current[it] }.toSet()
+            if (changed.isNotEmpty()) reconcile(changed)
+        }
+}
+
+/**
+ * Owns the pending candle-lighting, Omer and personal-event alarms: [rebuild] replaces them
+ * with the ones the current preferences and [personalEvents] call for, planned on the
+ * [deviceContext]; [reconcileEvents] does so for some events only. It never posts a
+ * notification itself. Without [personalEvents] the event alarms are left alone.
  *
  * The device is read on every rebuild, so the device time zone in effect at that moment is
  * used even when it changed after this (singleton) instance was created.
@@ -94,7 +144,8 @@ class NotificationAlarmRebuilder(
     private val deviceContext: DeviceContext,
     private val zmanimRepository: ZmanimRepository,
     private val calendarRepository: CalendarRepository,
-    private val alarmScheduler: NotificationAlarmScheduler
+    private val alarmScheduler: NotificationAlarmScheduler,
+    private val personalEvents: (suspend () -> List<PersonalEvent>)? = null
 ) {
     /** Plans on [clock] (the real device clock by default) instead of a shared context. */
     constructor(
@@ -125,13 +176,34 @@ class NotificationAlarmRebuilder(
     ) = mutex.withLock {
         val prefs = preferences.first()
         val device = deviceContext.now(prefs)
-        val plan = planReminderAlarms(device, prefs, zmanimRepository, calendarRepository)
-            .onSystemClock(device)
+        val reminders = planReminderAlarms(device, prefs, zmanimRepository, calendarRepository)
+        val events = personalEvents?.let { planPersonalEventAlarms(device, prefs, it()) }
+        val plan = (if (events == null) reminders else reminders.copy(
+            alarms = reminders.alarms + events.alarms,
+            overdue = reminders.overdue + events.overdue
+        )).onSystemClock(device)
+        // Without the events, their pending alarms are not this rebuild's to cancel
+        val scope = if (events == null) AlarmScope.Reminders else AlarmScope.All
         if (deliveryLog != null && postCandleLighting != null) {
-            applyReminderAlarmPlan(plan, alarmScheduler, deliveryLog, postCandleLighting)
+            applyReminderAlarmPlan(plan, alarmScheduler, deliveryLog, scope, postCandleLighting)
         } else {
-            alarmScheduler.scheduleAll(plan)
+            alarmScheduler.scheduleAll(plan, scope)
         }
+    }
+
+    /**
+     * Reconciles the alarms of the personal events [eventIds] only (added, edited or deleted),
+     * or of every event when null: every other alarm — other events, candle lighting, Omer —
+     * is left as it is.
+     */
+    internal suspend fun reconcileEvents(eventIds: Set<Long>? = null) = mutex.withLock {
+        val events = personalEvents ?: return@withLock
+        if (eventIds?.isEmpty() == true) return@withLock
+        val prefs = preferences.first()
+        val device = deviceContext.now(prefs)
+        val wanted = events().filter { eventIds == null || it.id in eventIds }
+        val plan = planPersonalEventAlarms(device, prefs, wanted).onSystemClock(device)
+        alarmScheduler.scheduleAll(plan, AlarmScope.Events(eventIds))
     }
 }
 
@@ -144,12 +216,25 @@ object NotificationRescheduling : KoinComponent {
 
     private val preferencesRepository: PreferencesRepository by inject()
     private val alarmRebuilder: NotificationAlarmRebuilder by inject()
+    private val personalEventRepository: PersonalEventRepository by inject()
     private val context: Context by inject()
 
     fun start(scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)) {
         scope.launch {
             rebuildOnAlarmSettingsChange(preferencesRepository.preferences) {
                 logFailure("rebuild reminder alarms") { alarmRebuilder.rebuild() }
+            }
+        }
+        scope.launch {
+            // Settings' Personal events switch and the yahrzeit rules touch only event alarms
+            reconcileOnEventAlarmSettingsChange(preferencesRepository.preferences) {
+                logFailure("reconcile event reminders") { alarmRebuilder.reconcileEvents() }
+            }
+        }
+        scope.launch {
+            // Saving, deleting or importing events reschedules just those events' reminders
+            reconcileOnEventChanges(personalEventRepository.getAll()) { ids ->
+                logFailure("reconcile reminders of events $ids") { alarmRebuilder.reconcileEvents(ids) }
             }
         }
         scope.launch {

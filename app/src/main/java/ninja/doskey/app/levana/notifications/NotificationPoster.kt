@@ -92,19 +92,24 @@ object NotificationPoster {
     }
 
     /**
-     * Posts a personal event; [context] should already carry the app language. The
-     * notification is keyed on [eventId], not the title or localized text, so a language
-     * change or title edit replaces it and events with the same title stay separate.
+     * Posts the reminder of a personal event occurring on [date], [daysUntil] days from now;
+     * [context] should already carry the app language. The notification is keyed on
+     * [eventId], not the title or localized text, so a language change or title edit replaces
+     * it and events with the same title stay separate. Returns whether it could be posted
+     * (see [post]).
      */
     fun postPersonalEvent(
         context: Context,
         date: LocalDate,
         eventId: Long,
         title: String,
-        label: OccurrenceLabel?
-    ) {
-        val text = personalEventNotificationText(context, occurrenceTitle(context, title, label))
-        post(
+        label: OccurrenceLabel?,
+        daysUntil: Int = 0
+    ): Boolean {
+        val text = personalEventNotificationText(
+            context, occurrenceTitle(context, title, label), daysUntil
+        )
+        return post(
             context,
             NotificationChannels.PERSONAL_EVENTS,
             NotificationKeys.personalEvent(date, eventId, title, label),

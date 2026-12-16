@@ -117,12 +117,27 @@ fun fastNotificationText(
     )
 }
 
-/** [eventTitle] already includes the occurrence label, if any. */
-fun personalEventNotificationText(context: Context, eventTitle: String): NotificationText =
-    NotificationText(
-        context.getString(R.string.notification_personal_event_title),
-        context.getString(R.string.notification_personal_event_body, eventTitle)
-    )
+/**
+ * A personal event occurring [daysUntil] days from now (0 is today); [eventTitle] already
+ * includes the occurrence label, if any.
+ */
+fun personalEventNotificationText(
+    context: Context,
+    eventTitle: String,
+    daysUntil: Int = 0
+): NotificationText {
+    val body = when (daysUntil) {
+        0 -> context.getString(R.string.notification_personal_event_body, eventTitle)
+        1 -> context.getString(R.string.notification_personal_event_tomorrow, eventTitle)
+        else -> context.resources.getQuantityString(
+            R.plurals.notification_personal_event_in_days,
+            daysUntil,
+            eventTitle,
+            daysUntil
+        )
+    }
+    return NotificationText(context.getString(R.string.notification_personal_event_title), body)
+}
 
 /**
  * The Omer count for [omerDay] (1–49). [tonight] is the tzait reminder; otherwise the
