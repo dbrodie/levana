@@ -53,6 +53,7 @@ Uses only the Python standard library.
 from __future__ import annotations
 
 import argparse
+import difflib
 import hashlib
 import io
 import math
@@ -479,6 +480,56 @@ def load_wikidata_hebrew(path: Path = WIKIDATA_HEBREW) -> dict[int, str]:
     return names
 
 
+def wikidata_for_places(wikidata: dict[int, str], places: dict[int, Place], aliases: dict[int, int],
+                        english: dict[int, str], overrides: dict[int, str],
+                        region_names: dict[str, tuple[str, str]],
+                        county_names: dict[str, tuple[str, str]]) -> dict[int, str]:
+    """The Wikidata names that fit their place. Wikidata sometimes gives a place's GeoNames id
+    to the item of the city it belongs to or of its region (Harrow -> London, Sparks -> Nevada,
+    Yamada -> Iwate). So a name that is already the Hebrew name of something else in the
+    place's region (a place named by GeoNames or hebrew_overrides.tsv, the region itself, a
+    county) is refused, unless their English names are alike (similar_names: Ta‘izz in Taiz,
+    The Bronx in Bronx County, Lexington-Fayette and Lexington)."""
+    taken: dict[tuple, list[str]] = {}   # (country.admin1, Hebrew name) -> English names
+    for p in places.values():
+        hebrew = hebrew_name(p, overrides)
+        if hebrew:
+            taken.setdefault((f"{p.country}.{p.admin1}", hebrew), []).append(display_name(p, english))
+    for key, (name, hebrew) in region_names.items():
+        if hebrew:
+            taken.setdefault((key, hebrew), []).append(name)
+    for key, (name, hebrew) in county_names.items():
+        if hebrew:
+            taken.setdefault((key.rsplit(".", 1)[0], hebrew), []).append(name)
+    fitting = {}
+    for gid, name in wikidata.items():
+        place = places.get(gid) or places.get(aliases.get(gid, 0))
+        if place is None:
+            continue
+        own = (display_name(place, english), place.name)
+        others = taken.get((f"{place.country}.{place.admin1}", name), [])
+        if all(any(similar_names(a, b) for a in own) for b in others):
+            fitting[gid] = name
+    return fitting
+
+
+def similar_names(a: str, b: str) -> bool:
+    """Whether two English names are the same name: a word of one (folded, 3+ letters, generic
+    words such as County left out) is the same as, or nearly (difflib ratio 0.75+), a word of
+    the other. Pärnu ~ Pärnumaa, ‘Amrān ~ Omran, Marrakesh ~ Marrakesh-Safi."""
+    def words(text: str) -> set[str]:
+        return {w for w in fold(normalize(text)).split(" ") if len(w) >= 3} - _AREA_WORDS
+    return any(difflib.SequenceMatcher(None, x, y).ratio() >= 0.75 for x in words(a) for y in words(b))
+
+
+# Generic words of place, region and county names, folded (see similar_names)
+_AREA_WORDS = {fold(w) for w in (
+    "the", "city", "county", "district", "province", "region", "state", "municipality",
+    "governorate", "department", "prefecture", "oblast", "raion", "kommune", "greater", "new",
+    "north", "south", "east", "west", "upper", "lower", "and", "del", "des", "les", "san", "saint",
+    "borough", "township", "town", "village")}
+
+
 def distance_km(a: Place, b: Place) -> float:
     """Great-circle distance"""
     la1, lo1, la2, lo2 = map(math.radians, (float(a.lat), float(a.lon), float(b.lat), float(b.lon)))
@@ -714,6 +765,13 @@ def build(source_dir: Path, out_dir: Path, verify: bool = True, overrides_path: 
     if unknown:
         sys.exit(f"{wikidata_path.name}: ids not among the places, refresh it "
                  f"(fetch_wikidata_hebrew.py): {unknown[:20]}")
+    region_names = {key: (region_overrides.get(key, ("", ""))[0] or name,
+                          region_overrides.get(key, ("", ""))[1] or
+                          (best_hebrew(names_hebrew[key]) if key in names_hebrew else ""))
+                    for key, (name, _) in regions.items()}
+    county_names = {key: (name, best_hebrew(names_hebrew[key]) if key in names_hebrew else "")
+                    for key, (name, _) in admin2.items() if key in used_counties}
+    wikidata = wikidata_for_places(wikidata, places, aliases, english, overrides, region_names, county_names)
     from_wikidata = 0
     unknown = sorted(set(region_overrides) - set(regions))
     if unknown:

@@ -214,11 +214,22 @@ usable label wins. A label is used as follows (`wikidata_label()`):
 - It is cleaned like GeoNames' Hebrew names (niqqud, quote marks).
 - A label that is not then made of Hebrew letters only is refused (Latin labels, Tifinagh,
   *בודפשט מחוז XIII*).
+- A wrong match is refused (`wikidata_for_places()`): Wikidata sometimes gives a place's
+  GeoNames id to the item of the city it belongs to or of its region (Harrow → *לונדון*,
+  Sparks NV → *נבדה*, Yamada → *איווטה*, Iwate). A name that is already the Hebrew name of
+  something else in the place's region (a place named by GeoNames or the overrides, the region
+  itself, a county) is refused, unless their English names are alike (`similar_names()`: a
+  shared or nearly equal word, folded, generic words such as *County* left out; Pärnu in
+  Pärnumaa, Ta‘izz in Taiz, The Bronx in Bronx County). Right names this refuses, and wrong
+  labels it can't detect, are set in `hebrew_overrides.tsv` (Staten Island, Al Khawr; Stratford
+  NJ, whose Wikidata label reads *Stanford*).
 
-2026-12-16: 9,764 places got a Hebrew name from Wikidata (10 labels refused), taking the
-bundled Hebrew names from 5,796 to 15,560. A sample of 40 and all 16 Israeli additions were
-checked by hand. The Hebrew name is also a search key, so these places are now found by their
-Hebrew name.
+2026-12-16: 9,753 places got a Hebrew name from Wikidata, taking the bundled Hebrew names from
+5,796 to 15,552; 10 labels were refused as not Hebrew and 10 as wrong matches (2 of them right,
+now in the overrides). A random sample of 40, all 16 Israeli additions and every Wikidata name
+that another place in the same country shares (36 groups, mostly real homophones such as
+Tempe/Tampa) were checked by hand. The Hebrew name is also a search key, so these places are now
+found by their Hebrew name.
 
 ### 8. Counties
 
@@ -239,7 +250,7 @@ city before a location fix.
 ### 10. Write the files
 
 See [Outputs](#outputs). The build prints the counts, e.g.
-`71862 places (30 merged into another), 15560 Hebrew names (9764 from Wikidata), 3743 regions,
+`71862 places (30 merged into another), 15552 Hebrew names (9753 from Wikidata), 3743 regions,
 371 zones, 603 counties`.
 
 ## Outputs
@@ -298,7 +309,8 @@ The fetch works out the ids exactly as the build does (bundled places, after the
 no Hebrew name from GeoNames or the overrides, and the ids merged into them) and queries the
 public endpoint <https://query.wikidata.org/sparql> in batches of 1,000, with a generic
 User-Agent, a pause between batches and retries. Review a sample of the new names in
-`hebrew.tsv` (Hebrew script, no disambiguation left, the right place) before committing.
+`hebrew.tsv` (Hebrew script, no disambiguation left, the right place), and the names another
+place in the same country or region now shares, before committing.
 Wrong Wikidata labels are fixed in `hebrew_overrides.tsv` (or on Wikidata, then refresh).
 
 ## Tests

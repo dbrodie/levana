@@ -361,6 +361,34 @@ class BuildCityDataTest(unittest.TestCase):
         for refused in ("Taguig", "Jinotepe (עיר)", "בודפשט מחוז XIII", "ⵣⴰⵢⵢⵓ", "", "(עיר)"):
             self.assertEqual("", label(refused), refused)
 
+    def test_a_wikidata_name_already_used_in_the_region_is_refused(self):
+        def place(pid, name, admin1="XX", admin2="", hebrew=""):
+            p = build_city_data.Place(pid, name, name, "PPL", "US", admin1, "0", "0", "", 0, admin2=admin2)
+            if hebrew:
+                p.hebrew.append(((False,) * 6 + (pid,), hebrew))
+            return p
+        places = {p.id: p for p in (
+            place(1, "London", hebrew="לונדון"), place(2, "Harrow"),          # Harrow: London's item
+            place(3, "Sparks", admin1="NV"),                                  # the state's item
+            place(4, "Lexington", hebrew="לקסינגטון"), place(5, "Lexington-Fayette"),  # alike: kept
+            place(6, "Ta‘izz", admin1="TA"),                                  # named after its region
+            place(7, "The Bronx", admin2="US.XX.5"),                          # ... and its county
+            place(8, "Springfield", admin1="YY"), place(9, "Springfield", admin1="ZZ"),  # other region
+            place(10, "Lexington", admin1="ZZ"),
+        )}
+        wikidata = {2: "לונדון", 3: "נבדה", 5: "לקסינגטון", 6: "תעז", 7: "הברונקס", 9: "ספרינגפילד",
+                    10: "לקסינגטון"}
+        regions = {"US.NV": ("Nevada", "נבדה"), "US.TA": ("Taiz", "תעז"), "US.XX": ("Somewhere", "")}
+        counties = {"US.XX.5": ("Bronx County", "הברונקס")}
+        fitting = build_city_data.wikidata_for_places(wikidata, places, {}, {}, {}, regions, counties)
+        self.assertEqual({5: "לקסינגטון", 6: "תעז", 7: "הברונקס", 9: "ספרינגפילד", 10: "לקסינגטון"}, fitting)
+        similar = build_city_data.similar_names
+        for a, b in (("Pärnu", "Pärnumaa"), ("‘Amrān", "Omran"), ("Marrakesh", "Marrakesh-Safi"),
+                     ("The Bronx", "Bronx County"), ("Khōst", "Khowst")):
+            self.assertTrue(similar(a, b), (a, b))
+        for a, b in (("Harrow", "London"), ("Sparks", "Nevada"), ("Bear", "Delaware"), ("Yamada", "Iwate")):
+            self.assertFalse(similar(a, b), (a, b))
+
     def test_a_wikidata_snapshot_of_other_places_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             stale = Path(tmp) / "wikidata_hebrew.tsv"
