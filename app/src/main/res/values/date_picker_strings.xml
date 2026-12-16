@@ -6,4 +6,21 @@
     <string name="date_picker_choose_year">Choose year</string>
     <string name="date_picker_choose_day">Choose day</string>
     <string name="date_picker_change_date">Change date</string>
+    <string name="date_picker_title_input">Enter date</string>
+    <string name="date_picker_switch_to_input">Type a date</string>
+    <string name="date_picker_switch_to_calendar">Choose on calendar</string>
+    <string name="date_picker_input_day">Day</string>
+    <string name="date_picker_input_month">Month</string>
+    <string name="date_picker_input_year">Year</string>
+    <string name="date_picker_input_date">Date</string>
+    <string name="date_picker_input_hebrew_hint">Year: 5745 or תשמ״ה</string>
+    <string name="date_picker_error_year_format">Enter the year as 5745 or תשמ״ה</string>
+    <string name="date_picker_error_day_format">Enter the day as 20 or כ׳</string>
+    <string name="date_picker_error_year_range">Enter a year from %1$d to %2$d</string>
+    <plurals name="date_picker_error_day_not_in_month">
+        <item quantity="one">%1$s %2$s has %3$d day</item>
+        <item quantity="other">%1$s %2$s has %3$d days</item>
+    </plurals>
+    <string name="date_picker_error_incomplete">Use %1$s</string>
+    <string name="date_picker_error_invalid_date">Not a valid date</string>
 </resources>

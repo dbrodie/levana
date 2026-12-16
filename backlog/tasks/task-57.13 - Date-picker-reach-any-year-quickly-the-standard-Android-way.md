@@ -5,9 +5,10 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T11:00:29Z'
+updated_date: '2026-12-16T11:36:01Z'
 labels:
   - design-review
+  - store-listing
 dependencies: []
 references:
   - specs/reviews/2026-11-01-figma-design-review.md
@@ -36,9 +37,9 @@ Finding for context (specs/reviews/2026-11-01-figma-design-review.md): D2 (Mediu
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Design on a Figma task page, approved by the owner, showing the unchanged main flow, a year list across the supported range and typed year/date input, in light, dark and Hebrew
-- [ ] #2 Implemented: any supported year is reachable quickly by scrolling or typing, in Hebrew-led and Gregorian-led modes; picking a date near today works exactly as before
-- [ ] #3 Verified on an emulator in English and Hebrew; affected screenshot baselines updated
+- [x] #1 Design on a Figma task page, approved by the owner, showing the unchanged main flow, a year list across the supported range and typed year/date input, in light, dark and Hebrew
+- [x] #2 Implemented: any supported year is reachable quickly by scrolling or typing, in Hebrew-led and Gregorian-led modes; picking a date near today works exactly as before
+- [x] #3 Verified on an emulator in English and Hebrew; affected screenshot baselines updated
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -123,4 +124,50 @@ Design step (2026-12-16). Figma page 175:10848. Key frames:
 - C · Hebrew RTL (section 175:10851): C1 grid + pencil 175:12086, C2 year list 175:12222, C3 typed תשמ״ה 175:12358, C4 typed error 175:12494.
 - Building blocks (section 175:10852), notes card 178:22413.
 Built from clones of the production picker frames (28:2059, 28:2312, 28:1752, 44:2712) and existing components (Icon button 5:24 with icon/edit 18:61 and icon/calendar_today 5:11, Text field / Outlined 19:71, Date picker / Year 20:242). The RTL narrow text fields in C3/C4 are detached local copies (see handover). Sample dates are illustrative. Nothing on the Components/Screens pages was changed.
+
+Owner review (2026-12-16): design on page 175:10848 APPROVED as drawn. Answers: (1) pencil in the title row on every view; (2) full-date typing: one locale-format field in Gregorian-led, Day + Month (that year's months) + Year in Hebrew-led, year accepting digits or Hebrew letters (5745 / תשמ״ה); (3) keep the full supported range 5600–6000 / 1840–2239; (4) no scrollbar or first/last-year hint, as in M3.
+
+Implementation (2026-12-16), per the approved design:
+- New `ui/datepicker/DateInput.kt`:
+  - `HebrewNumeral` parses digits or Hebrew letters, with geresh/gershayim or ASCII quotes, final letters, the ה׳ thousands prefix and "ו׳ אלפים". It is the reverse of `HebrewDateText.hebrewNumber`.
+  - `GregorianInputFormat` gives the locale's day/month/year order and delimiter, derived like M3's.
+  - `DateInputParser` handles validation: year range, a day the month lacks, malformed input, and the months of the typed year (Adar I/II only in a leap year).
+  - `DateInputState` holds the typed fields.
+- State and reducer:
+  - `DatePickerState.input`, plus intents `ToggleInputMode`, `EditDay`, `EditMonth`, `EditYear`, `EditDigits` and `CommitInput`.
+  - A valid entry becomes the selection live. An invalid one keeps the last valid selection, and `canConfirm` disables OK.
+  - A problem shows once its field looks finished (4-digit year, 2-digit day, letters with marks, all 8 Gregorian digits) or on Done / leaving the field. Once shown it updates live until fixed.
+  - Toggling back runs showSelection (the grid shows the typed month). Switching the leading calendar re-seeds the fields.
+- UI:
+  - New `DateInputFields.kt`: OutlinedTextFields plus an ExposedDropdownMenuBox for the month. The Gregorian field uses a delimiter VisualTransformation.
+  - Accessibility: semantics error() on the bad field, a polite live region on the supporting/error line, labelled fields, and toggle descriptions "Type a date"/"הקלדת תאריך" and "Choose on calendar"/"בחירה בלוח השנה".
+  - `HebrewDatePickerDialog`: the pencil/calendar IconButton before the mode selector; the title reads "Enter date"/"הזנת תאריך" in input mode; OK gets `enabled = canConfirm`.
+- Strings in values and values-iw. The day-not-in-month message is a plural; Hebrew includes "many", as in the existing export strings (lint UnusedQuantity warning, same as before).
+- Deviation, kept minimal: the pencil did not fit beside the title at the 393dp baseline width, which made the title stack and the dialog grow. TitleBesideOrAbove now lets the title run into the 12dp blank padding before the 24dp icon (`overlap`), so the grid keeps its one-line title and height. At 200% font on a cover screen it still stacks, as before.
+- Deviation: the Hebrew-led fields are Day 60dp, Month flexible, Year 92dp with 8dp gaps (Figma had 64/140/96 with 12dp), so "Cheshvan" fits at 393dp. The Figma page 175:10848 frames were updated to match.
+
+Verification (tested on top of commit 3a6276b plus this change, committed together):
+- `./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug`: BUILD SUCCESSFUL. 1064 tests, 0 failures, 8 skipped. Lint has no new issue except the Hebrew plural "many" quantity noted above.
+- Unit tests:
+  - DateInputTest (13): every year 5600–6000 round-trips from `HebrewDateText.hebrewYear` and from digits; days 1–30 round-trip; user spellings are accepted (תשמה, ה'תשמ"ה, ו׳ אלפים, final letters); malformed input is rejected.
+  - Range bounds 5599/5600/6000/6001 and 1839/1840/2239/2240. An extra out-of-range initial year is accepted.
+  - A day not in the month (29/30-day Cheshvan, 31 Tishrei, 0, x).
+  - Leap year 5784 offers Adar I+II (13 months) and 5785 offers one Adar; Adar II typed for an ordinary year reads as Adar.
+  - Locale orders for UK/US/he; invalid dates 30/02 and 15/13; when problems show; delimiter cursor mapping.
+  - DatePickerReducerTest (+6): the toggle seeds the fields (digits, or letters in Hebrew UI) and back shows the typed month; Gregorian typing, range and incomplete states; invalid input keeps the selection and disables OK; the typed year decides the months offered; switching calendars re-seeds; the grid flow is unaffected.
+- Roborazzi baselines re-recorded; all diffs reviewed:
+  - The pencil only, no height change: picker_{hebrew_led,year_list,gregorian_led,purim_5787,out_of_range,go_to_date}_{en_light,he_dark} and foldable_picker_* (6). In foldable_font200_* the title stacks as before.
+  - New: picker_input_hebrew_led, picker_input_error and picker_input_gregorian_led (en_light, he_dark).
+- Emulator (own headless Levana_Agent_Template_API_36_1, debug build of this change). Evidence in /Users/daniel/.paseo/evidence/task-57.13/emulator/ (01–21).
+  - English light, Hebrew-led: the pencil switches to Enter date, with the fields seeded from today. Typing year 5745 offers 12 months with plain Adar. Cheshvan, day 20 gives כ׳ חשון תשמ״ה / Thu, 15 Nov 1984. The calendar icon goes back to the grid on חשון תשמ״ה (Oct–Nov 1984).
+  - English errors: day 30 shows "Cheshvan 5745 has 29 days"; year 5450 shows "Enter a year from 5600 to 6000" with OK disabled (enabled=false in the UI dump).
+  - English, Gregorian-led (en-US, MM/DD/YYYY): 03/07/1985 gives Thu, 7 Mar 1985; 2250 shows "Enter a year from 1840 to 2239"; 02/30/1985 shows "Not a valid date". OK put 14 Adar 5745 / March 7, 1985 into the event editor.
+  - Hebrew dark, Hebrew-led: fields seeded in letters (ו׳ / טבת / תשפ״ז). Year 5745 in digits; back to the grid on טבת תשמ״ה; re-entering seeds תשמ״ה. Deleting ה gives תשמ״, read as תש״מ (26 Dec 1979). Typing תשמה on the Hebrew keyboard gives ו׳ טבת תשמ״ה / 30 Dec 1984.
+  - Hebrew errors: day 30 shows "בטבת תש״מ יש 29 ימים"; year 6100 shows "יש להזין שנה בין 5600 ל־6000".
+  - Hebrew, Gregorian-led (DD.MM.YYYY): 15.11.1985 gives ב׳ כסלו תשמ״ו, confirmed into the editor.
+  - Content descriptions present in the UI dump: "Type a date"/"Choose on calendar" and the Hebrew equivalents.
+  - One "Levana isn't responding" dialog appeared on the first launch after switching locale and night mode, while the emulator was at load average ~26 (Play Store updates, a GoogleTTS native crash). The ANR trace was unreadable without root. It did not recur on relaunch or during any later step.
+- Limitations: TalkBack itself was not run. Error announcement relies on semantics error() and the live region, checked in code and the UI dump only. Hebrew letters were typed by tapping the Gboard Hebrew layout; adb input cannot send Unicode.
+
+Store listing: screenshot 7 (event date picker) changes; the pencil now shows in the title row. Rendered copy: /Users/daniel/.paseo/evidence/task-57.13/store_7_event-date-picker_new.png (old: …_old.png). fastlane/ is not committed.
 <!-- SECTION:NOTES:END -->

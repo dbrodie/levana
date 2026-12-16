@@ -19,6 +19,8 @@ data class DatePickerState(
     val hebrewMonth: HebrewYearMonth,
     val gregorianMonth: YearMonth,
     val yearListOpen: Boolean = false,
+    /** Typed input (TASK-57.13, M3's input mode); null while the calendar grid is shown. */
+    val input: DateInputState? = null,
     /**
      * The Hebrew year of an initial date outside SupportedHebrewYears (a stored date from
      * before TASK-24's range); its days stay selectable so the date opens unchanged.
