@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T13:25:57Z'
-updated_date: '2026-12-16T19:33:56Z'
+updated_date: '2026-12-16T19:44:39Z'
 labels:
   - state-machine
   - notifications
@@ -56,6 +56,16 @@ Review: specs/reviews/2026-12-16-state-machines.md §4 M2, M3, §5.2.
 - [ ] #3 Gate passes; device check: dismiss a holiday or fast notice, reboot the emulator, it does not come back
 - [ ] #4 The daily worker's catch-up never posts today's candle-lighting notice after candle lighting (DRAFT-20); test covers it
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Reproduce first (tests failing on current code): two worker runs on one date post a holiday/fast/birthday twice; boot run after a dismissed notice re-posts it; repeated Fasts refresh on the day before a fast posts twice; alarm + late worker post; westward move re-posts candle lighting (VerifyTimeZoneCrossingTest style); worker catch-up after candle lighting posts (DRAFT-20).
+2. NotificationDeliveryLog: replace the Omer set, the personal-event set and last_candle_lighting_epoch_day with one set of NotificationKey.tag (retention by the tag's date) and one deliverOnce(key, post) under one mutex. Old keys are read as tags and removed on the next write (no re-post after upgrade).
+3. NotificationPoster.post goes through deliverOnce, so every posting path (alarm receiver, worker categories, late personal-event and candle-lighting posts) uses it; remove OmerDelivery/PersonalEventDelivery, recordCandleLighting/lastCandleLightingDate and the per-path checks.
+4. planReminderAlarms: today's morning-mode notice is due only while candle lighting is ahead (DRAFT-20).
+5. Policy (at most once per tag, every kind) into specs/ARCHITECTURE_SPEC.md; update tests; gate; device check (dismiss a holiday/fast notice, reboot, not back).
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 

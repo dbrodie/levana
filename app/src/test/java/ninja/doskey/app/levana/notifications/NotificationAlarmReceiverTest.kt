@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import ninja.doskey.app.levana.domain.model.UserPreferences
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
@@ -45,25 +46,30 @@ class NotificationAlarmReceiverTest {
         putExtra(NotificationAlarmScheduler.EXTRA_OMER_DAY, 12)
     }
 
+    private val log = NotificationDeliveryLog(testDataStore())
+
+    private fun deliver(intent: Intent, prefs: UserPreferences) =
+        runBlocking { deliverIfEnabled(app, intent, prefs, log) }
+
     @Test
     fun staleCandleLightingAlarmIsDroppedAfterDisabling() {
-        deliverIfEnabled(app, candleIntent(), UserPreferences(notifyCandleLighting = false))
+        deliver(candleIntent(), UserPreferences(notifyCandleLighting = false))
         assertEquals(0, posted())
 
-        deliverIfEnabled(app, candleIntent(), UserPreferences(notifyCandleLighting = true))
+        deliver(candleIntent(), UserPreferences(notifyCandleLighting = true))
         assertEquals(1, posted())
     }
 
     @Test
     fun staleOmerAlarmsAreDroppedAfterDisabling() {
         val omerOff = UserPreferences(notifyOmer = false, notifyOmerMorning = true)
-        deliverIfEnabled(app, omerIntent(NotificationAlarmScheduler.ACTION_OMER), omerOff)
-        deliverIfEnabled(app, omerIntent(NotificationAlarmScheduler.ACTION_OMER_MORNING), omerOff)
+        deliver(omerIntent(NotificationAlarmScheduler.ACTION_OMER), omerOff)
+        deliver(omerIntent(NotificationAlarmScheduler.ACTION_OMER_MORNING), omerOff)
         val morningOff = UserPreferences(notifyOmer = true, notifyOmerMorning = false)
-        deliverIfEnabled(app, omerIntent(NotificationAlarmScheduler.ACTION_OMER_MORNING), morningOff)
+        deliver(omerIntent(NotificationAlarmScheduler.ACTION_OMER_MORNING), morningOff)
         assertEquals(0, posted())
 
-        deliverIfEnabled(app, omerIntent(NotificationAlarmScheduler.ACTION_OMER), morningOff)
+        deliver(omerIntent(NotificationAlarmScheduler.ACTION_OMER), morningOff)
         assertEquals(1, posted())
     }
 }

@@ -39,69 +39,62 @@ object NotificationPoster {
     }
 
     /**
-     * Posts the candle-lighting reminder; [context] should already carry the app language.
-     * Returns whether it could be posted (see [post]).
+     * The reminder posts below take the app-language [Context] and the [NotificationDeliveryLog]
+     * that keeps each reminder to one post (see [post]); each returns whether it posted now.
      */
-    fun postCandleLighting(
+    suspend fun postCandleLighting(
         context: Context,
+        log: NotificationDeliveryLog,
         date: LocalDate,
         candleLightingTime: LocalTime,
         end: ObservanceEnd?
     ): Boolean {
         val text = candleLightingNotificationText(context, date, candleLightingTime, end)
         return post(
-            context,
-            NotificationChannels.CANDLE_LIGHTING,
-            NotificationKeys.candleLighting(date),
-            text.title,
-            text.body,
-            date,
-            text.expanded
+            context, log, NotificationChannels.CANDLE_LIGHTING, NotificationKeys.candleLighting(date),
+            text.title, text.body, date, text.expanded
         )
     }
 
-    /** Posts a holiday reminder; [context] should already carry the app language. */
-    fun postHoliday(context: Context, date: LocalDate, holiday: Holiday, daysUntil: Int) {
-        val text = holidayNotificationText(context, holiday, daysUntil)
-        post(
-            context,
-            NotificationChannels.HOLIDAYS,
-            NotificationKeys.holiday(date, holiday),
-            text.title,
-            text.body,
-            date
-        )
-    }
-
-    /** Posts a fast reminder; [context] should already carry the app language. */
-    fun postFast(
+    suspend fun postHoliday(
         context: Context,
+        log: NotificationDeliveryLog,
+        date: LocalDate,
+        holiday: Holiday,
+        daysUntil: Int
+    ): Boolean {
+        val text = holidayNotificationText(context, holiday, daysUntil)
+        val key = NotificationKeys.holiday(date, holiday)
+        // One notice per holiday counts down ("in 2 days", "tomorrow", "today"): each day's
+        // text is posted once, replacing the previous day's
+        return post(
+            context, log, NotificationChannels.HOLIDAYS, key, text.title, text.body, date,
+            deliveredAs = "${key.tag}/$daysUntil"
+        )
+    }
+
+    suspend fun postFast(
+        context: Context,
+        log: NotificationDeliveryLog,
         fastDate: LocalDate,
         fast: Holiday,
         startTime: LocalTime?,
         endTime: LocalTime?
-    ) {
+    ): Boolean {
         val text = fastNotificationText(context, fast, startTime, endTime)
-        post(
-            context,
-            NotificationChannels.FASTS,
-            NotificationKeys.fast(fastDate, fast),
-            text.title,
-            text.body,
-            fastDate,
-            text.expanded
+        return post(
+            context, log, NotificationChannels.FASTS, NotificationKeys.fast(fastDate, fast),
+            text.title, text.body, fastDate, text.expanded
         )
     }
 
     /**
-     * Posts the reminder of a personal event occurring on [date], [daysUntil] days from now;
-     * [context] should already carry the app language. The notification is keyed on
-     * [eventId], not the title or localized text, so a language change or title edit replaces
-     * it and events with the same title stay separate. Returns whether it could be posted
-     * (see [post]).
+     * The reminder of a personal event occurring on [date], [daysUntil] days from now. Keyed on
+     * [eventId], not the title or localized text, so events with the same title stay separate.
      */
-    fun postPersonalEvent(
+    suspend fun postPersonalEvent(
         context: Context,
+        log: NotificationDeliveryLog,
         date: LocalDate,
         eventId: Long,
         title: String,
@@ -112,61 +105,51 @@ object NotificationPoster {
             context, occurrenceTitle(context, title, label), daysUntil
         )
         return post(
-            context,
-            NotificationChannels.PERSONAL_EVENTS,
-            NotificationKeys.personalEvent(date, eventId, title, label),
-            text.title,
-            text.body,
-            date
+            context, log, NotificationChannels.PERSONAL_EVENTS,
+            NotificationKeys.personalEvent(date, eventId, title, label), text.title, text.body, date
         )
     }
 
     /**
-     * Posts a Hebrew birthday; [context] should already carry the app language. Keyed on
-     * [contactLookupKey], not the name or localized text, so a language change replaces the
-     * notification and contacts with the same name stay separate.
+     * A Hebrew birthday, keyed on [contactLookupKey], not the name or localized text, so
+     * contacts with the same name stay separate.
      */
-    fun postBirthday(
+    suspend fun postBirthday(
         context: Context,
+        log: NotificationDeliveryLog,
         date: LocalDate,
         contactLookupKey: String,
         contactName: String,
         label: OccurrenceLabel?
-    ) {
+    ): Boolean {
         val text = birthdayNotificationText(context, contactName, label)
-        post(
-            context,
-            NotificationChannels.PERSONAL_EVENTS,
+        return post(
+            context, log, NotificationChannels.PERSONAL_EVENTS,
             NotificationKeys.birthday(date, contactLookupKey, contactName, label),
-            text.title,
-            text.body,
-            date
+            text.title, text.body, date
         )
     }
 
-    /** Posts the tzait Omer reminder; [context] should already carry the app language. */
-    fun postOmer(context: Context, date: LocalDate, omerDay: Int): Boolean {
+    /** The tzait Omer reminder. */
+    suspend fun postOmer(context: Context, log: NotificationDeliveryLog, date: LocalDate, omerDay: Int): Boolean {
         val text = omerNotificationText(context, omerDay, tonight = true)
         return post(
-            context,
-            NotificationChannels.OMER,
-            NotificationKeys.omerTzait(date),
-            text.title,
-            text.body,
-            date
+            context, log, NotificationChannels.OMER, NotificationKeys.omerTzait(date),
+            text.title, text.body, date
         )
     }
 
-    /** Posts the morning Omer reminder; [context] should already carry the app language. */
-    fun postOmerMorning(context: Context, date: LocalDate, omerDay: Int): Boolean {
+    /** The morning Omer reminder. */
+    suspend fun postOmerMorning(
+        context: Context,
+        log: NotificationDeliveryLog,
+        date: LocalDate,
+        omerDay: Int
+    ): Boolean {
         val text = omerNotificationText(context, omerDay, tonight = false)
         return post(
-            context,
-            NotificationChannels.OMER,
-            NotificationKeys.omerMorning(date),
-            text.title,
-            text.body,
-            date
+            context, log, NotificationChannels.OMER, NotificationKeys.omerMorning(date),
+            text.title, text.body, date
         )
     }
 
@@ -202,24 +185,28 @@ object NotificationPoster {
     }
 
     /**
-     * Posts a reminder. Returns whether the user can be shown it: false without the
-     * notification permission or with notifications or [channelId] turned off.
+     * Posts a reminder unless [log] shows it was posted before, as [deliveredAs] (normally its
+     * tag). Returns whether it posted now: false also without the notification permission or
+     * with notifications or [channelId] turned off, which the log does not record, so a later
+     * path may still post it.
      */
-    private fun post(
+    private suspend fun post(
         context: Context,
+        log: NotificationDeliveryLog,
         channelId: String,
         key: NotificationKey,
         title: String,
         body: String,
         date: LocalDate,
-        expanded: String = body
-    ): Boolean {
+        expanded: String = body,
+        deliveredAs: String = key.tag
+    ): Boolean = log.deliverOnce(deliveredAs) {
         if (ContextCompat.checkSelfPermission(
                 context,
                 android.Manifest.permission.POST_NOTIFICATIONS
             ) != PackageManager.PERMISSION_GRANTED
         ) {
-            return false
+            return@deliverOnce false
         }
 
         val notification = NotificationCompat.Builder(context, channelId)
@@ -235,7 +222,7 @@ object NotificationPoster {
         // Drop the untagged copy a previous version posted for this same reminder
         manager.cancel(key.legacyId)
         manager.notify(key.tag, key.id, notification)
-        return manager.areNotificationsEnabled() &&
+        manager.areNotificationsEnabled() &&
             manager.getNotificationChannelCompat(channelId)?.importance !=
             NotificationManagerCompat.IMPORTANCE_NONE
     }

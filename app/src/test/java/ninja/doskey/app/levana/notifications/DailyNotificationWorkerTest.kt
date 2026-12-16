@@ -22,6 +22,7 @@ import ninja.doskey.app.levana.device.DeviceContext
 import ninja.doskey.app.levana.device.fixedClock
 import ninja.doskey.app.levana.data.db.PersonalEvent
 import ninja.doskey.app.levana.data.db.PersonalEventDao
+import ninja.doskey.app.levana.domain.model.ContactBirthday
 import ninja.doskey.app.levana.domain.model.HolidayCategory
 import ninja.doskey.app.levana.domain.model.IsraelMode
 import ninja.doskey.app.levana.domain.model.Location
@@ -66,6 +67,7 @@ class DailyNotificationWorkerTest {
     private val app: Context get() = RuntimeEnvironment.getApplication()
     private val calendar = CalendarRepository()
     private lateinit var repo: PreferencesRepository
+    private var storage = TestDataStore()
 
     private val newYork = Location(40.7128, -74.0060, 0.0, "America/New_York", "New York")
     private val london = Location(51.5074, -0.1278, 0.0, "Europe/London", "London")
@@ -144,10 +146,20 @@ class DailyNotificationWorkerTest {
                 single { zmanim }
                 single { calendar }
                 single { PersonalEventRepository(dao) }
-                single { ContactBirthdayRepository(app) }
+                single<ContactBirthdayRepository> {
+                    // Sarah's Hebrew birthday is [date]
+                    object : ContactBirthdayRepository(app) {
+                        override suspend fun getAll() = listOf(
+                            ContactBirthday(
+                                "sarah", "Sarah", null,
+                                anniversary.hebrewDay, anniversary.hebrewMonth, 0
+                            )
+                        )
+                    }
+                }
                 single { rebuilder }
-                // Fresh per test: an event's reminder is posted once (TASK-10)
-                single { NotificationDeliveryLog(testDataStore()) }
+                // Fresh per test; read per run, so a reopened file is a restarted process
+                factory { NotificationDeliveryLog(storage.store) }
             })
         }
         save {
@@ -180,17 +192,20 @@ class DailyNotificationWorkerTest {
             (it.extras.getCharSequence(Notification.EXTRA_BIG_TEXT)
                 ?: it.extras.getCharSequence(Notification.EXTRA_TEXT)).toString()
         }
+        // Each run with an empty delivery record: the fast is posted only once per date
+        fun postedFresh(): String {
+            storage = TestDataStore()
+            runWorker(setOf(FASTS))
+            return body()
+        }
         save { saveNotifyFasts(true) }
-        runWorker(setOf(FASTS))
-        val inNewYork = body()
+        val inNewYork = postedFresh()
 
         save { addSavedLocation(Location.JERUSALEM) }
-        runWorker(setOf(FASTS))
-        assertEquals("selecting Jerusalem changes nothing", inNewYork, body())
+        assertEquals("selecting Jerusalem changes nothing", inNewYork, postedFresh())
 
         save { updateCurrentLocation(london) }
-        runWorker(setOf(FASTS))
-        assertNotEquals("the device moved", inNewYork, body())
+        assertNotEquals("the device moved", inNewYork, postedFresh())
     }
 
     @Test
@@ -201,7 +216,7 @@ class DailyNotificationWorkerTest {
             saveNotifyPersonalEvents(true)
         }
         runWorker(null)
-        assertEquals(3, shadowOf(notificationManager).allNotifications.size)
+        assertEquals("holiday, fast, event and birthday", 4, shadowOf(notificationManager).allNotifications.size)
 
         save { saveNotifyFasts(false) }
         notificationManager.cancelAll()
@@ -210,12 +225,10 @@ class DailyNotificationWorkerTest {
         runWorker(setOf(FASTS))
         assertEquals(emptyList<Notification>(), shadowOf(notificationManager).allNotifications)
 
-        // The daily run still posts the categories that remain on; the event's reminder was
-        // already delivered today, so it is not posted twice (TASK-10)
+        // The daily run posts nothing again: every notice was already delivered today
+        // (TASK-10, TASK-87)
         runWorker(null)
-        assertNull(notification(fastId))
-        assertNotNull(notification(holidayId))
-        assertNull(notification(personalId))
+        assertEquals(emptyList<Notification>(), shadowOf(notificationManager).allNotifications)
     }
 
     @Test
@@ -226,8 +239,70 @@ class DailyNotificationWorkerTest {
             saveNotifyPersonalEvents(true)
         }
         runWorker(setOf(PERSONAL_EVENTS))
-        assertEquals(1, shadowOf(notificationManager).allNotifications.size)
-        assertNotNull(notification(personalId))
+        assertEquals(
+            "the event and the birthday",
+            listOf(personalId, personalId),
+            shadowOf(notificationManager).allNotifications.map { it.channelId }
+        )
+    }
+
+    private fun shown() = shadowOf(notificationManager).allNotifications.size
+
+    // TASK-87: a second run on one date (the overdue daily run after the boot run) posts nothing
+    @Test
+    fun aSecondRunOnTheSameDateDoesNotRepostDismissedNotices() {
+        save {
+            saveNotifyHolidays(true)
+            saveNotifyFasts(true)
+            saveNotifyPersonalEvents(true)
+        }
+        runWorker(null)
+        assertEquals("holiday, fast, event and birthday", 4, shown())
+        notificationManager.cancelAll()
+
+        runWorker(null)
+        assertEquals(0, shown())
+    }
+
+    @Test
+    fun aRunAfterARebootDoesNotBringBackADismissedNotice() {
+        save {
+            saveNotifyHolidays(true)
+            saveNotifyFasts(true)
+        }
+        runWorker(null)
+        assertEquals(2, shown())
+        notificationManager.cancelAll()
+
+        storage = storage.reopen()
+        runWorker(null)
+        assertEquals(0, shown())
+    }
+
+    // A Fasts refresh after every new location fix, on the day before a fast (DRAFT-42)
+    @Test
+    fun repeatedFastsRefreshesPostTheFastOnce() {
+        save { saveNotifyFasts(true) }
+        runWorker(setOf(FASTS))
+        assertNotNull(notification(fastId))
+        notificationManager.cancelAll()
+
+        save { updateCurrentLocation(newYork.copy(latitude = newYork.latitude + 0.001)) }
+        runWorker(setOf(FASTS))
+        runWorker(setOf(FASTS))
+        assertEquals(0, shown())
+    }
+
+    // A Personal events refresh (e.g. yahrzeit rules changed) does not repost today's notices
+    @Test
+    fun aPersonalEventsRefreshDoesNotRepostToday() {
+        save { saveNotifyPersonalEvents(true) }
+        runWorker(null)
+        assertEquals("event and birthday", 2, shown())
+        notificationManager.cancelAll()
+
+        runWorker(setOf(PERSONAL_EVENTS))
+        assertEquals(0, shown())
     }
 
     @Test

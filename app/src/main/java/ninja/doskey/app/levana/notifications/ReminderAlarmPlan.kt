@@ -89,7 +89,10 @@ internal data class ReminderAlarmPlan(
     val window: List<LocalDate>,
     /** Alarms whose trigger is still in the future. */
     val alarms: List<ReminderAlarm>,
-    /** Today's morning-mode candle-lighting notice whose morning time has already passed. */
+    /**
+     * Today's morning-mode candle-lighting notice whose morning time has passed while candle
+     * lighting is still ahead.
+     */
     val dueCandleLighting: ReminderAlarm.CandleLighting?,
     /**
      * Still-wanted alarms whose trigger has passed. An earlier run may have scheduled them and
@@ -111,8 +114,8 @@ internal data class ReminderAlarmPlan(
  * resolved in its own date's offset, so DST changes inside the window are handled. Triggers
  * after the device's now go to [ReminderAlarmPlan.alarms] and passed ones to
  * [ReminderAlarmPlan.overdue]; the exception is today's morning-mode candle-lighting notice,
- * returned as [ReminderAlarmPlan.dueCandleLighting] so it can still be posted late. Never
- * yields notices for future dates. The evening of the day before the window is planned too,
+ * returned as [ReminderAlarmPlan.dueCandleLighting] so it can still be posted late, before
+ * candle lighting. Never yields notices for future dates. The evening of the day before the window is planned too,
  * as [ReminderAlarmPlan.previousEvening]: its Omer alarm, and its candle-lighting alarm while
  * the candles are still to be lit.
  */
@@ -160,8 +163,9 @@ internal fun planReminderAlarms(
             candleLightingAlarm(date, deviceZone, location, prefs, zmanimRepository)?.let {
                 when {
                     it.triggerAt.isAfter(now) -> alarms += it
-                    date == today && prefs.candleLightingNotifyMode == "morning" ->
-                        dueCandleLighting = it
+                    // Due late only while the candles are still to be lit, as its alarm expires
+                    date == today && prefs.candleLightingNotifyMode == "morning" &&
+                        it.candleLightingAt.isAfter(now) -> dueCandleLighting = it
                     else -> overdue += it
                 }
             }

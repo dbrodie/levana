@@ -83,8 +83,7 @@ class ReminderAlarmSchedulingTest {
         runBlocking {
             applyReminderAlarmPlan(
                 plan,
-                NotificationAlarmScheduler(context) { now.toEpochMilli() },
-                NotificationDeliveryLog(context)
+                NotificationAlarmScheduler(context) { now.toEpochMilli() }
             ) { error("no candle-lighting notice expected") }
         }
     }
@@ -120,7 +119,9 @@ class ReminderAlarmSchedulingTest {
         val notifications = shadowOf(context.getSystemService(NotificationManager::class.java))
         val before = notifications.allNotifications.size
         listOf(evening, morning).forEach {
-            deliverIfEnabled(context, shadowOf(it.operation).savedIntent, omerPrefs)
+            runBlocking {
+                deliverIfEnabled(context, shadowOf(it.operation).savedIntent, omerPrefs, NotificationDeliveryLog(testDataStore()))
+            }
         }
         assertEquals(before + 2, notifications.allNotifications.size)
 
@@ -208,24 +209,5 @@ class ReminderAlarmSchedulingTest {
 
         val actions = scheduled().map { shadowOf(it.operation).savedIntent.action }
         assertEquals(listOf(NotificationAlarmScheduler.ACTION_CANDLE_LIGHTING), actions)
-    }
-
-    @Test
-    fun `due morning candle lighting is posted once per date`() = runBlocking {
-        val log = NotificationDeliveryLog(context)
-        val posted = mutableListOf<LocalDate>()
-        val today = newYearCandles.copy(date = LocalDate.of(2027, 1, 8))
-        val plan = ReminderAlarmPlan(window, emptyList(), today)
-
-        applyReminderAlarmPlan(plan, scheduler, log) { posted += it.date }
-        applyReminderAlarmPlan(plan, scheduler, log) { posted += it.date }
-        assertEquals(listOf(today.date), posted)
-
-        // Already delivered by the alarm a previous run scheduled
-        val delivered = today.copy(date = LocalDate.of(2027, 1, 15))
-        log.recordCandleLighting(delivered.date)
-        applyReminderAlarmPlan(plan.copy(dueCandleLighting = delivered), scheduler, log) { posted += it.date }
-        assertEquals(listOf(today.date), posted)
-        assertEquals(delivered.date, log.lastCandleLightingDate())
     }
 }

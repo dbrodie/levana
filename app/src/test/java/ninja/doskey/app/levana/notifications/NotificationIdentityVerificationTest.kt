@@ -17,6 +17,7 @@ import ninja.doskey.app.levana.data.HolidayMapper
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -69,6 +70,9 @@ class NotificationIdentityVerificationTest {
         return app.withAppLocale()
     }
 
+    /** An empty delivery log, so a post here is never held back as a repeat. */
+    private fun fresh() = NotificationDeliveryLog(testDataStore())
+
     private fun titles() = active.map {
         it.notification.extras.getCharSequence(Notification.EXTRA_TITLE).toString()
     }
@@ -84,7 +88,7 @@ class NotificationIdentityVerificationTest {
     // --- Posted notifications -----------------------------------------------------------
 
     @Test
-    fun `same day of year in different years stays separate for every category`() {
+    fun `same day of year in different years stays separate for every category`() = runBlocking<Unit> {
         val a = LocalDate.of(2025, 3, 14)
         val b = LocalDate.of(2026, 3, 14) // both non-leap: same dayOfYear
         val leapShift = LocalDate.of(2024, 3, 13) // dayOfYear 73 like 2025-03-14
@@ -93,36 +97,37 @@ class NotificationIdentityVerificationTest {
         val chanukah = HolidayMapper.mapHoliday(JewishCalendar.CHANUKAH)!!
         val fast = HolidayMapper.mapHoliday(JewishCalendar.TENTH_OF_TEVES)!!
         for (d in listOf(a, b, leapShift)) {
-            NotificationPoster.postCandleLighting(app, d, LocalTime.of(18, 0), null)
-            NotificationPoster.postHoliday(app, d, chanukah, 0)
-            NotificationPoster.postFast(app, d, fast, null, null)
-            NotificationPoster.postPersonalEvent(app, d, 7, "Anniversary", null)
-            NotificationPoster.postBirthday(app, d, "lk", "Sarah", null)
-            NotificationPoster.postOmer(app, d, 3)
-            NotificationPoster.postOmerMorning(app, d, 2)
+            NotificationPoster.postCandleLighting(app, fresh(), d, LocalTime.of(18, 0), null)
+            NotificationPoster.postHoliday(app, fresh(), d, chanukah, 0)
+            NotificationPoster.postFast(app, fresh(), d, fast, null, null)
+            NotificationPoster.postPersonalEvent(app, fresh(), d, 7, "Anniversary", null)
+            NotificationPoster.postBirthday(app, fresh(), d, "lk", "Sarah", null)
+            NotificationPoster.postOmer(app, fresh(), d, 3)
+            NotificationPoster.postOmerMorning(app, fresh(), d, 2)
         }
         assertEquals(21, active.size)
     }
 
+    // Posting the same tag again (with an empty delivery log) replaces the notice
     @Test
-    fun `reposting the same reminder replaces it, also after a language change`() {
+    fun `reposting the same reminder replaces it, also after a language change`() = runBlocking<Unit> {
         val pesach = HolidayMapper.mapHoliday(JewishCalendar.PESACH)!!
         // Days-before reminder reposted each day until the holiday
-        NotificationPoster.postHoliday(app, day, pesach, daysUntil = 2)
-        NotificationPoster.postHoliday(app, day, pesach, daysUntil = 1)
-        NotificationPoster.postPersonalEvent(app, day, 3, "Old title", null)
-        NotificationPoster.postPersonalEvent(app, day, 3, "New title", null)
-        NotificationPoster.postBirthday(app, day, "key-1", "David", null)
-        NotificationPoster.postOmerMorning(app, day, 5)
-        NotificationPoster.postOmer(app, day, 6)
+        NotificationPoster.postHoliday(app, fresh(), day, pesach, daysUntil = 2)
+        NotificationPoster.postHoliday(app, fresh(), day, pesach, daysUntil = 1)
+        NotificationPoster.postPersonalEvent(app, fresh(), day, 3, "Old title", null)
+        NotificationPoster.postPersonalEvent(app, fresh(), day, 3, "New title", null)
+        NotificationPoster.postBirthday(app, fresh(), day, "key-1", "David", null)
+        NotificationPoster.postOmerMorning(app, fresh(), day, 5)
+        NotificationPoster.postOmer(app, fresh(), day, 6)
         val englishTitles = titles()
 
         val hebrew = hebrew()
-        NotificationPoster.postHoliday(hebrew, day, pesach, daysUntil = 1)
-        NotificationPoster.postPersonalEvent(hebrew, day, 3, "New title", null)
-        NotificationPoster.postBirthday(hebrew, day, "key-1", "David", null)
-        NotificationPoster.postOmerMorning(hebrew, day, 5)
-        NotificationPoster.postOmer(hebrew, day, 6)
+        NotificationPoster.postHoliday(hebrew, fresh(), day, pesach, daysUntil = 1)
+        NotificationPoster.postPersonalEvent(hebrew, fresh(), day, 3, "New title", null)
+        NotificationPoster.postBirthday(hebrew, fresh(), day, "key-1", "David", null)
+        NotificationPoster.postOmerMorning(hebrew, fresh(), day, 5)
+        NotificationPoster.postOmer(hebrew, fresh(), day, 6)
 
         assertEquals(5, active.size)
         // The Hebrew posts replaced the English ones rather than being dropped
@@ -135,7 +140,7 @@ class NotificationIdentityVerificationTest {
     }
 
     @Test
-    fun `posting replaces the previous version's untagged copy only`() {
+    fun `posting replaces the previous version's untagged copy only`() = runBlocking<Unit> {
         val other = day.plusDays(3)
         legacyNotification(0 * 10000 + day.dayOfYear) // candle lighting, same date
         legacyNotification(0 * 10000 + other.dayOfYear) // candle lighting, another date
@@ -143,9 +148,9 @@ class NotificationIdentityVerificationTest {
         legacyNotification(4 * 10000 + day.dayOfYear + 1) // omer morning
         legacyNotification(9001) // update available
 
-        NotificationPoster.postCandleLighting(app, day, LocalTime.of(18, 0), null)
-        NotificationPoster.postPersonalEvent(app, day, 5, "Yahrzeit", null)
-        NotificationPoster.postOmerMorning(app, day, 4)
+        NotificationPoster.postCandleLighting(app, fresh(), day, LocalTime.of(18, 0), null)
+        NotificationPoster.postPersonalEvent(app, fresh(), day, 5, "Yahrzeit", null)
+        NotificationPoster.postOmerMorning(app, fresh(), day, 4)
 
         val ids = active.map { it.tag to it.id }
         assertEquals(5, active.size)
@@ -155,10 +160,10 @@ class NotificationIdentityVerificationTest {
     }
 
     @Test
-    fun `each notification opens its own date`() {
+    fun `each notification opens its own date`() = runBlocking<Unit> {
         val dates = listOf(day, day.plusDays(1), day.plusYears(1))
-        for (d in dates) NotificationPoster.postOmer(app, d, 3)
-        NotificationPoster.postPersonalEvent(app, day, 1, "x", null)
+        for (d in dates) NotificationPoster.postOmer(app, fresh(), d, 3)
+        NotificationPoster.postPersonalEvent(app, fresh(), day, 1, "x", null)
         val opened = active.associate { sbn ->
             sbn.tag to shadowOf(sbn.notification.contentIntent).savedIntent
                 .getLongExtra(NotificationPoster.EXTRA_DATE_EPOCH_DAY, -1)
@@ -234,16 +239,17 @@ class NotificationIdentityVerificationTest {
     }
 
     @Test
-    fun `fired alarm posts the reminder for its own date`() {
+    fun `fired alarm posts the reminder for its own date`() = runBlocking<Unit> {
         scheduleAll(
             listOf(future),
             ReminderAlarm.OmerMorning(future, at(future, 7, 0), 5, future.atTime(19, 45)),
             ReminderAlarm.OmerEvening(future, at(future, 19, 45), 6, future.plusDays(1).atTime(6, 0))
         )
         val prefs = UserPreferences(notifyOmer = true, notifyOmerMorning = true)
-        for (intent in savedIntents()) deliverIfEnabled(app, intent, prefs)
-        // Re-delivery of the same alarm replaces its notification
-        for (intent in savedIntents()) deliverIfEnabled(app, intent, prefs)
+        val log = fresh()
+        for (intent in savedIntents()) deliverIfEnabled(app, intent, prefs, log)
+        // Re-delivery of the same alarm posts nothing more
+        for (intent in savedIntents()) assertFalse(deliverIfEnabled(app, intent, prefs, log))
         assertEquals(
             setOf("omer_morning/$future", "omer_tzait/$future"),
             active.map { it.tag }.toSet()

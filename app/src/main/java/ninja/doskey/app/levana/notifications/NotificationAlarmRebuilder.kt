@@ -172,8 +172,7 @@ class NotificationAlarmRebuilder(
 
     /** Reconciles the forward plan; a settings refresh never posts a late notice itself. */
     internal suspend fun rebuild(
-        deliveryLog: NotificationDeliveryLog? = null,
-        postCandleLighting: ((ReminderAlarm.CandleLighting) -> Unit)? = null
+        postCandleLighting: (suspend (ReminderAlarm.CandleLighting) -> Unit)? = null
     ) = mutex.withLock {
         val prefs = preferences.first()
         val device = deviceContext.now(prefs)
@@ -185,8 +184,8 @@ class NotificationAlarmRebuilder(
         )).onSystemClock(device)
         // Without the events, their pending alarms are not this rebuild's to cancel
         val scope = if (events == null) AlarmScope.Reminders else AlarmScope.All
-        if (deliveryLog != null && postCandleLighting != null) {
-            applyReminderAlarmPlan(plan, alarmScheduler, deliveryLog, scope, postCandleLighting)
+        if (postCandleLighting != null) {
+            applyReminderAlarmPlan(plan, alarmScheduler, scope, postCandleLighting)
         } else {
             alarmScheduler.scheduleAll(plan, scope)
         }

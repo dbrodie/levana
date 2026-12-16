@@ -49,9 +49,9 @@ class DailyNotificationWorker(
         NotificationChannels.createAll(applicationContext)
 
         if (requested == null) {
-            alarmRebuilder.rebuild(deliveryLog) { due ->
+            alarmRebuilder.rebuild { due ->
                 NotificationPoster.postCandleLighting(
-                    localized, due.date, due.candleLightingTime, due.end
+                    localized, deliveryLog, due.date, due.candleLightingTime, due.end
                 )
             }
         }
@@ -72,7 +72,7 @@ class DailyNotificationWorker(
         return Result.success()
     }
 
-    private fun handleHolidays(localized: Context, today: LocalDate, prefs: UserPreferences) {
+    private suspend fun handleHolidays(localized: Context, today: LocalDate, prefs: UserPreferences) {
         val reminders = holidayReminders(today, prefs.holidayNotifyDaysBefore) { date ->
             calendarRepository.getDayInfo(date, prefs.isInIsrael, showModernIsraeli = false)
                 .holidays
@@ -80,6 +80,7 @@ class DailyNotificationWorker(
         for (reminder in reminders) {
             NotificationPoster.postHoliday(
                 localized,
+                deliveryLog,
                 reminder.date,
                 reminder.holiday,
                 reminder.daysUntil
@@ -87,7 +88,7 @@ class DailyNotificationWorker(
         }
     }
 
-    private fun handleFasts(
+    private suspend fun handleFasts(
         localized: Context,
         today: LocalDate, devicePosition: Location, prefs: UserPreferences) {
         // All fasts: notify the day before, with the times at the device position
@@ -100,6 +101,7 @@ class DailyNotificationWorker(
             val fastTimes = zmanimRepository.getFastTimes(tomorrow, devicePosition)
             NotificationPoster.postFast(
                 localized,
+                deliveryLog,
                 tomorrow,
                 holiday,
                 fastTimes?.first,
@@ -118,19 +120,16 @@ class DailyNotificationWorker(
         val events = personalEventRepository.getAllOnce()
         for (due in dueTodayPersonalEventReminders(device, prefs, events)) {
             val event = events.first { it.id == due.eventId }
-            deliveryLog.deliverPersonalEventOnce(
-                PersonalEventDelivery(due.eventId, due.date, due.daysBefore)
-            ) {
-                NotificationPoster.postPersonalEvent(
-                    localized, due.date, due.eventId, event.title, due.label, due.daysBefore
-                )
-            }
+            NotificationPoster.postPersonalEvent(
+                localized, deliveryLog, due.date, due.eventId, event.title, due.label, due.daysBefore
+            )
         }
 
         val birthdays = contactBirthdayRepository.getBirthdaysForDate(today)
         for (occurrence in birthdays) {
             NotificationPoster.postBirthday(
                 localized,
+                deliveryLog,
                 today,
                 occurrence.birthday.contactLookupKey,
                 occurrence.birthday.contactName,
@@ -194,24 +193,21 @@ class DailyNotificationWorker(
 }
 
 /**
- * Schedules [plan]'s alarms and posts today's overdue morning candle-lighting notice unless
- * it was already delivered (normally by the alarm a previous run scheduled).
+ * Schedules [plan]'s alarms and posts today's overdue morning candle-lighting notice with
+ * [postCandleLighting], which posts it only if it was not delivered yet (normally by the alarm
+ * a previous run scheduled).
  */
 internal suspend fun applyReminderAlarmPlan(
     plan: ReminderAlarmPlan,
     alarmScheduler: NotificationAlarmScheduler,
-    deliveryLog: NotificationDeliveryLog,
     scope: AlarmScope = AlarmScope.All,
-    postCandleLighting: (ReminderAlarm.CandleLighting) -> Unit
+    postCandleLighting: suspend (ReminderAlarm.CandleLighting) -> Unit
 ) {
     alarmScheduler.scheduleAll(plan, scope)
     plan.dueCandleLighting?.let { due ->
-        // Posted here instead, so its pending alarm must not fire it a second time
+        // Posted here instead, so its pending alarm need not fire
         alarmScheduler.cancel(due)
-        if (deliveryLog.lastCandleLightingDate() != due.date) {
-            postCandleLighting(due)
-            deliveryLog.recordCandleLighting(due.date)
-        }
+        postCandleLighting(due)
     }
 }
 
