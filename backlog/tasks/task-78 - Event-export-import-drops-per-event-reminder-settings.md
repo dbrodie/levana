@@ -1,10 +1,10 @@
 ---
 id: TASK-78
 title: Event export/import drops per-event reminder settings
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-16T06:05:46Z'
-updated_date: '2026-12-16T12:05:57Z'
+updated_date: '2026-12-16T12:31:19Z'
 labels:
   - events
   - notifications
@@ -54,4 +54,6 @@ Tested commit: 8344d87 (code 37a4328 + encodeDefaults follow-up).
 - New EventSerializerTest cases: JSON and CSV round trips (2 days before 9:00; off with 14 days 23:59; defaults), old-format JSON and six-column CSV import with default reminders, column-count mismatch, impossible reminder values rejected. Existing six-column CSV tests still pass unchanged.
 - Emulator (Levana_Agent_Template_API_36_1, debug build of 8344d87): created TwoDays9am (2 days before, 9:00 AM) and ReminderOff (reminder off) in the editor; exported JSON and CSV (files show all reminder fields); deleted both; imported CSV -> 'Imported 2 events', editors show 2 days before / 9:00 AM and reminder off; deleted again, imported JSON -> same. Limitation: no sqlite3 on the emulator, so the hidden days/time of the reminder-off event were checked via the exported files and unit tests, not the DB.
 Evidence: /Users/daniel/.paseo/evidence/task-78/ (levana_events.json, levana_events.csv, 01..08 screenshots).
+
+2026-12-16 coordinator: merged; local gate passed (--no-daemon); CI on master passed (run 49795992417).
 <!-- SECTION:NOTES:END -->
