@@ -8,3 +8,6 @@ US.TX	Texas	Texas	4736286
 US.IL	Illinois	Illinois	4896861
 US.NY	New York	New York	5128638
 US.MA	Massachusetts	Massachusetts	6254926
+IL.03	Northern District	Northern District	294824
+IL.WE	Judea and Samaria Area	Judea and Samaria Area	11821181
+PS.WE	West Bank	West Bank	285153

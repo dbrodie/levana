@@ -111,6 +111,38 @@ class CityRepositoryTest {
     }
 
     @Test
+    fun israeliCommunitiesInJudeaAndSamariaReadAsIsrael() = runBlocking {
+        // GeoNames files Beitar Illit under PS ("West Bank") with the name of the Palestinian
+        // village next to it; scripts/geonames/judea_samaria.tsv and english_overrides.tsv fix both
+        val beitar = repo.search("Beitar Illit", false, Locale.ENGLISH).first()
+        assertEquals(BEITAR_ILLIT, beitar.city.geonameId)
+        assertEquals("Beitar Illit", beitar.display.name)
+        assertEquals("Judea and Samaria, Israel", beitar.display.regionAndCountry)
+        assertEquals(listOf("IL", "IL.WE", "Asia/Jerusalem"),
+            with(beitar.city) { listOf(countryCode, regionCode, timezoneId) })
+        assertTrue(BEITAR_ILLIT !in ids("Battir"))
+        val hebrew = repo.search("ביתר עילית", true, hebrewLocale).first().display
+        assertEquals("ביתר עילית", hebrew.name)
+        assertEquals("יהודה ושומרון, ישראל", hebrew.regionAndCountry)
+        // Ariel: GeoNames files it under Israel, region "Judea and Samaria Area" without Hebrew
+        val ariel = repo.search("אריאל", true, hebrewLocale).first { it.city.geonameId == ARIEL }
+        assertEquals("יהודה ושומרון, ישראל", ariel.display.regionAndCountry)
+        // Kiryat Arba: PS, coded a locality, no population; GeoNames gives it Asia/Hebron
+        val kiryatArba = repo.search("Kiryat Arba", false, Locale.ENGLISH).first().city
+        assertEquals(listOf(KIRYAT_ARBA, "IL.WE", "Asia/Jerusalem"),
+            listOf(kiryatArba.geonameId, kiryatArba.regionCode, kiryatArba.timezoneId))
+        // Every Israeli place: Israel's zone, and its region (if any) in Hebrew in the Hebrew UI
+        val table = repo.table()
+        (0 until table.size).filter { table.countries[it] == "IL" }.forEach { row ->
+            assertEquals("Asia/Jerusalem", table.zones[row])
+            val place = Location(0.0, 0.0, 0.0, "UTC", "x", geonameId = table.ids[row], countryCode = "IL",
+                regionCode = if (table.admin1[row].isEmpty()) "" else "IL." + table.admin1[row])
+            val region = repo.localize(place, true, hebrewLocale).region
+            assertTrue("${table.ids[row]}: $region", region.none { it in 'A'..'Z' || it in 'a'..'z' })
+        }
+    }
+
+    @Test
     fun citiesSavedFromTheRetiredListReadLikeNewOnes() {
         LegacyCities.CITIES.forEach { (name, city) ->
             val row = runBlocking { repo.table() }.rowOf(city.geonameId)
@@ -158,5 +190,8 @@ class CityRepositoryTest {
         const val LAKEWOOD_NJ = 5100280
         const val EL_RIO = 5345844
         const val EAST_JERUSALEM = 7303419
+        const val BEITAR_ILLIT = 284375
+        const val ARIEL = 8199394
+        const val KIRYAT_ARBA = 282340
     }
 }

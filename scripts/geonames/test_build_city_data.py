@@ -32,7 +32,7 @@ spec.loader.exec_module(build_city_data)
 def make_download(directory: Path) -> None:
     """The sample laid out as a GeoNames download: the same zip and text files."""
     for archive, member in (
-        ("cities5000.zip", "cities5000.txt"), ("IL.zip", "IL.txt"),
+        ("cities5000.zip", "cities5000.txt"), ("IL.zip", "IL.txt"), ("PS.zip", "PS.txt"),
         ("alternateNamesV2.zip", "alternateNamesV2.txt"),
     ):
         with zipfile.ZipFile(directory / archive, "w") as zf:
@@ -40,10 +40,14 @@ def make_download(directory: Path) -> None:
     (directory / "admin1CodesASCII.txt").write_bytes((SOURCE / "admin1CodesASCII.txt").read_bytes())
 
 
-def build_sample(out: Path) -> None:
+def build_sample(out: Path, judea_samaria: Path = TESTDATA / "judea_samaria.tsv") -> None:
     with tempfile.TemporaryDirectory() as download:
         make_download(Path(download))
-        build_city_data.build(Path(download), out, verify=False, overrides_path=TESTDATA / "hebrew_overrides.tsv")
+        build_city_data.build(
+            Path(download), out, verify=False, overrides_path=TESTDATA / "hebrew_overrides.tsv",
+            english_path=TESTDATA / "english_overrides.tsv", region_path=TESTDATA / "region_overrides.tsv",
+            judea_samaria_path=judea_samaria,
+        )
 
 
 def read_places(directory: Path) -> dict[int, dict]:
@@ -97,7 +101,7 @@ class BuildCityDataTest(unittest.TestCase):
         self.assertIn(4409896, self.places)  # Springfield, Missouri: cities5000
         self.assertNotIn(1721, self.places)  # an abandoned village (PPLQ)
         self.assertNotIn(1728, self.places)  # a ruin (feature class S)
-        self.assertEqual(12, len(self.places))
+        self.assertEqual(18, len(self.places))
 
     def test_english_name_is_the_preferred_english_name(self):
         self.assertEqual("New York", self.places[5128581]["name"])
@@ -145,6 +149,49 @@ class BuildCityDataTest(unittest.TestCase):
         self.assertEqual("281184", zones["Asia/Jerusalem"][1])
         self.assertEqual("5128581", zones["America/New_York"][1])
         self.assertEqual("4409896", zones["America/Chicago"][1])  # Springfield MO > Paris TX, Springfield IL
+
+    def test_israeli_communities_in_judea_and_samaria_are_labelled_israel(self):
+        # Ariel: GeoNames files it under IL.WE
+        self.assertEqual(("IL", "WE"), (self.places[8199394]["country"], self.places[8199394]["admin1"]))
+        # Kokhav HaShahar: under the Jerusalem District (IL.06); in judea_samaria.tsv
+        self.assertEqual(("IL", "WE"), (self.places[283047]["country"], self.places[283047]["admin1"]))
+        # Beitar Illit: PS STLMT, in cities5000, named after the Palestinian village next to it
+        beitar = self.places[284375]
+        self.assertEqual(("Beitar Illit", "IL", "WE", "Asia/Jerusalem"),
+                         (beitar["name"], beitar["country"], beitar["admin1"], beitar["zone"]))
+        self.assertNotIn("battir", beitar["keys"])  # the wrong name is no longer a search key
+        self.assertIn("betar illit", beitar["keys"])
+        self.assertEqual("ביתר עילית", self.hebrew["284375"])
+        # Kiryat Arba: PS, coded PPLL, no population: bundled because it is listed
+        kiryat_arba = self.places[282340]
+        self.assertEqual(("IL", "WE", "Asia/Jerusalem"),
+                         (kiryat_arba["country"], kiryat_arba["admin1"], kiryat_arba["zone"]))
+
+    def test_other_ps_places_keep_geonames_labels(self):
+        self.assertEqual(("PS", "WE", "Asia/Hebron"),
+                         tuple(self.places[284315][k] for k in ("country", "admin1", "zone")))  # Bethlehem
+        self.assertNotIn(284376, self.places)  # the village Battir: PS, under 5,000, not listed
+        self.assertNotIn(282908, self.places)  # Mamilla: PS STLMT listed "-", not bundled
+
+    def test_israeli_places_have_israels_time_zone(self):
+        self.assertEqual("Asia/Jerusalem", self.places[10794005]["zone"])  # GeoNames: Asia/Damascus
+
+    def test_region_names(self):
+        regions = {row[0]: row[1:] for row in read_tsv(self.out / "regions.tsv")}
+        self.assertEqual(["Judea and Samaria", "יהודה ושומרון"], regions["IL.WE"])
+        self.assertEqual(["Northern District", "מחוז הצפון"], regions["IL.03"])  # English from GeoNames
+        self.assertEqual("West Bank", regions["PS.WE"][0])
+
+    def test_every_ps_settlement_must_be_decided(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            partial = Path(tmp) / "judea_samaria.tsv"
+            lines = (TESTDATA / "judea_samaria.tsv").read_text(encoding="utf-8").splitlines()
+            partial.write_text("\n".join(l for l in lines if not l.startswith("282908")) + "\n", encoding="utf-8")
+            with self.assertRaises(SystemExit):  # Mamilla (STLMT) is neither WE nor -
+                build_sample(Path(tmp) / "out", partial)
+            partial.write_text("\n".join(lines + ["1728\tWE\tIL\tRUIN\tEl Khashash\t"]) + "\n", encoding="utf-8")
+            with self.assertRaises(SystemExit):  # a WE id that is not a populated place
+                build_sample(Path(tmp) / "out", partial)
 
     def test_pinned_sources_are_verified(self):
         with tempfile.TemporaryDirectory() as download:

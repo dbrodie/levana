@@ -1,0 +1,11 @@
+# Region (admin1) names that replace GeoNames', keyed by country.admin1: every Israeli region,
+# so no Israeli place shows a region in another script in the Hebrew UI (GeoNames has no Hebrew
+# name for IL.WE) and the region of Judea and Samaria reads as it does in Israel.
+# Columns: country.admin1, English name (empty: GeoNames'), Hebrew name.
+IL.01		מחוז הדרום
+IL.02		מחוז המרכז
+IL.03		מחוז הצפון
+IL.04		מחוז חיפה
+IL.05		מחוז תל אביב
+IL.06		מחוז ירושלים
+IL.WE	Judea and Samaria	יהודה ושומרון

@@ -231,3 +231,51 @@
 9535376	6254926	link	http://id.loc.gov/authorities/names/n79007084						
 9934819	6254926	en	Commonwealth of Massachusetts						
 17959753	6254926	de	Massachusetts						
+194642	283047		Nahal Kochav Hashahar						
+4464413	283047		Kokhav HaShaẖar						
+15911772	283047	he	כוכב השחר						
+16607222	283047		Kokhav HaShahar						
+16607223	283047		Kochav Shachar						
+16607224	283047		Kochav HaShachar						
+16607225	283047	he	כּוֹכַב הַשַּׁחַר						
+17994537	283047	en	Kokhav HaShahar						
+207681	294824	he	Meẖoz HaẔafon						
+207683	294824		Tsafon						
+207684	294824		Northern Region						
+5650586	294824	en	Northern District						
+7352748	294824		Northern						
+7352749	294824		HaẔafon						
+7911605	294824	he	מחוז הצפון	1					
+7911606	294824	he	הצפון		1				
+16362497	294824	he	Meẖoz HaTsafon						
+16362498	294824		HaTsafon						
+7352440	8199394	he	אריאל	1	1	1	1		
+15911734	10794005	he	קלע						
+15911735	10794005	he	קלע אלון	1					
+15911736	10794005	he	קלע גולן						
+16631767	10794005	en	Kela Alon						
+20570310	11821181	en	Judea and Samaria Area						
+194007	282340		Kiryat Arba						
+4464002	282340		Qiryat Arba‘						
+11947297	282340	he	קריית ארבע	1					
+7325674	282908		Mamilla						
+196003	284315		Bayt Laḩm						
+196004	284315		Bethléem						
+196005	284315		Beit Lahm						
+196006	284315		Beit Lehem						
+1621064	284315	en	Bethlehem						
+1621074	284315	he	בית לחם						
+16246030	284315		Bayt Laḥm						
+16246032	284315		Bayt Lahm						
+196094	284375		Betar						
+4465358	284375		Battir						
+15911653	284375	he	ביתר עילית	1					
+16606591	284375		Beitar Illit						
+16606593	284375		Betar Illit						
+196095	284376		Betar						
+4465359	284376		Battīr						
+197345	285153		aḍ-Ḍiffah al-Ġarbiyyah						
+16453635	285153	en	West Bank						
+17755928	285153	he	הַגָּדָה הַמַּעֲרָבִית	1					
+17755929	285153	he	HaGadáh HaMaʽarávit						
+20947569	285153	he	יהודה ושומרון						

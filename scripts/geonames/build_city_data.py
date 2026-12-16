@@ -4,16 +4,22 @@ Build Levana's bundled city data (app/src/main/assets/geonames/) from a GeoNames
 
     python3 -I scripts/geonames/build_city_data.py <download-dir>
 
-<download-dir> holds the four GeoNames files listed in scripts/geonames/sources.sha256, as
+<download-dir> holds the five GeoNames files listed in scripts/geonames/sources.sha256, as
 downloaded from https://download.geonames.org/export/dump/ (see scripts/geonames/README.md).
 Their SHA-256 must match sources.sha256: the asset is only ever built from the pinned download.
-The output depends only on those files and hebrew_overrides.tsv, so running the script twice
-gives byte-identical files. The app build never runs this script and never downloads anything.
+The output depends only on those files and the hand-maintained tables beside this script
+(hebrew_overrides.tsv, english_overrides.tsv, region_overrides.tsv, judea_samaria.tsv), so
+running the script twice gives byte-identical files. The app build never runs this script and
+never downloads anything.
 
 Data: GeoNames (https://www.geonames.org/), CC BY 4.0.
 
 Places: cities5000 (every place with 5,000+ people, worldwide) plus every populated place
-(feature class P) in Israel's file IL, without abandoned, destroyed or historical places.
+(feature class P) in Israel's file IL and every Israeli community in Judea and Samaria in the
+Palestinian territories' file PS (judea_samaria.tsv), without abandoned, destroyed or
+historical places. Israeli communities in Judea and Samaria are labelled IL.WE ("Judea and
+Samaria"), whichever country and region GeoNames files them under, and every Israeli place
+has Israel's time zone.
 
 Output, UTF-8, '\n' line ends (the format is described in README.md):
   places.txt   column-wise: a header line ("levana-places-1", count), then one line per column,
@@ -46,12 +52,21 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 DEFAULT_OUT = ROOT / "app" / "src" / "main" / "assets" / "geonames"
 OVERRIDES = HERE / "hebrew_overrides.tsv"
+ENGLISH_OVERRIDES = HERE / "english_overrides.tsv"
+REGION_OVERRIDES = HERE / "region_overrides.tsv"
+JUDEA_SAMARIA = HERE / "judea_samaria.tsv"
 SOURCES = HERE / "sources.sha256"
 
 # Abandoned, destroyed, historical places: not somewhere anyone sets as their city
 EXCLUDED_FEATURE_CODES = {"PPLQ", "PPLW", "PPLH", "PPLCH"}
 # City sections (neighbourhoods, boroughs) are searchable but never a zone's fallback city
 SECTION_FEATURE_CODE = "PPLX"
+# GeoNames' code for an Israeli settlement; every PS place with it must be in judea_samaria.tsv
+SETTLEMENT_FEATURE_CODE = "STLMT"
+ISRAEL, JUDEA_SAMARIA_ADMIN1 = "IL", "WE"
+# Israel has one time zone; GeoNames gives a few Israeli places a neighbour's (Asia/Hebron,
+# Asia/Damascus), whose daylight-saving dates differ
+ISRAEL_ZONE = "Asia/Jerusalem"
 # Alternate-name languages kept for search: no language (mostly transliteration variants),
 # English and Hebrew. Codes, links, postal codes and other languages are left out.
 SEARCH_LANGUAGES = {"", "en", "he"}
@@ -159,7 +174,20 @@ def verify_sources(source_dir: Path, sources: Path = SOURCES) -> None:
             sys.exit(f"{name}: SHA-256 {actual} does not match the pinned {digest} in {sources.name}")
 
 
-def load_places(source_dir: Path) -> dict[int, Place]:
+def load_judea_samaria(path: Path = JUDEA_SAMARIA) -> dict[int, bool]:
+    """GeoNames id -> whether it is an Israeli community in Judea and Samaria (WE) or not (-)"""
+    listed = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        cols = line.split("\t")
+        if cols[1] not in (JUDEA_SAMARIA_ADMIN1, "-") or int(cols[0]) in listed:
+            sys.exit(f"{path.name}: bad or repeated line: {line}")
+        listed[int(cols[0])] = cols[1] == JUDEA_SAMARIA_ADMIN1
+    return listed
+
+
+def load_places(source_dir: Path, judea_samaria: dict[int, bool]) -> dict[int, Place]:
     places: dict[int, Place] = {}
 
     def add(row):
@@ -177,6 +205,25 @@ def load_places(source_dir: Path) -> dict[int, Place]:
         add(row)
     for row in read_lines(zip_member(source_dir / "IL.zip", "IL.txt")):
         add(row)
+    unlisted = []
+    for row in read_lines(zip_member(source_dir / "PS.zip", "PS.txt")):
+        pid = int(row[0])
+        if row[6] == "P" and row[7] == SETTLEMENT_FEATURE_CODE and pid not in judea_samaria:
+            unlisted.append(f"{pid} {row[1]}")
+        if judea_samaria.get(pid):
+            add(row)
+    if unlisted:
+        sys.exit(f"judea_samaria.tsv: decide (WE or -) for these PS places coded "
+                 f"{SETTLEMENT_FEATURE_CODE}: {unlisted}")
+    missing = sorted(pid for pid, israeli in judea_samaria.items() if israeli and pid not in places)
+    if missing:
+        sys.exit(f"judea_samaria.tsv: ids not among the populated places of IL or PS: {missing}")
+    for pid, israeli in judea_samaria.items():
+        if israeli:
+            places[pid].country, places[pid].admin1 = ISRAEL, JUDEA_SAMARIA_ADMIN1
+    for place in places.values():
+        if place.country == ISRAEL:
+            place.zone = ISRAEL_ZONE
     return places
 
 
@@ -235,7 +282,8 @@ def load_alternates(source_dir: Path, places: dict[int, Place], region_ids: dict
     return region_hebrew
 
 
-def load_overrides(path: Path = OVERRIDES) -> dict[int, str]:
+def load_overrides(path: Path) -> dict[int, str]:
+    """The first two columns of a hand-maintained table: GeoNames id -> name"""
     overrides = {}
     for line in path.read_text(encoding="utf-8").splitlines():
         if not line.strip() or line.startswith("#"):
@@ -245,8 +293,21 @@ def load_overrides(path: Path = OVERRIDES) -> dict[int, str]:
     return overrides
 
 
-def display_name(place: Place) -> str:
-    """The English name: GeoNames' preferred English name, else its name."""
+def load_region_overrides(path: Path = REGION_OVERRIDES) -> dict[str, tuple[str, str]]:
+    """country.admin1 -> (English name or "", Hebrew name)"""
+    overrides = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        key, english, hebrew = line.split("\t")
+        overrides[key] = (english.strip(), hebrew.strip())
+    return overrides
+
+
+def display_name(place: Place, english: dict[int, str]) -> str:
+    """The English name: the override, else GeoNames' preferred English name, else its name."""
+    if place.id in english:
+        return english[place.id]
     preferred = sorted((alt_id, name) for alt_id, name, pref in place.english if pref)
     return preferred[0][1] if preferred else place.name
 
@@ -269,12 +330,14 @@ def hebrew_name(place: Place, overrides: dict[int, str]) -> str:
     return best_hebrew(place.hebrew)
 
 
-def search_keys(place: Place, name: str, hebrew: str) -> list[str]:
+def search_keys(place: Place, name: str, hebrew: str, renamed: bool) -> list[str]:
     keys: list[str] = []
+    # An English override replaces a wrong GeoNames name in search too, wherever it is listed
+    wrong = {normalize(place.name), normalize(place.ascii)} - {normalize(name)} if renamed else set()
 
     def add(text: str) -> bool:
         key = normalize(text)
-        if key and "|" not in key and key not in keys:
+        if key and "|" not in key and key not in keys and key not in wrong:
             keys.append(key)
             return True
         return False
@@ -302,17 +365,25 @@ def millidegrees(value: str) -> int:
     return round(float(value) * 1000)
 
 
-def build(source_dir: Path, out_dir: Path, verify: bool = True, overrides_path: Path = OVERRIDES) -> None:
+def build(source_dir: Path, out_dir: Path, verify: bool = True, overrides_path: Path = OVERRIDES,
+          english_path: Path = ENGLISH_OVERRIDES, region_path: Path = REGION_OVERRIDES,
+          judea_samaria_path: Path = JUDEA_SAMARIA) -> None:
     if verify:
         verify_sources(source_dir)
-    places = load_places(source_dir)
+    places = load_places(source_dir, load_judea_samaria(judea_samaria_path))
     regions = load_regions(source_dir)
     region_ids = {gid: key for key, (_, gid) in regions.items()}
     region_hebrew = load_alternates(source_dir, places, region_ids)
     overrides = load_overrides(overrides_path)
-    missing = sorted(set(overrides) - set(places))
-    if missing:
-        sys.exit(f"hebrew_overrides.tsv: ids not among the places: {missing}")
+    english = load_overrides(english_path)
+    region_overrides = load_region_overrides(region_path)
+    for path, ids in ((overrides_path, overrides), (english_path, english)):
+        missing = sorted(set(ids) - set(places))
+        if missing:
+            sys.exit(f"{path.name}: ids not among the places: {missing}")
+    unknown = sorted(set(region_overrides) - set(regions))
+    if unknown:
+        sys.exit(f"{region_path.name}: regions not in admin1CodesASCII.txt: {unknown}")
 
     out_dir.mkdir(parents=True, exist_ok=True)
     # By country, region and id: neighbouring values are alike, so the columns compress well
@@ -321,10 +392,10 @@ def build(source_dir: Path, out_dir: Path, verify: bool = True, overrides_path: 
     hebrew_lines = []
     prev_id = prev_lat = prev_lon = 0
     for p in ordered:
-        name = display_name(p)
+        name = display_name(p, english)
         hebrew = hebrew_name(p, overrides)
         derived = {normalize(name), normalize(hebrew)}
-        extra = [key for key in search_keys(p, name, hebrew) if key not in derived]
+        extra = [key for key in search_keys(p, name, hebrew, p.id in english) if key not in derived]
         lat, lon = millidegrees(p.lat), millidegrees(p.lon)
         for column, value in zip(columns, (
             p.id - prev_id, name, p.country, p.admin1, lat - prev_lat, lon - prev_lon,
@@ -340,14 +411,16 @@ def build(source_dir: Path, out_dir: Path, verify: bool = True, overrides_path: 
     region_lines = []
     for key in used_regions:
         he = region_hebrew.get(key)
-        region_lines.append(f"{key}\t{regions[key][0]}\t{best_hebrew(he) if he else ''}")
+        english_region, hebrew_region = region_overrides.get(key, ("", ""))
+        region_lines.append(f"{key}\t{english_region or regions[key][0]}\t"
+                            f"{hebrew_region or (best_hebrew(he) if he else '')}")
 
     best: dict[str, Place] = {}
     for p in sorted(places.values(), key=lambda p: (-p.population, p.id)):
         if p.feature != SECTION_FEATURE_CODE and p.zone and p.zone not in best:
             best[p.zone] = p
     zone_lines = [
-        "\t".join([zone, str(p.id), display_name(p), p.country, p.admin1,
+        "\t".join([zone, str(p.id), display_name(p, english), p.country, p.admin1,
                    str(millidegrees(p.lat)), str(millidegrees(p.lon)), str(p.population)])
         for zone, p in sorted(best.items(), key=lambda item: (-item[1].population, item[0]))
     ]
