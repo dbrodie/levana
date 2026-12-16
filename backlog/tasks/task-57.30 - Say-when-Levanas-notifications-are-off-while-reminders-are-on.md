@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-02T14:27:00Z'
-updated_date: '2026-12-16T09:21:48Z'
+updated_date: '2026-12-16T09:22:51Z'
 labels:
   - design-review
 dependencies: []
@@ -34,3 +34,18 @@ Related: TASK-57.29 (permanently denied dead switch, done) built the dialog, str
 - [ ] #1 When notifications are not allowed, the Notifications section says so and offers a way to turn them on
 - [ ] #2 Design recorded (Figma or task notes) before implementation
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. NotificationSwitch.kt: pure showNotificationsOffNotice(state, permissionGranted, notificationsEnabled) — true when any top-level reminder switch (candle lighting, holidays, fasts, personal events, Omer) is on and either the permission is missing or the app's notifications are blocked. Unit-test the four cases (+ Omer sub-switches alone don't count).
+2. NotificationsSection.kt: hold canPost (POST_NOTIFICATIONS granted, NotificationManagerCompat.areNotificationsEnabled()) in state, recheck it in the existing ON_RESUME LifecycleEventEffect and after a permission result; when the notice applies, show it first in the section: small errorContainer card with notifications_blocked_title, notifications_blocked_text and a TextButton common_open_settings -> context.openAppSettings(notifications = true). No new strings, switches/alarms/channels untouched.
+3. Screenshot tests: grant POST_NOTIFICATIONS where existing Settings baselines have switches on (so they stay unchanged); new baselines settings_notifications_off_notice (EN light, HE dark) with permission denied; a test for app notifications blocked (ShadowNotificationManager) + Open settings opens ACTION_APP_NOTIFICATION_SETTINGS + grant and resume hides it.
+4. Build/test/lint/verifyRoborazzi; emulator checks EN+HE (pm revoke, blocking in system settings, Open settings, allow, return, reminder posts).
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Design (criterion 2, recorded before implementation): one notice at the top of Settings > Notifications, inside the group card above the Candle lighting switch. A rounded card in the theme's errorContainer colour, 16dp side margins: title 'Notifications are off' (titleSmall, onErrorContainer), text 'To get reminders, allow Levana's notifications in system settings.' (bodyMedium), and an end-aligned 'Open settings' text button opening the app's notification settings page. Shown only when a reminder switch is on and Levana can't post notifications; rechecked on resume. Screenshot: app/src/test/screenshots/settings_notifications_off_notice_en_light.png and _he_dark.png (added with the implementation).
+<!-- SECTION:NOTES:END -->

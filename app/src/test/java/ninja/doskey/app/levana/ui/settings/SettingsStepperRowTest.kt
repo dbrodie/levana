@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.ui.settings
 
+import android.Manifest
 import android.app.Application
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
@@ -40,10 +41,12 @@ import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import ninja.doskey.app.levana.R
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -52,6 +55,13 @@ class SettingsStepperRowTest {
 
     @get:Rule
     val compose = createComposeRule()
+
+    /** Notifications allowed, so the section starts with its rows, not the notifications-off notice. */
+    @Before
+    fun allowNotifications() {
+        shadowOf(ApplicationProvider.getApplicationContext<Application>())
+            .grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+    }
 
     private val values = mutableListOf<Int>()
     private val intents = mutableListOf<SettingsIntent>()
