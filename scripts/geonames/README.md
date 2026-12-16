@@ -22,7 +22,7 @@ when someone refreshes the data, and the same input files always give byte-ident
   without a language (transliterations such as *Bene Beraq*) and the Hebrew names, normalized
   as in `normalize()` (= `CityNormalizer.kt`).
 - Hebrew names: GeoNames' preferred `he` name, else another `he` name (in Israel also untagged
-  Hebrew-script names), without niqqud, with geresh/gershayim instead of quote marks; then
+  Hebrew-script names), without niqqud, with geresh/gershayim instead of quote marks (two apostrophes count as gershayim); then
   `hebrew_overrides.tsv`. Places without one show their English name in the Hebrew UI too.
 - **No elevation.** Every zman the app shows uses sea-level sunrise and sunset (KosherJava's
   `useElevation` is off), so a city's elevation has no effect except the Tisha B'Av start,
@@ -44,7 +44,8 @@ All UTF-8 with `\n` line ends.
 
 `hebrew_overrides.tsv` (GeoNames id, Hebrew name, English name for reference) is the only
 hand-maintained data. It keeps the canonical spellings (`specs/SPELLINGS.md`) of cities the app
-featured before TASK-57.17 where GeoNames differs or has none. Ids must be bundled places; the
+featured before TASK-57.17 where GeoNames differs or has none, and corrects clear typos in
+GeoNames' Hebrew names (GeoNames' own name stays searchable). Ids must be bundled places; the
 script stops otherwise.
 
 ## Refreshing the data
@@ -56,7 +57,7 @@ script stops otherwise.
 2. Update `sources.sha256`: `(cd <dir> && shasum -a 256 cities5000.zip IL.zip admin1CodesASCII.txt alternateNamesV2.zip) > scripts/geonames/sources.sha256`, and the download date below.
 3. Build: `python3 -I scripts/geonames/build_city_data.py <dir>` (about 15 s).
 4. Test: `python3 -I scripts/geonames/test_build_city_data.py`, then the app's unit tests
-   (`CityDataAssetTest` checks the asset: zones parse, overrides applied, known cities).
+   (`CityRepositoryTest` checks the asset: zones parse, overrides applied, known cities).
 5. Check the APK size and commit the asset, `sources.sha256` and any override changes together.
 
 Current download: **2026-12-16** (71,715 places, 5,678 Hebrew names, 371 zones).

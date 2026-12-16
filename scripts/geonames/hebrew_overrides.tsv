@@ -1,7 +1,7 @@
 # Hebrew names that replace GeoNames' choice, keyed by GeoNames id. The only hand-maintained
 # city data: canonical spellings of cities the app featured before TASK-57.17 where GeoNames
-# differs or has none (specs/SPELLINGS.md). Columns: GeoNames id, Hebrew name, English name
-# (for reference only).
+# differs or has none (specs/SPELLINGS.md), and clear typos in GeoNames' Hebrew names.
+# Columns: GeoNames id, Hebrew name, English name (for reference only).
 293397	תל אביב	Tel Aviv
 5368361	לוס אנג׳לס	Los Angeles
 4140963	וושינגטון די סי	Washington D.C.
@@ -10,3 +10,4 @@
 5105262	טינק	Teaneck
 2660646	ז׳נבה	Geneva
 3871336	סנטיאגו	Santiago
+294244	מבוא ביתר	Mevo Beitar

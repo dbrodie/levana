@@ -104,6 +104,9 @@ class CityRepositoryTest {
         assertEquals("ירושלים", repo.localize(Location.JERUSALEM, true, hebrewLocale).name)
         assertEquals("תל אביב", hebrewName(293397))
         assertEquals("כפר חב״ד", hebrewName(KFAR_CHABAD))
+        // A GeoNames typo (מבוא ניתר) corrected by the table, still found by the old spelling
+        assertEquals("מבוא ביתר", hebrewName(MEVO_BEITAR))
+        assertEquals(MEVO_BEITAR, first("מבוא ניתר"))
     }
 
     @Test
@@ -146,6 +149,7 @@ class CityRepositoryTest {
         const val SAO_PAULO = 3448439
         const val RAANANA = 293807
         const val KFAR_CHABAD = 294545
+        const val MEVO_BEITAR = 294244
         const val PARIS_FRANCE = 2988507
         const val JERUSALEM = 281184
         const val NEW_YORK = 5128581
