@@ -1,9 +1,11 @@
 ---
 id: TASK-57.32
 title: Saving a Hebrew birthday fails silently or shows a raw exception
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-02T14:27:00Z'
+updated_date: '2026-12-16T07:38:14Z'
 labels:
   - design-review
 dependencies: []
