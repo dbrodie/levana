@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.ui.birthday
 
+import android.Manifest
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -44,6 +45,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.core.text.BidiFormatter
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.ui.datepicker.HebrewDateField
@@ -52,6 +54,9 @@ import ninja.doskey.app.levana.ui.datepicker.LeadingCalendar
 import ninja.doskey.app.levana.ui.events.formatHebrewDate
 import org.koin.androidx.compose.koinViewModel
 import ninja.doskey.app.levana.ui.contentWidth
+import ninja.doskey.app.levana.ui.PermissionBlockedNote
+import ninja.doskey.app.levana.ui.PermissionButton
+import ninja.doskey.app.levana.ui.rememberPermissionRequester
 
 @Composable
 fun ContactBirthdayScreen(
@@ -68,6 +73,18 @@ fun ContactBirthdayScreen(
                 ContactBirthdayIntent.LoadBirthday(contactLookupKey)
             )
         }
+    }
+
+    // Rechecked on resume, so a grant (or revocation) made in system settings shows on return
+    LifecycleResumeEffect(Unit) {
+        viewModel.onIntent(ContactBirthdayIntent.CheckContactsPermission)
+        onPauseOrDispose { }
+    }
+    val contactsPermission = rememberPermissionRequester(
+        Manifest.permission.READ_CONTACTS,
+        Manifest.permission.WRITE_CONTACTS
+    ) { granted ->
+        if (granted) viewModel.onIntent(ContactBirthdayIntent.CheckContactsPermission)
     }
 
     val contactPickerLauncher = rememberLauncherForActivityResult(
@@ -163,6 +180,13 @@ fun ContactBirthdayScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        if (state.contactsPermissionMissing) {
+            ContactsPermissionCard(
+                blocked = contactsPermission.blocked,
+                onRequest = contactsPermission::request
+            )
+        }
+
         // Always composed, so TalkBack announces the notice when it appears
         Box(modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
             state.storedBirthdayNotice?.let { notice ->
@@ -177,10 +201,15 @@ fun ContactBirthdayScreen(
             onClick = { viewModel.onIntent(ContactBirthdayIntent.OpenDatePicker) }
         )
 
-        if (state.errorMessage != null) {
+        state.error?.let { error ->
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = state.errorMessage!!,
+                text = stringResource(
+                    when (error) {
+                        ContactBirthdayError.CONTACT_GONE -> R.string.birthday_contact_gone
+                        ContactBirthdayError.CONTACTS_ERROR -> R.string.birthday_contacts_error
+                    }
+                ),
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodySmall
             )
@@ -195,6 +224,7 @@ fun ContactBirthdayScreen(
             modifier = Modifier.fillMaxWidth(),
             enabled = !state.isSaving &&
                 !state.storedBirthdayUnchecked &&
+                !state.contactsPermissionMissing &&
                 state.contactLookupKey.isNotBlank()
         ) {
             Text(stringResource(if (state.isEditing) R.string.event_update else R.string.event_save))
@@ -208,6 +238,36 @@ fun ContactBirthdayScreen(
             onConfirm = { viewModel.onIntent(ContactBirthdayIntent.SetHebrewDate(it)) },
             onDismiss = { viewModel.onIntent(ContactBirthdayIntent.DismissDatePicker) }
         )
+    }
+}
+
+/** Contacts permission is missing (or was revoked while the screen was open): ask for it (TASK-57.32). */
+@Composable
+private fun ContactsPermissionCard(blocked: Boolean, onRequest: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 16.dp),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+        )
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = stringResource(R.string.events_contacts_permission_title),
+                style = MaterialTheme.typography.titleSmall
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = stringResource(R.string.birthday_contacts_permission_description),
+                style = MaterialTheme.typography.bodyMedium
+            )
+            PermissionBlockedNote(blocked)
+            Spacer(modifier = Modifier.height(12.dp))
+            PermissionButton(blocked = blocked, onClick = onRequest)
+        }
     }
 }
 

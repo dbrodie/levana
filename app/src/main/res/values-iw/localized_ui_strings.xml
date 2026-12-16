@@ -44,6 +44,9 @@
 
     <!-- Birthday editor -->
     <string name="birthday_pick_contact">בחירת איש קשר</string>
+    <string name="birthday_contacts_permission_description">לבנה צריכה גישה לאנשי הקשר כדי לבדוק ולשמור את יום ההולדת העברי הזה.</string>
+    <string name="birthday_contact_gone">איש הקשר הזה כבר לא קיים. בחרו איש קשר אחר.</string>
+    <string name="birthday_contacts_error">לא ניתן לגשת לאנשי הקשר. נסו שוב.</string>
 
     <!-- System calendars -->
     <string name="calendar_selection_none">לא נמצאו יומנים במכשיר</string>
