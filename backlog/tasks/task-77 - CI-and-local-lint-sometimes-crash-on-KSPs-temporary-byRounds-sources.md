@@ -1,11 +1,11 @@
 ---
 id: TASK-77
 title: CI and local lint sometimes crash on KSP's temporary byRounds sources
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T10:24:50Z'
-updated_date: '2026-12-16T12:03:22Z'
+updated_date: '2026-12-16T12:11:32Z'
 labels:
   - ci
   - test
@@ -103,4 +103,6 @@ Drop this ordering when moving to AGP >= 9.5 (lint 32.5.0-alpha02+ no longer fal
   - Proposed as a draft in `backlog/handover/TASK-77.md`.
 
 2026-12-16 coordinator: handover draft filed as DRAFT-28  (shared Gradle daemon and lint rule jars across worktrees).
+
+2026-12-16 coordinator: merged; local gate passed (--no-daemon); CI on master passed (run 49792235923).
 <!-- SECTION:NOTES:END -->
