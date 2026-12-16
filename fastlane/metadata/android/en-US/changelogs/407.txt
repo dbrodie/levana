@@ -1,0 +1,7 @@
+• New colours with a clearer Shabbat column and better contrast in light and dark
+• Find almost any city offline: about 70,000 places, Hebrew names and the usual English spellings
+• Per-event reminders for yahrzeits and Hebrew-date events
+• Date picker: type a date or reach any year quickly
+• My events sorted by next date, with a jump to the day
+• Times follow your 12/24-hour setting everywhere
+• Clearer messages when a permission is off or something fails
