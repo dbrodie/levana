@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T13:25:57Z'
-updated_date: '2026-12-16T19:36:24Z'
+updated_date: '2026-12-16T19:43:21Z'
 labels:
   - state-machine
   - events
@@ -35,9 +35,9 @@ Review: specs/reviews/2026-12-16-state-machines.md §4 M19.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Two Save intents in a row insert one event
-- [ ] #2 A repository that throws shows a localized error, no crash, and Save works again
-- [ ] #3 Process death right after a save does not insert a second copy; gate passes
+- [x] #1 Two Save intents in a row insert one event
+- [x] #2 A repository that throws shows a localized error, no crash, and Save works again
+- [x] #3 Process death right after a save does not insert a second copy; gate passes
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -57,4 +57,22 @@ Smallest fix, no new types:
 <!-- SECTION:NOTES:BEGIN -->
 Owner, 2026-12-16 (state-machine review follow-up): focus on simplicity and bug fixing. Do not add new state machines, types or layers beyond what this scope names; prefer deleting and merging code. Reproduce a hypothesised bug before fixing it; if it does not reproduce, say so and stop that part. Scope below supersedes the Proposal above.
 Scope: fix the bugs with the smallest change: catch the save failure and show a localized message (as TASK-79 does), ignore Save while a save is in progress (in the view model, not only the button), and don't restore a draft of an event that was already saved. Replace isLoading/isSaving/saved/errorMessage with one phase field only if that is the smaller change.
+
+Implemented on branch task-92-event-editor-save. Tested commit bed447c0.
+
+Changes (smallest fix; no new types or phase field, which would have been the bigger change)
+- AddEditEventViewModel.save(): ignored while isSaving or saved; insert/update in try/catch (CancellationException rethrown). A failure sets isSaving=false, saveFailed=true and keeps the input; the next Save clears it.
+- AddEditEventState: errorMessage: String? (never set) replaced by saveFailed: Boolean.
+- Draft gains saved (defaults false, so older drafts still restore). A draft restored saved makes the screen close at once (existing LaunchedEffect on saved), and Save is ignored.
+- AddEditEventScreen: localized error text above Save when saveFailed (as ContactBirthdayScreen does). New string event_save_failed (en 'Could not save the event. Please try again.', iw 'לא ניתן לשמור את האירוע. נסו שוב.').
+
+Reproduced before the fix (new tests run against the unfixed save(), with only saveFailed added to the state): all three failed: two inserts for two Save intents; the failure not surfaced; the restored draft not saved (3 of 39 failed, /Users/daniel/.paseo/evidence/task-92/repro-before-fix-results.xml).
+
+Tests (AddEditEventViewModelTest): twoSaveIntentsInARowInsertOneEvent; aFailedSaveIsShownWithoutExceptionTextAndSaveWorksAgain (new and edited event, state never holds the exception text, nothing written, retry saves); aProcessKilledRightAfterASaveDoesNotSaveAgain.
+Gate: ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug → BUILD SUCCESSFUL on bed447c0, 1133 tests, 0 failures (gradle-full.log).
+
+Emulator (own headless Levana_Agent_Template_API_36_1, debug build of bed447c0), evidence /Users/daniel/.paseo/evidence/task-92/:
+- New event 'DoubleTap', Save tapped three times concurrently (parallel adb input taps) → editor closed, My events and the database (pulled, db-after.txt) hold one row (01-03).
+- Edited it to 'DoubleTapEdited', Update tapped three times → one row, updated (04, 05). No FATAL EXCEPTION in logcat.txt.
+Limitations: a database failure and process death right after Save cannot be triggered on the device, so the error text and the saved-draft path are covered by unit tests only; the error text has no Roborazzi screenshot (the editor has no screenshot tests). The pre-fix build was not run on the emulator, so the device double-tap check shows the fixed behaviour, not the original bug. No store-listing impact. No handover findings.
 <!-- SECTION:NOTES:END -->
