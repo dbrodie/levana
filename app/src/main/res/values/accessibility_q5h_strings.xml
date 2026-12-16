@@ -4,4 +4,7 @@
     <string name="a11y_remove_birthday_for">Remove Hebrew birthday for %1$s</string>
     <string name="a11y_delete_event">Delete event %1$s</string>
     <string name="a11y_delete_saved_location">Delete saved city %1$s</string>
+    <!-- My events: the row button that opens the Month calendar on the next occurrence. -->
+    <string name="a11y_show_in_calendar_for">Show %1$s in the calendar</string>
+    <string name="events_show_in_calendar">Show in the calendar</string>
 </resources>

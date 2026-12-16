@@ -2,10 +2,16 @@ package ninja.doskey.app.levana.ui.events
 
 import ninja.doskey.app.levana.data.db.PersonalEvent
 import ninja.doskey.app.levana.domain.model.ContactBirthday
+import java.time.LocalDate
 
+/** Both lists are sorted by next occurrence; the maps hold that day, for the jump to the calendar. */
 data class EventsState(
     val birthdays: List<ContactBirthday> = emptyList(),
     val customEvents: List<PersonalEvent> = emptyList(),
+    /** Each birthday's next occurrence, by contact lookup key. */
+    val nextBirthdayDates: Map<String, LocalDate> = emptyMap(),
+    /** Each event's next occurrence, by event id. */
+    val nextEventDates: Map<Long, LocalDate> = emptyMap(),
     val hasContactsPermission: Boolean = false,
     val isLoading: Boolean = true,
     val message: EventsMessage? = null,

@@ -358,6 +358,22 @@ object HebrewDateMatcher {
             .sortedBy { it.first }
     }
 
+    /**
+     * The first day on or after [from] on which a stored date is observed: the first of
+     * [occurrencesBetween] over the next two years, which always holds at least one Hebrew
+     * year's occurrences. Null only for a date no year can observe (an invalid month).
+     */
+    fun nextOccurrence(
+        hebrewDay: Int,
+        hebrewMonth: Int,
+        hebrewYear: Int,
+        useYahrzeitRules: Boolean,
+        from: LocalDate,
+        rules: YahrzeitRules = YahrzeitRules()
+    ): LocalDate? = occurrencesBetween(
+        hebrewDay, hebrewMonth, hebrewYear, useYahrzeitRules, from, from.plusYears(2), rules
+    ).firstOrNull()?.first
+
     /** The Gregorian date of a Hebrew date, or null when [year] has no such month or day. */
     private fun gregorianDate(year: Int, month: Int, day: Int): LocalDate? {
         if (!isValidMonth(month) || (month == JewishDate.ADAR_II && !isEventLeapYear(year))) return null

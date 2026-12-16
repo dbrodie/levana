@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.WbTwilight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -76,6 +77,7 @@ import ninja.doskey.app.levana.ui.birthday.rememberContactPhoto
 import ninja.doskey.app.levana.ui.targetedLabel
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
+import java.time.LocalDate
 import ninja.doskey.app.levana.ui.ContentWidthBox
 import ninja.doskey.app.levana.ui.contentWidth
 import ninja.doskey.app.levana.ui.PermissionBlockedNote
@@ -91,6 +93,8 @@ fun EventsScreen(
     onRegisterTopBarActions: (@Composable () -> Unit) -> Unit,
     onUnregisterTopBarActions: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Opens the Month calendar on a day, selected, with its day sheet or day panel. */
+    onShowDay: (LocalDate) -> Unit = {},
     viewModel: EventsViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -281,6 +285,8 @@ fun EventsScreen(
                 when (page) {
                     0 -> BirthdaysTab(
                         birthdays = state.birthdays,
+                        nextDates = state.nextBirthdayDates,
+                        onShowDay = onShowDay,
                         hasPermission = state.hasContactsPermission,
                         permissionBlocked = contactsPermission.blocked,
                         onEditBirthday = onEditBirthday,
@@ -293,6 +299,8 @@ fun EventsScreen(
                     )
                     1 -> CustomEventsTab(
                         events = state.customEvents,
+                        nextDates = state.nextEventDates,
+                        onShowDay = onShowDay,
                         isLoading = state.isLoading,
                         onEditEvent = onEditEvent,
                         onDeleteEvent = { event ->
@@ -307,7 +315,7 @@ fun EventsScreen(
     }
 }
 
-/** Returns true if the content looks like CSV rather than JSON. */
+/** Birthdays in the given order; a birthday with a day in [nextDates] can be shown there. */
 @Composable
 internal fun BirthdaysTab(
     birthdays: List<ContactBirthday>,
@@ -315,7 +323,9 @@ internal fun BirthdaysTab(
     onEditBirthday: (String) -> Unit,
     onDeleteBirthday: (String) -> Unit,
     onRequestPermission: () -> Unit,
-    permissionBlocked: Boolean = false
+    permissionBlocked: Boolean = false,
+    nextDates: Map<String, LocalDate> = emptyMap(),
+    onShowDay: (LocalDate) -> Unit = {}
 ) {
     if (!hasPermission) {
         Box(
@@ -386,6 +396,7 @@ internal fun BirthdaysTab(
             items(birthdays, key = { it.contactLookupKey }) { birthday ->
                 BirthdayCard(
                     birthday = birthday,
+                    onShowInCalendar = nextDates[birthday.contactLookupKey]?.let { date -> { onShowDay(date) } },
                     onClick = { onEditBirthday(birthday.contactLookupKey) },
                     onDelete = { onDeleteBirthday(birthday.contactLookupKey) }
                 )
@@ -396,7 +407,12 @@ internal fun BirthdaysTab(
 }
 
 @Composable
-private fun BirthdayCard(birthday: ContactBirthday, onClick: () -> Unit, onDelete: () -> Unit) {
+private fun BirthdayCard(
+    birthday: ContactBirthday,
+    onShowInCalendar: (() -> Unit)?,
+    onClick: () -> Unit,
+    onDelete: () -> Unit
+) {
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
 
     if (showDeleteDialog) {
@@ -477,6 +493,7 @@ private fun BirthdayCard(birthday: ContactBirthday, onClick: () -> Unit, onDelet
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            ShowInCalendarButton(birthday.contactName, onShowInCalendar)
             IconButton(onClick = { showDeleteDialog = true }) {
                 Icon(
                     Icons.Filled.Delete,
@@ -492,12 +509,15 @@ private fun BirthdayCard(birthday: ContactBirthday, onClick: () -> Unit, onDelet
     }
 }
 
+/** Events in the given order; an event with a day in [nextDates] can be shown there. */
 @Composable
 internal fun CustomEventsTab(
     events: List<PersonalEvent>,
     isLoading: Boolean,
     onEditEvent: (Long) -> Unit,
-    onDeleteEvent: (PersonalEvent) -> Unit
+    onDeleteEvent: (PersonalEvent) -> Unit,
+    nextDates: Map<Long, LocalDate> = emptyMap(),
+    onShowDay: (LocalDate) -> Unit = {}
 ) {
     if (events.isEmpty() && !isLoading) {
         Box(
@@ -533,6 +553,7 @@ internal fun CustomEventsTab(
             items(events, key = { it.id }) { event ->
                 EventCard(
                     event = event,
+                    onShowInCalendar = nextDates[event.id]?.let { date -> { onShowDay(date) } },
                     onClick = { onEditEvent(event.id) },
                     onDelete = { onDeleteEvent(event) }
                 )
@@ -543,7 +564,12 @@ internal fun CustomEventsTab(
 }
 
 @Composable
-private fun EventCard(event: PersonalEvent, onClick: () -> Unit, onDelete: () -> Unit) {
+private fun EventCard(
+    event: PersonalEvent,
+    onShowInCalendar: (() -> Unit)?,
+    onClick: () -> Unit,
+    onDelete: () -> Unit
+) {
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
 
     if (showDeleteDialog) {
@@ -613,6 +639,7 @@ private fun EventCard(event: PersonalEvent, onClick: () -> Unit, onDelete: () ->
                     )
                 }
             }
+            ShowInCalendarButton(event.title, onShowInCalendar)
             IconButton(onClick = { showDeleteDialog = true }) {
                 Icon(
                     Icons.Filled.Delete,
@@ -625,6 +652,26 @@ private fun EventCard(event: PersonalEvent, onClick: () -> Unit, onDelete: () ->
                 )
             }
         }
+    }
+}
+
+/**
+ * The row's jump to the Month calendar on the next occurrence (TASK-57.16): neutral, inside the
+ * red Delete so that stays at the row's edge. Absent while the next occurrence is unknown.
+ */
+@Composable
+private fun ShowInCalendarButton(title: String, onClick: (() -> Unit)?) {
+    onClick ?: return
+    IconButton(onClick = onClick) {
+        Icon(
+            Icons.Outlined.CalendarMonth,
+            contentDescription = targetedLabel(
+                R.string.a11y_show_in_calendar_for,
+                title,
+                R.string.events_show_in_calendar
+            ),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
