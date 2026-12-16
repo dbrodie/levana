@@ -51,6 +51,10 @@ class CityRepositoryTest {
         val york = ids("york")
         assertTrue(york.indexOf(NEW_YORK) > 0)
         assertTrue(ids("ab").size <= CityTable.MAX_RESULTS)
+        // A former name GeoNames lists for a small town (El Rio, California) doesn't push the
+        // places actually named Jerusalem down
+        val jerusalem = ids("Jerusalem")
+        assertTrue(jerusalem.indexOf(EL_RIO) > jerusalem.indexOf(EAST_JERUSALEM))
     }
 
     @Test
@@ -146,5 +150,7 @@ class CityRepositoryTest {
         const val JERUSALEM = 281184
         const val NEW_YORK = 5128581
         const val LAKEWOOD_NJ = 5100280
+        const val EL_RIO = 5345844
+        const val EAST_JERUSALEM = 7303419
     }
 }

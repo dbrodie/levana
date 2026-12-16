@@ -28,8 +28,10 @@ class CityTable internal constructor(
 
     /**
      * Rows matching [query], best first: an exact name, then the start of a name, then the
-     * start of a word in a name; within each, a primary (English or Hebrew) name before an
-     * alternate spelling, then larger population first, then name. At most [limit] rows.
+     * start of a word in a name, where a match on an alternate spelling counts two steps lower
+     * than the same match on the English or Hebrew name (GeoNames lists former names such as
+     * "Jerusalem" for El Rio, California); then larger population first, then name. At most
+     * [limit] rows.
      */
     fun search(query: String, limit: Int = MAX_RESULTS): List<Int> {
         val q = CityNormalizer.normalize(query)
@@ -43,10 +45,10 @@ class CityTable internal constructor(
         // The start of a key: an exact name when the key ends right after the query
         scan("$SEP$q") { at, row ->
             val tier = if (keys[at + q.length + 1] == SEP) 0 else 1
-            record(row, tier * 2 + if (at < primaryEnd[row]) 0 else 1)
+            record(row, tier + if (at < primaryEnd[row]) 0 else ALTERNATE)
         }
         // The start of a later word in a key
-        scan(" $q") { at, row -> record(row, 4 + if (at < primaryEnd[row]) 0 else 1) }
+        scan(" $q") { at, row -> record(row, 2 + if (at < primaryEnd[row]) 0 else ALTERNATE) }
         if (matched.isEmpty()) return emptyList()
         // A short query matches tens of thousands of places: order them by rank and population
         // as plain numbers, then by name only the few that reach the top
@@ -82,7 +84,9 @@ class CityTable internal constructor(
         const val MAX_RESULTS = 50
         private const val SEP = '\u0001'
         private const val NO_MATCH = Int.MAX_VALUE
-        // Sort keys: rank (0..5) | inverted population (26 bits) | row (20 bits)
+        /** How many steps lower a match on an alternate spelling ranks. */
+        private const val ALTERNATE = 2
+        // Sort keys: rank (0..4) | inverted population (26 bits) | row (20 bits)
         private const val ROW_BITS = 20
         private const val ROW_MASK = (1L shl ROW_BITS) - 1
         private const val MAX_POPULATION = (1 shl 26) - 1
