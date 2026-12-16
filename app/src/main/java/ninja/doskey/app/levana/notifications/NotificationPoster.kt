@@ -55,7 +55,8 @@ object NotificationPoster {
             NotificationKeys.candleLighting(date),
             text.title,
             text.body,
-            date
+            date,
+            text.expanded
         )
     }
 
@@ -87,7 +88,8 @@ object NotificationPoster {
             NotificationKeys.fast(fastDate, fast),
             text.title,
             text.body,
-            fastDate
+            fastDate,
+            text.expanded
         )
     }
 
@@ -209,7 +211,8 @@ object NotificationPoster {
         key: NotificationKey,
         title: String,
         body: String,
-        date: LocalDate
+        date: LocalDate,
+        expanded: String = body
     ): Boolean {
         if (ContextCompat.checkSelfPermission(
                 context,
@@ -223,7 +226,7 @@ object NotificationPoster {
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle(title)
             .setContentText(body)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(expanded))
             .setContentIntent(deepLinkIntent(context, date))
             .setAutoCancel(true)
             .build()

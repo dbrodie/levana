@@ -18,25 +18,29 @@ import java.time.format.TextStyle
  * returns the title and body from string resources, so names and times are in that
  * language too.
  */
-data class NotificationText(val title: String, val body: String)
+data class NotificationText(
+    val title: String,
+    val body: String,
+    /** The expanded (big text) body: [body] with each part on its own line. */
+    val expanded: String = body,
+)
 
 private const val SEPARATOR = " · "
+
+/**
+ * [body]'s parts, which the strings join with " · ", one per line for the expanded
+ * notification. Each line is short, so no time lands at a line end: on a 12-hour clock the
+ * Hebrew body otherwise wrapped between "5:18" and "PM" (TASK-57.11). A no-break space or
+ * word joiner can't prevent that, as the shade still broke there for the app's posts.
+ */
+private fun linePerPart(body: String): String = body.replace(SEPARATOR, "\n")
 
 /** True when [this] context's language is Hebrew. */
 internal fun Context.isHebrewLanguage(): Boolean =
     resources.configuration.locales[0].language in setOf("he", "iw")
 
-/**
- * A notification time in the shared [clockTimeFormat] (the device's 12/24-hour setting),
- * with a no-break space before the AM/PM marker so a body never wraps between "5:18" and
- * "PM" (TASK-57.11). Notification-only: the screens and widgets keep the plain space, which
- * the Fold cover screen's quick cards need to fit at large font sizes (TASK-57.26).
- */
-fun notificationTime(context: Context, time: LocalTime): String =
-    clockTimeFormat(context)(time).replace(' ', NO_BREAK_SPACE)
-
-private const val NO_BREAK_SPACE = '\u00A0'
-
+/** A notification time in the shared [clockTimeFormat] (the device's 12/24-hour setting). */
+fun notificationTime(context: Context, time: LocalTime): String = clockTimeFormat(context)(time)
 
 /** A holiday or fast name in [context]'s language, from [ninja.doskey.app.levana.data.HolidayMapper]. */
 fun holidayDisplayName(context: Context, holiday: Holiday): String =
@@ -75,7 +79,7 @@ fun candleLightingNotificationText(
     } else {
         context.getString(R.string.notification_candle_lighting_body, time)
     }
-    return NotificationText(context.getString(R.string.notification_candle_lighting_title), body)
+    return NotificationText(context.getString(R.string.notification_candle_lighting_title), body, linePerPart(body))
 }
 
 fun holidayNotificationText(context: Context, holiday: Holiday, daysUntil: Int): NotificationText {
@@ -110,7 +114,8 @@ fun fastNotificationText(
     }
     return NotificationText(
         context.getString(R.string.notification_fast_title),
-        parts.joinToString(SEPARATOR)
+        parts.joinToString(SEPARATOR),
+        parts.joinToString("\n")
     )
 }
 
