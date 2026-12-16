@@ -1,0 +1,59 @@
+---
+id: TASK-57.17
+title: Standard city picker with a worldwide offline city list
+status: To Do
+assignee: []
+created_date: '2026-11-01T11:34:00Z'
+updated_date: '2026-12-16T08:11:39Z'
+labels:
+  - design-review
+dependencies: []
+references:
+  - specs/reviews/2026-11-01-figma-design-review.md
+parent_task_id: TASK-57
+priority: low
+type: feature
+ordinal: 87000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Owner direction (2026-12-16): choosing a city should be standard and familiar, not innovative. Users are not geodesists; it should just work. Follow the common Android pattern (Google Clock 'Add city', weather apps): search first, a list of results, no map. This replaces the design-review suggestion (L2) to show coordinates, elevation and time zone and to add a custom-coordinates entry: none of that is shown or offered.
+
+Today: the picker is a search field over a flat list of 79 bundled cities (assets/cities.json: name, country, lat, lon, elev, tz; English and Hebrew names with bilingual search from TASK-57.1). Most towns cannot be found.
+
+Picker design (standard pattern):
+- Full-screen search: a search bar at the top, focused with the keyboard up when the picker opens.
+- First row: 'Use current location' (with the existing permission handling from TASK-57.29), unless it is already the selected city.
+- Empty query: saved cities, then a short 'Popular' list (the current curated cities).
+- Results as you type: city name, and 'Region, Country' underneath to tell same-named places apart (e.g. Springfield, Illinois vs Missouri). Ranked by match quality, then population. Case-, accent- and punctuation-insensitive, matching ASCII names and common alternate spellings (e.g. Bnei Brak / Bene Beraq), and Hebrew names where the data has them.
+- No match: a message in the Agenda search's style ('No cities match "…"'). This covers TASK-57.33, which is closed when this task merges.
+- No map, no coordinates, no elevation, no time zone, no custom location in the UI.
+
+City data (owner decisions, 2026-12-16):
+- Bundle the GeoNames cities5000 set (every place with 5,000+ people, about 50k entries; CC BY 4.0). Keep name, ASCII name, a small set of alternate names, region (admin1) name, country, lat, lon, elevation (dem), time zone and population. Elevation and time zone stay internal for zmanim only.
+- Hebrew: keep the curated Hebrew names for the current 79 cities and add GeoNames' Hebrew alternate names where they exist (mostly larger cities). Others display and search in Latin script, also in the Hebrew UI.
+- Where a curated city and a GeoNames entry are the same place, the curated entry wins, so existing users' zmanim do not shift.
+- Committed, reproducible asset: a checked-in script turns a pinned GeoNames download into the asset; the build never downloads data (F-Droid reproducible builds, TASK-53). Document how to refresh it. Keep the APK size increase to roughly 2 MB; record the actual figure.
+- Search runs off the main thread and stays responsive on a mid-range phone (measure a keystroke on the emulator and record it).
+- Attribution to GeoNames in About / open-source licences.
+
+Existing data: saved cities keep their stored coordinates, elevation and zone (they are stored in preferences, not looked up by name), so no migration should be needed; verify an upgrade keeps them.
+
+Cities settings (finding L1, kept): make it clear whether the current location is a confirmed GPS fix or the time-zone fallback, and which city is the selected one, consistent with the drawer, where selection happens.
+
+Design first in Figma per specs/FIGMA.md on a task page (light, dark, Hebrew); sample data need not be calendar-accurate. Related: TASK-44 (current-location naming), TASK-41 (per-widget cities), TASK-57.33.
+
+Findings for context (specs/reviews/2026-11-01-figma-design-review.md): L1 (Medium) Cities settings, fallback city looks like a success state and the selected city is not shown; L2 (Medium) city picker is a flat list without grouping or a way to find places outside the bundled list.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Fallback vs confirmed location is clear
+- [ ] #2 The city picker follows the standard search-first pattern: search bar, 'Use current location', saved and popular cities on an empty query, 'Region, Country' results, a no-match message; no map, coordinates, elevation, time zone or custom location in the UI
+- [ ] #3 The bundled list covers GeoNames cities5000 offline, from a checked-in reproducible script, with curated cities preferred and Hebrew names where available; APK size increase recorded; GeoNames attributed
+- [ ] #4 Search is accent- and case-insensitive, matches common alternate spellings and Hebrew names, and stays responsive (keystroke time measured on the emulator)
+- [ ] #5 Cities settings make clear whether the current location is confirmed or a fallback, and which city is selected
+- [ ] #6 Existing saved cities survive an upgrade unchanged; verified on an emulator in English and Hebrew
+<!-- AC:END -->
