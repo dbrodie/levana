@@ -3,11 +3,11 @@ id: TASK-99
 title: >-
   Remove production API that only tests call (NotificationAlarmScheduler
   single-reminder methods, ZmanimRepository.getSunsetTime)
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T05:50:06Z'
-updated_date: '2026-12-16T21:55:36Z'
+updated_date: '2026-12-16T22:05:27Z'
 labels:
   - chore
   - test
@@ -54,4 +54,6 @@ Tested commit e18e2098: `:app:assembleDebug :app:testDebugUnitTest :app:lintDebu
 - ShiftedWindowReconciliationTest: 'previous version' alarms are set by scheduleAll(plan) through a throwaway registry (same identities, unknown to the app's registry); assertions unchanged (30 May still pending proves they were set).
 - ReminderExpiryTest: dropped 'alarms from the old scheduling helpers carry no expiry' — it tested only the deleted helper; delivery of a no-expiry legacy alarm stays covered by 'an alarm set by an older version, without an expiry, still posts'.
 - Net lines in app/: +11 / −99 (88 removed). TimeZoneChangeReminderTest not touched. No handover findings.
+
+CI run 49915397572 passed on master (c59aa653e75e29382b0f379e84bbd595b2ebb0bd).
 <!-- SECTION:NOTES:END -->
