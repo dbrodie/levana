@@ -97,6 +97,9 @@ class EventSerializerTest {
         assertTrue(json.contains("\"reminderEnabled\": false"))
         assertTrue(json.contains("\"reminderDaysBefore\": 2"))
         assertTrue(json.contains("\"reminderTime\": 540"))
+        // Default reminders are written out too, not left to the reader's defaults
+        assertTrue(json.contains("\"reminderEnabled\": true"))
+        assertTrue(json.contains("\"reminderTime\": 480"))
         assertEquals(eventsWithReminders, EventSerializer.fromJson(json))
     }
 

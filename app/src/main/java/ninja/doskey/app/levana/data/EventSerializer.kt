@@ -8,7 +8,11 @@ import kotlinx.serialization.json.Json
 
 object EventSerializer {
 
-    private val json = Json { prettyPrint = true }
+    private val json = Json {
+        prettyPrint = true
+        // Write every field, so a backup keeps its reminder settings even if the defaults change
+        encodeDefaults = true
+    }
 
     // ── JSON ─────────────────────────────────────────────────────────────────
 
