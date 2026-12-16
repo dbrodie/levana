@@ -409,9 +409,11 @@ class BuildCityDataTest(unittest.TestCase):
             place(7, "Nahliel", 9, "נחליאל"), place(8, "Nahali'el"),              # Hebrew from Wikidata
             place(9, "Amidar", 9, "עמידר"), place(10, "Shikun Vatikim", 0, "עמידר"),  # not similar in English
             place(11, "Kashan", 9), place(12, "Kāshān", lat=40.06),                # 6.7 km: too far
+            # Qalya has its Hebrew name only from an entry merged into it, then meets Nahal Kalya
+            place(13, "Qalya"), place(14, "Qalya", 0, "קליה"), place(15, "Nahal Kalya", 0, "קליה", 40.03),
         )}
         aliases = build_city_data.merge_places(places, {}, {}, {}, {8: "נחליאל"})
-        self.assertEqual({2: 1, 8: 7}, aliases)
+        self.assertEqual({2: 1, 8: 7, 14: 13, 15: 13}, aliases)
         self.assertEqual("ab xxi xxii i ii", build_city_data.merge_key("Ab XXI XXII I II"))
         self.assertEqual(build_city_data.merge_key("Kāshān"), build_city_data.merge_key("Kashan"))
 

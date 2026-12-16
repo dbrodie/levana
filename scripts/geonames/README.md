@@ -225,10 +225,10 @@ reviewed by hand, looking first at pairs in the same county or with exactly the 
 `place_overrides.tsv`, and the rest are real, separate places. The TASK-82 result: 30 places
 merged (aliases), 3 dropped.
 
-TASK-84 (same download) added alike names and more hand fixes: 100 places merged, 4 dropped.
-The 70 new merges were each checked (list in the TASK-84 notes): 39 automatic, 18 of them in
-Israel (*Herzliyya Pituah*, *Nahali'el*, *Otni'el*, *Bet El*…) and 21 elsewhere (respellings
-such as *Bañga* / *Banga* and *Dzerzhinskiy* / *Dzerzhinsky*, a city and its seat such as
+TASK-84 (same download) added alike names and more hand fixes: 101 places merged, 4 dropped.
+The 71 new merges were each checked (list in the TASK-84 notes): 40 automatic, 19 of them
+in Israel (*Herzliyya Pituah*, *Nahali'el*, *Nahal Kalya*, *Otni'el*, *Bet El*…) and 21
+elsewhere (respellings such as *Bañga* / *Banga* and *Dzerzhinskiy* / *Dzerzhinsky*, a city and its seat such as
 *Kāshān*, *Londonderry*; the farthest *Adolfo Ruiz Cortines*, 6.0 km, with nearly equal
 populations), and 31 by hand: GeoNames' sub-entries of Israeli communities (*Talmon C*,
 *Bet Horon B*, *Elqana D*, *Barqan B*…), respellings the rules miss (*Chorazim* / *Korazim*,
@@ -261,7 +261,7 @@ usable label wins. A label is used as follows (`wikidata_label()`):
   NJ, whose Wikidata label reads *Stanford*).
 
 2026-12-16 (TASK-82): 9,753 places got a Hebrew name from Wikidata, taking the bundled Hebrew
-names from 5,796 to 15,552 (after TASK-84's merges: 9,737 and 15,525); 10 labels were refused
+names from 5,796 to 15,552 (after TASK-84's merges: 9,737 and 15,524); 10 labels were refused
 as not Hebrew and 10 as wrong matches (2 of them right,
 now in the overrides). A random sample of 40, all 16 Israeli additions and every Wikidata name
 that another place in the same country shares (36 groups, mostly real homophones such as
@@ -308,7 +308,7 @@ city before a location fix.
 ### 10. Write the files
 
 See [Outputs](#outputs). The build prints the counts, e.g.
-`71793 places (100 merged into another), 15525 Hebrew names (9737 from Wikidata), 3743 regions,
+`71792 places (101 merged into another), 15524 Hebrew names (9737 from Wikidata), 3743 regions,
 371 zones, 599 places with a county (474 counties, 150 in Hebrew)`.
 
 ## Outputs
@@ -421,7 +421,7 @@ id shows as saved).
   (`./gradlew :app:assembleRelease`, then `ls -l app/build/outputs/apk/release/`). `places.txt`
   compresses to about 1.3 MB; TASK-82 added 80 KB to the release APK (7,178,580 → 7,260,089
   bytes), nearly all of it the Wikidata Hebrew names. TASK-84 made the asset 2.2 KB smaller
-  (places.txt −2,600 bytes, hebrew.tsv −633, counties.tsv −75, aliases.tsv +1,099).
+  (places.txt −2,640 bytes, hebrew.tsv −649, counties.tsv −75, aliases.tsv +1,113).
 - **Sample searches** in the app (English and Hebrew UI): Springfield (Missouri first; one row
   for Pennsylvania), Brentwood (two California rows with their counties; in Hebrew
 *מחוז לוס אנג׳לס* and *מחוז קונטרה קוסטה*), Alta Sierra (*מחוז קרן*, *מחוז נבאדה*), Talmon and Har Adar

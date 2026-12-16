@@ -632,7 +632,7 @@ def merge_places(places: dict[int, Place], english: dict[int, str],
     # Kept places by region and English merge key, and by region and Hebrew name, in the order
     # they were kept
     kept: dict[tuple, list[tuple[int, Place]]] = {}
-    count = 0
+    count, rank = 0, {}
     for p in sorted(places.values(), key=lambda p: (-p.population, p.id)):
         name = display_name(p, english)
         by_name = (p.country, p.admin1, "en", merge_key(name))
@@ -645,12 +645,18 @@ def merge_places(places: dict[int, Place], english: dict[int, str],
                      key=lambda c: c[0], default=(0, None))[1]
         if target is None:
             count += 1
+            rank[p.id] = count
             kept.setdefault(by_name, []).append((count, p))
             if hebrew:
                 kept.setdefault(by_hebrew, []).append((count, p))
         else:
+            had = hebrew_name(target, overrides, wikidata)
             absorb(target, places.pop(p.id))
             aliases[p.id] = target.id
+            # A kept place without a Hebrew name takes the merged one's (Qalya, then Nahal Kalya)
+            now = hebrew_name(target, overrides, wikidata)
+            if now and now != had:
+                kept.setdefault((p.country, p.admin1, "he", now), []).append((rank[target.id], target))
     # A place merged by hand into one merged automatically: alias the place that stays
     for pid in aliases:
         while aliases[pid] not in places:
