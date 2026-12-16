@@ -6,13 +6,8 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import ninja.doskey.app.levana.device.DeviceContext
-import ninja.doskey.app.levana.domain.model.Location
-import ninja.doskey.app.levana.domain.model.ObservanceEnd
 import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
-import java.time.ZonedDateTime
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -58,9 +53,6 @@ class NotificationAlarmScheduler internal constructor(
 
         private const val ALARM_SCHEME = "levana-alarm"
         private val ACTIONS = listOf(ACTION_CANDLE_LIGHTING, ACTION_OMER, ACTION_OMER_MORNING)
-
-        /** Days either side of the given date whose alarms [cancelAll] cancels. */
-        private const val CANCEL_WINDOW_DAYS = 7L
 
         /**
          * Days either side of a plan's window searched once for alarms set before the
@@ -120,8 +112,8 @@ class NotificationAlarmScheduler internal constructor(
      * every other one that may be pending — on any date, not only in the plan's window (e.g.
      * after a date-changing time-zone move), for reminders that were turned off too.
      * Overdue alarms, including today's due candle-lighting notice, are left alone, so one
-     * Android has not delivered yet still fires. Use this rather than [cancelAll] followed by a
-     * rebuild, which would drop such alarms.
+     * Android has not delivered yet still fires; cancelling everything and rebuilding would drop
+     * such alarms.
      *
      * Only the alarms [scope] accepts are reconciled; every other alarm is left exactly as it
      * is, e.g. other events' alarms after one personal event was edited.
@@ -204,51 +196,6 @@ class NotificationAlarmScheduler internal constructor(
         is ReminderAlarm.PersonalEvent -> ACTION_PERSONAL_EVENT
     }
 
-    fun scheduleCandleLighting(
-        date: LocalDate,
-        triggerTime: LocalTime,
-        location: Location,
-        candleLightingTime: LocalTime,
-        end: ObservanceEnd?
-    ) {
-        val zoneId = ZoneId.of(location.timezoneId)
-        val triggerZoned = ZonedDateTime.of(date, triggerTime, zoneId)
-        schedule(AlarmId(ACTION_CANDLE_LIGHTING, date), triggerZoned.toInstant()) {
-            putExtra(EXTRA_CANDLE_LIGHTING_TIME, candleLightingTime.toString())
-            putExtra(EXTRA_END_TIME, end?.time?.toString())
-            end?.let {
-                putExtra(EXTRA_END_DATE_EPOCH_DAY, it.lastDay.toEpochDay())
-                putExtra(EXTRA_END_CIVIL_DATE_EPOCH_DAY, it.date.toEpochDay())
-                putExtra(EXTRA_END_INCLUDES_YOM_TOV, it.includesYomTov)
-            }
-        }
-    }
-
-    fun scheduleOmerReminder(
-        date: LocalDate,
-        tzaitTime: LocalTime,
-        location: Location,
-        omerDay: Int
-    ) {
-        val zoneId = ZoneId.of(location.timezoneId)
-        val triggerZoned = ZonedDateTime.of(date, tzaitTime, zoneId)
-        schedule(AlarmId(ACTION_OMER, date), triggerZoned.toInstant()) {
-            putExtra(EXTRA_OMER_DAY, omerDay)
-        }
-    }
-
-    fun scheduleOmerMorningReminder(
-        date: LocalDate,
-        morningTime: LocalTime,
-        omerDay: Int,
-        deviceZone: ZoneId = DeviceContext.realZone()
-    ) {
-        val triggerZoned = ZonedDateTime.of(date, morningTime, deviceZone)
-        schedule(AlarmId(ACTION_OMER_MORNING, date), triggerZoned.toInstant()) {
-            putExtra(EXTRA_OMER_DAY, omerDay)
-        }
-    }
-
     private fun schedule(
         id: AlarmId,
         trigger: Instant,
@@ -280,31 +227,6 @@ class NotificationAlarmScheduler internal constructor(
             triggerMillis,
             pendingIntent
         )
-    }
-
-    /**
-     * Cancels the alarms for the days around [around] (alarms are only set for the current
-     * date) and every alarm set by a previous version, which used day-of-year request codes.
-     */
-    fun cancelAll(around: LocalDate) {
-        val alarmManager = context.getSystemService(AlarmManager::class.java)
-
-        for (action in ACTIONS) {
-            for (offset in -CANCEL_WINDOW_DAYS..CANCEL_WINDOW_DAYS) {
-                cancelExisting(
-                    alarmManager,
-                    alarmIntent(AlarmId(action, around.plusDays(offset))),
-                    requestCode(action)
-                )
-            }
-            for (dayOfYear in 1..366) {
-                cancelExisting(
-                    alarmManager,
-                    legacyAlarmIntent(action),
-                    requestCode(action) + dayOfYear
-                )
-            }
-        }
     }
 
     private fun alarmIntent(id: AlarmId) =

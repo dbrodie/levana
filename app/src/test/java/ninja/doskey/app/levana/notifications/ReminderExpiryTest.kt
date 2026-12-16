@@ -346,15 +346,6 @@ class ReminderExpiryTest {
     }
 
     @Test
-    fun `alarms from the old scheduling helpers carry no expiry`() {
-        clockMillis = at(may24, 6).toEpochMilli()
-        scheduler.scheduleOmerReminder(may24, LocalTime.of(20, 50), newYork, omerDay = 33)
-        val alarm = omerEvening()
-        assertEquals(null, alarm.intent.getStringExtra(NotificationAlarmScheduler.EXTRA_EXPIRES_AT))
-        assertTrue(deliver(alarm.intent, at(LocalDate.of(2027, 9, 1), 12)))
-    }
-
-    @Test
     fun `a malformed expiry is ignored`() {
         scheduleAt(at(may24, 6))
         val intent = Intent(omerEvening().intent).apply {
