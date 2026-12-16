@@ -1,11 +1,11 @@
 ---
 id: TASK-85
 title: THIRD_PARTY_NOTICES.md is out of date with the release dependencies
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T15:39:42Z'
-updated_date: '2026-12-16T19:19:16Z'
+updated_date: '2026-12-16T19:27:22Z'
 labels:
   - docs
   - licences
@@ -29,7 +29,7 @@ generator's output matches the committed file.
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 THIRD_PARTY_NOTICES.md matches the generator's output on master, including the six missing dependency rows
-- [ ] #2 CI fails when the committed notices differ from the generator's output, with a message saying how to regenerate them
+- [x] #2 CI fails when the committed notices differ from the generator's output, with a message saying how to regenerate them
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -53,4 +53,6 @@ Agent, 2026-12-16. Tested commit cf2b77af (branch task-85-third-party-notices).
 - release.yml calls ci.yml via workflow_call with contents: read; the step needs nothing more. actionlint clean on ci.yml and release.yml.
 - Gate: ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug: BUILD SUCCESSFUL (log /tmp/task85-gate.log).
 - AC #2 left unticked: it can only be confirmed by the CI run on GitHub after merge (step green on master).
+
+CI run 49883366222 passed on master, including the new notices check (AC #2 confirmed).
 <!-- SECTION:NOTES:END -->

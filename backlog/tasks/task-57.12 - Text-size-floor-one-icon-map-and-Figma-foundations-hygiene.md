@@ -4,7 +4,7 @@ title: Text size floor, one icon map and Figma foundations hygiene
 status: To Do
 assignee: []
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T11:53:13Z'
+updated_date: '2026-12-16T19:27:22Z'
 labels:
   - design-review
   - store-listing
@@ -96,3 +96,9 @@ Store listing: the month grid (store screenshots with the calendar), the date pi
 - [ ] #9 Foundations header links TERMINOLOGY.md and shows the chip-tone legend
 - [ ] #10 `radius/quickCard` and the retired Quick zman card / Day badge components are removed (after DRAFT-3) (if DRAFT-3 is not done yet, record this item as pending on it)
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Coordinator, 2026-12-16: DRAFT-3 archived (owner: Figma need not be data-perfect), so AC #10 no longer waits on it.
+<!-- SECTION:NOTES:END -->
