@@ -40,6 +40,29 @@ jobs:
       # Writes the Gradle cache only on master; tag and branch runs read it
       - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
 
+      # Robolectric downloads its android-all-instrumented jars (~150 MB per SDK) from Maven Central
+      # at test time, outside Gradle, into ~/.m2/repository/org/robolectric (MavenDependencyResolver's
+      # default; setup-java's settings.xml sets no localRepository). setup-gradle doesn't cache them,
+      # and a Maven Central 429 failed every Robolectric test (TASK-74). The key is the Robolectric
+      # version plus the test SDK configuration: robolectric.properties and any @Config sdk values.
+      - name: Compute Robolectric cache key
+        id: robolectric-key
+        run: |
+          version=$(sed -n 's/^robolectric = "\(.*\)"$/\1/p' gradle/libs.versions.toml)
+          test -n "$version" || { echo "::error::Robolectric version not found in libs.versions.toml"; exit 1; }
+          sdks=$({ cat app/src/test/resources/robolectric.properties
+                   grep -rhoE '\b(sdk|minSdk|maxSdk) *= *[^,)]+' app/src/test --include='*.kt' --include='*.java' | sort -u || true
+                 } | sha256sum | cut -c1-16)
+          echo "key=robolectric-$version-$sdks" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Robolectric runtime jars
+        id: robolectric-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ steps.robolectric-key.outputs.key }}
+          restore-keys: robolectric-
+
       - name: Build, unit tests and lint
         run: >-
           ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
@@ -47,6 +70,20 @@ jobs:
           -Proborazzi.test.record=false
           -Proborazzi.test.compare=false
           -Proborazzi.test.verify=false
+
+      # Same rule as setup-gradle: only master writes, tag and branch runs read. A branch or tag
+      # cache is visible only to its own ref, and the key changes only with Robolectric or the test
+      # SDKs, so one master entry serves every run. Saved only after a green run, so a failed
+      # download never stores an incomplete set under the final key.
+      - name: Save Robolectric runtime jars
+        if: >-
+          success()
+          && github.ref == 'refs/heads/master'
+          && steps.robolectric-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ steps.robolectric-key.outputs.key }}
 
       - name: Upload test and lint reports
         if: failure()
