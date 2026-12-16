@@ -1,11 +1,11 @@
 ---
 id: TASK-92
 title: 'Event editor: Save can crash the app or save twice'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T13:25:57Z'
-updated_date: '2026-12-16T19:43:21Z'
+updated_date: '2026-12-16T20:05:25Z'
 labels:
   - state-machine
   - events
@@ -75,4 +75,6 @@ Emulator (own headless Levana_Agent_Template_API_36_1, debug build of bed447c0),
 - New event 'DoubleTap', Save tapped three times concurrently (parallel adb input taps) → editor closed, My events and the database (pulled, db-after.txt) hold one row (01-03).
 - Edited it to 'DoubleTapEdited', Update tapped three times → one row, updated (04, 05). No FATAL EXCEPTION in logcat.txt.
 Limitations: a database failure and process death right after Save cannot be triggered on the device, so the error text and the saved-draft path are covered by unit tests only; the error text has no Roborazzi screenshot (the editor has no screenshot tests). The pre-fix build was not run on the emulator, so the device double-tap check shows the fixed behaviour, not the original bug. No store-listing impact. No handover findings.
+
+CI run 49891281588 passed on master (c0c37b51d85f5035c10b8795f81e2797833c3a4e).
 <!-- SECTION:NOTES:END -->

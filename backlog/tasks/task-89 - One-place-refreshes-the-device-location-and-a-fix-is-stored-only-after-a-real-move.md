@@ -3,11 +3,11 @@ id: TASK-89
 title: >-
   One place refreshes the device location, and a fix is stored only after a real
   move
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T13:25:57Z'
-updated_date: '2026-12-16T19:44:23Z'
+updated_date: '2026-12-16T20:05:25Z'
 labels:
   - state-machine
   - location
@@ -80,4 +80,6 @@ Verification, tested commit 89463b96 (gate) / d5bbaea3 (emulator; 89463b96 only 
 - Emulator (own headless Levana_Agent_Template_API_36_1, mock 'fused' test provider, zone Asia/Jerusalem): first fix at 39.15,-123.21 stored as Ukiah, widget REFRESH broadcasts at 21:32:03. Two reopens >60 s apart at ~100 m and ~120 m jitter: the stored fix unchanged and no widget REFRESH broadcast after 21:32:03 (broadcasts-after-05.txt); appops shows the app read location on those opens. (The first jitter reopen also changed the store's mtime: the zone-mismatch notice key was written once, Ukiah vs Jerusalem zone, not the fix.) Move ~1.1 km -> stored 39.16, widget REFRESH at 21:38:07; move to 37.7749,-122.4194 -> stored and drawer's Selected city shows San Francisco (08-drawer-sf.png). No Levana worker/notification lines in logcat on the jitter reopens.
 - Evidence: /Users/daniel/.paseo/evidence/task-89/emulator/ (screens, logcat-*.txt, broadcasts-*.txt, reopen.sh).
 - Limitations: no widget was placed on the launcher; redraws are evidenced by WidgetUpdater's REFRESH broadcasts, not a visible widget. No fast falls tomorrow, so a fast re-post could not be observed directly; it follows the same preferences emission, which the unit test shows does not happen. No handover findings.
+
+CI run 49891281588 passed on master (c0c37b51d85f5035c10b8795f81e2797833c3a4e).
 <!-- SECTION:NOTES:END -->

@@ -3,10 +3,10 @@ id: TASK-96
 title: >-
   Each worktree gets its own Gradle daemon, so one agent's clean or archive
   can't break another's lint
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-16T12:03:21Z'
-updated_date: '2026-12-16T19:44:30Z'
+updated_date: '2026-12-16T20:05:25Z'
 labels:
   - ci
   - tooling
@@ -83,4 +83,6 @@ Memory: one daemon per checkout that has built recently, -Xmx2048m (daemonOpts i
 Gate with the new AGENTS.md command, copied verbatim, on a4f72f76: BUILD SUCCESSFUL in 2m 45s, 60 tasks (gate.log); its daemon is pid 3246 in this worktree's .gradle/daemon. It exits when the workspace is archived.
 
 Not re-tested: clean followed by lint in the same worktree on its own warm daemon (TASK-77's case) is not covered by this change. Proposed as a draft in backlog/handover/TASK-96.md, along with an optional shorter idle timeout.
+
+CI run 49891281588 passed on master (c0c37b51d85f5035c10b8795f81e2797833c3a4e).
 <!-- SECTION:NOTES:END -->
