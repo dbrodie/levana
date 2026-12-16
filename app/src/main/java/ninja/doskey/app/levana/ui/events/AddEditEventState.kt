@@ -31,7 +31,8 @@ data class AddEditEventState(
     val showTimePicker: Boolean = false,
     val isSaving: Boolean = false,
     val saved: Boolean = false,
-    val errorMessage: String? = null
+    /** The last Save failed; the screen shows a localized message, never exception text. */
+    val saveFailed: Boolean = false
 ) {
     /** The shown Hebrew date's Gregorian day; the view model only holds real dates. */
     val gregorianDate: LocalDate get() = JewishDate(hebrewYear, hebrewMonth, hebrewDay).localDate

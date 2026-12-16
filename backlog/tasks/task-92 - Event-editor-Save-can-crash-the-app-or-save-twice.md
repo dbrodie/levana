@@ -1,10 +1,11 @@
 ---
 id: TASK-92
 title: 'Event editor: Save can crash the app or save twice'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T13:25:57Z'
-updated_date: '2026-12-16T19:22:33Z'
+updated_date: '2026-12-16T19:36:24Z'
 labels:
   - state-machine
   - events
@@ -38,6 +39,18 @@ Review: specs/reviews/2026-12-16-state-machines.md §4 M19.
 - [ ] #2 A repository that throws shows a localized error, no crash, and Save works again
 - [ ] #3 Process death right after a save does not insert a second copy; gate passes
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Smallest fix, no new types:
+1. Reproduce first: VM tests for double Save (two inserts), a throwing repository (exception escapes), and process death after Saved (draft restored, second insert).
+2. AddEditEventViewModel.save(): ignore Save while isSaving or saved; wrap insert/update in try/catch (CancellationException rethrown) -> isSaving=false, saveFailed=true; a new Save clears it.
+3. State: errorMessage: String? (never set) becomes saveFailed: Boolean; isLoading/isSaving/saved stay (a phase field is not the smaller change).
+4. Draft gains saved (default false); a restored saved draft sets saved=true, so the screen navigates away and Save is ignored.
+5. Screen: localized error text (event_save_failed, en + iw) above Save, like ContactBirthdayScreen.
+6. Gate incl. verifyRoborazziDebug; emulator check (create, edit, double-tap Save); evidence /Users/daniel/.paseo/evidence/task-92/.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 

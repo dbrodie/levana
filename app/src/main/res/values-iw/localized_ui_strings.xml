@@ -241,4 +241,5 @@
     <string name="zone_mismatch_text">אזור הזמן בטלפון לא תואם למיקום הנוכחי, ולכן הזמנים עלולים להיראות שגויים. כדי לתקן זאת, יש לבדוק את הגדרות התאריך והשעה בטלפון.</string>
     <string name="zone_mismatch_open_settings">הגדרות תאריך ושעה</string>
     <string name="zone_mismatch_dismiss">לא עכשיו</string>
+    <string name="event_save_failed">לא ניתן לשמור את האירוע. נסו שוב.</string>
 </resources>
