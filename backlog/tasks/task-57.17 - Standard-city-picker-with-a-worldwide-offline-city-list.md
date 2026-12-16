@@ -4,7 +4,7 @@ title: Standard city picker with a worldwide offline city list
 status: To Do
 assignee: []
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T08:50:00Z'
+updated_date: '2026-12-16T09:18:10Z'
 labels:
   - design-review
 dependencies: []
@@ -46,7 +46,9 @@ Existing data: saved cities keep their stored coordinates, elevation and zone (t
 
 Cities settings (finding L1, kept): make it clear whether the current location is a confirmed GPS fix or the time-zone fallback, and which city is the selected one, consistent with the drawer, where selection happens.
 
-Design first in Figma per specs/FIGMA.md on a task page (light, dark, Hebrew); sample data need not be calendar-accurate. Related: TASK-44 (current-location naming), TASK-41 (per-widget cities), TASK-57.33.
+No permission, no fix (folded in from TASK-57.34, owner decision 2026-12-16): when location permission is not granted, the stored GPS fix is ignored and the current location is the time-zone fallback city, which is what the Cities row's subtitle already says. Apply it once where the current location is read (PreferencesRepository), so the drawer, zmanim, widgets, notifications and Cities all agree; granting permission again gets a fresh fix. No 'last known location' state. Also design the 'permission granted, no fix yet' state of the Cities row (today it shows the time-zone city with no subtitle). Evidence of the original bug: /Users/daniel/.paseo/evidence/task-57.23/55-cities-location-revoked.png, 28-cities-after-grant.png.
+
+Design first in Figma per specs/FIGMA.md on a task page (light, dark, Hebrew); sample data need not be calendar-accurate. Related: TASK-44 (current-location naming), TASK-41 (per-widget cities), TASK-57.33 and TASK-57.34 (both folded in).
 
 Findings for context (specs/reviews/2026-11-01-figma-design-review.md): L1 (Medium) Cities settings, fallback city looks like a success state and the selected city is not shown; L2 (Medium) city picker is a flat list without grouping or a way to find places outside the bundled list.
 <!-- SECTION:DESCRIPTION:END -->
@@ -58,4 +60,5 @@ Findings for context (specs/reviews/2026-11-01-figma-design-review.md): L1 (Medi
 - [ ] #3 Existing saved cities survive an upgrade unchanged; verified on an emulator in English and Hebrew
 - [ ] #4 GeoNames is the only city source (cities5000 worldwide plus every populated place in Israel), bundled offline from a checked-in reproducible script; cities.json and per-city Hebrew strings retired; Hebrew from GeoNames plus a small override table; time-zone fallback uses GeoNames; APK size increase recorded; GeoNames attributed
 - [ ] #5 The city picker follows the standard search-first pattern: search bar, 'Use current location' and saved cities on an empty query (no popular list), 'Region, Country' results, a no-match message; the same picker from Cities settings, the drawer and the walkthrough; no map, coordinates, elevation, time zone or custom location in the UI
+- [ ] #6 Without location permission the stored fix is ignored and the time-zone city is used everywhere, so the Cities row's name and subtitle agree; the 'granted, no fix yet' state is designed (folds in TASK-57.34)
 <!-- AC:END -->

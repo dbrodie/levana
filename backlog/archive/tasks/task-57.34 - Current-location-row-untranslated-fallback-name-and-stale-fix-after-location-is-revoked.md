@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-11-02T14:28:00Z'
+updated_date: '2026-12-16T09:18:10Z'
 labels:
   - design-review
 dependencies: []
@@ -29,3 +30,9 @@ Found in TASK-57.23 (location states). No crash.
 - [x] #1 The fallback place name is a translated string resource (done in TASK-44)
 - [ ] #2 After the permission is revoked the row's name and subtitle agree (either the stored fix is labelled as last known, or the time-zone city is used)
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-16: folded into TASK-57.17 (owner). Remaining item 2 is solved there by ignoring the stored fix whenever location permission is not granted; archived here so it isn't picked up separately.
+<!-- SECTION:NOTES:END -->
