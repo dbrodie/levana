@@ -201,6 +201,13 @@ internal fun parseCounties(text: String): Map<Int, RegionName> =
         cols[0].toInt() to RegionName(cols[1], cols.getOrElse(2) { "" })
     }
 
+/** aliases.tsv: id of a place merged into another (TASK-82) → id of the place that stayed. */
+internal fun parseAliases(text: String): Map<Int, Int> =
+    text.lineSequence().filter { it.isNotEmpty() }.associate { line ->
+        val tab = line.indexOf('\t')
+        line.substring(0, tab).toInt() to line.substring(tab + 1).toInt()
+    }
+
 /** A zone's fallback city from zones.tsv. */
 data class ZoneCity(
     val zone: String,

@@ -1,7 +1,9 @@
 # Hebrew names that replace GeoNames' choice, keyed by GeoNames id. The only hand-maintained
 # city data: canonical spellings of cities the app featured before TASK-57.17 where GeoNames
 # differs or has none (specs/SPELLINGS.md), clear typos in GeoNames' Hebrew names, and missing
-# names of Israeli places a user is likely to pick (Beit El; Jerusalem neighbourhoods).
+# names of Israeli places a user is likely to pick (Beit El; Jerusalem neighbourhoods); and
+# Wikidata names (TASK-82) that are wrong, or right but refused because their county or region
+# shares them (see wikidata_for_places in build_city_data.py).
 # Columns: GeoNames id, Hebrew name, English name (for reference only).
 293397	תל אביב	Tel Aviv
 5368361	לוס אנג׳לס	Los Angeles
@@ -18,3 +20,6 @@
 284335	בית חנינא	Beit Hanina
 281717	צור באהר	Sur Bahir
 7890300	ואדי ג׳וז	Wadi al-Joz
+5139568	סטטן איילנד	Staten Island (Wikidata's name; refused because Richmond County shares it)
+289962	אל-ח׳ור	Al Khawr (Wikidata's name; refused because the municipality Al Khor shares it)
+4504336	סטרטפורד	Stratford, New Jersey (Wikidata's label reads Stanford)

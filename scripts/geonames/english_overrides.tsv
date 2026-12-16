@@ -19,5 +19,7 @@
 294097	Nof HaGalil	keep	Naẕerat ‘Illit: Nazareth Illit, renamed Nof HaGalil in 2019; Hebrew נוף הגליל
 1684308	Taguig	keep	City of Taguig: GeoNames' preferred English name is the administrative title
 1699076	Muntinlupa	keep	City of Muntinlupa: GeoNames' preferred English name is the administrative title
-7174365	Sammamish	keep	City of Sammamish: the administrative title
-7160204	Milford	keep	City of Milford (balance): a census title
+7174365	Sammamish	keep	City of Sammamish: the administrative title (merged into 5809402, TASK-82)
+7160204	Milford	keep	City of Milford (balance): a census title (merged into 4838652, TASK-82)
+295507	Ben Shemen Youth Village	keep	TASK-82: the youth village (בן שמן-כפר הנער), 0.9 km from Moshav Ben Shemen (295508); both are "Ben Shemen" in GeoNames
+294259	Moshav Merhavya	keep	TASK-82: the moshav (מרחביה - מושב), 1.1 km from Kibbutz Merhavya (294260); both are "Merhavya" in GeoNames

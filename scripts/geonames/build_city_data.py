@@ -7,13 +7,14 @@ Build Levana's bundled city data (app/src/main/assets/geonames/) from a GeoNames
 <download-dir> holds the six GeoNames files listed in scripts/geonames/sources.sha256, as
 downloaded from https://download.geonames.org/export/dump/ (see scripts/geonames/README.md).
 Their SHA-256 must match sources.sha256: the asset is only ever built from the pinned download.
-The output depends only on those files and the hand-maintained tables beside this script
+The output depends only on those files, the hand-maintained tables beside this script
 (hebrew_overrides.tsv, english_overrides.tsv, region_overrides.tsv, judea_samaria.tsv,
-jerusalem.tsv), so
-running the script twice gives byte-identical files. The app build never runs this script and
-never downloads anything.
+jerusalem.tsv, place_overrides.tsv) and the pinned Wikidata snapshot (wikidata_hebrew.tsv,
+refreshed separately by fetch_wikidata_hebrew.py), so running the script twice gives
+byte-identical files. The app build never runs this script and never downloads anything.
 
-Data: GeoNames (https://www.geonames.org/), CC BY 4.0.
+Data: GeoNames (https://www.geonames.org/), CC BY 4.0; Hebrew names Wikidata
+(https://www.wikidata.org/) fills in, CC0.
 
 Places: cities5000 (every place with 5,000+ people, worldwide) plus every populated place
 (feature class P) in Israel's file IL and every Israeli community in Judea and Samaria in the
@@ -22,7 +23,10 @@ historical places. Israeli communities in Judea and Samaria are labelled IL.WE (
 Samaria") and places inside Jerusalem's municipal boundary IL.06 (Jerusalem District),
 whichever country and region GeoNames files them under (jerusalem.tsv), and every Israeli
 place has Israel's time zone. Israeli places' English names are shown without romanization
-marks, in GeoNames' English spelling where it has one for the same name.
+marks, in GeoNames' English spelling where it has one for the same name. Places that share
+their English name and region and lie within MERGE_KM of each other are one entry (the most
+populous; place_overrides.tsv handles the far-apart oddities), and the ids of the merged
+entries are aliases of the kept one.
 
 Output, UTF-8, '\n' line ends (the format is described in README.md):
   places.txt   column-wise: a header line ("levana-places-1", count), then one line per column,
@@ -31,7 +35,8 @@ Output, UTF-8, '\n' line ends (the format is described in README.md):
                latitude and longitude in thousandths of a degree (difference from the
                previous place), time zone, population, extra search keys ('|'-separated;
                the normalized English and Hebrew names are left out, the app derives them)
-  hebrew.tsv   id, Hebrew name; for places with one (GeoNames 'he' names plus the overrides)
+  hebrew.tsv   id, Hebrew name; for places with one (the overrides, else GeoNames' 'he' names,
+               else Wikidata's Hebrew label)
   regions.tsv  country.admin1, English name, Hebrew name (may be empty)
   zones.tsv    zone, id, English name, country, admin1, latitude, longitude (thousandths),
                population: the most populous place (not a city section) of each zone,
@@ -39,6 +44,8 @@ Output, UTF-8, '\n' line ends (the format is described in README.md):
   counties.tsv id, English county, Hebrew county (may be empty): the county (GeoNames admin2)
                of each place that another place in its region shares its name with (in
                English or Hebrew), when their counties tell them apart; sorted by id
+  aliases.tsv  dropped id, kept id: places merged into another, so a city saved with the
+               dropped id still finds its entry; sorted by dropped id
 
 Uses only the Python standard library.
 """
@@ -46,8 +53,10 @@ Uses only the Python standard library.
 from __future__ import annotations
 
 import argparse
+import difflib
 import hashlib
 import io
+import math
 import sys
 import unicodedata
 import zipfile
@@ -62,6 +71,8 @@ ENGLISH_OVERRIDES = HERE / "english_overrides.tsv"
 REGION_OVERRIDES = HERE / "region_overrides.tsv"
 JUDEA_SAMARIA = HERE / "judea_samaria.tsv"
 JERUSALEM = HERE / "jerusalem.tsv"
+PLACE_OVERRIDES = HERE / "place_overrides.tsv"
+WIKIDATA_HEBREW = HERE / "wikidata_hebrew.tsv"
 SOURCES = HERE / "sources.sha256"
 
 # Abandoned, destroyed, historical places: not somewhere anyone sets as their city
@@ -79,6 +90,13 @@ ISRAEL_ZONE = "Asia/Jerusalem"
 SEARCH_LANGUAGES = {"", "en", "he"}
 MAX_LATIN_ALTERNATES = 6
 PLACES_FORMAT = "levana-places-1"
+# Places sharing their English name and region within this distance are one place entered twice
+# (TASK-82). In the 2026-12-16 download each such group within 6 km is one place (a CDP and the
+# township around it, a settlement's STLMT and PPL entries, a city and its seat), except two
+# pairs of distinct communities that english_overrides.tsv names apart; the next group is 9 km
+# apart, two different Holon neighbourhoods. 6 km moves sunrise and sunset by under 20 s at
+# mid-latitudes.
+MERGE_KM = 6.0
 
 # ---------------------------------------------------------------------------------------------
 # Search normalisation. CityNormalizer.kt implements the same rules; both are checked against
@@ -200,6 +218,7 @@ class Place:
     english: list = field(default_factory=list)   # (alt id, name, preferred)
     latin: list = field(default_factory=list)     # (alt id, name)
     hebrew: list = field(default_factory=list)    # (rank tuple, name)
+    merged: list = field(default_factory=list)    # Places merged into this one (TASK-82)
 
 
 def read_lines(data: bytes):
@@ -408,6 +427,168 @@ def load_english_overrides(path: Path = ENGLISH_OVERRIDES) -> tuple[dict[int, st
     return names, dropped
 
 
+PLACE_ACTIONS = ("merge", "drop", "keep")
+
+
+def load_place_overrides(path: Path = PLACE_OVERRIDES) -> dict[int, tuple[str, int | None]]:
+    """GeoNames id -> (action, id merged into for "merge"). Columns: id, merge/drop/keep, id
+    merged into (merge only), name for reference, reason (required)."""
+    actions: dict[int, tuple[str, int | None]] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        cols = line.split("\t")
+        if (len(cols) != 5 or cols[1] not in PLACE_ACTIONS or not cols[4].strip()
+                or bool(cols[2]) != (cols[1] == "merge") or int(cols[0]) in actions):
+            sys.exit(f"{path.name}: bad or repeated line (id, merge/drop/keep, merged into, name, reason): {line}")
+        actions[int(cols[0])] = (cols[1], int(cols[2]) if cols[2] else None)
+    return actions
+
+
+def wikidata_label(label: str) -> str:
+    """A Wikidata Hebrew label as a display name, or "" if it is none. Disambiguation, as in
+    Hebrew Wikipedia titles, is dropped: a trailing parenthesis ("קירובסק (מחוז מורמנסק)"),
+    whatever follows a comma ("ברדה, אזרבייג'ן") and the city before a slash ("שיקגו/פילזן", a
+    neighbourhood). Labels that are not then all Hebrew letters (Latin, Tifinagh, a Roman
+    numeral) are refused."""
+    name = ([part for part in label.split(",")[0].split("/") if part.strip()] or [""])[-1].strip()
+    if name.endswith(")") and " (" in name:
+        name = name[:name.rindex(" (")]
+    name = clean_hebrew(name)
+    if not is_hebrew(name) or any(ch in "()[]" for ch in name):
+        return ""
+    return name
+
+
+def load_wikidata_hebrew(path: Path = WIKIDATA_HEBREW) -> dict[int, str]:
+    """GeoNames id -> Hebrew name from the pinned Wikidata snapshot (GeoNames id, Wikidata item,
+    Hebrew label). Where Wikidata has several items for one GeoNames id, the lowest-numbered
+    item with a usable label wins."""
+    rows = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        gid, item, label = line.split("\t")
+        if not item.startswith("Q"):
+            sys.exit(f"{path.name}: bad line: {line}")
+        rows.append((int(gid), int(item[1:]), label))
+    names: dict[int, str] = {}
+    for gid, _, label in sorted(rows):
+        name = wikidata_label(label)
+        if name and gid not in names:
+            names[gid] = name
+    return names
+
+
+def wikidata_for_places(wikidata: dict[int, str], places: dict[int, Place], aliases: dict[int, int],
+                        english: dict[int, str], overrides: dict[int, str],
+                        region_names: dict[str, tuple[str, str]],
+                        county_names: dict[str, tuple[str, str]]) -> dict[int, str]:
+    """The Wikidata names that fit their place. Wikidata sometimes gives a place's GeoNames id
+    to the item of the city it belongs to or of its region (Harrow -> London, Sparks -> Nevada,
+    Yamada -> Iwate). So a name that is already the Hebrew name of something else in the
+    place's region (a place named by GeoNames or hebrew_overrides.tsv, the region itself, a
+    county) is refused, unless their English names are alike (similar_names: Ta‘izz in Taiz,
+    The Bronx in Bronx County, Lexington-Fayette and Lexington)."""
+    taken: dict[tuple, list[str]] = {}   # (country.admin1, Hebrew name) -> English names
+    for p in places.values():
+        hebrew = hebrew_name(p, overrides)
+        if hebrew:
+            taken.setdefault((f"{p.country}.{p.admin1}", hebrew), []).append(display_name(p, english))
+    for key, (name, hebrew) in region_names.items():
+        if hebrew:
+            taken.setdefault((key, hebrew), []).append(name)
+    for key, (name, hebrew) in county_names.items():
+        if hebrew:
+            taken.setdefault((key.rsplit(".", 1)[0], hebrew), []).append(name)
+    fitting = {}
+    for gid, name in wikidata.items():
+        place = places.get(gid) or places.get(aliases.get(gid, 0))
+        if place is None:
+            continue
+        own = (display_name(place, english), place.name)
+        others = taken.get((f"{place.country}.{place.admin1}", name), [])
+        if all(any(similar_names(a, b) for a in own) for b in others):
+            fitting[gid] = name
+    return fitting
+
+
+def similar_names(a: str, b: str) -> bool:
+    """Whether two English names are the same name: a word of one (folded, 3+ letters, generic
+    words such as County left out) is the same as, or nearly (difflib ratio 0.75+), a word of
+    the other. Pärnu ~ Pärnumaa, ‘Amrān ~ Omran, Marrakesh ~ Marrakesh-Safi."""
+    def words(text: str) -> set[str]:
+        return {w for w in fold(normalize(text)).split(" ") if len(w) >= 3} - _AREA_WORDS
+    return any(difflib.SequenceMatcher(None, x, y).ratio() >= 0.75 for x in words(a) for y in words(b))
+
+
+# Generic words of place, region and county names, folded (see similar_names)
+_AREA_WORDS = {fold(w) for w in (
+    "the", "city", "county", "district", "province", "region", "state", "municipality",
+    "governorate", "department", "prefecture", "oblast", "raion", "kommune", "greater", "new",
+    "north", "south", "east", "west", "upper", "lower", "and", "del", "des", "les", "san", "saint",
+    "borough", "township", "town", "village")}
+
+
+def distance_km(a: Place, b: Place) -> float:
+    """Great-circle distance"""
+    la1, lo1, la2, lo2 = map(math.radians, (float(a.lat), float(a.lon), float(b.lat), float(b.lon)))
+    cos = math.sin(la1) * math.sin(la2) + math.cos(la1) * math.cos(la2) * math.cos(lo1 - lo2)
+    return 6371.0 * math.acos(max(-1.0, min(1.0, cos)))
+
+
+def absorb(kept: Place, dropped: Place) -> None:
+    kept.merged.append(dropped)
+    kept.merged.extend(dropped.merged)
+    dropped.merged = []
+
+
+def merge_places(places: dict[int, Place], english: dict[int, str],
+                 actions: dict[int, tuple[str, int | None]]) -> dict[int, int]:
+    """Removes duplicate places from [places]; returns dropped id -> kept id (aliases).
+
+    First the hand fixes (place_overrides.tsv): "drop" removes a place GeoNames has wrongly
+    (no alias: it was another place), "merge" merges it into the given place, "keep" exempts
+    it from what follows. Then places that share their English name, country and admin1 and lie
+    within MERGE_KM of each other are merged: the most populous stays (tie: the lower id) and
+    the others join the first kept place within reach. A kept place keeps its own names,
+    coordinates and population; the merged ones add their names as search keys and their
+    Hebrew name where it has none (see hebrew_name)."""
+    unknown = sorted(pid for pid, (_, into) in actions.items()
+                     if pid not in places or (into is not None and (into not in places or into == pid)))
+    if unknown:
+        sys.exit(f"{PLACE_OVERRIDES.name}: ids not among the places (or merged into themselves): {unknown}")
+    aliases: dict[int, int] = {}
+    for pid, (action, into) in sorted(actions.items()):
+        if action == "drop":
+            del places[pid]
+        elif action == "merge":
+            absorb(places[into], places.pop(pid))
+            aliases[pid] = into
+    missing = sorted(into for into in aliases.values() if into not in places)
+    if missing:
+        sys.exit(f"{PLACE_OVERRIDES.name}: merged into a place dropped or merged itself: {missing}")
+    keep = {pid for pid, (action, _) in actions.items() if action == "keep"}
+    groups: dict[tuple, list[Place]] = {}
+    for p in sorted(places.values(), key=lambda p: (-p.population, p.id)):
+        groups.setdefault((display_name(p, english), p.country, p.admin1), []).append(p)
+    for members in groups.values():
+        kept: list[Place] = []
+        for p in members:
+            target = None if p.id in keep else next(
+                (k for k in kept if distance_km(k, p) <= MERGE_KM), None)
+            if target is None:
+                kept.append(p)
+            else:
+                absorb(target, places.pop(p.id))
+                aliases[p.id] = target.id
+    # A place merged by hand into one merged automatically: alias the place that stays
+    for pid in aliases:
+        while aliases[pid] not in places:
+            aliases[pid] = aliases[aliases[pid]]
+    return aliases
+
+
 # Quote marks of romanizations (ayin, alef, soft sign), and the apostrophe
 _QUOTE_MARKS = "‘’`´ʹʻʼ'"
 
@@ -469,12 +650,18 @@ def best_hebrew(candidates: list) -> str:
     return clean_hebrew(name)
 
 
-def hebrew_name(place: Place, overrides: dict[int, str]) -> str:
+def hebrew_name(place: Place, overrides: dict[int, str], wikidata: dict[int, str] | None = None) -> str:
+    """hebrew_overrides.tsv, else GeoNames' Hebrew names, else Wikidata's Hebrew label (TASK-82);
+    a place's own before those of the places merged into it."""
     if place.id in overrides:
         return overrides[place.id]
-    if not place.hebrew:
-        return ""
-    return best_hebrew(place.hebrew)
+    for p in [place] + place.merged:
+        if p.hebrew:
+            return best_hebrew(p.hebrew)
+    for p in [place] + place.merged:
+        if wikidata and p.id in wikidata:
+            return wikidata[p.id]
+    return ""
 
 
 def search_keys(place: Place, name: str, hebrew: str, drop_geonames_name: bool) -> list[str]:
@@ -490,20 +677,22 @@ def search_keys(place: Place, name: str, hebrew: str, drop_geonames_name: bool) 
         return False
 
     add(name)
-    add(place.name)
-    add(place.ascii)
-    for _, alt, _ in sorted(place.english):
-        add(alt)
-    latin = 0
-    for _, alt in sorted(place.latin):
-        if latin >= MAX_LATIN_ALTERNATES:
-            break
-        if add(alt):
-            latin += 1
-    if hebrew:
-        add(hebrew)
-    for _, alt in sorted(place.hebrew):
-        add(clean_hebrew(alt))
+    # The place's own names, then those of the places merged into it (TASK-82)
+    for p in [place] + place.merged:
+        add(p.name)
+        add(p.ascii)
+        for _, alt, _ in sorted(p.english):
+            add(alt)
+        latin = 0
+        for _, alt in sorted(p.latin):
+            if latin >= MAX_LATIN_ALTERNATES:
+                break
+            if add(alt):
+                latin += 1
+        if p is place and hebrew:
+            add(hebrew)
+        for _, alt in sorted(p.hebrew):
+            add(clean_hebrew(alt))
     return keys
 
 
@@ -518,7 +707,8 @@ def county_name(place: Place, admin2: dict[str, tuple[str, int]], names_hebrew: 
 
 
 def counties_to_show(places: dict[int, Place], english: dict[int, str], overrides: dict[int, str],
-                     admin2: dict[str, tuple[str, int]], names_hebrew: dict[str, list]) -> dict[int, tuple[str, str]]:
+                     admin2: dict[str, tuple[str, int]], names_hebrew: dict[str, list],
+                     wikidata: dict[int, str] | None = None) -> dict[int, tuple[str, str]]:
     """id -> (English county, Hebrew county) for each place that another place in the same
     country and region shares its shown name with, in English or in Hebrew (the Hebrew name,
     else the English one), when the counties tell that group apart (not all the same). The app
@@ -527,7 +717,7 @@ def counties_to_show(places: dict[int, Place], english: dict[int, str], override
     groups: dict[tuple, list[Place]] = {}
     for p in places.values():
         name = display_name(p, english)
-        for key in (("en", name), ("he", hebrew_name(p, overrides) or name)):
+        for key in (("en", name), ("he", hebrew_name(p, overrides, wikidata) or name)):
             groups.setdefault(key + (p.country, p.admin1), []).append(p)
     shown: dict[int, tuple[str, str]] = {}
     for members in groups.values():
@@ -547,7 +737,8 @@ def millidegrees(value: str) -> int:
 
 def build(source_dir: Path, out_dir: Path, verify: bool = True, overrides_path: Path = OVERRIDES,
           english_path: Path = ENGLISH_OVERRIDES, region_path: Path = REGION_OVERRIDES,
-          judea_samaria_path: Path = JUDEA_SAMARIA, jerusalem_path: Path = JERUSALEM) -> None:
+          judea_samaria_path: Path = JUDEA_SAMARIA, jerusalem_path: Path = JERUSALEM,
+          place_overrides_path: Path = PLACE_OVERRIDES, wikidata_path: Path = WIKIDATA_HEBREW) -> None:
     if verify:
         verify_sources(source_dir)
     places = load_places(source_dir, load_judea_samaria(judea_samaria_path), load_ids(jerusalem_path))
@@ -560,10 +751,28 @@ def build(source_dir: Path, out_dir: Path, verify: bool = True, overrides_path: 
     overrides = load_overrides(overrides_path)
     english, dropped = load_english_overrides(english_path)
     region_overrides = load_region_overrides(region_path)
-    for path, ids in ((overrides_path, overrides), (english_path, english)):
-        missing = sorted(set(ids) - set(places))
+    aliases = merge_places(places, english, load_place_overrides(place_overrides_path))
+    # An English override may name a merged place (it decides what the merge compares); a
+    # Hebrew one would be ignored there and belongs on the place that stays
+    for path, ids, known in ((overrides_path, overrides, set(places)),
+                             (english_path, english, set(places) | set(aliases))):
+        missing = sorted(set(ids) - known)
         if missing:
-            sys.exit(f"{path.name}: ids not among the places: {missing}")
+            sys.exit(f"{path.name}: ids not among the places, or merged into another or dropped "
+                     f"(place_overrides.tsv, see aliases.tsv): {missing}")
+    wikidata = load_wikidata_hebrew(wikidata_path)
+    unknown = sorted(set(wikidata) - set(places) - set(aliases))
+    if unknown:
+        sys.exit(f"{wikidata_path.name}: ids not among the places, refresh it "
+                 f"(fetch_wikidata_hebrew.py): {unknown[:20]}")
+    region_names = {key: (region_overrides.get(key, ("", ""))[0] or name,
+                          region_overrides.get(key, ("", ""))[1] or
+                          (best_hebrew(names_hebrew[key]) if key in names_hebrew else ""))
+                    for key, (name, _) in regions.items()}
+    county_names = {key: (name, best_hebrew(names_hebrew[key]) if key in names_hebrew else "")
+                    for key, (name, _) in admin2.items() if key in used_counties}
+    wikidata = wikidata_for_places(wikidata, places, aliases, english, overrides, region_names, county_names)
+    from_wikidata = 0
     unknown = sorted(set(region_overrides) - set(regions))
     if unknown:
         sys.exit(f"{region_path.name}: regions not in admin1CodesASCII.txt: {unknown}")
@@ -576,7 +785,8 @@ def build(source_dir: Path, out_dir: Path, verify: bool = True, overrides_path: 
     prev_id = prev_lat = prev_lon = 0
     for p in ordered:
         name = display_name(p, english)
-        hebrew = hebrew_name(p, overrides)
+        hebrew = hebrew_name(p, overrides, wikidata)
+        from_wikidata += bool(hebrew) and not hebrew_name(p, overrides)
         derived = {normalize(name), normalize(hebrew)}
         extra = [key for key in search_keys(p, name, hebrew, p.id in dropped) if key not in derived]
         lat, lon = millidegrees(p.lat), millidegrees(p.lon)
@@ -601,8 +811,9 @@ def build(source_dir: Path, out_dir: Path, verify: bool = True, overrides_path: 
     county_lines = [
         f"{pid}\t{english_county}\t{hebrew_county}"
         for pid, (english_county, hebrew_county) in sorted(
-            counties_to_show(places, english, overrides, admin2, names_hebrew).items())
+            counties_to_show(places, english, overrides, admin2, names_hebrew, wikidata).items())
     ]
+    alias_lines = [f"{dropped}\t{kept}" for dropped, kept in sorted(aliases.items())]
 
     best: dict[str, Place] = {}
     for p in sorted(places.values(), key=lambda p: (-p.population, p.id)):
@@ -618,10 +829,12 @@ def build(source_dir: Path, out_dir: Path, verify: bool = True, overrides_path: 
     for filename, lines in (
         ("places.txt", place_lines), ("hebrew.tsv", hebrew_lines),
         ("regions.tsv", region_lines), ("zones.tsv", zone_lines), ("counties.tsv", county_lines),
+        ("aliases.tsv", alias_lines),
     ):
         (out_dir / filename).write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
-    print(f"{len(ordered)} places, {len(hebrew_lines)} Hebrew names, "
-          f"{len(region_lines)} regions, {len(zone_lines)} zones, {len(county_lines)} counties -> {out_dir}")
+    print(f"{len(ordered)} places ({len(alias_lines)} merged into another), {len(hebrew_lines)} Hebrew names "
+          f"({from_wikidata} from Wikidata), {len(region_lines)} regions, {len(zone_lines)} zones, "
+          f"{len(county_lines)} counties -> {out_dir}")
 
 
 def main() -> None:

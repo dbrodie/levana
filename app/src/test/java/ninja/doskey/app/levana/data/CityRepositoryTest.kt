@@ -93,10 +93,66 @@ class CityRepositoryTest {
         assertTrue(hebrew.getValue(BRENTWOOD_LOS_ANGELES).startsWith("לוס אנגלס, קליפורניה, "))
         assertTrue(hebrew.getValue(BRENTWOOD_CONTRA_COSTA).startsWith("Contra Costa County, קליפורניה, "))
         assertEquals(1, hebrew.getValue(BRENTWOOD_TN).count { it == ',' })
-        // The Pennsylvania Springfields are both in Delaware County in GeoNames: no county to add
-        val pennsylvania = repo.search("Springfield", false, Locale.ENGLISH)
-            .filter { it.city.geonameId in setOf(SPRINGFIELD_PA_CDP, SPRINGFIELD_PA_TOWNSHIP) }
-        assertEquals(listOf("Pennsylvania, United States"), pennsylvania.map { it.place }.distinct())
+    }
+
+    @Test
+    fun nearDuplicatesAreOneEntry() = runBlocking {
+        // Same name and region within about 5 km (TASK-82): the Pennsylvania Springfields (a CDP
+        // and the township around it, 1.4 km apart) and Israeli settlements GeoNames has twice
+        val springfields = repo.search("Springfield", false, Locale.ENGLISH)
+            .filter { it.display.regionAndCountry == "Pennsylvania, United States" }
+        assertEquals(listOf(SPRINGFIELD_PA_TOWNSHIP), springfields.map { it.city.geonameId })
+        assertEquals("Pennsylvania, United States", springfields.single().place)
+        for ((query, id) in listOf("Talmon" to TALMON, "Dolev" to DOLEV, "Oranit" to ORANIT, "Har Adar" to HAR_ADAR)) {
+            val found = repo.search(query, false, Locale.ENGLISH).filter { it.display.name == query }
+            assertEquals(query, listOf(id), found.map { it.city.geonameId })
+        }
+        assertEquals(listOf(TALMON), repo.search("טלמון", true, hebrewLocale).filter { it.display.name == "טלמון" }
+            .map { it.city.geonameId })
+        // A merged entry's names still find the place that stayed: Tse'elim, a neighbourhood of Eilat
+        assertTrue(EILAT in ids("Tse'elim"))
+        assertTrue(TSEELIM in ids("Tse'elim"))
+        val table = repo.table()
+        val aliases = parseAliases(asset("geonames/aliases.tsv"))
+        assertTrue(aliases.size >= 28)
+        aliases.forEach { (dropped, kept) ->
+            assertTrue("$dropped", table.rowOf(dropped) < 0)
+            assertTrue("$kept", table.rowOf(kept) >= 0)
+        }
+    }
+
+    @Test
+    fun aCitySavedWithAMergedIdReadsAsThePlaceThatStayed() {
+        // Saved before TASK-82 with the id of the Springfield CDP, now an alias of the township
+        val saved = Location(39.931, -75.32, 0.0, "America/New_York", "Springfield", country = "United States",
+            geonameId = SPRINGFIELD_PA_CDP, countryCode = "US", regionCode = "US.PA")
+        val hebrew = repo.localize(saved, true, hebrewLocale)
+        assertEquals(SPRINGFIELD_PA_TOWNSHIP, hebrew.geonameId)
+        assertEquals("ספרינגפילד", hebrew.name)
+        assertTrue(hebrew.region.any { it in 'א'..'ת' })
+        // Its stored coordinates, zone and English name stay as they are
+        assertEquals(saved.copy(name = hebrew.name, country = hebrew.country, region = hebrew.region,
+            geonameId = SPRINGFIELD_PA_TOWNSHIP), hebrew)
+        assertEquals("Springfield", repo.localize(saved, false, Locale.ENGLISH).name)
+        // Talmon's second entry (PS, STLMT) and the Eilat neighbourhood merged by hand
+        assertEquals(TALMON, hebrewNamed(TALMON_STLMT).geonameId)
+        assertEquals("טלמון", hebrewNamed(TALMON_STLMT).name)
+        assertEquals(EILAT, hebrewNamed(TSEELIM_EILAT).geonameId)
+        // A place that stayed, or an id that was never merged, is unchanged
+        assertEquals(TALMON, hebrewNamed(TALMON).geonameId)
+        assertEquals(KFAR_CHABAD, hebrewNamed(KFAR_CHABAD).geonameId)
+    }
+
+    @Test
+    fun placesWithoutAGeoNamesHebrewNameHaveWikidatas() = runBlocking {
+        // GeoNames has no Hebrew name for these; scripts/geonames/wikidata_hebrew.tsv does (TASK-82)
+        assertEquals("הרצליה פיתוח", hebrewName(HERZLIYA_PITUACH))
+        assertEquals(HERZLIYA_PITUACH, repo.search("הרצליה פיתוח", true, hebrewLocale).first().city.geonameId)
+        // Hebrew Wikipedia's "Chicago/Pilsen" is the neighbourhood's name without the city
+        assertEquals("פילזן", hebrewName(PILSEN_CHICAGO))
+        // GeoNames' Hebrew names and the override table come first
+        assertEquals("תל אביב", hebrewName(293397))
+        assertEquals("ירושלים", hebrewName(JERUSALEM))
     }
 
     @Test
@@ -265,8 +321,13 @@ class CityRepositoryTest {
         assertEquals(fix, repo.localize(fix, true, hebrewLocale))
     }
 
-    private fun hebrewName(id: Int): String =
-        repo.localize(Location(0.0, 0.0, 0.0, "UTC", "x", geonameId = id, countryCode = "IL"), true, hebrewLocale).name
+    private fun hebrewName(id: Int): String = hebrewNamed(id).name
+
+    private fun hebrewNamed(id: Int): Location =
+        repo.localize(Location(0.0, 0.0, 0.0, "UTC", "x", geonameId = id, countryCode = "IL"), true, hebrewLocale)
+
+    private fun asset(path: String): String =
+        RuntimeEnvironment.getApplication().assets.open(path).bufferedReader().use { it.readText() }
 
     private companion object {
         const val BNEI_BRAK = 295514
@@ -283,6 +344,16 @@ class CityRepositoryTest {
         const val SPRINGFIELD_MO = 4409896
         const val SPRINGFIELD_PA_CDP = 4561407
         const val SPRINGFIELD_PA_TOWNSHIP = 7259029
+        const val TALMON = 8199392
+        const val TALMON_STLMT = 281661
+        const val DOLEV = 8199393
+        const val ORANIT = 8199420
+        const val HAR_ADAR = 282582
+        const val EILAT = 295277
+        const val TSEELIM = 293106
+        const val TSEELIM_EILAT = 8469559
+        const val HERZLIYA_PITUACH = 8478264
+        const val PILSEN_CHICAGO = 4900611
         const val BRENTWOOD_CONTRA_COSTA = 5330642
         const val BRENTWOOD_LOS_ANGELES = 5330643
         const val BRENTWOOD_TN = 4608408

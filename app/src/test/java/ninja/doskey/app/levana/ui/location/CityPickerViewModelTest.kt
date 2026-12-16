@@ -5,11 +5,15 @@ import android.os.Looper
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import ninja.doskey.app.levana.AppDataStores
 import ninja.doskey.app.levana.data.CityRepository
 import ninja.doskey.app.levana.data.PreferencesRepository
+import ninja.doskey.app.levana.domain.model.Location
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -22,6 +26,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.Duration
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * The city picker (TASK-57.17): results with "Region, Country", the no-match state, and a tap
@@ -89,6 +94,26 @@ class CityPickerViewModelTest {
         val prefs = runBlocking { preferences.preferences.first() }
         assertEquals(1, prefs.savedLocations.count { it.location.geonameId == lakewood.city.geonameId })
         assertEquals(null, prefs.activeLocationId)
+    }
+
+    @Test
+    fun aCitySavedWithAMergedIdShowsAsSaved() {
+        // Saved before TASK-82 with the Springfield CDP's id, now merged into the township
+        runBlocking {
+            preferences.addSavedLocation(Location(39.931, -75.32, 0.0, "America/New_York", "Springfield",
+                country = "United States", geonameId = 4561407, countryCode = "US", regionCode = "US.PA"))
+        }
+        val township = search("Springfield").results.single { it.place == "Pennsylvania, United States" }
+        assertEquals(7259029, township.city.geonameId)
+        assertTrue(township.saved)
+        // A tap doesn't save it a second time
+        val closed = AtomicBoolean(false)
+        val events = CoroutineScope(Dispatchers.Unconfined).launch { vm.events.first(); closed.set(true) }
+        vm.onIntent(CityPickerIntent.SelectCity(township))
+        awaitUntil { closed.get() }
+        events.cancel()
+        val prefs = runBlocking { preferences.preferences.first() }
+        assertEquals(1, prefs.savedLocations.size)
     }
 
     private fun awaitUntil(condition: () -> Boolean) {
