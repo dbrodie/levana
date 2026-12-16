@@ -1,11 +1,11 @@
 ---
 id: TASK-98
 title: Six orphan event-reminder screenshot baselines are never recorded or verified
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T11:17:40Z'
-updated_date: '2026-12-16T22:09:25Z'
+updated_date: '2026-12-16T22:32:46Z'
 labels:
   - testing
   - screenshots
@@ -55,4 +55,6 @@ Results:
 - Remaining baselines unchanged: the commit's only changes under app/src/test/screenshots are the six deletions (git diff --stat: 0 insertions/deletions on other files).
 
 Pitfall found (in handover file, spec and error message): Roborazzi copies app/build/intermediates/roborazzi back into the baselines, so the six deleted files reappeared after the first verify run until removed from intermediates too. The coordinator's checkout may need the same: rm the six files from app/build/intermediates/roborazzi (or clean) if they reappear.
+
+CI run 49918522827 passed on master (9bcc8e13fea827151ddb4c161a93201a60539df0).
 <!-- SECTION:NOTES:END -->
