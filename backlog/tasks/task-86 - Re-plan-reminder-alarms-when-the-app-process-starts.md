@@ -1,11 +1,11 @@
 ---
 id: TASK-86
 title: Re-plan reminder alarms when the app process starts
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T13:25:57Z'
-updated_date: '2026-12-16T19:33:22Z'
+updated_date: '2026-12-16T19:42:56Z'
 labels:
   - state-machine
   - notifications
@@ -57,4 +57,6 @@ Gate (assembleDebug, testDebugUnitTest, lintDebug, verifyRoborazziDebug, --no-da
 Device (own emulator Levana_Agent_Template_API_36_1, API 36.1, fresh data): enabled Settings > Notifications > Candle lighting (morning of erev). dumpsys alarm: 2 levana alarms (midnight roll-over 2026-12-17 00:00 RTC, candle lighting 2026-12-18 08:00 RTC_WAKEUP). After am force-stop: 0 (still 0 with the process not running). After opening the app: both back, same trigger times. No AndroidRuntime/NotificationRescheduling errors in logcat. Evidence: /Users/daniel/.paseo/evidence/task-86/dumpsys-alarm-{1-enabled,2-after-force-stop,3-still-stopped,4-after-reopen}.txt, screen-after-reopen.png, logcat-errors.txt.
 
 Limitations: the old build was not run on the device for comparison (the unit test reproduces the gap); Omer and event alarms were not exercised on the device (covered by the unit test); how WorkManager reschedules the periodic worker after force-stop was not checked. The trigger table from review §4 M4 was not added to ARCHITECTURE_SPEC.md (outside the owner's scope note). No handover findings.
+
+CI run 49886392884 passed on master.
 <!-- SECTION:NOTES:END -->
