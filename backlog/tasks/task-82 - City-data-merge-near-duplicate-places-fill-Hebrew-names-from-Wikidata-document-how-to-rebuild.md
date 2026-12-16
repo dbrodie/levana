@@ -3,10 +3,11 @@ id: TASK-82
 title: >-
   City data: merge near-duplicate places, fill Hebrew names from Wikidata,
   document how to rebuild
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T14:55:38Z'
-updated_date: '2026-12-16T14:55:44Z'
+updated_date: '2026-12-16T14:58:42Z'
 labels:
   - city-picker
   - data
