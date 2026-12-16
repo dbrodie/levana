@@ -285,3 +285,35 @@
 20333445	6945291	en	Old City						
 20333446	6945291	he	העיר העתיקה						
 20333485	6945291		al-Madīna al-Qadīma						
+1417104	3448439		San Paulo						
+1981590	3448439	he	סאו פאולו						
+7635176	3448439	en	São Paulo	1					
+15911782	282727	he	מצפה יריחו						
+16607633	282727		Mitzpe Yeriho						
+16607635	282727		Mitzpeh Yericho						
+16607636	282727	he	מִצְפֵּה יְרִיחוֹ						
+207139	294545		Kefar H̱abbad						
+207140	294545		Kfar Habad						
+4473382	294545		Kefar H̱abad						
+7954216	294545	he	כפר חב’’ד						
+16607336	294545		Kfar Chabad						
+16607339	294545	he	כְּפַר חַבָּד						
+17375884	294545	he	Kfar H̱abad						
+17997124	294545	en	Kfar Chabad						
+209098	295620		Majdal						
+209099	295620	en	Ashquelon						
+209100	295620		Majdal ‘Asqalān						
+209101	295620		El Medjdel						
+209102	295620		Migdal Ascalon						
+209104	295620		Migdal Gad						
+209105	295620		El Majdal						
+209106	295620		Migdal Ashqelon						
+4474153	295620	en	Ashqelon						
+4474154	295620		Al Majdal						
+6999044	295620	he	אשקלון	1					
+841262	1684308		Santa Ana						
+7717704	1684308	en	City of Taguig	1					
+7717705	1684308	en	Taguig		1				
+15911806	283046	he	כוכב יעקב	1					
+16607238	283046		Kokhav Ya'akov						
+16607239	283046	he	כּוֹכַב יַעֲקֹב						

@@ -14,6 +14,7 @@ import hashlib
 import importlib.util
 import os
 import tempfile
+import unicodedata
 import unittest
 import zipfile
 from pathlib import Path
@@ -102,12 +103,33 @@ class BuildCityDataTest(unittest.TestCase):
         self.assertIn(4409896, self.places)  # Springfield, Missouri: cities5000
         self.assertNotIn(1721, self.places)  # an abandoned village (PPLQ)
         self.assertNotIn(1728, self.places)  # a ruin (feature class S)
-        self.assertEqual(20, len(self.places))
+        self.assertEqual(26, len(self.places))
 
     def test_english_name_is_the_preferred_english_name(self):
         self.assertEqual("New York", self.places[5128581]["name"])
         self.assertIn("new york city", self.places[5128581]["keys"])
         self.assertEqual("Jerusalem", self.places[281184]["name"])
+
+    def test_israeli_english_names_have_no_romanization_marks(self):
+        # GeoNames' English alternate when it is the same name in a more usual spelling
+        self.assertEqual("Kfar Chabad", self.places[294545]["name"])  # GeoNames: Kfar H̱abad
+        self.assertIn("kfar habad", self.places[294545]["keys"])  # GeoNames' spelling still finds it
+        # ... but not another name (Ashquelon, Ashqelon: more romanization marks)
+        self.assertEqual("Ashkelon", self.places[295620]["name"])
+        # Otherwise GeoNames' name without diacritics; quote marks inside a word become '
+        self.assertEqual("Mizpe Yeriho", self.places[282727]["name"])  # Miẕpé Yeriẖo
+        self.assertEqual("Kokhav Ya'aqov", self.places[283046]["name"])  # Kokhav Ya‘aqov
+        self.assertEqual("Qiryat Arba", self.places[282340]["name"])  # Qiryat Arba‘
+        self.assertEqual("Kokhav HaShahar", self.places[283047]["name"])  # Kokhav HaShaẖar
+        for place in self.places.values():
+            if place["country"] == "IL":
+                self.assertEqual(0, sum(1 for ch in unicodedata.normalize("NFD", place["name"])
+                                        if unicodedata.category(ch) == "Mn" or ch in "‘’`ʻʼ"), place["name"])
+        # Elsewhere GeoNames' spelling stays, diacritics and all
+        self.assertEqual("São Paulo", self.places[3448439]["name"])
+        # An administrative title as GeoNames' preferred English name (english_overrides.tsv)
+        self.assertEqual("Taguig", self.places[1684308]["name"])
+        self.assertIn("city of taguig", self.places[1684308]["keys"])
 
     def test_alternate_spellings_are_search_keys_and_names_are_derived(self):
         bnei_brak = self.places[295514]
@@ -219,6 +241,23 @@ class BuildCityDataTest(unittest.TestCase):
             sums.write_text(f"{'0' * 64}  IL.zip\n", encoding="utf-8")
             with self.assertRaises(SystemExit):
                 build_city_data.verify_sources(Path(download), sums)
+
+    def test_folding_matches_the_shared_cases(self):
+        cases = [line.split("\t") for line in (TESTDATA / "fold_cases.tsv").read_text(encoding="utf-8").splitlines()
+                 if not line.startswith("#")]
+        self.assertGreater(len(cases), 30)
+        for text, expected in cases:
+            self.assertEqual(expected, build_city_data.fold(text), text)
+
+    def test_usual_spellings_fold_like_geonames_ones(self):
+        fold = lambda text: build_city_data.fold(build_city_data.normalize(text))
+        for usual, geonames in (("Kochav Yaakov", "Kokhav Ya‘aqov"), ("Kfar Chabad", "Kfar H̱abad"),
+                                ("Mitzpe Yericho", "Miẕpé Yeriẖo"), ("Kiryat Shmona", "Qiryat Shemona"),
+                                ("Beit Aryeh", "Bet Arye"), ("Tzfat", "Ẕefat"), ("Neve Tzuf", "Neve Ẕuf"),
+                                ("Kfar Tapuach", "Kefar Tappuaẖ"), ("Maskiot", "Maskiyyot"),
+                                ("Shaarei Tikva", "Sha‘are Tiqwa"), ("Bnei Brak", "Bené Beraq")):
+            self.assertEqual(fold(geonames), fold(usual), usual)
+        self.assertNotEqual(fold("Tiberias"), fold("Teverya"))
 
     def test_normalization_matches_the_shared_cases(self):
         for line in (TESTDATA / "normalize_cases.tsv").read_text(encoding="utf-8").splitlines():

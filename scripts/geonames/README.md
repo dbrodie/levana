@@ -30,9 +30,25 @@ when someone refreshes the data, and the same input files always give byte-ident
 - For each: GeoNames id, English name (`english_overrides.tsv`, else GeoNames' preferred
   English name if it has one, otherwise its name), country code, admin1 code, latitude and longitude to 0.001° (at most
   111 m: under half a second of sunrise or sunset), time zone, population and search keys.
+- Israeli places' English names (TASK-80): GeoNames spells most of them in a scholarly
+  romanization (*Kfar H̱abad*, *Miẕpé Yeriẖo*, *Qiryat Arba‘*). Without a preferred English
+  name, an English alternate that is the same name in a more usual spelling is used (equal
+  under `fold()` and with no more romanization marks: *Kfar Chabad*, but not *Teverya* for
+  Tiberias or *Ashqelon* for Ashkelon); then every diacritic is dropped and quote marks are
+  dropped at the edge of a word and written `'` inside one (*Mizpe Yeriho*, *Qiryat Arba*,
+  *Giv'at Ze'ev*). GeoNames' own spelling stays a search key. Elsewhere names keep GeoNames'
+  spelling (accents, Vietnamese tone marks, Arabic transliteration, real apostrophes).
 - Search keys: the ASCII name, English alternate names, up to six Latin-script variants
   without a language (transliterations such as *Bene Beraq*) and the Hebrew names, normalized
   as in `normalize()` (= `CityNormalizer.kt`).
+- Usual spellings of Israeli places (TASK-80): the app also folds the Latin keys of Israeli
+  places and the query with `fold()` (= `CityNormalizer.fold`): q, c → k; w → v; kh (so ch) → h;
+  tz, ts → z; th → t; ei → e; initial yi → i, other y → i; doubled letters single; a final h
+  after a vowel and an e between two consonants dropped. *Kochav Yaakov* and *Kokhav Ya‘aqov*
+  both become `kohav yakov`, *Kfar*/*Kefar* `kfar`, *Tzfat*/*Ẕefat* `zfat`. A match that needs
+  folding ranks like an alternate spelling, and only Israeli places are folded: folding every
+  place changed the first result of common searches elsewhere (*Ne* → Nanjing, *Chi* →
+  Hyderabad). The asset is not folded; the app builds the folded keys when it loads it.
 - Hebrew names: GeoNames' preferred `he` name, else another `he` name (in Israel also untagged
   Hebrew-script names), without niqqud, with geresh/gershayim instead of quote marks (two apostrophes count as gershayim); then
   `hebrew_overrides.tsv`. Places without one show their English name in the Hebrew UI too.
@@ -63,10 +79,12 @@ not in `admin1CodesASCII.txt`).
   name stays searchable) and adds a few missing ones.
 - `english_overrides.tsv` (GeoNames id, English name, `keep`/`drop`, note) corrects clearly
   wrong English names: another place's name (GeoNames calls Beitar Illit "Battir", the
-  Palestinian village next to it; `drop` takes it out of search), broken capitalization, and
-  the official name of a big community whose usual spelling did not find GeoNames' (Ma'ale
-  Adumim, Modi'in Illit). GeoNames' transliterations (*Qiryat*, *Ma‘ale*) otherwise stay, as
-  for the rest of Israel, and stay searchable (`keep`).
+  Palestinian village next to it; `drop` takes it out of search), an old or incomplete name
+  (Nof HaGalil, Tene Omarim), broken capitalization, an administrative title as GeoNames'
+  preferred English name (*City of Taguig*), and the official name of a big community whose
+  usual spelling did not find GeoNames' (Ma'ale Adumim, Modi'in Illit). GeoNames' own names
+  stay searchable (`keep`). Israeli names are otherwise GeoNames' spelling without
+  romanization marks (*Qiryat*, *Ma'ale*), see above.
 - `region_overrides.tsv` (`country.admin1`, English name or empty for GeoNames', Hebrew name)
   names every Israeli region, so no Israeli place shows a region in another script in the
   Hebrew UI, and IL.WE reads "Judea and Samaria" / "יהודה ושומרון".
@@ -128,5 +146,5 @@ Current download: **2026-12-16** (71,895 places, 5,799 Hebrew names, 371 zones).
 `test_build_city_data.py` builds a fixed sample of real GeoNames rows (`testdata/source`) twice
 and compares the output with `testdata/expected` byte for byte. After an intended change in
 the output, run it with `UPDATE_EXPECTED=1` and review the diff.
-`testdata/normalize_cases.tsv` is shared with the Kotlin `CityNormalizerTest`, so both sides
-normalize the same way.
+`testdata/normalize_cases.tsv` and `testdata/fold_cases.tsv` are shared with the Kotlin
+`CityNormalizerTest`, so both sides normalize and fold the same way.

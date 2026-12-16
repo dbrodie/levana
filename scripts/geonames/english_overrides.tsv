@@ -1,7 +1,8 @@
 # English names that replace GeoNames' choice, keyed by GeoNames id: clear errors only (the name
-# of a different place, broken capitalization) and the official name of a big community that
-# GeoNames' spelling keeps its usual spelling from finding. GeoNames' own transliterations (e.g.
-# Qiryat, Ma‘ale) otherwise stay, as for the rest of Israel.
+# of a different place, an old or incomplete name, broken capitalization, an administrative
+# title) and the official name of a big community that GeoNames' spelling keeps its usual
+# spelling from finding. Israeli places' names are otherwise GeoNames' (or its English
+# alternate in a more usual spelling) without romanization marks (see README.md).
 # Columns: GeoNames id, English name, GeoNames' name in search ("keep" or "drop": drop only
 # another place's name), GeoNames name and why (for reference only).
 284375	Beitar Illit	drop	Battir: the Palestinian village next to it (its own GeoNames id is 284376)
@@ -13,3 +14,10 @@
 11979626	Esh Kodesh	keep	Esh kodesh: capitalization
 11979628	Alon Shvut	keep	Alon shvut: capitalization
 11979769	Magen Dan	keep	Magen dan: capitalization
+11778028	Nokdim	keep	Nokdim: GeoNames' English alternate "Nokedim" would replace the usual spelling
+282488	Tene Omarim	keep	’Omarim: the second half of the name; Hebrew טנא עומרים
+294097	Nof HaGalil	keep	Naẕerat ‘Illit: Nazareth Illit, renamed Nof HaGalil in 2019; Hebrew נוף הגליל
+1684308	Taguig	keep	City of Taguig: GeoNames' preferred English name is the administrative title
+1699076	Muntinlupa	keep	City of Muntinlupa: GeoNames' preferred English name is the administrative title
+7174365	Sammamish	keep	City of Sammamish: the administrative title
+7160204	Milford	keep	City of Milford (balance): a census title

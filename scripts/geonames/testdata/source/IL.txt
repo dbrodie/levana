@@ -9,3 +9,6 @@
 8199394	Ariel	Ariel		32.1065	35.18449	P	PPLA	IL		WE				20540	560	567	Asia/Jerusalem	2023-02-07
 10794005	Bruchim Qela' Alon	Bruchim Qela' Alon		33.131	35.682	P	PPL	IL		03				0		596	Asia/Damascus	2026-09-28
 281289	Yafé Nof	Yafe Nof		31.778	35.18296	P	PPLX	IL		WE				0		781	Asia/Jerusalem	2020-06-10
+282727	Miẕpé Yeriẖo	Mizpe Yeriho		31.81672	35.39405	P	STLMT	IL		06				2453		178	Asia/Jerusalem	2020-04-27
+294545	Kfar H̱abad	KfarHabad		31.98951	34.85005	P	PPL	IL		02				6598		57	Asia/Jerusalem	2026-10-22
+295620	Ashkelon	Ashkelon		31.66926	34.57149	P	PPL	IL		01				166864		42	Asia/Jerusalem	2026-11-05
