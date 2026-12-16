@@ -195,16 +195,16 @@ fun EventsScreen(
             when (msg) {
                 is EventsMessage.Exported ->
                     exportedText(context, msg.count)
-                is EventsMessage.ExportFailed ->
-                    context.getString(R.string.events_export_failed, msg.detail)
+                EventsMessage.ExportFailed ->
+                    context.getString(R.string.events_export_failed)
                 EventsMessage.ImportReadFailed ->
                     context.getString(R.string.events_import_failed_read)
-                is EventsMessage.ImportFailed ->
-                    context.getString(R.string.events_import_failed, msg.detail)
                 is EventsMessage.ImportTooLarge ->
                     context.getString(R.string.events_import_too_large, msg.maxKilobytes)
-                is EventsMessage.RemoveBirthdayFailed ->
-                    context.getString(R.string.events_remove_birthday_failed, msg.detail)
+                EventsMessage.RemoveBirthdayFailed ->
+                    context.getString(R.string.events_remove_birthday_failed)
+                EventsMessage.BirthdayContactGone ->
+                    context.getString(R.string.events_birthday_contact_gone)
             }
         )
         viewModel.onIntent(EventsIntent.DismissMessage)
@@ -214,11 +214,11 @@ fun EventsScreen(
     state.importResult?.let { result ->
         AlertDialog(
             onDismissRequest = { viewModel.onIntent(EventsIntent.DismissImportResult) },
-            title = { Text(stringResource(if (result.error != null) R.string.events_import_failed_title else R.string.events_import_complete_title)) },
+            title = { Text(stringResource(if (result.invalidFile) R.string.events_import_failed_title else R.string.events_import_complete_title)) },
             text = {
                 Text(
-                    if (result.error != null) {
-                        result.error
+                    if (result.invalidFile) {
+                        stringResource(R.string.events_import_invalid_file)
                     } else {
                         importedText(context, result.imported, result.skipped)
                     }
