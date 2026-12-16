@@ -104,7 +104,9 @@ On failure it uploads the test and lint reports as a `ci-reports-*` artifact.
 `release.yml` first calls `ci.yml` on the tagged commit (job **Checks**, no secrets, read-only).
 The release job `needs:` it, so if the checks fail nothing is signed, no GitHub Release is
 created and nothing is uploaded to Play; the Release run then fails, so `verify-release.yml`
-does not run either. Fix the problem on `master`, delete the tag (`git push origin :refs/tags/vX.Y.Z`
+does not run either. If the failure was transient (a dependency download, a flaky test), re-run
+the failed jobs of that Release run (`gh run rerun <run-id> --failed`); the release job runs once
+the checks pass. Otherwise fix the problem on `master`, delete the tag (`git push origin :refs/tags/vX.Y.Z`
 and `git tag -d vX.Y.Z`; nothing was published under it) and tag the fixed commit. Before tagging,
 check that the last CI run on `master` is green: `gh run list --workflow ci.yml -L 1`.
 
@@ -114,7 +116,7 @@ the hard part of releasing. CI passes `-Proborazzi.test.record=false -Proborazzi
 -Proborazzi.test.verify=false`, so the screenshot tests still run their composables under
 `testDebugUnitTest` but never record or compare an image. Screenshots are verified locally with `verifyRoborazziDebug` (specs/ARCHITECTURE_SPEC.md).
 
-All workflows pin actions by commit SHA and run on `ubuntu-24.04`, not `ubuntu-latest`: the
+All workflows pin actions by commit SHA and run on `ubuntu-26.04`, not `ubuntu-latest`: the
 release job and the reproducible rebuild must use the same image, so move them together.
 `gradle/actions` stays on v5: from v6 its caching component is proprietary, under separate
 terms of use.

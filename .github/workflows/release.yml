@@ -26,7 +26,7 @@ jobs:
     name: Build & publish release APK
     needs: checks
     # Pinned, not ubuntu-latest: verify-release.yml must rebuild on the same image
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     # Signing and Play secrets live in this environment, which only v*.*.* tags may deploy to
     environment: release
     permissions:
