@@ -1,10 +1,11 @@
 ---
 id: TASK-72
 title: Walkthrough permission text uses the singular 'you' in Hebrew
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T09:38:29Z'
-updated_date: '2026-12-16T09:43:45Z'
+updated_date: '2026-12-16T09:55:21Z'
 labels:
   - i18n
   - walkthrough
