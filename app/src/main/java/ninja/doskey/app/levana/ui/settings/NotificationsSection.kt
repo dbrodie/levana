@@ -127,10 +127,7 @@ internal fun NotificationsSection(
         )
 
         if (state.candleLightingNotifyMode == "morning") {
-            val timeLabel = stringResource(
-                R.string.settings_at_morning_time,
-                *morningTimeFormatArgs(state.candleLightingMorningTime)
-            )
+            val timeLabel = morningTimeLabel(LocalContext.current, state.candleLightingMorningTime)
             SettingsStepperRow(
                 title = stringResource(R.string.settings_notification_time),
                 valueText = timeLabel,
@@ -226,10 +223,7 @@ internal fun NotificationsSection(
         )
 
         if (state.notifyOmerMorning) {
-            val timeLabel = stringResource(
-                R.string.settings_at_morning_time,
-                *morningTimeFormatArgs(state.notifyOmerMorningTime)
-            )
+            val timeLabel = morningTimeLabel(LocalContext.current, state.notifyOmerMorningTime)
             SettingsStepperRow(
                 title = stringResource(R.string.settings_reminder_time),
                 valueText = timeLabel,

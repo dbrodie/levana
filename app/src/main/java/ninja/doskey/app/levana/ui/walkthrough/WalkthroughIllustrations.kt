@@ -84,7 +84,7 @@ import ninja.doskey.app.levana.ui.daydetail.KeyTime
 import ninja.doskey.app.levana.ui.daydetail.ZmanRow
 import ninja.doskey.app.levana.ui.daydetail.ZmanRowStatus
 import ninja.doskey.app.levana.ui.daydetail.parashaLine
-import ninja.doskey.app.levana.ui.formatClockTime
+import ninja.doskey.app.levana.ui.currentClockTimeFormat
 import ninja.doskey.app.levana.ui.placeName
 import java.util.Locale
 import ninja.doskey.app.levana.R
@@ -97,11 +97,11 @@ import ninja.doskey.app.levana.ui.theme.LightColorScheme
 // look the same on every device and day.
 
 private val SAMPLE_DAY: LocalDate = LocalDate.of(2026, 10, 30)
-private const val SAMPLE_CANDLES = "16:23"
-private const val SAMPLE_SUNRISE = "06:12"
-private const val SAMPLE_SUNSET = "16:41"
-private const val SAMPLE_NIGHTFALL = "17:13"
-private const val SAMPLE_HAVDALAH = "17:34"
+private val SAMPLE_CANDLES: LocalTime = LocalTime.of(16, 23)
+private val SAMPLE_SUNRISE: LocalTime = LocalTime.of(6, 12)
+private val SAMPLE_SUNSET: LocalTime = LocalTime.of(16, 41)
+private val SAMPLE_NIGHTFALL: LocalTime = LocalTime.of(17, 13)
+private val SAMPLE_HAVDALAH: LocalTime = LocalTime.of(17, 34)
 
 @Composable
 private fun locale(): Locale = LocalConfiguration.current.locales[0]
@@ -128,12 +128,15 @@ private fun parasha(shabbat: LocalDate, hebrew: Boolean): String =
 private fun dayLine(date: LocalDate, locale: Locale): String =
     date.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", locale))
 
-/** The sample times on a 24-hour clock, isolated in Hebrew like the day sheet's own. */
+/**
+ * A sample time in the app's shared clock format, so the illustrations follow the device's
+ * 12/24-hour setting like the screens they show (TASK-57.11).
+ */
 @Composable
-private fun sampleTimeFormat(): (LocalTime) -> String {
-    val hebrew = locale().isHebrew()
-    return { formatClockTime(it, use24Hour = true, hebrewUi = hebrew) }
-}
+private fun sampleTime(hour: Int, minute: Int): String = sampleTime(LocalTime.of(hour, minute))
+
+@Composable
+private fun sampleTime(time: LocalTime): String = currentClockTimeFormat()(time)
 
 /**
  * The real day sheet and agenda composables at a slightly smaller text size, so a phone-width
@@ -155,10 +158,9 @@ private fun SampleShabbatCard(erev: Boolean) {
         title = stringResource(R.string.sheet_shabbat),
         subtitles = listOfNotNull(parashaLine(parasha(shabbat, hebrew = false), parasha(shabbat, hebrew = true))),
         keyTimes = listOf(
-            if (erev) KeyTime(ZmanimRepository.CANDLE_LIGHTING, LocalTime.parse(SAMPLE_CANDLES))
-            else KeyTime(ZmanimRepository.HAVDALAH, LocalTime.parse(SAMPLE_HAVDALAH))
+            if (erev) KeyTime(ZmanimRepository.CANDLE_LIGHTING, SAMPLE_CANDLES)
+            else KeyTime(ZmanimRepository.HAVDALAH, SAMPLE_HAVDALAH)
         ),
-        formatTime = sampleTimeFormat(),
     )
 }
 
@@ -212,15 +214,14 @@ internal fun WelcomeIllustration() {
                         sampleRow(ZmanimRepository.NIGHTFALL, SAMPLE_NIGHTFALL, ZmanCategory.NIGHT, ZmanRowStatus.DEFAULT),
                     ),
                     onShowAll = null,
-                    formatTime = sampleTimeFormat(),
                 )
             }
         }
     }
 }
 
-private fun sampleRow(name: ZmanName, time: String, category: ZmanCategory, status: ZmanRowStatus) =
-    ZmanRow(ZmanTime(name.english, name.hebrew, LocalTime.parse(time), category), status)
+private fun sampleRow(name: ZmanName, time: LocalTime, category: ZmanCategory, status: ZmanRowStatus) =
+    ZmanRow(ZmanTime(name.english, name.hebrew, time, category), status)
 
 @Composable
 private fun RowScope.DayCell(date: LocalDate, today: Boolean, chip: String?) {
@@ -307,11 +308,11 @@ internal fun LocationIllustration(onAddCity: () -> Unit) {
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(colors.surfaceContainerLowest)
         ) {
-            CityRow(R.string.walkthrough_sample_tel_aviv, R.string.walkthrough_sample_tel_aviv_detail, "14:12")
+            CityRow(R.string.walkthrough_sample_tel_aviv, R.string.walkthrough_sample_tel_aviv_detail, sampleTime(14, 12))
             HorizontalDivider(color = colors.surfaceContainer)
-            CityRow(R.string.walkthrough_sample_new_york, R.string.walkthrough_sample_new_york_detail, "08:12")
+            CityRow(R.string.walkthrough_sample_new_york, R.string.walkthrough_sample_new_york_detail, sampleTime(8, 12))
             HorizontalDivider(color = colors.surfaceContainer)
-            CityRow(R.string.walkthrough_sample_london, R.string.walkthrough_sample_london_detail, "12:12")
+            CityRow(R.string.walkthrough_sample_london, R.string.walkthrough_sample_london_detail, sampleTime(12, 12))
         }
     }
     Spacer(Modifier.height(12.dp))
@@ -504,27 +505,27 @@ internal fun RemindersIllustration() {
     val hebrew = locale().isHebrew()
     Decorative {
         NotificationCard(
-            stringResource(R.string.walkthrough_sample_notify_candles_title, SAMPLE_CANDLES),
+            stringResource(R.string.walkthrough_sample_notify_candles_title, sampleTime(SAMPLE_CANDLES)),
             stringResource(R.string.walkthrough_sample_shabbat, parasha(SAMPLE_DAY.plusDays(1), hebrew)),
-            "08:00",
+            sampleTime(8, 0),
         )
         Spacer(Modifier.height(8.dp))
         NotificationCard(
             stringResource(R.string.walkthrough_sample_notify_holiday_title),
             stringResource(R.string.walkthrough_sample_notify_holiday_text),
-            "09:00",
+            sampleTime(9, 0),
         )
         Spacer(Modifier.height(8.dp))
         NotificationCard(
             stringResource(R.string.walkthrough_sample_anniversary),
             stringResource(R.string.walkthrough_sample_notify_event_text, hebrewDayMonth(21, JewishDate.KISLEV)),
-            "07:30",
+            sampleTime(7, 30),
         )
         Spacer(Modifier.height(8.dp))
         NotificationCard(
             stringResource(R.string.walkthrough_sample_notify_omer_title),
             stringResource(R.string.walkthrough_sample_notify_omer_text),
-            "18:05",
+            sampleTime(18, 5),
         )
     }
 }
@@ -581,9 +582,9 @@ internal fun CalendarsIllustration() {
                 Text(hebrewDate(SAMPLE_DAY, locale.isHebrew()), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             }
             Spacer(Modifier.height(8.dp))
-            AgendaRow(colors.primary, stringResource(R.string.candle_lighting), SAMPLE_CANDLES)
-            AgendaRow(WORK_COLOR, stringResource(R.string.walkthrough_sample_event_meeting), "10:00")
-            AgendaRow(FAMILY_COLOR, stringResource(R.string.walkthrough_sample_event_dinner), "19:00")
+            AgendaRow(colors.primary, stringResource(R.string.candle_lighting), sampleTime(SAMPLE_CANDLES))
+            AgendaRow(WORK_COLOR, stringResource(R.string.walkthrough_sample_event_meeting), sampleTime(10, 0))
+            AgendaRow(FAMILY_COLOR, stringResource(R.string.walkthrough_sample_event_dinner), sampleTime(19, 0))
         }
         Spacer(Modifier.height(12.dp))
         Row(
@@ -667,7 +668,7 @@ internal fun WidgetsIllustration() {
                 Text(dayLine(SAMPLE_DAY, locale), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 1)
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    stringResource(R.string.walkthrough_sample_candles) + " " + SAMPLE_CANDLES,
+                    stringResource(R.string.walkthrough_sample_candles) + " " + sampleTime(SAMPLE_CANDLES),
                     style = MaterialTheme.typography.labelLarge,
                     color = colors.primary,
                 )
@@ -832,16 +833,15 @@ internal fun AgendaIllustration() {
         AgendaDay(
             SAMPLE_DAY,
             calendar.getHebrewDay(SAMPLE_DAY),
-            listOf(AgendaItem.CandleLighting(LocalTime.parse(SAMPLE_CANDLES)), AgendaItem.DeviceEventItem(dinner, dinnerStart.toLocalTime())),
+            listOf(AgendaItem.CandleLighting(SAMPLE_CANDLES), AgendaItem.DeviceEventItem(dinner, dinnerStart.toLocalTime())),
         ),
         AgendaDay(
             shabbat,
             calendar.getHebrewDay(shabbat),
-            listOf(AgendaItem.Shabbat(parasha(shabbat, hebrew = false), parasha(shabbat, hebrew = true), null, LocalTime.parse(SAMPLE_HAVDALAH))),
+            listOf(AgendaItem.Shabbat(parasha(shabbat, hebrew = false), parasha(shabbat, hebrew = true), null, SAMPLE_HAVDALAH)),
         ),
     )
-    // The real list at a slightly smaller text size, so a phone-width row fits the frame;
-    // times in the same 24-hour form as the other illustrations' samples
+    // The real list at a slightly smaller text size, so a phone-width row fits the frame
     Decorative {
         SheetScale {
             Column(
@@ -851,7 +851,7 @@ internal fun AgendaIllustration() {
                 days.forEach { day ->
                     DayRow(
                         day, isToday = day.date == SAMPLE_DAY, hebrewLeading = true, otherClockCityName = null,
-                        onClickItem = {}, clickLabel = null, use24Hour = true,
+                        onClickItem = {}, clickLabel = null,
                     )
                 }
             }

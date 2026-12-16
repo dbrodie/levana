@@ -9,11 +9,11 @@ import java.time.format.TextStyle
 
 /**
  * The molad's weekday, time and chalakim in [context]'s language, e.g. "Monday 10:27 PM and
- * 3 chalakim" / "יום שני 22:27 ו־3 חלקים". The time uses the screens' 12/24-hour formats.
+ * 3 chalakim" / "יום שני 22:27 ו־3 חלקים". The time is in the shared [clockTimeFormat].
  */
-fun moladTimeText(context: Context, molad: Molad, use24Hour: Boolean): String {
+fun moladTimeText(context: Context, molad: Molad): String {
     val weekday = molad.dayOfWeek.getDisplayName(TextStyle.FULL, context.resources.configuration.locales[0])
-    val time = formatClockTime(LocalTime.of(molad.hour, molad.minute), use24Hour, context.isHebrewLanguage())
+    val time = clockTimeFormat(context)(LocalTime.of(molad.hour, molad.minute))
     return if (molad.chalakim == 0) {
         context.getString(R.string.molad_time, weekday, time)
     } else {
@@ -26,5 +26,5 @@ fun moladMonthName(context: Context, molad: Molad): String =
     if (context.isHebrewLanguage()) molad.month.hebrewName else molad.month.englishName
 
 /** The Agenda's Shabbat Mevarchim line: "Mevarchim Kislev · Molad Monday 10:27 PM and 3 chalakim". */
-fun agendaMevarchimText(context: Context, molad: Molad, use24Hour: Boolean): String =
-    context.getString(R.string.agenda_mevarchim, moladMonthName(context, molad), moladTimeText(context, molad, use24Hour))
+fun agendaMevarchimText(context: Context, molad: Molad): String =
+    context.getString(R.string.agenda_mevarchim, moladMonthName(context, molad), moladTimeText(context, molad))

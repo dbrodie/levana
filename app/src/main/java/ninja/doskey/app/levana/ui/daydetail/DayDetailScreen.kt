@@ -1,7 +1,6 @@
 package ninja.doskey.app.levana.ui.daydetail
 
 import ninja.doskey.app.levana.ui.placeName
-import android.content.Context
 import android.text.format.DateFormat
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -78,7 +77,7 @@ import ninja.doskey.app.levana.domain.model.CalendarEvent
 import ninja.doskey.app.levana.ui.events.occurrenceTitle
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.ui.MISSING_TIME
-import ninja.doskey.app.levana.ui.formatClockTime
+import ninja.doskey.app.levana.ui.currentClockTimeFormat
 import ninja.doskey.app.levana.ui.moladMonthName
 import ninja.doskey.app.levana.ui.moladTimeText
 import ninja.doskey.app.levana.ui.omerCardText
@@ -91,7 +90,6 @@ import ninja.doskey.app.levana.domain.model.SystemCalendarEvent
 import ninja.doskey.app.levana.domain.model.displayName
 import ninja.doskey.app.levana.ui.openDeviceCalendarEvent
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
@@ -317,7 +315,7 @@ private fun shabbatHighlight(specialShabbat: String?, molad: Molad?): String? = 
 @Composable
 private fun moladLine(molad: Molad): String {
     val context = LocalContext.current
-    return stringResource(R.string.sheet_molad, moladTimeText(context, molad, DateFormat.is24HourFormat(context)))
+    return stringResource(R.string.sheet_molad, moladTimeText(context, molad))
 }
 
 /**
@@ -384,8 +382,7 @@ private fun observanceIcon(holiday: Holiday): ImageVector = when {
 /**
  * A day card (Figma `Day sheet / Day card`): 24dp primary icon beside the title (titleSmall
  * bold) and subtitle lines, then up to two [KeyTimeRow]s, a tertiary highlight and a detail
- * line, 8dp apart. [tonal] is the Tonight card's container. [formatTime] overrides the device
- * clock format (the walkthrough's sample times are fixed).
+ * line, 8dp apart. [tonal] is the Tonight card's container.
  */
 @Composable
 internal fun DayCard(
@@ -397,7 +394,6 @@ internal fun DayCard(
     detail: String? = null,
     tonal: Boolean = false,
     modifier: Modifier = Modifier,
-    formatTime: ((LocalTime) -> String)? = null,
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -419,7 +415,7 @@ internal fun DayCard(
                     }
                 }
             }
-            keyTimes.take(2).forEach { KeyTimeRow(it, formatTime) }
+            keyTimes.take(2).forEach { KeyTimeRow(it) }
             highlight?.let {
                 Text(it, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.tertiary)
             }
@@ -436,9 +432,8 @@ internal fun DayCard(
  * UI, and the time in titleMedium.
  */
 @Composable
-internal fun KeyTimeRow(keyTime: KeyTime, formatTime: ((LocalTime) -> String)? = null) {
-    val context = LocalContext.current
-    val time = formatTime ?: clockTimeFormat(context)
+internal fun KeyTimeRow(keyTime: KeyTime) {
+    val time = currentClockTimeFormat()
     val name = keyTime.name.displayName(isHebrewUi())
     val label = if (keyTime.tomorrow) stringResource(R.string.sheet_tomorrow_time, name.primary) else name.primary
     Row(
@@ -462,17 +457,15 @@ internal fun KeyTimeRow(keyTime: KeyTime, formatTime: ((LocalTime) -> String)? =
 /**
  * The user's selected zmanim in time order, uncapped. On today the next one is marked Next and
  * those past are dimmed; "All halachic times" opens the Zmanim screen (left out without
- * [onShowAll]). [formatTime] overrides the device clock format.
+ * [onShowAll]).
  */
 @Composable
 internal fun HalachicTimesSection(
     rows: List<ZmanRow>,
     onShowAll: (() -> Unit)?,
     modifier: Modifier = Modifier,
-    formatTime: ((LocalTime) -> String)? = null,
 ) {
-    val context = LocalContext.current
-    val time = formatTime ?: clockTimeFormat(context)
+    val time = currentClockTimeFormat()
     val nextLabel = stringResource(R.string.sheet_next)
     val pastLabel = stringResource(R.string.sheet_past)
 
@@ -669,7 +662,7 @@ private fun PersonalEventsSection(events: List<CalendarEvent>) {
 @Composable
 private fun SystemEventsSection(events: List<SystemCalendarEvent>) {
     val context = LocalContext.current
-    val time = clockTimeFormat(context)
+    val time = currentClockTimeFormat()
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -726,10 +719,3 @@ private fun SystemEventsSection(events: List<SystemCalendarEvent>) {
 @Composable
 private fun isHebrewUi(): Boolean = LocalConfiguration.current.locales[0].language in setOf("he", "iw")
 
-/** Formats a time on the device's 12/24-hour clock, isolated in the Hebrew UI. */
-@Composable
-private fun clockTimeFormat(context: Context): (LocalTime) -> String {
-    val use24Hour = DateFormat.is24HourFormat(context)
-    val hebrewUi = isHebrewUi()
-    return { formatClockTime(it, use24Hour, hebrewUi) }
-}

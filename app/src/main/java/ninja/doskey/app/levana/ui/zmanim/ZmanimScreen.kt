@@ -1,6 +1,5 @@
 package ninja.doskey.app.levana.ui.zmanim
 
-import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,11 +34,12 @@ import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.domain.model.ZmanCategory
 import ninja.doskey.app.levana.domain.model.ZmanTime
 import ninja.doskey.app.levana.ui.MISSING_TIME
-import ninja.doskey.app.levana.ui.formatClockTime
+import ninja.doskey.app.levana.ui.currentClockTimeFormat
 import ninja.doskey.app.levana.domain.model.displayName
 import ninja.doskey.app.levana.ui.daydetail.CityClockLabel
 import org.koin.androidx.compose.koinViewModel
 import java.time.LocalDate
+import java.time.LocalTime
 import ninja.doskey.app.levana.ui.ContentWidthBox
 
 @Composable
@@ -55,7 +55,7 @@ private fun ZmanimContent(state: ZmanimState, modifier: Modifier = Modifier) {
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         return
     }
-    val use24Hour = DateFormat.is24HourFormat(LocalContext.current)
+    val time = currentClockTimeFormat()
     val grouped = state.zmanim.groupBy { it.category }
     ContentWidthBox(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { gutter ->
         LazyColumn(
@@ -66,7 +66,7 @@ private fun ZmanimContent(state: ZmanimState, modifier: Modifier = Modifier) {
             state.otherClockCityName?.let { item(key = "clock") { CityClockLabel(it) } }
             ZmanCategory.entries.forEach { category ->
                 val zmanim = grouped[category].orEmpty()
-                if (zmanim.isNotEmpty()) item(key = category.name) { ZmanGroup(category, zmanim, use24Hour) }
+                if (zmanim.isNotEmpty()) item(key = category.name) { ZmanGroup(category, zmanim, time) }
             }
             item { Spacer(Modifier.height(12.dp)) }
         }
@@ -74,7 +74,7 @@ private fun ZmanimContent(state: ZmanimState, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun ZmanGroup(category: ZmanCategory, zmanim: List<ZmanTime>, use24Hour: Boolean) {
+private fun ZmanGroup(category: ZmanCategory, zmanim: List<ZmanTime>, time: (LocalTime) -> String) {
     val label = stringResource(
         when (category) {
             ZmanCategory.MORNING -> R.string.zmanim_category_morning
@@ -96,7 +96,7 @@ private fun ZmanGroup(category: ZmanCategory, zmanim: List<ZmanTime>, use24Hour:
                         if (name.secondary.isNotEmpty()) Text(name.secondary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Spacer(Modifier.width(12.dp))
-                    Text(zman.time?.let { formatClockTime(it, use24Hour, hebrewUi) } ?: MISSING_TIME, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(zman.time?.let(time) ?: MISSING_TIME, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 }
             }
         }

@@ -1,11 +1,10 @@
 package ninja.doskey.app.levana.notifications
 
 import android.content.Context
-import android.text.format.DateFormat
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.domain.model.Holiday
 import ninja.doskey.app.levana.domain.model.ObservanceEnd
-import ninja.doskey.app.levana.ui.formatClockTime
+import ninja.doskey.app.levana.ui.clockTimeFormat
 import ninja.doskey.app.levana.ui.omerDayLabel
 import ninja.doskey.app.levana.ui.omerWeeksText
 import java.time.LocalDate
@@ -28,18 +27,16 @@ internal fun Context.isHebrewLanguage(): Boolean =
     resources.configuration.locales[0].language in setOf("he", "iw")
 
 /**
- * A notification time. In Hebrew this follows the app's screens (24-hour unless the device
- * forces 12-hour). In English it stays `h:mm a`, as notifications always were.
+ * A notification time in the shared [clockTimeFormat] (the device's 12/24-hour setting),
+ * with a no-break space before the AM/PM marker so a body never wraps between "5:18" and
+ * "PM" (TASK-57.11). Notification-only: the screens and widgets keep the plain space, which
+ * the Fold cover screen's quick cards need to fit at large font sizes (TASK-57.26).
  */
-fun notificationTime(context: Context, time: LocalTime): String {
-    val hebrew = context.isHebrewLanguage()
-    return formatClockTime(
-        time,
-        use24Hour = hebrew && DateFormat.is24HourFormat(context),
-        hebrewUi = hebrew,
-        markerLocale = context.resources.configuration.locales[0]
-    )
-}
+fun notificationTime(context: Context, time: LocalTime): String =
+    clockTimeFormat(context)(time).replace(' ', NO_BREAK_SPACE)
+
+private const val NO_BREAK_SPACE = '\u00A0'
+
 
 /** A holiday or fast name in [context]'s language, from [ninja.doskey.app.levana.data.HolidayMapper]. */
 fun holidayDisplayName(context: Context, holiday: Holiday): String =

@@ -36,7 +36,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -47,7 +46,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.data.db.PersonalEvent
-import ninja.doskey.app.levana.ui.formatClockTime
+import ninja.doskey.app.levana.ui.currentClockTimeFormat
 import ninja.doskey.app.levana.ui.rememberPermissionRequester
 import ninja.doskey.app.levana.ui.settings.SettingsStepperRow
 import java.time.LocalTime
@@ -190,16 +189,8 @@ internal fun daysBeforeText(days: Int): String =
 
 /** The reminder time in the device's 12/24-hour setting. */
 @Composable
-private fun reminderTimeText(minutes: Int): String {
-    val context = LocalContext.current
-    val locale = LocalConfiguration.current.locales[0]
-    return formatClockTime(
-        LocalTime.of(minutes / 60, minutes % 60),
-        use24Hour = DateFormat.is24HourFormat(context),
-        hebrewUi = locale.language in setOf("he", "iw"),
-        markerLocale = locale
-    )
-}
+private fun reminderTimeText(minutes: Int): String =
+    currentClockTimeFormat()(LocalTime.of(minutes / 60, minutes % 60))
 
 /** The Material 3 time input, in the device's 12/24-hour setting. */
 @OptIn(ExperimentalMaterial3Api::class)

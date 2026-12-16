@@ -4,6 +4,7 @@ import android.app.LocaleManager
 import android.app.NotificationManager
 import android.content.Context
 import android.os.LocaleList
+import android.provider.Settings
 import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import ninja.doskey.app.levana.data.HolidayMapper
 import ninja.doskey.app.levana.domain.model.Holiday
@@ -56,10 +57,45 @@ class NotificationTextsTest {
         localeManager.applicationLocales = LocaleList.getEmptyLocaleList()
     }
 
+    /** Sets the device's 12/24-hour setting ("12" or "24"), as Settings > Date & time does. */
+    private fun deviceClock(hours: String) {
+        Settings.System.putString(app.contentResolver, Settings.System.TIME_12_24, hours)
+    }
+
+    @Test
+    fun timesFollowTheDeviceSettingInEitherLanguage() {
+        deviceClock("24")
+        assertEquals("18:06", notificationTime(english(), candles))
+        assertEquals(
+            "Candle lighting at 18:06 · Shabbat ends 19:12",
+            candleLightingNotificationText(english(), friday, candles, shabbatEnd).body
+        )
+        deviceClock("12")
+        assertEquals("\u20686:06\u00A0PM\u2069", notificationTime(hebrew(), candles).replace(hebrewPm(), "PM"))
+    }
+
+    /**
+     * On a 12-hour clock the Hebrew body keeps each time whole: a no-break space joins the
+     * time and its marker, so the body can't wrap between "5:18" and "PM" (TASK-57.11).
+     */
+    @Test
+    fun hebrewTwelveHourTimesDoNotWrap() {
+        deviceClock("12")
+        val body = candleLightingNotificationText(hebrew(), friday, candles, shabbatEnd).body
+        val times = Regex("\u2068([^\u2069]*)\u2069").findAll(body).map { it.groupValues[1] }.toList()
+        assertEquals(2, times.size)
+        times.forEach { assertEquals(false, it.contains(' ')) }
+        assertEquals(listOf("6:06", "7:12"), times.map { it.substringBefore('\u00A0') })
+    }
+
+    /** The AM/PM marker for evening in the Hebrew app language, whatever the platform's data says. */
+    private fun hebrewPm(): String =
+        java.time.format.DateTimeFormatter.ofPattern("a", java.util.Locale.forLanguageTag("iw")).format(candles)
+
     @Test
     fun timesEnglish12HourHebrew24Hour() {
-        assertEquals("6:06 PM", notificationTime(english(), candles))
-        assertEquals("9:05 AM", notificationTime(english(), LocalTime.of(9, 5)))
+        assertEquals("6:06\u00A0PM", notificationTime(english(), candles))
+        assertEquals("9:05\u00A0AM", notificationTime(english(), LocalTime.of(9, 5)))
         assertEquals("\u206818:06\u2069", notificationTime(hebrew(), candles))
         assertEquals("\u206809:05\u2069", notificationTime(hebrew(), LocalTime.of(9, 5)))
     }
@@ -68,17 +104,17 @@ class NotificationTextsTest {
     fun candleLightingEnglish() {
         val withEnd = candleLightingNotificationText(english(), friday, candles, shabbatEnd)
         assertEquals("Candle lighting", withEnd.title)
-        assertEquals("Candle lighting at 6:06 PM · Shabbat ends 7:12 PM", withEnd.body)
+        assertEquals("Candle lighting at 6:06\u00A0PM · Shabbat ends 7:12\u00A0PM", withEnd.body)
         assertEquals(
-            "Candle lighting at 6:06 PM",
+            "Candle lighting at 6:06\u00A0PM",
             candleLightingNotificationText(english(), friday, candles, null).body
         )
         assertEquals(
-            "Candle lighting at 6:06 PM · Yom Tov ends 7:12 PM",
+            "Candle lighting at 6:06\u00A0PM · Yom Tov ends 7:12\u00A0PM",
             candleLightingNotificationText(english(), friday, candles, yomTovEndNextDay).body
         )
         assertEquals(
-            "Candle lighting at 6:06 PM · Yom Tov ends Sunday 7:12 PM",
+            "Candle lighting at 6:06\u00A0PM · Yom Tov ends Sunday 7:12\u00A0PM",
             candleLightingNotificationText(english(), friday, candles, yomTovEndSunday).body
         )
     }
@@ -123,7 +159,7 @@ class NotificationTextsTest {
     fun fastEnglish() {
         val text = fastNotificationText(english(), gedaliah, LocalTime.of(5, 2), havdalah)
         assertEquals("Fast day", text.title)
-        assertEquals("Tzom Gedaliah · Begins 5:02 AM · Ends 7:12 PM", text.body)
+        assertEquals("Tzom Gedaliah · Begins 5:02\u00A0AM · Ends 7:12\u00A0PM", text.body)
         assertEquals("Tzom Gedaliah", fastNotificationText(english(), gedaliah, null, null).body)
     }
 

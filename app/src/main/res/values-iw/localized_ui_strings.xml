@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <!-- Common -->
     <string name="common_ok">אישור</string>
     <string name="common_cancel">ביטול</string>
@@ -67,7 +67,7 @@
     <string name="settings_notify_mode">אופן ההתראה</string>
     <string name="settings_notification_time">שעת ההתראה</string>
     <!-- Uses the 24-hour value (%3$d); %1$d (12-hour) is unused in Hebrew. -->
-    <string name="settings_at_morning_time" formatted="true" tools:ignore="StringFormatCount">בשעה %3$d:%2$02d</string>
+    <string name="settings_at_morning_time">בשעה %1$s</string>
     <string name="settings_earlier">מוקדם יותר</string>
     <string name="settings_later">מאוחר יותר</string>
     <string name="settings_decrease">הפחתה</string>
