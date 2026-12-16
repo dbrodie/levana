@@ -1,10 +1,11 @@
 ---
 id: TASK-2
 title: Require CI checks before publishing releases
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-10-21T11:19:28Z'
-updated_date: '2026-12-16T05:16:41Z'
+updated_date: '2026-12-16T05:19:15Z'
 labels:
   - curated-import
   - source-specs
@@ -40,6 +41,17 @@ Verification: actionlint on all workflows; a CI run on the task branch via workf
 - [ ] #2 A release tag publishes nothing (no signing, GitHub release or Play upload) unless those checks pass on the tagged commit; existing tag-driven signing, publishing and reproducibility verification keep working
 - [ ] #3 Workflows pass actionlint, Actions deprecation warnings are addressed, and AGENTS.md plus specs/rfes/release-process.md describe the gate
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Add .github/workflows/ci.yml (push to master, workflow_dispatch, workflow_call): one job 'Build, unit tests & lint' on ubuntu-24.04, same pinned JDK as release, wrapper-validation + setup-gradle, runs :app:assembleDebug :app:testDebugUnitTest :app:lintDebug --continue with -Proborazzi.test.record/compare/verify=false so Roborazzi neither records nor compares; uploads test/lint reports on failure. No secrets, contents: read.
+2. release.yml: new 'checks' job uses ./.github/workflows/ci.yml (contents: read, no secrets passed); build-release needs: checks. Environment, tag trigger and secrets unchanged.
+3. Deprecations: bump SHA pins to Node 24 lines: checkout v5.1.0, setup-java v5.7.0, gradle/actions v5.0.2 (not v6: its caching component has proprietary license terms, owner decision), action-gh-release v3.0.6, upload-artifact v6.0.0; pin runners to ubuntu-24.04 in all workflows (release + verify-release must stay on the same image for reproducibility).
+4. verify-release.yml: only comment/runner/pin updates; the success+push condition still works because a failed checks job makes the Release run fail.
+5. Docs: AGENTS.md (Build & Test, coordinator) and specs/rfes/release-process.md.
+6. Verify: actionlint; local gate; push branch, gh workflow run ci.yml; throwaway branch with a renamed copy of release.yml triggered on that branch plus a deliberately failing unit test, showing build-release skipped. Never push a v*.*.* tag.
+<!-- SECTION:PLAN:END -->
 
 ## Beads history
 
