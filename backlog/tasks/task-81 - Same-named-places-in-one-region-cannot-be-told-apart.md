@@ -1,10 +1,11 @@
 ---
 id: TASK-81
 title: Same-named places in one region cannot be told apart
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T12:14:58Z'
-updated_date: '2026-12-16T12:24:45Z'
+updated_date: '2026-12-16T13:14:25Z'
 labels:
   - city-picker
   - data
