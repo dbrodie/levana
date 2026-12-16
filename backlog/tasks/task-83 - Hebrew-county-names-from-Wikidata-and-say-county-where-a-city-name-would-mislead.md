@@ -3,11 +3,11 @@ id: TASK-83
 title: >-
   Hebrew county names: from Wikidata, and say 'county' where a city name would
   mislead
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T14:55:23Z'
-updated_date: '2026-12-16T15:56:50Z'
+updated_date: '2026-12-16T16:04:44Z'
 labels:
   - city-picker
   - data
@@ -57,4 +57,6 @@ Emulator (Levana_Agent_Template_API_36_1, app locale he, debug build of 31f92c7)
 README: inputs (county_overrides.tsv, wikidata_counties.tsv), step 8 rule and counts, step 10 output line, refresh order (fetch --counties after the place snapshot and build), tests, checks. THIRD_PARTY_NOTICES.md text and its generator name the new files. Handover: backlog/handover/TASK-83.md (notices dependency drift on master; remaining English counties). No store-listing impact (city picker county rows only).
 
 Coordinator, merge 2026-12-16: reviewed overrides and rule. Handover: the counties-in-English draft filed as DRAFT-59 (the id of the draft promoted to TASK-84 was reused by the CLI); the THIRD_PARTY_NOTICES finding duplicates DRAFT-57 and was not filed.
+
+CI run 49839782559 passed on 4f671b81 (master).
 <!-- SECTION:NOTES:END -->
