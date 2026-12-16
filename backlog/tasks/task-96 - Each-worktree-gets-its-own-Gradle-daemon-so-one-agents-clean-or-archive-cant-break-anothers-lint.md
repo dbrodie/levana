@@ -3,11 +3,10 @@ id: TASK-96
 title: >-
   Each worktree gets its own Gradle daemon, so one agent's clean or archive
   can't break another's lint
-status: In Progress
-assignee:
-  - '@claude'
+status: To Do
+assignee: []
 created_date: '2026-12-16T12:03:21Z'
-updated_date: '2026-12-16T19:33:56Z'
+updated_date: '2026-12-16T19:44:30Z'
 labels:
   - ci
   - tooling
@@ -49,10 +48,19 @@ Upstream: the registry cache key and the non-locking classloader are lint behavi
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Builds in different worktrees never share a Gradle daemon (e.g. a per-worktree marker in the daemon JVM args set from .env or the gate command), documented in AGENTS.md; the gate command stays one copy-paste line
-- [ ] #2 Reproduce the TASK-77 case (clean in one worktree, lint in another on a warm daemon) before and after: fails before, passes after; --no-daemon is no longer needed in the gate
-- [ ] #3 Memory: number of daemons and their heap recorded; idle daemons expire (document the timeout)
+- [x] #1 Builds in different worktrees never share a Gradle daemon (e.g. a per-worktree marker in the daemon JVM args set from .env or the gate command), documented in AGENTS.md; the gate command stays one copy-paste line
+- [x] #2 Reproduce the TASK-77 case (clean in one worktree, lint in another on a warm daemon) before and after: fails before, passes after; --no-daemon is no longer needed in the gate
+- [x] #3 Memory: number of daemons and their heap recorded; idle daemons expire (document the timeout)
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Confirm how Gradle 8.13 picks a daemon: only java home, non -D JVM args plus file.encoding/user.language/country/variant, priority, agent and native services count, so a plain -Dlevana.worktree marker would not split daemons. Use the daemon registry instead: -Dorg.gradle.daemon.registry.base="$PWD/.gradle/daemon" on the command line gives each checkout its own registry, so daemons are never shared and --stop/--status only see that checkout.
+2. Reproduce before the change in two scratch worktrees under /tmp/task96 sharing a private registry (no other agent's daemon): lint in A, clean A, lint in B -> expect NoClassDefFoundError.
+3. Repeat with per-worktree registries: same sequence passes. Record daemon count, heap/RSS, idle timeout, and what happens to a daemon when its worktree is deleted.
+4. Update AGENTS.md gate command (one line) and docs; run the gate with it; record evidence under ~/.paseo/evidence/task-96/; commit.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
@@ -60,4 +68,19 @@ Upstream: the registry cache key and the non-locking classloader are lint behavi
 2026-12-16 owner decision: option (b), a separate Gradle daemon per worktree (e.g. a per-worktree GRADLE_USER_HOME or daemon setting via .env / .worktreeinclude), so one agent's clean or archive can't break another's build. Never use ./gradlew --stop.
 
 Owner, 2026-12-16: promoted; option (b) as recorded above. Keep it simple. Queued (developer tooling).
+
+TASK-96 agent, 2026-12-16. Tested commit a4f72f76 (branch task-96-daemon-per-worktree). Evidence: /Users/daniel/.paseo/evidence/task-96/.
+
+Mechanism chosen: Gradle 8.13 reuses a daemon when java home, the non -D JVM args, the four immutable system properties (file.encoding, user.language/country/variant), priority, agent and native-services mode match (DaemonCompatibilitySpec, JvmOptions). A -Dlevana.worktree=... marker would therefore not split daemons. Instead the gate passes -Dorg.gradle.daemon.registry.base="$PWD/.gradle/daemon", so each checkout has its own daemon registry. Its daemons are never found by builds in other worktrees, and --stop/--status with the flag only see that checkout. It needs no .env change: .env is copied into new Paseo worktrees by the paseo-worktreeinclude plugin and is not committed. It works the same in the main checkout, existing worktrees and fresh ones. The path must be absolute: a relative value in gradle.properties would resolve against the caller's cwd, which is / for Android Studio. Same flag added to the android-debug skill build command, scripts/store-screenshots.sh and scripts/generate_third_party_notices.py. AGENTS.md had no --no-daemon advice to remove; CI keeps --no-daemon.
+
+Reproduction (two scratch worktrees /tmp/task96/wtA and wtB at 9147633b, private registries so no other agent's daemon was touched; removed afterwards):
+- Before (A and B share one private daemon, pid 94881): A :app:lintDebug OK; A clean OK; B :app:lintDebug FAILED in :app:lintAnalyzeDebug, NoClassDefFoundError androidx/lifecycle/lint/NonNullableMutableLiveDataDetector$createUastHandler$1. Logs: before-1-A-lint.log, before-2-A-clean.log, before-3-B-lint.log, before-status.txt (1 daemon).
+- After (per-worktree registry): A :app:lintDebug OK; A clean OK; B :app:lintDebug BUILD SUCCESSFUL (new daemon started for B). after-*.log, after-status.txt (A pid 97776, B pid 98763: one daemon each).
+- Deleting worktree A (git worktree remove) made its daemon 97776 exit within ~15 s (registry gone); B's daemon exited ~10 s after wtB was removed as well.
+
+Memory: one daemon per checkout that has built recently, -Xmx2048m (daemonOpts in the daemon log). Measured RSS: ~1.6 GB right after a lint run, ~0.8 GB after the gate, ~0.1 GB once idle and paged out (after-daemons-ps.txt, all-jvm-daemons-ps.txt). Idle timeout: Gradle default 3 h (idleTimeout=10800000 in the daemon log); unchanged, and documented in AGENTS.md. The Kotlin compile daemon is still shared (separate process, not involved).
+
+Gate with the new AGENTS.md command, copied verbatim, on a4f72f76: BUILD SUCCESSFUL in 2m 45s, 60 tasks (gate.log); its daemon is pid 3246 in this worktree's .gradle/daemon. It exits when the workspace is archived.
+
+Not re-tested: clean followed by lint in the same worktree on its own warm daemon (TASK-77's case) is not covered by this change. Proposed as a draft in backlog/handover/TASK-96.md, along with an optional shorter idle timeout.
 <!-- SECTION:NOTES:END -->

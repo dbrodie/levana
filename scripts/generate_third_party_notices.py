@@ -69,7 +69,9 @@ ns = {"m": "http://maven.apache.org/POM/4.0.0"}
 
 
 def run_gradle() -> str:
-    cmd = ["./gradlew", "-q", ":app:dependencies", "--configuration", CONFIGURATION]
+    # Own daemon per checkout, as in AGENTS.md (TASK-96)
+    cmd = ["./gradlew", f"-Dorg.gradle.daemon.registry.base={ROOT / '.gradle' / 'daemon'}",
+           "-q", ":app:dependencies", "--configuration", CONFIGURATION]
     return subprocess.run(cmd, cwd=ROOT, check=True, capture_output=True, text=True).stdout
 
 

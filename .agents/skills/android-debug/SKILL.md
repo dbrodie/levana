@@ -87,7 +87,7 @@ actual diagnostic. Do not replace the requested AVD or retry indefinitely.
 Build/install only when the requested investigation requires the current source:
 
 ```bash
-/usr/bin/env ANDROID_HOME="/Users/daniel/Library/Android/sdk" JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew :app:assembleDebug
+/usr/bin/env ANDROID_HOME="/Users/daniel/Library/Android/sdk" JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew -Dorg.gradle.daemon.registry.base="$PWD/.gradle/daemon" :app:assembleDebug
 /Users/daniel/Library/Android/sdk/platform-tools/adb -s "$SERIAL" install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
