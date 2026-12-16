@@ -1,0 +1,21 @@
+---
+id: DRAFT-19
+title: >-
+  CI: cache Robolectric's runtime jars so Maven Central rate limits can't fail
+  CI or block a release
+status: Draft
+assignee: []
+created_date: '2026-12-16T09:45:14Z'
+labels:
+  - ci
+  - test
+dependencies: []
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Seen on 2026-12-16, CI run 49766446553 (master, TASK-57.18 merge): 630 unit tests failed with java.io.IOException: Server returned HTTP response code: 429 for URL: https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/14-rob… (org.robolectric.internal.dependency.MavenArtifactFetcher). Robolectric downloads its android-all-instrumented jars at test runtime, outside Gradle, so gradle/actions/setup-gradle does not cache them and every CI run fetches them from Maven Central. A rate limit then fails the whole run. Since TASK-2, release.yml runs the same checks, so this can also block a release. Re-running the failed job worked.
+
+Proposal (simplest first): add an actions/cache step in .github/workflows/ci.yml for Robolectric's download directory (MavenArtifactFetcher's local repository, by default ~/.m2/repository/org/robolectric), keyed on the Robolectric version from gradle/libs.versions.toml. Alternative if caching is not enough: resolve the android-all-instrumented jars through a Gradle configuration and run Robolectric offline (robolectric.offline=true, robolectric.dependency.dir). Verify with actionlint and a CI run that shows a cache hit and no repo1.maven.org downloads during tests.
+<!-- SECTION:DESCRIPTION:END -->
