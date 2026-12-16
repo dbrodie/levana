@@ -44,6 +44,9 @@
 
     <!-- Birthday editor -->
     <string name="birthday_pick_contact">Pick contact</string>
+    <string name="birthday_contacts_permission_description">Levana needs access to your contacts to check and save this Hebrew birthday.</string>
+    <string name="birthday_contact_gone">This contact no longer exists. Pick another contact.</string>
+    <string name="birthday_contacts_error">Could not access your contacts. Please try again.</string>
 
     <!-- System calendars -->
     <string name="calendar_selection_none">No calendars found on this device</string>

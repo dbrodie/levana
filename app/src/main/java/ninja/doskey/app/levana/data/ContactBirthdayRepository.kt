@@ -32,7 +32,7 @@ open class ContactBirthdayRepository(
         private const val COL_YEAR = ContactsContract.Data.DATA3
     }
 
-    fun hasContactsPermission(): Boolean {
+    open fun hasContactsPermission(): Boolean {
         return ContextCompat.checkSelfPermission(
             context,
             android.Manifest.permission.READ_CONTACTS
@@ -179,8 +179,14 @@ open class ContactBirthdayRepository(
     private fun jewishDate(date: LocalDate) =
         JewishDate(GregorianCalendar(date.year, date.monthValue - 1, date.dayOfMonth))
 
-    open suspend fun setBirthday(contactLookupKey: String, day: Int, month: Int, year: Int) {
-        val rawContactId = getRawContactId(contactLookupKey) ?: return
+    /**
+     * Writes the Hebrew birthday to the contact.
+     * @throws ContactsAccessException.PermissionMissing without contacts permission
+     * @throws ContactsAccessException.ContactNotFound when the contact no longer exists
+     */
+    open suspend fun setBirthday(contactLookupKey: String, day: Int, month: Int, year: Int): Unit = contactsAccess {
+        val rawContactId = getRawContactId(contactLookupKey)
+            ?: throw ContactsAccessException.ContactNotFound()
 
         // Check if a row already exists
         val existingDataId = getExistingDataId(rawContactId)
@@ -222,6 +228,17 @@ open class ContactBirthdayRepository(
         applyBatch(ops)
     }
 
+    /** Runs a provider call that needs contacts permission; a denial comes back typed. */
+    private suspend fun <T> contactsAccess(block: suspend () -> T): T {
+        if (!hasContactsPermission()) throw ContactsAccessException.PermissionMissing()
+        return try {
+            block()
+        } catch (e: SecurityException) {
+            // Revoked between the check and the call
+            throw ContactsAccessException.PermissionMissing(e)
+        }
+    }
+
     open suspend fun removeBirthday(contactLookupKey: String) {
         val rawContactId = getRawContactId(contactLookupKey) ?: return
         val existingDataId = getExistingDataId(rawContactId) ?: return
@@ -249,9 +266,11 @@ open class ContactBirthdayRepository(
         }
     }
 
-    open suspend fun getBirthdayForContact(contactLookupKey: String): ContactBirthday? {
-        if (!hasContactsPermission()) return null
-
+    /**
+     * The birthday stored for the contact, or null when it has none.
+     * @throws ContactsAccessException.PermissionMissing without contacts permission
+     */
+    open suspend fun getBirthdayForContact(contactLookupKey: String): ContactBirthday? = contactsAccess {
         val projection = arrayOf(
             ContactsContract.Data.LOOKUP_KEY,
             ContactsContract.Data.DISPLAY_NAME_PRIMARY,
@@ -264,7 +283,7 @@ open class ContactBirthdayRepository(
             "${ContactsContract.Data.LOOKUP_KEY} = ?"
         val selectionArgs = arrayOf(MIME_TYPE, contactLookupKey)
 
-        return context.contentResolver.queryCancellable(
+        context.contentResolver.queryCancellable(
             ioDispatcher,
             ContactsContract.Data.CONTENT_URI,
             projection,
@@ -297,8 +316,12 @@ open class ContactBirthdayRepository(
         }
     }
 
-    /** The lookup key, display name and thumbnail of a contact returned by the picker. */
-    open suspend fun resolveContact(contactUri: Uri): PickedContact? =
+    /**
+     * The lookup key, display name and thumbnail of a contact returned by the picker. The
+     * picker grants access to that contact, so contacts permission is not needed.
+     * @throws ContactsAccessException.PermissionMissing when the provider still refuses
+     */
+    open suspend fun resolveContact(contactUri: Uri): PickedContact? = try {
         context.contentResolver.queryCancellable(
             ioDispatcher,
             contactUri,
@@ -316,6 +339,9 @@ open class ContactBirthdayRepository(
                 photoUri = cursor.getString(2)
             )
         }
+    } catch (e: SecurityException) {
+        throw ContactsAccessException.PermissionMissing(e)
+    }
 
     private suspend fun getRawContactId(lookupKey: String): Long? {
         val contactUri = runCancellable(ioDispatcher) {
@@ -367,6 +393,15 @@ open class ContactBirthdayRepository(
     ) { cursor, _ ->
         if (cursor.moveToFirst()) cursor.getLong(0) else null
     }
+}
+
+/** Why the contacts provider could not do what was asked; never shown to the user as text. */
+sealed class ContactsAccessException(cause: Throwable? = null) : Exception(cause) {
+    /** Contacts permission is not granted, or was revoked. */
+    class PermissionMissing(cause: Throwable? = null) : ContactsAccessException(cause)
+
+    /** The contact no longer exists (deleted after it was picked). */
+    class ContactNotFound : ContactsAccessException()
 }
 
 data class PickedContact(

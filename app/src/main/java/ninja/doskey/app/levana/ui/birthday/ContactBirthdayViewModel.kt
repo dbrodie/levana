@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ninja.doskey.app.levana.data.ContactBirthdayRepository
+import ninja.doskey.app.levana.data.ContactsAccessException
 import ninja.doskey.app.levana.data.HebrewDateMatcher
 import ninja.doskey.app.levana.device.DeviceContext
 import ninja.doskey.app.levana.domain.model.SupportedHebrewYears
@@ -66,6 +67,11 @@ class ContactBirthdayViewModel(
     // so one contact's date is never saved to another (TASK-51)
     private var addModeDate: AddModeDate? = null
 
+    // The stored-birthday load that failed for lack of contacts permission (lookup key,
+    // picked or opened from the list); run again once permission is granted, so the
+    // TASK-51 check is not skipped
+    private var loadAwaitingPermission: Pair<String, Boolean>? = null
+
     private class AddModeDate(
         val date: Triple<Int, Int, Int>,
         val yearChosen: Boolean,
@@ -101,7 +107,37 @@ class ContactBirthdayViewModel(
                 setPickedDate(intent.day, intent.month, intent.year)
             }
             is ContactBirthdayIntent.Save -> save()
+            is ContactBirthdayIntent.CheckContactsPermission -> checkContactsPermission()
         }
+    }
+
+    /**
+     * Shows a failed contacts call: a missing permission asks for it, a deleted contact and
+     * any other failure get their own localized message. Exception text is never shown.
+     */
+    private fun showFailure(e: Exception) {
+        _state.value = when (e) {
+            is ContactsAccessException.PermissionMissing ->
+                _state.value.copy(contactsPermissionMissing = true, error = null)
+            is ContactsAccessException.ContactNotFound ->
+                _state.value.copy(error = ContactBirthdayError.CONTACT_GONE)
+            else -> _state.value.copy(error = ContactBirthdayError.CONTACTS_ERROR)
+        }
+    }
+
+    /**
+     * Rechecks contacts permission. Once it is granted again, the stored-birthday load that
+     * failed without it runs again, keeping date edits made meanwhile.
+     */
+    private fun checkContactsPermission() {
+        val s = _state.value
+        if (!repository.hasContactsPermission()) {
+            if (!s.contactsPermissionMissing) _state.value = s.copy(contactsPermissionMissing = true)
+            return
+        }
+        if (!s.contactsPermissionMissing) return
+        _state.value = s.copy(contactsPermissionMissing = false)
+        loadAwaitingPermission?.let { (key, fromPick) -> load(key, fromPick, keepEdits = true) }
     }
 
     /**
@@ -161,7 +197,8 @@ class ContactBirthdayViewModel(
             contactLookupKey = lookupKey,
             contactName = name,
             contactPhotoUri = photoUri,
-            storedBirthdayUnchecked = true
+            storedBirthdayUnchecked = true,
+            error = null
         )
         load(lookupKey, fromPick = true)
     }
@@ -174,7 +211,7 @@ class ContactBirthdayViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _state.value = _state.value.copy(errorMessage = e.message)
+                showFailure(e)
                 return@launch
             } ?: return@launch
             selectContact(contact.lookupKey, contact.name, contact.photoUri)
@@ -199,25 +236,29 @@ class ContactBirthdayViewModel(
      * from the list, date fields the user changed while it loaded win. After
      * a contact is picked ([fromPick]) the stored date always wins, with a
      * notice saying so; a contact without one returns the editor to add mode.
+     * A load retried after a permission grant ([keepEdits]) keeps the date edits made since
+     * the failed one.
      */
-    private fun load(contactLookupKey: String, fromPick: Boolean) {
+    private fun load(contactLookupKey: String, fromPick: Boolean, keepEdits: Boolean = false) {
         supersedeLoad()
-        editedWhileLoading.clear()
+        if (!keepEdits) editedWhileLoading.clear()
         preservedDate = null
+        loadAwaitingPermission = null
         val token = loadToken
         loadJob = viewModelScope.launch {
-            val birthday = if (fromPick) {
-                try {
-                    repository.getBirthdayForContact(contactLookupKey)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    // Save stays off: the stored birthday is unknown
-                    if (token == loadToken) _state.value = _state.value.copy(errorMessage = e.message)
-                    return@launch
-                }
-            } else {
+            val birthday = try {
                 repository.getBirthdayForContact(contactLookupKey)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (token != loadToken) return@launch
+                if (e is ContactsAccessException.PermissionMissing) {
+                    loadAwaitingPermission = contactLookupKey to fromPick
+                }
+                // Save stays off: the stored birthday is unknown
+                _state.value = _state.value.copy(storedBirthdayUnchecked = true)
+                showFailure(e)
+                return@launch
             }
             if (birthday == null) {
                 if (token != loadToken) return@launch
@@ -300,14 +341,29 @@ class ContactBirthdayViewModel(
         }
     }
 
+    /**
+     * The chosen contact was deleted: it is cleared, so Pick contact shows and another can be
+     * chosen. The date stays.
+     */
+    private fun clearDeletedContact() {
+        addModeDate = null
+        _state.value = _state.value.copy(
+            isEditing = false,
+            contactLookupKey = "",
+            contactName = "",
+            contactPhotoUri = null,
+            storedBirthdayNotice = null
+        )
+    }
+
     private fun save() {
         val s = _state.value
         // Never before the chosen contact's stored birthday is known (TASK-51)
-        if (s.contactLookupKey.isBlank() || s.storedBirthdayUnchecked) return
+        if (s.contactLookupKey.isBlank() || s.storedBirthdayUnchecked || s.contactsPermissionMissing) return
 
         // Save what the editor shows; a load still pending must not replace it
         supersedeLoad()
-        _state.value = s.copy(isSaving = true)
+        _state.value = s.copy(isSaving = true, error = null)
         // An untouched out-of-range stored date is written back as stored
         val (day, month, year) = preservedDate ?: Triple(s.hebrewDay, s.hebrewMonth, s.hebrewYear)
 
@@ -326,10 +382,9 @@ class ContactBirthdayViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _state.value = _state.value.copy(
-                    isSaving = false,
-                    errorMessage = e.message
-                )
+                _state.value = _state.value.copy(isSaving = false)
+                if (e is ContactsAccessException.ContactNotFound) clearDeletedContact()
+                showFailure(e)
             }
         }
     }

@@ -90,6 +90,45 @@ class ContactBirthdayRepositoryIoTest {
         assertAllCallsOnIoThread()
     }
 
+    // ── TASK-57.32: failures come back typed ─────────────────────────────────
+
+    @Test
+    fun savingToADeletedContactFailsAsContactNotFound() = runBlocking<Unit> {
+        FakeContactsProvider.contactDeleted = true
+
+        val failure = runCatching { repository.setBirthday(FakeContactsProvider.KEY, day = 5, month = 8, year = 5790) }
+
+        assertTrue("$failure", failure.exceptionOrNull() is ContactsAccessException.ContactNotFound)
+        assertEquals(null, FakeContactsProvider.stored)
+        assertFalse(FakeContactsProvider.calls.any { it.kind == "insert" || it.kind == "update" })
+    }
+
+    @Test
+    fun withoutPermissionReadAndSaveFailAsPermissionMissing() = runBlocking<Unit> {
+        shadowOf(RuntimeEnvironment.getApplication()).denyPermissions(Manifest.permission.READ_CONTACTS)
+
+        val read = runCatching { repository.getBirthdayForContact(FakeContactsProvider.KEY) }
+        val save = runCatching { repository.setBirthday(FakeContactsProvider.KEY, day = 5, month = 8, year = 5790) }
+
+        assertTrue("$read", read.exceptionOrNull() is ContactsAccessException.PermissionMissing)
+        assertTrue("$save", save.exceptionOrNull() is ContactsAccessException.PermissionMissing)
+        assertEquals(null, FakeContactsProvider.stored)
+    }
+
+    @Test
+    fun aProviderRefusalBecomesPermissionMissing() = runBlocking<Unit> {
+        // Revoked after the permission check: the provider throws SecurityException
+        FakeContactsProvider.refusal = "Permission Denial: reading com.android.providers.contacts.ContactsProvider2"
+
+        val read = runCatching { repository.getBirthdayForContact(FakeContactsProvider.KEY) }
+        val save = runCatching { repository.setBirthday(FakeContactsProvider.KEY, day = 5, month = 8, year = 5790) }
+        val pick = runCatching { repository.resolveContact(Uri.parse("content://com.android.contacts/contacts/1")) }
+
+        for (result in listOf(read, save, pick)) {
+            assertTrue("$result", result.exceptionOrNull() is ContactsAccessException.PermissionMissing)
+        }
+    }
+
     @Test
     fun removeBirthdayDeletesOnTheIoThread() = runBlocking<Unit> {
         FakeContactsProvider.stored = Triple(5, 8, 5790)

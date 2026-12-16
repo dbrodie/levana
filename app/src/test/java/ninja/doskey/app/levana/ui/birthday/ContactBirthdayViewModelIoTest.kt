@@ -131,9 +131,10 @@ class ContactBirthdayViewModelIoTest {
         awaitOnMain { !vm.state.value.storedBirthdayUnchecked }
 
         vm.onIntent(ContactBirthdayIntent.Save)
-        awaitOnMain { vm.state.value.errorMessage != null }
+        awaitOnMain { vm.state.value.error != null }
 
-        assertEquals("Permission denied", vm.state.value.errorMessage)
+        // An unexpected provider failure gets the generic message, never its text
+        assertEquals(ContactBirthdayError.CONTACTS_ERROR, vm.state.value.error)
         assertFalse(vm.state.value.isSaving)
         assertFalse(vm.state.value.saveComplete)
     }
@@ -153,7 +154,7 @@ class ContactBirthdayViewModelIoTest {
         assertTrue(FakeContactsProvider.queryStarted.await(5, TimeUnit.SECONDS))
         vm.onIntent(ContactBirthdayIntent.ContactSelected("kB", "Batya", null))
         FakeContactsProvider.hold!!.countDown()
-        holdsFor { vm.state.value.errorMessage == null && vm.state.value.contactLookupKey == "kB" }
+        holdsFor { vm.state.value.error == null && vm.state.value.contactLookupKey == "kB" }
     }
 
     @Test
@@ -175,7 +176,7 @@ class ContactBirthdayViewModelIoTest {
             assertTrue(FakeContactsProvider.queryStarted.await(5, TimeUnit.SECONDS))
             vm.onIntent(ContactBirthdayIntent.ContactSelected("kB", "Batya", null))
             FakeContactsProvider.hold!!.countDown()
-            holdsFor { vm.state.value.errorMessage == null && vm.state.value.contactLookupKey == "kB" }
+            holdsFor { vm.state.value.error == null && vm.state.value.contactLookupKey == "kB" }
             assertFalse(vm.state.value.isEditing)
             assertEquals(emptyList<Throwable>(), escaped)
         } finally {
@@ -191,9 +192,9 @@ class ContactBirthdayViewModelIoTest {
 
         vm.onIntent(ContactBirthdayIntent.ContactPicked(Uri.parse("content://com.android.contacts/contacts/1")))
         FakeContactsProvider.hold!!.countDown()
-        awaitOnMain { vm.state.value.errorMessage != null }
+        awaitOnMain { vm.state.value.error != null }
 
-        assertEquals("lookup failed", vm.state.value.errorMessage)
+        assertEquals(ContactBirthdayError.CONTACTS_ERROR, vm.state.value.error)
     }
 
     private fun holdsFor(condition: () -> Boolean) {
@@ -340,12 +341,12 @@ class ContactBirthdayViewModelIoTest {
         val vm = gatedViewModel(repository)
 
         vm.onIntent(ContactBirthdayIntent.ContactSelected("key", "Rivka", null))
-        repository.stored.completeExceptionally(SecurityException("Permission denied"))
-        awaitOnMain { vm.state.value.errorMessage != null }
+        repository.stored.completeExceptionally(IllegalStateException("provider failed"))
+        awaitOnMain { vm.state.value.error != null }
         vm.onIntent(ContactBirthdayIntent.Save)
         idle()
 
-        assertEquals("Permission denied", vm.state.value.errorMessage)
+        assertEquals(ContactBirthdayError.CONTACTS_ERROR, vm.state.value.error)
         assertTrue(vm.state.value.storedBirthdayUnchecked)
         assertEquals(null, repository.saved)
     }

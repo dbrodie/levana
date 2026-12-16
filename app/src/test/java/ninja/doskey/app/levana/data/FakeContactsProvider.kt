@@ -38,6 +38,7 @@ class FakeContactsProvider : ContentProvider() {
         cancellationSignal: CancellationSignal?
     ): Cursor {
         calls += Call("query", Thread.currentThread(), cancellationSignal != null)
+        refusal?.let { throw SecurityException(it) }
         hold?.takeIf { !holdOnlyFirst || heldQueries.getAndIncrement() == 0 }?.let { latch ->
             if (!ignoreSignal) {
                 cancellationSignal?.setOnCancelListener {
@@ -66,6 +67,7 @@ class FakeContactsProvider : ContentProvider() {
                     ContactsContract.Data.DATA3 to it.third.toString()
                 )
             }
+            contactDeleted && path.first() in setOf("raw_contacts", "contacts") -> null
             path.first() == "raw_contacts" -> mapOf(ContactsContract.RawContacts._ID to RAW_ID)
             path.first() == "contacts" -> mapOf(
                 ContactsContract.Contacts._ID to CONTACT_ID,
@@ -137,11 +139,19 @@ class FakeContactsProvider : ContentProvider() {
         @Volatile var holdOnlyFirst = false
         private val heldQueries = AtomicInteger()
 
+        /** The contact was deleted: looking it up finds nothing. */
+        @Volatile var contactDeleted = false
+
+        /** Every query is refused with a SecurityException carrying this text, as on a revoked permission. */
+        @Volatile var refusal: String? = null
+
         fun reset() {
             ignoreSignal = false
             failAfterHold = null
             holdOnlyFirst = false
             heldQueries.set(0)
+            contactDeleted = false
+            refusal = null
             calls.clear()
             stored = null
             hold = null

@@ -24,4 +24,7 @@ sealed interface ContactBirthdayIntent {
         private constructor(date: JewishDate) : this(date.jewishDayOfMonth, date.jewishMonth, date.jewishYear)
     }
     data object Save : ContactBirthdayIntent
+
+    /** Contacts permission may have changed (screen resumed, or a request answered). */
+    data object CheckContactsPermission : ContactBirthdayIntent
 }

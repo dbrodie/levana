@@ -20,7 +20,10 @@ data class ContactBirthdayState(
     val showDatePicker: Boolean = false,
     val isSaving: Boolean = false,
     val saveComplete: Boolean = false,
-    val errorMessage: String? = null,
+    // Shown as a localized message; never exception text
+    val error: ContactBirthdayError? = null,
+    // Contacts permission is missing: the screen asks for it and Save stays off
+    val contactsPermissionMissing: Boolean = false,
     // Set while the chosen contact's stored birthday has not been looked up
     // (or the lookup failed); Save stays off so it is never overwritten unseen
     val storedBirthdayUnchecked: Boolean = false,
@@ -29,6 +32,15 @@ data class ContactBirthdayState(
 ) {
     /** The shown Hebrew date's Gregorian day; the view model only holds real dates. */
     val gregorianDate: LocalDate get() = JewishDate(hebrewYear, hebrewMonth, hebrewDay).localDate
+}
+
+/** A failure the editor shows (TASK-57.32); a missing permission is [ContactBirthdayState.contactsPermissionMissing]. */
+enum class ContactBirthdayError {
+    /** The chosen contact no longer exists. */
+    CONTACT_GONE,
+
+    /** Any other contacts provider failure. */
+    CONTACTS_ERROR
 }
 
 /**
