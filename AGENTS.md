@@ -38,7 +38,7 @@ CI (`.github/workflows/ci.yml`) runs the same three tasks on every push to `mast
 ## Task Workflow
 
 - **One task → one agent, branch and worktree/workspace**, created through Paseo. Group only with explicit user instruction; sequence dependent tasks or queue them when concurrency is limited. Do not nest worktrees.
-- **Task agent:** claim the task, record its implementation plan in Backlog.md before implementation, then implement, verify and commit on the task branch. Record anything else you find under `Proposed drafts` in the task notes, not as a task or draft. Leave merging, pushing and completion to the coordinator.
+- **Task agent:** claim the task, record its implementation plan in Backlog.md before implementation, then implement, verify and commit on the task branch. Write anything else you find to the task's handover file (`backlog/handover/<task-id>.md`), not as a task or draft. Leave merging, pushing and completion to the coordinator.
 - **Verification:** the build and test commands above, plus runtime checks with the `android-debug` skill when the change is visible on a device. Each task uses its own emulator. Record the tested commit, results, limitations and evidence in the task notes; keep larger artifacts outside the worktree and reference their paths.
 - **Store listing:** nothing under `fastlane/` (store text, screenshots, images, changelogs) is committed without the owner's explicit approval. A task that visibly changes a screen in a store screenshot, a claim in the store text, or a walkthrough feature gets the label `store-listing` and a one-line "Store listing:" note; the coordinator handles it at release. See `specs/STORE_LISTING.md`.
 - **Coordinator:** when spawning a task agent, mark the task `In Progress` with its assignee on `master` and push, so the shared board shows it while the agent works on its branch. Review changes/evidence, integrate sequentially and test the combined result. With authorization: merge to `master` → push/confirm, including the CI run on `master` (`gh run list --workflow ci.yml -L 1`) → mark the task Done and push the task update → archive workspace/agent → delete merged branch. Do not request approval already granted. Retain the workspace if blocked or awaiting approval.
@@ -52,7 +52,14 @@ Use Backlog.md (`backlog`) for all task tracking. Tasks live in `backlog/` and a
 - Assign the task and mark it `In Progress` when starting. Keep requirements, acceptance criteria, design, implementation plans, progress, verification evidence and handoff notes in the task.
 - For larger changes, use a parent task for the overall requirements and design, with subtasks for implementation.
 - New discoveries become drafts, never tasks: bugs noticed during other work, follow-ups, proposed spikes, review and audit findings. Drafts stay off `task list`, so agents only pick up validated work.
-- Task agents do not create drafts on their branch (parallel branches would reuse the same draft ids). They write each finding in their task notes under a `Proposed drafts` heading, with a title, full description, repro, evidence paths and labels. At merge, the coordinator files them on `master` with `backlog draft create` and records the new ids in the task notes. Without a coordinator (a single session working on `master`), file the draft directly.
+- Task agents do not create drafts on their branch (parallel branches would reuse the same draft ids). They write proposed drafts to a handover file for their task, `backlog/handover/<task-id>.md` (e.g. `backlog/handover/TASK-10.md`; the Backlog CLI ignores this folder), and commit it with their work. One section per draft:
+  ```markdown
+  ## Draft: <title>
+  labels: <comma-separated>
+
+  <full description: what was found, repro, evidence paths, originating task, proposal>
+  ```
+  At merge the coordinator files each section on `master` with `backlog draft create`, records the new draft ids in the task notes, and deletes the handover file in the same merge. Each task has its own file, so parallel branches never conflict on it. A single session working directly on `master` files drafts directly.
 - Only the owner validates drafts: `backlog draft list --plain`, then `backlog draft promote <id>` (to `To Do`) or `backlog draft archive <id>`. The coordinator may promote a draft only when the owner says so in the session. `backlog task demote <id>` returns a task to drafts.
 - Tasks are created directly only for work the owner asks for, and for subtasks that break down a parent task the owner already validated. Use dependencies only for work that actually blocks.
 - Only the coordinator marks tasks `Done`, after verification, integration and a confirmed push. Agent completion alone does not mark a task Done.
