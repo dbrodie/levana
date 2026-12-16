@@ -1,11 +1,11 @@
 ---
 id: TASK-80
 title: 'English names of places: friendlier display and the usual spellings in search'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T12:14:58Z'
-updated_date: '2026-12-16T13:06:38Z'
+updated_date: '2026-12-16T13:14:12Z'
 labels:
   - city-picker
   - data
@@ -95,4 +95,6 @@ Tests and gate:
 **Store listing:** no label. No store screenshot shows an Israeli place's English name with marks or a search, and the store text makes no claim about spellings.
 
 2026-12-16 coordinator: handover drafts filed as DRAFT-40 DRAFT-41 .
+
+2026-12-16 coordinator: merged; local gate passed (--no-daemon); generator tests pass; CI on master passed (run 49804085462).
 <!-- SECTION:NOTES:END -->
