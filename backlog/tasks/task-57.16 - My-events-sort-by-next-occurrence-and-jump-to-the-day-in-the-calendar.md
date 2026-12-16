@@ -1,10 +1,11 @@
 ---
 id: TASK-57.16
 title: 'My events: sort by next occurrence and jump to the day in the calendar'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T08:07:25Z'
+updated_date: '2026-12-16T08:08:25Z'
 labels:
   - design-review
 dependencies: []
