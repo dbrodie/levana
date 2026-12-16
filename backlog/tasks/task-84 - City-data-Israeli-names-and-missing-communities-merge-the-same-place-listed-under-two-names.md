@@ -3,10 +3,11 @@ id: TASK-84
 title: >-
   City data: Israeli names and missing communities; merge the same place listed
   under two names
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T15:39:42Z'
-updated_date: '2026-12-16T15:46:12Z'
+updated_date: '2026-12-16T15:58:49Z'
 labels:
   - city-picker
   - data
