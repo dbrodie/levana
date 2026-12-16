@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.Intent
 import ninja.doskey.app.levana.device.DeviceClockChanged
 
-/** Restores the alarms, launcher icon and midnight roll-over after the device boots. */
+/** Restores the alarms and midnight roll-over, and redraws the icon, widgets and tile, after boot. */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED) return

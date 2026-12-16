@@ -31,14 +31,14 @@ object DeviceClockChanged : KoinComponent {
     private const val TAG = "DeviceClockChanged"
 
     /**
-     * The surfaces [reason] refreshes, in order. Boot leaves the widgets and tile to the
-     * platform, which updates every widget after boot and rebinds the tile when it is shown.
-     * At midnight the alarms stand unless the developer override is on: its date stays fixed,
-     * so its reminders are planned again for the new real day.
+     * The surfaces [reason] refreshes, in order. Boot redraws the widgets too: the platform's
+     * own boot-time widget update is dropped when the app's process start times out under the
+     * boot load, leaving the widget on its loading view. At midnight the alarms stand unless
+     * the developer override is on: its date stays fixed, so its reminders are planned again
+     * for the new real day.
      */
     fun surfaces(reason: Reason, devOverride: Boolean): List<Surface> = when (reason) {
-        Reason.Boot -> listOf(Surface.Icon, Surface.RollOver, Surface.Alarms)
-        Reason.TimeSet, Reason.ZoneChanged -> Surface.entries
+        Reason.Boot, Reason.TimeSet, Reason.ZoneChanged -> Surface.entries
         Reason.Midnight -> Surface.entries.filter { it != Surface.Alarms || devOverride }
     }
 

@@ -72,14 +72,10 @@ class DeviceClockChangedTest {
     }
 
     @Test
-    fun `boot restores the icon, the roll-over and the alarms and leaves widgets and tile to the platform`() {
-        assertEquals(listOf(Surface.Icon, Surface.RollOver, Surface.Alarms), refreshed(Reason.Boot, device))
-        assertEquals(refreshed(Reason.Boot, device), refreshed(Reason.Boot, overridden))
-    }
-
-    @Test
-    fun `a clock or zone change refreshes every surface, visible ones first`() {
+    fun `boot, a clock or a zone change refreshes every surface, visible ones first`() {
         val all = listOf(Surface.Icon, Surface.Widgets, Surface.Tile, Surface.RollOver, Surface.Alarms)
+        assertEquals(all, refreshed(Reason.Boot, device))
+        assertEquals(all, refreshed(Reason.Boot, overridden))
         assertEquals(all, refreshed(Reason.TimeSet, device))
         assertEquals(all, refreshed(Reason.ZoneChanged, device))
         assertEquals(all, refreshed(Reason.ZoneChanged, overridden))
@@ -156,7 +152,7 @@ class DeviceClockChangedTest {
     }
 
     @Test
-    fun `boot runs the immediate daily work and schedules the roll-over`() {
+    fun `boot runs the immediate daily work, schedules the roll-over and redraws the widgets`() {
         if (!WorkManager.isInitialized()) {
             // Workers never run here: only the enqueued request is checked
             WorkManager.initialize(app, Configuration.Builder().setExecutor { }.build())
@@ -171,7 +167,7 @@ class DeviceClockChangedTest {
         assertEquals(1, work.size)
         assertEquals(0, rebuilds)
         assertTrue(rollOverScheduled())
-        assertTrue(!widgetRefreshSent())
+        assertTrue(widgetRefreshSent())
     }
 
     private companion object {
