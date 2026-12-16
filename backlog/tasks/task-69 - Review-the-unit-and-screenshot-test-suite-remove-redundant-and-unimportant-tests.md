@@ -3,11 +3,11 @@ id: TASK-69
 title: >-
   Review the unit and screenshot test suite; remove redundant and unimportant
   tests
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T05:16:41Z'
-updated_date: '2026-12-16T05:49:17Z'
+updated_date: '2026-12-16T06:00:28Z'
 labels:
   - chore
   - test
@@ -236,4 +236,6 @@ Each row names what still asserts the behaviour, or the merged test that took it
 - DRAFT-7: Production API that only tests call (NotificationAlarmScheduler single-reminder methods, getSunsetTime).
 - DRAFT-8: Halachic coverage gaps (parasha Israel/Diaspora, special Shabbatot, Purim/Shushan Purim, non-default candle offset, calendar facts asserted only in a widget test).
 - DRAFT-9: Notification coverage gaps (boot rebuild, DST fall-back morning, Israel/Diaspora switch with a pending alarm, FakeContactsProvider ignores update values).
+
+2026-12-16 coordinator: merged in 1fcf0f3; clean local gate passed with 210 baselines (none reappeared); CI on master passed (run 49729976604, 7m21s vs 10m33s before). Branch drafts DRAFT-6..9 re-filed on master as DRAFT-8..11.
 <!-- SECTION:NOTES:END -->
