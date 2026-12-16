@@ -46,14 +46,17 @@ def build_sample(out: Path, judea_samaria: Path = TESTDATA / "judea_samaria.tsv"
                  jerusalem: Path = TESTDATA / "jerusalem.tsv",
                  place_overrides: Path = TESTDATA / "place_overrides.tsv",
                  wikidata: Path = TESTDATA / "wikidata_hebrew.tsv",
-                 hebrew_overrides: Path = TESTDATA / "hebrew_overrides.tsv") -> None:
+                 hebrew_overrides: Path = TESTDATA / "hebrew_overrides.tsv",
+                 county_overrides: Path = TESTDATA / "county_overrides.tsv",
+                 wikidata_counties: Path = TESTDATA / "wikidata_counties.tsv") -> dict[str, int]:
     with tempfile.TemporaryDirectory() as download:
         make_download(Path(download))
-        build_city_data.build(
+        return build_city_data.build(
             Path(download), out, verify=False, overrides_path=hebrew_overrides,
             english_path=TESTDATA / "english_overrides.tsv", region_path=TESTDATA / "region_overrides.tsv",
             judea_samaria_path=judea_samaria, jerusalem_path=jerusalem,
             place_overrides_path=place_overrides, wikidata_path=wikidata,
+            county_overrides_path=county_overrides, wikidata_counties_path=wikidata_counties,
         )
 
 
@@ -83,7 +86,7 @@ class BuildCityDataTest(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.out = Path(cls.tmp.name) / "first"
-        build_sample(cls.out)
+        cls.counties_without_hebrew = build_sample(cls.out)
         cls.places = read_places(cls.out)
         cls.hebrew = dict(read_tsv(cls.out / "hebrew.tsv"))
         cls.aliases = {int(a): int(b) for a, b in read_tsv(cls.out / "aliases.tsv")}
@@ -229,10 +232,13 @@ class BuildCityDataTest(unittest.TestCase):
 
     def test_counties_tell_apart_same_named_places_of_one_region(self):
         counties = {int(row[0]): row[1:] for row in read_tsv(self.out / "counties.tsv")}
-        # Brentwood, California: two places; the county tells them apart. Hebrew where GeoNames
-        # has a Hebrew name for the county (Los Angeles County), else empty (the app shows English)
-        self.assertEqual(["Contra Costa County", ""], counties[5330642])
-        self.assertEqual(["Los Angeles County", "לוס אנגלס"], counties[5330643])
+        # Brentwood, California: two places; the county tells them apart. Hebrew from Wikidata
+        # (Contra Costa County: the label's disambiguation dropped) or GeoNames (Los Angeles
+        # County, "לוס אנגלס"); a US county gets the word מחוז, so it does not read as a city
+        self.assertEqual(["Contra Costa County", "מחוז קונטרה קוסטה"], counties[5330642])
+        self.assertEqual(["Los Angeles County", "מחוז לוס אנגלס"], counties[5330643])
+        # Wikidata is asked only for bundled counties without a GeoNames Hebrew name
+        self.assertEqual({"US.CA.013": 5339268}, self.counties_without_hebrew)
         # Springfield, Pennsylvania: both in Delaware County, 1.4 km apart: merged (TASK-82)
         self.assertNotIn(7259029, counties)
         # A name unique in its region needs no county
@@ -257,7 +263,6 @@ class BuildCityDataTest(unittest.TestCase):
                 p.hebrew.append(((False,) * 6 + (pid,), hebrew))
             return p
         admin2 = {f"US.XX.{c}": (f"{c} County", 9000 + i) for i, c in enumerate("ABC")}
-        names_hebrew = {"US.XX.A": [((False,) * 6 + (1,), "מחוז א")]}
         places = {p.id: p for p in (
             place(1, "One", "US.XX.A"), place(2, "One", "US.XX.B"), place(3, "One", "US.XX.B"),
             place(4, "Two", "US.XX.A"), place(5, "Two", "US.XX.A"),       # same county: none
@@ -265,9 +270,40 @@ class BuildCityDataTest(unittest.TestCase):
             place(8, "Four", "US.XX.A", "אותו"), place(9, "Five", "US.XX.C", "אותו"),  # alike in Hebrew only
             place(10, "Six", "US.XX.B"),                                   # unique
         )}
-        shown = build_city_data.counties_to_show(places, {}, {}, admin2, names_hebrew)
-        self.assertEqual({1: ("A County", "מחוז א"), 2: ("B County", ""), 3: ("B County", ""),
-                          6: ("A County", "מחוז א"), 8: ("A County", "מחוז א"), 9: ("C County", "")}, shown)
+        shown = build_city_data.counties_to_show(places, {}, {}, admin2)
+        self.assertEqual({1: "US.XX.A", 2: "US.XX.B", 3: "US.XX.B", 6: "US.XX.A", 8: "US.XX.A",
+                          9: "US.XX.C"}, shown)
+
+    def test_county_hebrew_names(self):
+        admin2 = {"US.CA.037": ("Los Angeles County", 1), "US.CA.029": ("Kern County", 2),
+                  "US.IL.031": ("Cook County", 3), "US.MD.510": ("City of Baltimore", 4),
+                  "GB.ENG.D2": ("Derby", 5), "US.XX.1": ("Some County", 6), "US.XX.2": ("Other County", 7)}
+        geonames = {key: [((False,) * 6 + (i,), name)] for i, (key, name) in enumerate((
+            ("US.CA.037", "לוס אנגלס"), ("US.CA.029", "קרן"), ("US.IL.031", "מחוז קוק"), ("GB.ENG.D2", "דרבי")))}
+        wikidata = {1: "ויקינתונים", 3: "ויקינתונים", 4: "בולטימור", 6: "מחוז כלשהו"}
+        overrides = {"US.CA.037": "מחוז לוס אנג׳לס"}
+
+        def hebrew(key):
+            return build_city_data.county_hebrew(key, admin2[key][0], overrides, geonames, wikidata, admin2)
+        self.assertEqual("מחוז לוס אנג׳לס", hebrew("US.CA.037"))  # county_overrides.tsv first
+        self.assertEqual("מחוז קרן", hebrew("US.CA.029"))  # GeoNames', with מחוז added
+        self.assertEqual("מחוז קוק", hebrew("US.IL.031"))  # GeoNames' before Wikidata's; has מחוז
+        self.assertEqual("מחוז כלשהו", hebrew("US.XX.1"))  # Wikidata's, by the county's GeoNames id
+        self.assertEqual("", hebrew("US.XX.2"))  # none: the app shows the English county
+        self.assertEqual("בולטימור", hebrew("US.MD.510"))  # a US city, not a County: as it is
+        self.assertEqual("דרבי", hebrew("GB.ENG.D2"))  # elsewhere: as it is (Derby is a city)
+
+    def test_county_tables_are_checked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, text, arg in (
+                ("county_overrides.tsv", "US.PA.045\tמחוז דלאוור\tDelaware County\n", "county_overrides"),
+                ("county_overrides.tsv", "US.CA.013\tContra Costa\tContra Costa County\n", "county_overrides"),
+                ("wikidata_counties.tsv", "5186677\tQ1\tמחוז דלאוור\n", "wikidata_counties"),
+            ):
+                table = Path(tmp) / name
+                table.write_text(text, encoding="utf-8")
+                with self.assertRaises(SystemExit, msg=text):
+                    build_sample(Path(tmp) / "out", **{arg: table})
 
     def test_same_named_places_of_one_region_close_together_are_merged(self):
         # Springfield, Pennsylvania: a CDP and the township around it, 1.4 km apart. The more

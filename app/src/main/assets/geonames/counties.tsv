@@ -1,5 +1,5 @@
 110060	Al ‘Aqīq	
-117814	Shahrīār	
+117814	Shahrīār	מחוז שהריאר
 134256	Bābol	
 155405	Iringa Rural District	
 227592	Kanungu District	מחוז קנונגו
@@ -26,7 +26,7 @@
 1253985	Jhunjhunu District	
 1253986	Udaipur	
 1255396	Supaul	
-1255766	Wardha	
+1255766	Wardha	מחוז ורדהה
 1255950	Erode	
 1255951	Tenkasi district	
 1256659	Ferrukhabad	
@@ -41,14 +41,14 @@
 1257775	Bulandshahr	
 1257776	Ghazipur	
 1258221	Sambalpur	
-1258598	District Saharanpur	
+1258598	District Saharanpur	מחוז סהרנפור
 1258599	District Rampur	
 1258606	Satna	
-1258607	Sidhi	
+1258607	Sidhi	מחוז סידהי
 1258619	Sambalpur	
 1258620	Kālāhandi	
 1258640	Bāra Banki	
-1258642	Varanasi	
+1258642	Varanasi	מחוז ואראנסי
 1258724	Nandyal	
 1258726	Chittoor	
 1258868	Churu District	
@@ -68,7 +68,7 @@
 1261641	Bāra Banki	
 1261642	Gonda	
 1261660	North Goa	
-1261661	South Goa	
+1261661	South Goa	דרום גואה
 1261750	Medak	
 1262624	Ferrukhabad	
 1262625	Mau	
@@ -76,7 +76,7 @@
 1263104	Tiruchirappalli	
 1263794	Cuddalore	
 1263795	Sivaganga	
-1263824	Kutch	
+1263824	Kutch	מחוז קוטץ׳
 1263826	Sūrat	
 1264071	Buldhana	
 1264074	Kolhapur	
@@ -98,11 +98,11 @@
 1267537	Jabalpur	
 1267538	Bālāghāt	
 1269064	Chhotaudepur	
-1269065	Rājkot	
+1269065	Rājkot	מחוז ראג׳קוט
 1269407	Jalgaon	
 1269410	Ratnagiri	
 1269665	Uttar Dinajpur	
-1269761	Raigarh	
+1269761	Raigarh	מחוז ראיגד
 1269762	Pune Division	
 1270819	Nilgiris	
 1270820	Theni	
@@ -113,7 +113,7 @@
 1271692	Tirunelveli Kattabo	
 1271911	Bāra Banki	
 1271912	Fatehpur	
-1272202	Bhāvnagar	
+1272202	Bhāvnagar	מחוז בהבנגר
 1273201	Baloda Bazar	
 1274006	Tenkasi district	
 1274265	Bhandara	
@@ -124,11 +124,11 @@
 1275635	Gautam Buddha Nagar	
 1275701	Bijāpur	
 1276079	Raipur	
-1276491	Shimoga	
+1276491	Shimoga	מחוז שימוגה
 1276764	Fatehgarh Sahib	
 1276765	Ajitgarh	
 1277134	Jhānsi	
-1277135	Varanasi	
+1277135	Varanasi	מחוז ואראנסי
 1277939	Pashchim Champāran	
 1277940	Gayā	
 1278751	Erode	
@@ -143,73 +143,73 @@
 1445624	Medak	
 1462711	Bangalore Rural	
 1465576	Chennai	
-1683860	Province of Batangas	
-1683865	Province of Quezon	
+1683860	Province of Batangas	באטאנגס
+1683865	Province of Quezon	קזון
 1687409	Province of Tarlac	
 1687410	Province of Nueva Ecija	
-1687419	Province of Pampanga	
-1688232	Province of Zambales	
-1688248	Province of Pampanga	
+1687419	Province of Pampanga	פמפנגה
+1688232	Province of Zambales	סאמבאלס
+1688248	Province of Pampanga	פמפנגה
 1688271	Province of Marinduque	
 1688275	Occidental Mindoro	
 1688949	Province of Tarlac	
 1688954	Province of Bulacan	
 1689510	Occidental Mindoro	
-1689554	Province of Palawan	
-1690011	Province of Cebu	
-1690014	Bohol	
-1690043	Province of Camarines Sur	
-1690045	Province of Masbate	
+1689554	Province of Palawan	פלאוואן
+1690011	Province of Cebu	סבו
+1690014	Bohol	בוהול
+1690043	Province of Camarines Sur	קמרינס סור
+1690045	Province of Masbate	מסבאטה
 1690313	Province of Nueva Ecija	
-1690321	Province of Zambales	
+1690321	Province of Zambales	סאמבאלס
 1690433	Province of Laguna	
-1690438	Province of Quezon	
-1690570	Province of Rizal	
-1690582	Province of Quezon	
+1690438	Province of Quezon	קזון
+1690570	Province of Rizal	ריזל
+1690582	Province of Quezon	קזון
 1691442	Oriental Mindoro	
-1691446	Province of Palawan	
-1691488	Province of Quezon	
-1691490	Province of Batangas	
-1691908	Province of Palawan	
-1692196	Province of Isabela	
+1691446	Province of Palawan	פלאוואן
+1691488	Province of Quezon	קזון
+1691490	Province of Batangas	באטאנגס
+1691908	Province of Palawan	פלאוואן
+1692196	Province of Isabela	נפת איסבלה
 1692197	Province of Nueva Vizcaya	
 1694775	Maguindanao del Norte	
-1694776	Province of Sulu	
-1698269	Province of Cebu	
-1698281	Province of Negros Oriental	
+1694776	Province of Sulu	סולו
+1698269	Province of Cebu	סבו
+1698281	Province of Negros Oriental	נגרוס אוריינטל
 1703768	Occidental Mindoro	
 1705550	Dinagat Islands	
 1705552	Province of Agusan del Sur	
 1706684	Province of Agusan del Norte	
 1706689	Province of Agusan del Sur	
-1715804	Province of Cebu	
-1715812	Bohol	
+1715804	Province of Cebu	סבו
+1715812	Bohol	בוהול
 1717022	Province of Iloilo	
 1717025	Province of Negros Occidental	
 1723002	Oriental Mindoro	
-1723013	Province of Palawan	
+1723013	Province of Palawan	פלאוואן
 1723679	Province of South Cotabato	
 1724561	Cotabato	
 1789176	Tai’an Shi	
-1789181	Gannan Zangzu Zizhizhou	
+1789181	Gannan Zangzu Zizhizhou	הנציבות האוטונומית הטיבטית גאן-נאן
 1789691	Weifang Shi	
 1789693	Linyi Shi	
 1795565	Shenzhen	שנג׳ן
 1795566	Maoming Shi	
 1799714	Shenzhen	שנג׳ן
-1804996	Gannan Zangzu Zizhizhou	
+1804996	Gannan Zangzu Zizhizhou	הנציבות האוטונומית הטיבטית גאן-נאן
 1805298	Dalian Shi	
 1807508	Chaozhou Shi	
-1808956	Changzhi Shi	
+1808956	Changzhi Shi	צ׳אנגג׳ה
 1810668	Loudi Shi	
 1810672	Huaihua Prefecture	
 1811440	Linyi Shi	
 1815463	Yuncheng Shi	
 1816329	Chongqing	
-1859094	Koga-shi	
+1859094	Koga-shi	קוגה
 1859319	Kitakata-shi	
-1899341	Longnan Shi	
-1913126	Zhongshan Prefecture	
+1899341	Longnan Shi	לונגנאן
+1913126	Zhongshan Prefecture	ג׳ונגשאן
 1997228	Meizhou Shi	
 2036427	Jinzhou Shi	
 2127588	Tokachi-gun	
@@ -220,13 +220,13 @@
 2130365	Hiyama-gun	
 2151905	Whitsunday	
 2161658	Kempsey	
-2206115	Wollongong	
+2206115	Wollongong	עיריית וולונגונג
 2241371	Cambambe	
 2241372	Lucala	
-2270385	Porto Santo	
-2270386	Santa Cruz	
+2270385	Porto Santo	פורטו סנטו
+2270386	Santa Cruz	סנטה קרוש
 2301245	Kwabre District	
-2524463	Provincia di Cagliari	
+2524463	Provincia di Cagliari	קליארי
 2612021	Ålborg Kommune	
 2612022	Mariagerfjord Kommune	
 2617175	Norddjurs Kommune	
@@ -237,71 +237,71 @@
 2620288	Favrskov Kommune	
 2623627	Holbæk Kommune	
 2623628	Køge Kommune	
-2634661	East Riding of Yorkshire	
-2634662	Norfolk	
-2636564	Suffolk	
-2636565	Greater London	
-2636663	Trafford	
-2636714	Greater London	
+2634661	East Riding of Yorkshire	איסט רידינג אוף יורקשייר
+2634662	Norfolk	נורפוק
+2636564	Suffolk	סאפוק
+2636565	Greater London	לונדון רבתי
+2636663	Trafford	טראפורד
+2636714	Greater London	לונדון רבתי
 2636804	Kent	קנט
-2636822	Staffordshire	
+2636822	Staffordshire	סטפורדשייר
 2637746	Redcar and Cleveland	
-2637748	East Riding of Yorkshire	
-2637935	Greater London	
+2637748	East Riding of Yorkshire	איסט רידינג אוף יורקשייר
+2637935	Greater London	לונדון רבתי
 2639017	Barnsley	
 2639018	Hertfordshire	הרטפורדשייר
-2639388	North Yorkshire	
-2639389	Greater London	
-2639690	Greater London	
-2639691	Medway	
+2639388	North Yorkshire	צפון יורקשייר
+2639389	Greater London	לונדון רבתי
+2639690	Greater London	לונדון רבתי
+2639691	Medway	מדווי
 2641595	Telford and Wrekin	
-2641599	Isle of Wight	
+2641599	Isle of Wight	האי וייט
 2641795	Cheshire West and Chester	
 2645418	South Gloucestershire	
-2645419	Surrey	
+2645419	Surrey	סארי
 2645703	Derbyshire	דרבישייר
 2646316	Kent	קנט
 2646317	Hampshire	
-2646653	Greater London	
+2646653	Greater London	לונדון רבתי
 2646654	Hampshire	
-2647644	Surrey	
-2647678	Suffolk	
-2647679	Essex	
-2648657	Medway	
+2647644	Surrey	סארי
+2647678	Suffolk	סאפוק
+2647679	Essex	אסקס
+2648657	Medway	מדווי
 2648658	Dorset	דורסט
 2648827	Liverpool	ליברפול
 2648828	Hertfordshire	הרטפורדשייר
-2649593	City and Borough of Wakefield	
-2649671	Greater London	
+2649593	City and Borough of Wakefield	וייקפילד
+2649671	Greater London	לונדון רבתי
 2649672	Hampshire	
 2650976	Fermanagh and Omagh	
 2650977	Armagh City Banbridge and Craigavon	
 2654194	Lincolnshire	לינקולנשייר
 2654195	Cambridgeshire	
-2654895	County Durham	
-2654897	Warwickshire	
-2656836	Norfolk	
-2656837	Warwickshire	
-2656954	Surrey	
+2654895	County Durham	דרהאם
+2654897	Warwickshire	ווריקשייר
+2656836	Norfolk	נורפוק
+2656837	Warwickshire	ווריקשייר
+2656954	Surrey	סארי
 2656955	Kent	קנט
 2687690	Norrtälje Kommun	
 2687693	Nykvarns Kommun	
-2732536	Maia	
-2732551	Vila Nova de Gaia	
+2732536	Maia	מאיה
+2732551	Vila Nova de Gaia	וילה נובה דה גאיה
 2733262	Baião	
-2733263	Vila Nova de Gaia	
-2737398	Maia	
-2737399	Gondomar	
+2733263	Vila Nova de Gaia	וילה נובה דה גאיה
+2737398	Maia	מאיה
+2737399	Gondomar	גונדומר
 2738038	Paredes	
-2738039	Vila Nova de Gaia	
-2785476	Provincie West-Vlaanderen	
-2785477	Provincie Vlaams-Brabant	
-2790178	Provincie Oost-Vlaanderen	
+2738039	Vila Nova de Gaia	וילה נובה דה גאיה
+2785476	Provincie West-Vlaanderen	מערב פלנדריה
+2785477	Provincie Vlaams-Brabant	ברבנט הפלמית
+2790178	Provincie Oost-Vlaanderen	פלנדריה המזרחית
 2790179	Provincie Limburg	לימבורג
 2795800	Provincie Limburg	לימבורג
-2795801	Provincie Oost-Vlaanderen	
-2796695	Provincie Antwerpen	
-2796696	Provincie Vlaams-Brabant	
+2795801	Provincie Oost-Vlaanderen	פלנדריה המזרחית
+2796695	Provincie Antwerpen	מחוז אנטוורפן
+2796696	Provincie Vlaams-Brabant	ברבנט הפלמית
 2812197	Karlsruhe Region	
 2812204	Tübingen Region	
 2847669	Karlsruhe Region	
@@ -310,14 +310,14 @@
 2881973	Regierungsbezirk Münster	
 3026940	Mayenne	מאיין
 3026941	Sarthe	סארת
-3059435	Okres Nové Zámky	
+3059435	Okres Nové Zámky	נובה זמקי
 3059436	Okres Komárno	
-3166448	Città metropolitana di Milano	
-3166449	Provincia di Pavia	
-3173561	Provincia di Salerno	
+3166448	Città metropolitana di Milano	מילאנו
+3166449	Provincia di Pavia	פאביה
+3173561	Provincia di Salerno	סלרנו
 3175217	Gallura Nord-Est Sardegna	
 3209262	Freiburg Region	
-3345432	Wiltshire	
+3345432	Wiltshire	וילטשייר
 3385467	Independência	
 3385469	Várzea Alegre	
 3385980	Chaves	
@@ -391,10 +391,10 @@
 3815701	Chilón	
 3816251	Altamirano	
 3816491	La Independencia	
-3817809	Tecámac	
+3817809	Tecámac	טקאמק
 3827565	Huehuetoca	
 3931137	Moho	
-3931138	San Antonio De Putina	
+3931138	San Antonio De Putina	סן אנטוניו דה פוטינה
 3985035	San Pedro	
 3985129	Matamoros	
 3985665	Ensenada	
@@ -402,90 +402,90 @@
 4007682	El Salto	
 4007684	Atenguillo	
 4007812	Culiacán	
-4189612	Clarke County	
-4189613	Glynn County	
-4235683	Sangamon County	
-4238081	Wayne County	
-4261837	Posey County	
+4189612	Clarke County	מחוז קלארק
+4189613	Glynn County	מחוז גלין
+4235683	Sangamon County	מחוז סנגמון
+4238081	Wayne County	מחוז ויין
+4261837	Posey County	מחוז פוסי
 4301307	Rowan County	
 4301317	Muhlenberg County	
-4302827	Christian County	
+4302827	Christian County	מחוז כריסטיאן
 4302828	Ohio County	
-4366929	Harford County	
-4366930	Howard County	
-4367034	Anne Arundel County	
-4367035	Washington County	
-4374054	Baltimore County	
-4374056	Prince George's County	
+4366929	Harford County	מחוז הרפורד
+4366930	Howard County	מחוז הווארד
+4367034	Anne Arundel County	מחוז אן ארנדל
+4367035	Washington County	מחוז וושינגטון
+4374054	Baltimore County	מחוז בולטימור
+4374056	Prince George's County	מחוז הנסיך ג׳ורג׳
 4430103	Marion County	
 4430104	Marshall County	
-4503316	Atlantic County	
-4512557	Fairfield County	
-4519950	Clark County	
-4519951	Montgomery County	
-4560639	York County	
-4561215	York County	
+4503316	Atlantic County	מחוז אטלנטיק
+4512557	Fairfield County	מחוז פיירפילד
+4519950	Clark County	מחוז קלארק
+4519951	Montgomery County	מחוז מונטגומרי
+4560639	York County	מחוז יורק
+4561215	York County	מחוז יורק
 4571804	Barnwell County	
 4571805	Spartanburg County	
-4574140	Anderson County	
+4574140	Anderson County	מחוז אנדרסון
 4574143	Dorchester County	
 4589590	Calhoun County	
-4643150	Decatur County	
-4643153	Hawkins County	
+4643150	Decatur County	מחוז דקאטור
+4643153	Hawkins County	מחוז הוקינס
 4679987	Limestone County	
 4679988	Shelby County	
-4759735	Henrico County	
-4850961	Appanoose County	
-4850962	Boone County	
+4759735	Henrico County	מחוז הנריקו
+4850961	Appanoose County	מחוז אפאנוס
+4850962	Boone County	מחוז בון
 4887284	Cook County	מחוז קוק
 4891534	Lake County	מחוז לייק
 4900739	Cook County	מחוז קוק
-4900740	Kendall County	
-4923914	Wabash County	
-5095786	Passaic County	
-5095787	Somerset County	
-5101962	Essex County	
-5102970	Mercer County	
-5102973	Passaic County	
-5112037	Cayuga County	
-5112038	Suffolk County	
+4900740	Kendall County	מחוז קנדאל
+4923914	Wabash County	מחוז ואבאש
+5095786	Passaic County	מחוז פסאיק
+5095787	Somerset County	מחוז סאמרסט
+5101962	Essex County	מחוז אסקס
+5102970	Mercer County	מחוז מרסר
+5102973	Passaic County	מחוז פסאיק
+5112037	Cayuga County	מחוז קייאוגה
+5112038	Suffolk County	מחוז סאפוק
 5122279	Nassau County	מחוז נסאו
-5122280	New York County	
-5123907	Chenango County	
+5122280	New York County	מחוז ניו יורק
+5123907	Chenango County	מחוז שנאנגו
 5123908	Nassau County	מחוז נסאו
-5129540	Columbia County	
-5129541	Suffolk County	
+5129540	Columbia County	מחוז קולומביה
+5129541	Suffolk County	מחוז סאפוק
 5144947	Nassau County	מחוז נסאו
-5144948	Orange County	
-5149222	Stark County	
-5155572	Ashtabula County	
-5159554	Hardin County	
-5165067	Logan County	
-5165069	Wood County	
-5199740	Washington County	
-5199781	Montgomery County	
-5201027	Dauphin County	
-5201031	Northampton County	
-5207794	Berks County	
-5211957	Clearfield County	
-5219667	Allegheny County	
-5219668	Northampton County	
-5323499	Kern County	קרן
-5323500	Nevada County	
-5330642	Contra Costa County	
-5330643	Los Angeles County	לוס אנגלס
-5365171	Los Angeles County	לוס אנגלס
+5144948	Orange County	מחוז אורנג׳
+5149222	Stark County	מחוז סטארק
+5155572	Ashtabula County	מחוז אשטביולה
+5159554	Hardin County	מחוז הארדין
+5165067	Logan County	מחוז לוגאן
+5165069	Wood County	מחוז ווד
+5199740	Washington County	מחוז וושינגטון
+5199781	Montgomery County	מחוז מונטגומרי
+5201027	Dauphin County	מחוז דאופין
+5201031	Northampton County	מחוז נורת׳המפטון
+5207794	Berks County	מחוז ברקס
+5211957	Clearfield County	מחוז קלירפילד
+5219667	Allegheny County	מחוז אלגני
+5219668	Northampton County	מחוז נורת׳המפטון
+5323499	Kern County	מחוז קרן
+5323500	Nevada County	מחוז נבאדה
+5330642	Contra Costa County	מחוז קונטרה קוסטה
+5330643	Los Angeles County	מחוז לוס אנג׳לס
+5365171	Los Angeles County	מחוז לוס אנג׳לס
 5365172	Orange County	מחוז אורנג׳
-5367314	Santa Cruz County	
-5367315	Sutter County	
-5475667	Bernalillo County	
-5475668	San Juan County	
+5367314	Santa Cruz County	מחוז סנטה קרוז
+5367315	Sutter County	מחוז סאטר
+5475667	Bernalillo County	מחוז ברנליאו
+5475668	San Juan County	מחוז סן חואן
 5794097	King County	מחוז קינג
-5794098	Spokane County	
+5794098	Spokane County	מחוז ספוקיין
 5950944	Capital Regional District	
 6048775	Regina	
 6048776	Saskatoon	
-6137780	Montérégie	
+6137780	Montérégie	מונטרז׳י
 6137781	Mauricie	
 6173404	Ottawa	
 6316937	Costa Rica	
@@ -493,27 +493,27 @@
 6318263	Santa Luzia	
 6318807	Tucumã	
 6318978	Terra Roxa	
-6640028	Trafford	
+6640028	Trafford	טראפורד
 6640068	Aberdeenshire	אברדינשייר
-6690572	Greater London	
-6690783	Greater London	
-6692918	Staffordshire	
+6690572	Greater London	לונדון רבתי
+6690783	Greater London	לונדון רבתי
+6692918	Staffordshire	סטפורדשייר
 6943660	Pune Division	
-6986104	Zhongshan Prefecture	
-7257908	Prince George County	
+6986104	Zhongshan Prefecture	ג׳ונגשאן
+7257908	Prince George County	מחוז הנסיך ג׳ורג׳
 7260518	Lexington County	
 7284831	Budapest IV.	
 7284840	Budapest XX.	
 7302858	Kārbi Ānglong	
-7343131	Gannan Zangzu Zizhizhou	
-7343319	Gannan Zangzu Zizhizhou	
-7407799	Longnan Shi	
-7516821	Longnan Shi	
+7343131	Gannan Zangzu Zizhizhou	הנציבות האוטונומית הטיבטית גאן-נאן
+7343319	Gannan Zangzu Zizhizhou	הנציבות האוטונומית הטיבטית גאן-נאן
+7407799	Longnan Shi	לונגנאן
+7516821	Longnan Shi	לונגנאן
 7870319	Nablus	
 7870523	Rafah	
 8224782	Solihull	
-8348466	Canterbury-Bankstown	
-8349259	Brisbane	
+8348466	Canterbury-Bankstown	עיריית קנטרברי־בנקסטאון
+8349259	Brisbane	עיריית בריזבן
 8354586	Chaudière-Appalaches	
 8405704	Chongqing	
 8405713	Chongqing	
@@ -546,7 +546,7 @@
 11556450	Salem	
 11557951	Coimbatore	
 11583642	Dindigul	
-11592297	Highland	
+11592297	Highland	היילנד
 11601671	Cuddalore	
 11604014	Thanjavur	
 11612476	Shibetsu Shi	
@@ -563,17 +563,17 @@
 11684164	Namakkal	
 11691505	Angul District	
 11919714	Bouches-du-Rhône	בוש-דו-רון
-11962196	São Paulo	
-11962372	São Paulo	
-11962380	São Paulo	
-11962405	São Paulo	
-11980060	City of Baltimore	
+11962196	São Paulo	סאו פאולו
+11962372	São Paulo	סאו פאולו
+11962380	São Paulo	סאו פאולו
+11962405	São Paulo	סאו פאולו
+11980060	City of Baltimore	בולטימור
 12008915	Kyogle	
 12035902	Departamento de Guaraní	
-12070062	Napoli	
-12359273	Tianshui Shi	
-12420916	Kashi Diqu	
-12450713	Hetian	
+12070062	Napoli	נאפולי
+12359273	Tianshui Shi	טיינשווי
+12420916	Kashi Diqu	קאשגאר
+12450713	Hetian	חוטאן
 12494569	Feliz Deserto	
 12523445	Golaghat	
 12626141	Montréal	
@@ -587,7 +587,7 @@
 13308646	Shenzhen	שנג׳ן
 13308669	Shenzhen	שנג׳ן
 13353547	Malappuram	
-13353673	Chandrapur	
+13353673	Chandrapur	מחוז צ׳נדראפור
 13353683	Satara Division	
 13512415	Fraser Valley Regional District	
 13535742	Pokrovsk Raion	

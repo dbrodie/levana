@@ -9,8 +9,9 @@ downloaded from https://download.geonames.org/export/dump/ (see scripts/geonames
 Their SHA-256 must match sources.sha256: the asset is only ever built from the pinned download.
 The output depends only on those files, the hand-maintained tables beside this script
 (hebrew_overrides.tsv, english_overrides.tsv, region_overrides.tsv, judea_samaria.tsv,
-jerusalem.tsv, place_overrides.tsv) and the pinned Wikidata snapshot (wikidata_hebrew.tsv,
-refreshed separately by fetch_wikidata_hebrew.py), so running the script twice gives
+jerusalem.tsv, place_overrides.tsv, county_overrides.tsv) and the pinned Wikidata snapshots
+(wikidata_hebrew.tsv, wikidata_counties.tsv; refreshed separately by fetch_wikidata_hebrew.py),
+so running the script twice gives
 byte-identical files. The app build never runs this script and never downloads anything.
 
 Data: GeoNames (https://www.geonames.org/), CC BY 4.0; Hebrew names Wikidata
@@ -43,7 +44,9 @@ Output, UTF-8, '\n' line ends (the format is described in README.md):
                ordered by population, then zone; the device's time-zone fallback city
   counties.tsv id, English county, Hebrew county (may be empty): the county (GeoNames admin2)
                of each place that another place in its region shares its name with (in
-               English or Hebrew), when their counties tell them apart; sorted by id
+               English or Hebrew), when their counties tell them apart; sorted by id. The
+               Hebrew county: county_overrides.tsv, else GeoNames', else Wikidata's label; a
+               US "... County" gets "מחוז" if its Hebrew name lacks it
   aliases.tsv  dropped id, kept id: places merged into another, so a city saved with the
                dropped id still finds its entry; sorted by dropped id
 
@@ -73,6 +76,8 @@ JUDEA_SAMARIA = HERE / "judea_samaria.tsv"
 JERUSALEM = HERE / "jerusalem.tsv"
 PLACE_OVERRIDES = HERE / "place_overrides.tsv"
 WIKIDATA_HEBREW = HERE / "wikidata_hebrew.tsv"
+COUNTY_OVERRIDES = HERE / "county_overrides.tsv"
+WIKIDATA_COUNTIES = HERE / "wikidata_counties.tsv"
 SOURCES = HERE / "sources.sha256"
 
 # Abandoned, destroyed, historical places: not somewhere anyone sets as their city
@@ -696,20 +701,19 @@ def search_keys(place: Place, name: str, hebrew: str, drop_geonames_name: bool) 
     return keys
 
 
-def county_name(place: Place, admin2: dict[str, tuple[str, int]], names_hebrew: dict[str, list]) -> tuple[str, str]:
-    """A place's county (GeoNames admin2) in English and Hebrew; ("", "") if it has none.
-    Israeli counties are spelled like Israeli place names, without romanization marks."""
+def county_english(place: Place, admin2: dict[str, tuple[str, int]]) -> str:
+    """A place's county (GeoNames admin2) in English; "" if it has none. Israeli counties are
+    spelled like Israeli place names, without romanization marks."""
     if place.admin2 not in admin2:
-        return "", ""
+        return ""
     name = admin2[place.admin2][0]
-    he = names_hebrew.get(place.admin2)
-    return (plain_english(name) if place.country == ISRAEL else name), (best_hebrew(he) if he else "")
+    return plain_english(name) if place.country == ISRAEL else name
 
 
 def counties_to_show(places: dict[int, Place], english: dict[int, str], overrides: dict[int, str],
-                     admin2: dict[str, tuple[str, int]], names_hebrew: dict[str, list],
-                     wikidata: dict[int, str] | None = None) -> dict[int, tuple[str, str]]:
-    """id -> (English county, Hebrew county) for each place that another place in the same
+                     admin2: dict[str, tuple[str, int]],
+                     wikidata: dict[int, str] | None = None) -> dict[int, str]:
+    """id -> county key (country.admin1.admin2) for each place that another place in the same
     country and region shares its shown name with, in English or in Hebrew (the Hebrew name,
     else the English one), when the counties tell that group apart (not all the same). The app
     adds the county only when two such places are among the results; everything else needs none,
@@ -719,15 +723,47 @@ def counties_to_show(places: dict[int, Place], english: dict[int, str], override
         name = display_name(p, english)
         for key in (("en", name), ("he", hebrew_name(p, overrides, wikidata) or name)):
             groups.setdefault(key + (p.country, p.admin1), []).append(p)
-    shown: dict[int, tuple[str, str]] = {}
+    shown: dict[int, str] = {}
     for members in groups.values():
         if len(members) < 2:
             continue
-        counties = {p.id: county_name(p, admin2, names_hebrew) for p in members}
-        if len({c[0] for c in counties.values()}) < 2:
+        if len({county_english(p, admin2) for p in members}) < 2:
             continue
-        shown.update((pid, county) for pid, county in counties.items() if county[0])
+        shown.update((p.id, p.admin2) for p in members if county_english(p, admin2))
     return shown
+
+
+COUNTY_WORD = "מחוז"
+
+
+def county_hebrew(key: str, english_county: str, overrides: dict[str, str], geonames: dict[str, list],
+                  wikidata: dict[int, str], admin2: dict[str, tuple[str, int]]) -> str:
+    """A county's Hebrew name (TASK-83): county_overrides.tsv, else GeoNames' Hebrew name, else
+    Wikidata's label (wikidata_counties.tsv, by the county's GeoNames id); "" if none. A US
+    "... County" whose Hebrew name lacks the word מחוז gets it, so it does not read as the city
+    it is named after (Los Angeles County: GeoNames' "לוס אנגלס"). Other countries' units are
+    left as they are: many are a city (Derby, Liverpool, Shenzhen, Toluca)."""
+    if key in overrides:
+        return overrides[key]
+    name = best_hebrew(geonames[key]) if key in geonames else wikidata.get(admin2[key][1], "")
+    if (name and key.startswith("US.") and english_county.endswith(" County")
+            and name.split(" ")[0] != COUNTY_WORD):
+        name = f"{COUNTY_WORD} {name}"
+    return name
+
+
+def load_county_overrides(path: Path = COUNTY_OVERRIDES) -> dict[str, str]:
+    """country.admin1.admin2 -> Hebrew name. Columns: county key, Hebrew name, English name for
+    reference."""
+    overrides = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        cols = line.split("\t")
+        if len(cols) != 3 or not is_hebrew(cols[1]) or cols[0] in overrides:
+            sys.exit(f"{path.name}: bad or repeated line (county key, Hebrew name, English name): {line}")
+        overrides[cols[0]] = cols[1].strip()
+    return overrides
 
 
 def millidegrees(value: str) -> int:
@@ -738,7 +774,12 @@ def millidegrees(value: str) -> int:
 def build(source_dir: Path, out_dir: Path, verify: bool = True, overrides_path: Path = OVERRIDES,
           english_path: Path = ENGLISH_OVERRIDES, region_path: Path = REGION_OVERRIDES,
           judea_samaria_path: Path = JUDEA_SAMARIA, jerusalem_path: Path = JERUSALEM,
-          place_overrides_path: Path = PLACE_OVERRIDES, wikidata_path: Path = WIKIDATA_HEBREW) -> None:
+          place_overrides_path: Path = PLACE_OVERRIDES, wikidata_path: Path = WIKIDATA_HEBREW,
+          county_overrides_path: Path = COUNTY_OVERRIDES,
+          wikidata_counties_path: Path | None = WIKIDATA_COUNTIES) -> dict[str, int]:
+    """Writes the asset to out_dir. Returns the bundled counties without a Hebrew name from
+    county_overrides.tsv or GeoNames (key -> GeoNames id): the ids fetch_wikidata_hebrew.py
+    --counties asks Wikidata for. wikidata_counties_path None: no county snapshot."""
     if verify:
         verify_sources(source_dir)
     places = load_places(source_dir, load_judea_samaria(judea_samaria_path), load_ids(jerusalem_path))
@@ -808,10 +849,22 @@ def build(source_dir: Path, out_dir: Path, verify: bool = True, overrides_path: 
         region_lines.append(f"{key}\t{english_region or regions[key][0]}\t"
                             f"{hebrew_region or (best_hebrew(he) if he else '')}")
 
+    shown_counties = counties_to_show(places, english, overrides, admin2, wikidata)
+    bundled_counties = set(shown_counties.values())
+    county_overrides = load_county_overrides(county_overrides_path)
+    unknown = sorted(set(county_overrides) - bundled_counties)
+    if unknown:
+        sys.exit(f"{county_overrides_path.name}: counties not in counties.tsv: {unknown}")
+    wikidata_counties = load_wikidata_hebrew(wikidata_counties_path) if wikidata_counties_path else {}
+    unknown = sorted(set(wikidata_counties) - {admin2[key][1] for key in bundled_counties})
+    if unknown:
+        sys.exit(f"{wikidata_counties_path.name}: ids not among the bundled counties, refresh it "
+                 f"(fetch_wikidata_hebrew.py --counties): {unknown[:20]}")
+    hebrew_counties = {key: county_hebrew(key, admin2[key][0], county_overrides, names_hebrew,
+                                          wikidata_counties, admin2) for key in sorted(bundled_counties)}
     county_lines = [
-        f"{pid}\t{english_county}\t{hebrew_county}"
-        for pid, (english_county, hebrew_county) in sorted(
-            counties_to_show(places, english, overrides, admin2, names_hebrew, wikidata).items())
+        f"{pid}\t{county_english(places[pid], admin2)}\t{hebrew_counties[key]}"
+        for pid, key in sorted(shown_counties.items())
     ]
     alias_lines = [f"{dropped}\t{kept}" for dropped, kept in sorted(aliases.items())]
 
@@ -834,7 +887,10 @@ def build(source_dir: Path, out_dir: Path, verify: bool = True, overrides_path: 
         (out_dir / filename).write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
     print(f"{len(ordered)} places ({len(alias_lines)} merged into another), {len(hebrew_lines)} Hebrew names "
           f"({from_wikidata} from Wikidata), {len(region_lines)} regions, {len(zone_lines)} zones, "
-          f"{len(county_lines)} counties -> {out_dir}")
+          f"{len(county_lines)} places with a county ({len(bundled_counties)} counties, "
+          f"{sum(map(bool, hebrew_counties.values()))} in Hebrew) -> {out_dir}")
+    return {key: admin2[key][1] for key in sorted(bundled_counties)
+            if key not in county_overrides and key not in names_hebrew}
 
 
 def main() -> None:

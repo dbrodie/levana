@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T14:55:23Z'
-updated_date: '2026-12-16T15:44:00Z'
+updated_date: '2026-12-16T15:44:51Z'
 labels:
   - city-picker
   - data
@@ -26,6 +26,16 @@ Found in TASK-81. In the Hebrew UI, a county's name is GeoNames' `he` name for t
 - [ ] #2 US counties whose Hebrew name would read as a city get the word מחוז, through a checked-in county override file or a rule, with Los Angeles County and Kern County covered; city-level units like Derby or Liverpool stay as they are
 - [ ] #3 Hebrew picker rows that show a county read naturally (checked on the emulator for Brentwood CA and at least one other pair); the README rebuild guide covers the new step and file; generator and Kotlin tests cover it; asset rebuilds byte-identically; size change recorded
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Generator: build_city_data.py gets county Hebrew names in priority county_overrides.tsv (new, keyed country.admin1.admin2) > GeoNames he > Wikidata label (new pinned snapshot wikidata_counties.tsv, P1566 = the county's admin2 GeoNames id, same wikidata_label() cleaning/Hebrew check), only for counties that counties.tsv bundles.
+2. Rule: a US county (English name ends in 'County') whose Hebrew name lacks מחוז gets 'מחוז ' prefixed (Los Angeles County, Kern County); other countries' units (Derby, Liverpool, Shenzhen, Toluca) untouched. Hand fixes in county_overrides.tsv.
+3. fetch_wikidata_hebrew.py --counties writes the county snapshot (ids worked out as the build does); fetch once, check every added name by hand, record counts.
+4. Tests: generator unit tests + fixture snapshot/expected output; Kotlin CityRepositoryTest for Brentwood's Hebrew county. README step 8 / inputs / refresh updated. Rebuild asset twice (byte-identical), record sizes.
+5. Gate build + Roborazzi; emulator check in Hebrew (Brentwood CA + another pair), evidence under /Users/daniel/.paseo/evidence/task-83/.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 

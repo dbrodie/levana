@@ -191,14 +191,14 @@ def main() -> None:
         "places in Jerusalem as Israel and gives every Israeli place Israel's time zone; the changes",
         "are made by `scripts/geonames/build_city_data.py` and listed in the tables beside it",
         "(`hebrew_overrides.tsv`, `english_overrides.tsv`, `region_overrides.tsv`,",
-        "`judea_samaria.tsv`, `jerusalem.tsv`, `place_overrides.tsv`).",
+        "`judea_samaria.tsv`, `jerusalem.tsv`, `place_overrides.tsv`, `county_overrides.tsv`).",
         "",
         "## Wikidata Hebrew names (CC0)",
         "",
-        "Hebrew names of places GeoNames has none for are [Wikidata](https://www.wikidata.org/)",
+        "Hebrew names of places and counties GeoNames has none for are [Wikidata](https://www.wikidata.org/)",
         "labels, matched by Wikidata's GeoNames ID property and dedicated to the public domain under",
         "[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)",
-        "(`scripts/geonames/wikidata_hebrew.tsv`).",
+        "(`scripts/geonames/wikidata_hebrew.tsv`, `scripts/geonames/wikidata_counties.tsv`).",
         "",
     ]
     proprietary = [r for r in rows if r[0].startswith(PROPRIETARY_GROUPS)]

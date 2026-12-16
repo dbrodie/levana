@@ -88,11 +88,20 @@ class CityRepositoryTest {
         assertEquals("Contra Costa County, California, United States", english[BRENTWOOD_CONTRA_COSTA])
         assertEquals("Los Angeles County, California, United States", english[BRENTWOOD_LOS_ANGELES])
         assertEquals("Tennessee, United States", english[BRENTWOOD_TN])
-        // Hebrew: GeoNames' Hebrew name of the county, else its English one
+        // Hebrew (TASK-83): the county's Hebrew name (overrides, GeoNames, Wikidata), with מחוז
+        // for a US county, so it does not read as the city it is named after
         val hebrew = places(true)
-        assertTrue(hebrew.getValue(BRENTWOOD_LOS_ANGELES).startsWith("לוס אנגלס, קליפורניה, "))
-        assertTrue(hebrew.getValue(BRENTWOOD_CONTRA_COSTA).startsWith("Contra Costa County, קליפורניה, "))
+        assertTrue(hebrew.getValue(BRENTWOOD_LOS_ANGELES).startsWith("מחוז לוס אנג׳לס, קליפורניה, "))
+        assertTrue(hebrew.getValue(BRENTWOOD_CONTRA_COSTA).startsWith("מחוז קונטרה קוסטה, קליפורניה, "))
         assertEquals(1, hebrew.getValue(BRENTWOOD_TN).count { it == ',' })
+    }
+
+    @Test
+    fun countiesReadAsCountiesInHebrew() = runBlocking {
+        // GeoNames calls Kern County "קרן"; Nevada County's name comes from Wikidata (TASK-83)
+        val altaSierra = repo.search("Alta Sierra", true, hebrewLocale).associate { it.city.geonameId to it.place }
+        assertTrue(altaSierra.getValue(5323499).startsWith("מחוז קרן, קליפורניה, "))
+        assertTrue(altaSierra.getValue(5323500).startsWith("מחוז נבאדה, קליפורניה, "))
     }
 
     @Test

@@ -1,0 +1,9 @@
+# Hebrew county (GeoNames admin2) names that replace GeoNames' and Wikidata's (TASK-83), for the
+# counties in counties.tsv only. A US "... County" without the word מחוז gets it by rule
+# (build_city_data.county_hebrew); this table is for names that rule does not fix.
+# Columns: country.admin1.admin2, Hebrew name, English name for reference.
+IN.09.476	מחוז ראג׳קוט	Rājkot (district; Wikidata matches the city's item, "ראג'קוט")
+IN.09.481	מחוז בהבנגר	Bhāvnagar (district; Wikidata's label reads as the city)
+PH.05.16	קמרינס סור	Province of Camarines Sur (Wikidata: "איי קמרינס", Camarines islands)
+US.CA.037	מחוז לוס אנג׳לס	Los Angeles County (GeoNames: "לוס אנגלס"; the city is spelled לוס אנג׳לס)
+US.MD.003	מחוז אן ארנדל	Anne Arundel County (Wikidata: "מחוז אן ארנדנל", a typo)
