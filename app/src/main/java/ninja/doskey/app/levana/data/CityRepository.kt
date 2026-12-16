@@ -113,8 +113,11 @@ class CityRepository(private val context: Context) {
 /** A search result: [city] as it is saved, [display] as it is shown in the app language. */
 data class CitySearchResult(val city: Location, val display: Location)
 
-/** The platform's name for the country [code] in [locale]. */
-fun countryName(code: String, locale: Locale): String = Locale("", code).getDisplayCountry(locale)
+/** The platform's name for the country [code] in [locale]; looked up once per pair. */
+fun countryName(code: String, locale: Locale): String =
+    countryNames.getOrPut(code to locale) { Locale("", code).getDisplayCountry(locale) }
+
+private val countryNames = java.util.concurrent.ConcurrentHashMap<Pair<String, Locale>, String>()
 
 /**
  * The best stand-in for the device position when there is no location fix. [cities] are the

@@ -13,8 +13,14 @@ class CityTable internal constructor(
     val longitudes: IntArray,
     val zones: Array<String>,
     val populations: IntArray,
-    /** Normalized keys as `\u0001key\u0001key…\u0001`: English name, Hebrew name, then alternates. */
-    private val keys: Array<String>,
+    /**
+     * Every place's normalized keys in one string, place after place: `\u0001key\u0001key…\u0001`
+     * (English name, Hebrew name, then alternates). One string lets a search run a few fast
+     * scans instead of three per place.
+     */
+    private val keys: String,
+    /** Where each place's keys begin in [keys]; one extra entry marks the end. */
+    private val keyStart: IntArray,
     /** Where each place's alternate keys begin; matches before it are on a primary name. */
     private val primaryEnd: IntArray,
 ) {
@@ -28,26 +34,45 @@ class CityTable internal constructor(
     fun search(query: String, limit: Int = MAX_RESULTS): List<Int> {
         val q = CityNormalizer.normalize(query)
         if (q.isEmpty()) return emptyList()
-        val exact = "$SEP$q$SEP"
-        val prefix = "$SEP$q"
-        val word = " $q"
-        val matches = ArrayList<Long>()
-        for (row in keys.indices) {
-            val k = keys[row]
-            var at = k.indexOf(exact)
-            var tier = 0
-            if (at < 0) { at = k.indexOf(prefix); tier = 1 }
-            if (at < 0) { at = k.indexOf(word); tier = 2 }
-            if (at < 0) continue
-            val rank = tier * 2 + if (at < primaryEnd[row]) 0 else 1
-            matches.add(rank.toLong() shl 32 or row.toLong())
+        val best = IntArray(size) { NO_MATCH }
+        val matched = ArrayList<Int>()
+        fun record(row: Int, rank: Int) {
+            if (best[row] == NO_MATCH) matched.add(row)
+            if (rank < best[row]) best[row] = rank
         }
-        return matches
-            .sortedWith(compareBy<Long> { it ushr 32 }
-                .thenByDescending { populations[(it and 0xFFFFFFFFL).toInt()] }
-                .thenBy { names[(it and 0xFFFFFFFFL).toInt()] })
+        // The start of a key: an exact name when the key ends right after the query
+        scan("$SEP$q") { at, row ->
+            val tier = if (keys[at + q.length + 1] == SEP) 0 else 1
+            record(row, tier * 2 + if (at < primaryEnd[row]) 0 else 1)
+        }
+        // The start of a later word in a key
+        scan(" $q") { at, row -> record(row, 4 + if (at < primaryEnd[row]) 0 else 1) }
+        if (matched.isEmpty()) return emptyList()
+        // A short query matches tens of thousands of places: order them by rank and population
+        // as plain numbers, then by name only the few that reach the top
+        val order = LongArray(matched.size) { i ->
+            val row = matched[i]
+            (best[row].toLong() shl RANK_SHIFT) or
+                ((MAX_POPULATION - populations[row].coerceIn(0, MAX_POPULATION)).toLong() shl ROW_BITS) or
+                row.toLong()
+        }
+        order.sort()
+        fun group(key: Long) = key ushr ROW_BITS
+        var end = minOf(limit, order.size)
+        while (end < order.size && group(order[end]) == group(order[end - 1])) end++
+        return (0 until end).map { (order[it] and ROW_MASK).toInt() }
+            .sortedWith(compareBy<Int> { best[it] }.thenByDescending { populations[it] }.thenBy { names[it] })
             .take(limit)
-            .map { (it and 0xFFFFFFFFL).toInt() }
+    }
+
+    /** Calls [onMatch] with each occurrence of [pattern] in [keys] and the place it is in. */
+    private inline fun scan(pattern: String, onMatch: (at: Int, row: Int) -> Unit) {
+        var at = keys.indexOf(pattern)
+        while (at >= 0) {
+            val found = keyStart.binarySearch(at)
+            onMatch(at, if (found >= 0) found else -found - 2)
+            at = keys.indexOf(pattern, at + 1)
+        }
     }
 
     fun rowOf(id: Int): Int = ids.indexOf(id)
@@ -56,6 +81,12 @@ class CityTable internal constructor(
         const val FORMAT = "levana-places-1"
         const val MAX_RESULTS = 50
         private const val SEP = '\u0001'
+        private const val NO_MATCH = Int.MAX_VALUE
+        // Sort keys: rank (0..5) | inverted population (26 bits) | row (20 bits)
+        private const val ROW_BITS = 20
+        private const val ROW_MASK = (1L shl ROW_BITS) - 1
+        private const val MAX_POPULATION = (1 shl 26) - 1
+        private const val RANK_SHIFT = ROW_BITS + 26
 
         /** Parses places.txt; [hebrew] (id → Hebrew name) adds the Hebrew names' search keys. */
         fun parse(text: String, hebrew: Map<Int, String>): CityTable {
@@ -77,20 +108,20 @@ class CityTable internal constructor(
             val zones = column(6).map(::intern).toTypedArray()
             val populations = column(7).map(String::toInt).toIntArray()
             val extra = column(8)
-            val keys = arrayOfNulls<String>(n)
+            require(n <= ROW_MASK) { "Too many places for the search's sort keys: $n" }
+            val keyStart = IntArray(n + 1)
             val primaryEnd = IntArray(n)
-            val sb = StringBuilder()
+            val sb = StringBuilder(text.length)
             for (i in 0 until n) {
-                sb.setLength(0)
+                keyStart[i] = sb.length
                 sb.append(SEP).append(CityNormalizer.normalize(names[i])).append(SEP)
                 hebrew[ids[i]]?.let { sb.append(CityNormalizer.normalize(it)).append(SEP) }
                 primaryEnd[i] = sb.length - 1
                 if (extra[i].isNotEmpty()) sb.append(extra[i].replace('|', SEP)).append(SEP)
-                keys[i] = sb.toString()
             }
-            @Suppress("UNCHECKED_CAST")
+            keyStart[n] = sb.length
             return CityTable(ids, names, countries, admin1, latitudes, longitudes, zones, populations,
-                keys as Array<String>, primaryEnd)
+                sb.toString(), keyStart, primaryEnd)
         }
 
         private fun deltas(values: List<String>): IntArray {
