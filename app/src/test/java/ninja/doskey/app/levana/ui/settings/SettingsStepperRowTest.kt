@@ -259,10 +259,30 @@ class SettingsStepperRowTest {
     @Test
     fun sectionExposesFormattedValueAsState() {
         setSection(SettingsState(notifyHolidays = true, holidayNotifyDaysBefore = 3))
-        val valueText = str(R.string.settings_days_before_value, 3)
+        val valueText = "3 days before"
         button(R.string.settings_increase, R.string.settings_days_before).assert(hasStateDescription(valueText))
         compose.onNodeWithText(str(R.string.settings_days_before))
             .assert(hasTexts(str(R.string.settings_days_before), valueText))
+    }
+
+    @Test
+    fun holidayStateReadsOnTheDayAtZero() {
+        setSection(SettingsState(notifyHolidays = true, holidayNotifyDaysBefore = 0))
+        button(R.string.settings_increase, R.string.settings_days_before)
+            .assert(hasStateDescription("On the day"))
+    }
+
+    @Test
+    fun hoursBeforeStateIsSingularAtOne() {
+        setSection(
+            SettingsState(
+                notifyCandleLighting = true,
+                candleLightingNotifyMode = "hours_before",
+                candleLightingHoursBefore = 1
+            )
+        )
+        button(R.string.settings_increase, R.string.settings_hours_before)
+            .assert(hasStateDescription("1 hour before sunset"))
     }
 
     private fun hasStateDescription(text: String) =

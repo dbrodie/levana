@@ -76,10 +76,14 @@
     <string name="settings_decrease">הפחתה</string>
     <string name="settings_increase">הגדלה</string>
     <string name="settings_hours_before">שעות לפני</string>
-    <string name="settings_hours_before_sunset">%1$d שעות לפני השקיעה</string>
+    <plurals name="settings_hours_before_sunset">
+        <item quantity="one">שעה אחת לפני השקיעה</item>
+        <item quantity="two">שעתיים לפני השקיעה</item>
+        <item quantity="many">%1$d שעות לפני השקיעה</item>
+        <item quantity="other">%1$d שעות לפני השקיעה</item>
+    </plurals>
     <string name="settings_notify_holidays">חגים</string>
     <string name="settings_days_before">ימים לפני</string>
-    <string name="settings_days_before_value">%1$d ימים לפני</string>
     <string name="settings_notify_fasts">צומות</string>
     <string name="settings_notify_personal_events">אירועים אישיים</string>
     <string name="settings_notify_omer">ספירת העומר</string>

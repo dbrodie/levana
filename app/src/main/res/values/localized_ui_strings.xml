@@ -76,10 +76,12 @@
     <string name="settings_decrease">Decrease</string>
     <string name="settings_increase">Increase</string>
     <string name="settings_hours_before">Hours before</string>
-    <string name="settings_hours_before_sunset">%1$d hours before sunset</string>
+    <plurals name="settings_hours_before_sunset">
+        <item quantity="one">%1$d hour before sunset</item>
+        <item quantity="other">%1$d hours before sunset</item>
+    </plurals>
     <string name="settings_notify_holidays">Holidays</string>
     <string name="settings_days_before">Days before</string>
-    <string name="settings_days_before_value">%1$d days before</string>
     <string name="settings_notify_fasts">Fasts</string>
     <string name="settings_notify_personal_events">Personal events</string>
     <string name="settings_notify_omer">Sefirat haomer</string>

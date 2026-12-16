@@ -1,10 +1,11 @@
 ---
 id: TASK-32
 title: 'Notification stepper labels: singular and plural'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@task-32-agent'
 created_date: '2026-10-23T06:33:00Z'
-updated_date: '2026-12-16T09:35:58Z'
+updated_date: '2026-12-16T09:40:28Z'
 labels:
   - i18n
   - settings
@@ -33,6 +34,23 @@ Also make the stepper's accessibility value (settings_stepper_action) use the sa
 - [ ] #2 The holiday days-before label reads 'On the day' at 0 and correct singular/dual/plural for 1 and more, reusing TASK-10's strings
 <!-- AC:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Add plurals settings_hours_before_sunset_count (en one/other; iw one/two/many/other) in localized_ui_strings.xml.
+2. Add Context-based helpers in a new ui/settings/SettingsStepperLabels.kt: hoursBeforeSunsetLabel(context, hours) and holidayDaysBeforeLabel(context, days) (0 -> event_reminder_on_the_day, else event_reminder_days_before plurals).
+3. Use them in NotificationsSection for valueText; the stepper buttons' stateDescription already takes valueText, so the accessibility value follows (settings_stepper_action is the button label: action + title, unchanged).
+4. Remove settings_hours_before_sunset and settings_days_before_value (en+iw); update SettingsStepperRowTest.
+5. Robolectric unit tests: hours 1,2,3,6 and days 0,1,2,3,14 in English and Hebrew.
+6. Merge origin/master (TASK-57.30), re-record only changed Settings baselines, run build/test/lint/verifyRoborazzi, emulator check.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-16 coordinator: TASK-57.11 fixed the noon label (now '12:00 PM') via the shared clock formatter; the missing plurals remain.
+<!-- SECTION:NOTES:END -->
+
 ## Beads history
 
 ```json
@@ -48,9 +66,3 @@ Also make the stepper's accessibility value (settings_stepper_action) use the sa
   "original_priority": 3
 }
 ```
-
-## Implementation Notes
-
-<!-- SECTION:NOTES:BEGIN -->
-2026-12-16 coordinator: TASK-57.11 fixed the noon label (now '12:00 PM') via the shared clock formatter; the missing plurals remain.
-<!-- SECTION:NOTES:END -->
