@@ -1,9 +1,11 @@
 ---
 id: TASK-57.36
 title: 'Figma: date picker frames don''t match the app in two places'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-12T22:12:00Z'
+updated_date: '2026-12-16T07:04:10Z'
 labels:
   - design-review
 dependencies: []
