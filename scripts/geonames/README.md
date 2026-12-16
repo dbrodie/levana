@@ -52,6 +52,17 @@ when someone refreshes the data, and the same input files always give byte-ident
 - Hebrew names: GeoNames' preferred `he` name, else another `he` name (in Israel also untagged
   Hebrew-script names), without niqqud, with geresh/gershayim instead of quote marks (two apostrophes count as gershayim); then
   `hebrew_overrides.tsv`. Places without one show their English name in the Hebrew UI too.
+- Counties (TASK-81): results show "Region, Country" to tell same-named places apart. Where
+  two places in one region share a name (in English, or in Hebrew: the Hebrew name, else the
+  English one) and GeoNames puts them in different counties (admin2), their counties are
+  bundled, and the app adds the county to the results that would otherwise read alike
+  (*Brentwood / Los Angeles County, California, United States*); every other row stays as it
+  is. The English county is GeoNames' admin2 name (Israeli ones without romanization marks,
+  like place names); the Hebrew one is GeoNames' `he` name of the county, else the app shows
+  the English one. A place relabelled to another region (Judea and Samaria, Jerusalem) has no
+  county: GeoNames' belongs to the region it filed it under. Some same-named places share
+  their county too (the two Springfields in Delaware County, Pennsylvania, a CDP and the
+  township around it, 1.4 km apart); they still read alike.
 - **No elevation.** Every zman the app shows uses sea-level sunrise and sunset (KosherJava's
   `useElevation` is off), so a city's elevation has no effect except the Tisha B'Av start,
   which DRAFT-8 reports as an inconsistency. New cities get elevation 0; saved cities and GPS
@@ -66,6 +77,7 @@ All UTF-8 with `\n` line ends.
 | `places.txt` | Column-wise. Line 1: `levana-places-1<TAB><count>`. Lines 2–10: one column each, values separated by tabs, places ordered by country, admin1, id: id (difference from the previous id), English name, country code, admin1 code, latitude, longitude (thousandths of a degree, difference from the previous place), time zone, population, extra search keys (`\|`-separated; the normalized English and Hebrew names are left out, the app derives them). Column-wise and delta-encoded, it compresses to about 1.3 MB in the APK. |
 | `hebrew.tsv` | GeoNames id, Hebrew name; sorted by id. |
 | `regions.tsv` | `country.admin1`, English name, Hebrew name (may be empty); `region_overrides.tsv` replaces GeoNames' names for Israel. |
+| `counties.tsv` | GeoNames id, English county, Hebrew county (may be empty); sorted by id. Only places a same-named place in their region needs telling apart from (see above). |
 | `zones.tsv` | Time zone, id, English name, country, admin1, latitude, longitude (thousandths), population: the most populous place of each zone that is not a city section (PPLX). The device's fallback city before a location fix; small, so it is read without loading `places.txt`. |
 
 ## Hand-maintained tables
@@ -129,17 +141,18 @@ including Shilat, in the former no man's land.
 ## Refreshing the data
 
 1. Download into a new, empty directory outside the repository:
-   `cities5000.zip`, `IL.zip`, `PS.zip`, `admin1CodesASCII.txt` and `alternateNamesV2.zip` from
+   `cities5000.zip`, `IL.zip`, `PS.zip`, `admin1CodesASCII.txt`, `admin2Codes.txt` and `alternateNamesV2.zip` from
    <https://download.geonames.org/export/dump/> (GeoNames updates them daily and keeps no
    old versions, so the hashes below pin one download).
-2. Update `sources.sha256`: `(cd <dir> && shasum -a 256 cities5000.zip IL.zip PS.zip admin1CodesASCII.txt alternateNamesV2.zip) > scripts/geonames/sources.sha256`, and the download date below.
+2. Update `sources.sha256`: `(cd <dir> && shasum -a 256 cities5000.zip IL.zip PS.zip admin1CodesASCII.txt alternateNamesV2.zip admin2Codes.txt) > scripts/geonames/sources.sha256`, and the download date below.
 3. Build: `python3 -I scripts/geonames/build_city_data.py <dir>` (about 15 s). If it stops on
    `judea_samaria.tsv`, decide the new `STLMT` places, and repeat steps 2 and 3 of its method.
 4. Test: `python3 -I scripts/geonames/test_build_city_data.py`, then the app's unit tests
    (`CityRepositoryTest` checks the asset: zones parse, overrides applied, known cities).
 5. Check the APK size and commit the asset, `sources.sha256` and any override changes together.
 
-Current download: **2026-12-16** (71,895 places, 5,799 Hebrew names, 371 zones).
+Current download: **2026-12-16** (71,895 places, 5,799 Hebrew names, 371 zones, 596 counties;
+`admin2Codes.txt` was added to the same download directory on 2026-12-16 for TASK-81).
 
 ## Tests
 

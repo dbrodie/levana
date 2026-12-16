@@ -5,7 +5,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ninja.doskey.app.levana.data.CityRepository
 import ninja.doskey.app.levana.data.PreferencesRepository
-import ninja.doskey.app.levana.domain.model.regionAndCountry
 import ninja.doskey.app.levana.notifications.isHebrewLanguage
 import ninja.doskey.app.levana.notifications.withAppLocale
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -62,7 +61,7 @@ class CityPickerViewModel(
                     CityPickerRow(
                         city = result.city,
                         name = result.display.name,
-                        place = result.display.regionAndCountry,
+                        place = result.place,
                         saved = result.city.geonameId in saved,
                     )
                 }

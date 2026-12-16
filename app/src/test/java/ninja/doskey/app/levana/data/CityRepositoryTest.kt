@@ -62,17 +62,57 @@ class CityRepositoryTest {
     fun sameNamedPlacesAreToldApartByRegionAndCountry() = runBlocking {
         val springfields = repo.search("Springfield", false, Locale.ENGLISH).map { it.display }
             .filter { it.name == "Springfield" }
-        // Biggest first; two in Pennsylvania read alike (GeoNames has nothing finer to tell them by)
+        // Biggest first; a name unique in its region shows no county (TASK-81)
         assertEquals(
             listOf("Missouri, United States", "Massachusetts, United States", "Illinois, United States"),
             springfields.take(3).map { it.regionAndCountry }
         )
+        val results = repo.search("Springfield", false, Locale.ENGLISH)
+        results.filter { r -> results.count { it.display.name == r.display.name && it.display.regionAndCountry == r.display.regionAndCountry } == 1 }
+            .forEach { assertEquals(it.display.regionAndCountry, it.place) }
+        assertEquals("Missouri, United States", results.first { it.city.geonameId == SPRINGFIELD_MO }.place)
         assertTrue(springfields.size >= 10)
         assertTrue(springfields.any { it.regionAndCountry.endsWith(", Australia") })
         val lakewood = repo.search("Lakewood", true, hebrewLocale).map { it.display }
             .first { it.geonameId == LAKEWOOD_NJ }
         assertEquals("לייקווד", lakewood.name)
         assertTrue(lakewood.country.any { it in 'א'..'ת' })
+    }
+
+    @Test
+    fun placesAlikeInNameAndRegionAlsoShowTheirCounty() = runBlocking {
+        // Two Brentwoods in California (TASK-81): the county tells them apart, on those rows only
+        suspend fun places(hebrew: Boolean) = repo.search("Brentwood", hebrew, if (hebrew) hebrewLocale else Locale.ENGLISH)
+            .associate { it.city.geonameId to it.place }
+        val english = places(false)
+        assertEquals("Contra Costa County, California, United States", english[BRENTWOOD_CONTRA_COSTA])
+        assertEquals("Los Angeles County, California, United States", english[BRENTWOOD_LOS_ANGELES])
+        assertEquals("Tennessee, United States", english[BRENTWOOD_TN])
+        // Hebrew: GeoNames' Hebrew name of the county, else its English one
+        val hebrew = places(true)
+        assertTrue(hebrew.getValue(BRENTWOOD_LOS_ANGELES).startsWith("לוס אנגלס, קליפורניה, "))
+        assertTrue(hebrew.getValue(BRENTWOOD_CONTRA_COSTA).startsWith("Contra Costa County, קליפורניה, "))
+        assertEquals(1, hebrew.getValue(BRENTWOOD_TN).count { it == ',' })
+        // The Pennsylvania Springfields are both in Delaware County in GeoNames: no county to add
+        val pennsylvania = repo.search("Springfield", false, Locale.ENGLISH)
+            .filter { it.city.geonameId in setOf(SPRINGFIELD_PA_CDP, SPRINGFIELD_PA_TOWNSHIP) }
+        assertEquals(listOf("Pennsylvania, United States"), pennsylvania.map { it.place }.distinct())
+    }
+
+    @Test
+    fun onlyResultsThatReadAlikeGetTheirCounty() {
+        fun place(id: Int, name: String, region: String) =
+            Location(0.0, 0.0, timezoneId = "UTC", name = name, country = "Land", geonameId = id, region = region)
+        val results = listOf(
+            place(1, "Alike", "North"), place(2, "Alike", "North"), place(3, "Alike", "South"),
+            place(4, "Unique", "North"), place(5, "Twin", "East"), place(6, "Twin", "East"),
+        )
+        val counties = mapOf(1 to "A County", 2 to "B County", 3 to "C County", 4 to "D County", 5 to "E County")
+        assertEquals(
+            listOf("A County, North, Land", "B County, North, Land", "South, Land", "North, Land",
+                "E County, East, Land", "East, Land"),
+            placeLines(results) { counties[it.geonameId].orEmpty() },
+        )
     }
 
     @Test
@@ -241,6 +281,11 @@ class CityRepositoryTest {
         const val ZICHRON_YAAKOV = 293067
         const val LONDON = 2643743
         const val SPRINGFIELD_MO = 4409896
+        const val SPRINGFIELD_PA_CDP = 4561407
+        const val SPRINGFIELD_PA_TOWNSHIP = 7259029
+        const val BRENTWOOD_CONTRA_COSTA = 5330642
+        const val BRENTWOOD_LOS_ANGELES = 5330643
+        const val BRENTWOOD_TN = 4608408
         const val MOSCOW = 524901
         const val ZURICH = 2657896
         const val CHERRY_HILL = 4501198

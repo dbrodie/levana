@@ -68,6 +68,8 @@ class CityPickerViewModelTest {
         assertEquals("Springfield", missouri.name)
         assertEquals("Missouri, United States", missouri.place)
         assertFalse(missouri.saved)
+        // Same name and region: the county too (TASK-81)
+        assertTrue(search("Brentwood").results.any { it.place == "Los Angeles County, California, United States" })
     }
 
     @Test

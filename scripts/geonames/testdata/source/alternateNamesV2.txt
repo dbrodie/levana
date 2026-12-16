@@ -317,3 +317,31 @@
 15911806	283046	he	כוכב יעקב	1					
 16607238	283046		Kokhav Ya'akov						
 16607239	283046	he	כּוֹכַב יַעֲקֹב						
+18663941	5330642	en	Brentwood						
+1632217	5332921	en	California	1	1				
+1632218	5332921	en	California Republic						
+1632219	5332921	en	Golden State						
+2080265	5332921	en	State of California						
+2186673	5332921		California	1	1				
+8185047	5332921	he	קליפורניה						
+12333472	5332921		Calif.						
+12375707	5332921		California Superior						
+12418140	5332921		California Septentrional						
+12418209	5332921		Albion						
+12418210	5332921		Noua Albion						
+12461944	5332921		New Albion						
+12604935	5332921		Nueva California						
+12716689	5332921		California Del Norte						
+13666746	5339268	en	Contra Costa		1				
+13666747	5339268		Contra Costa		1				
+8188960	5368381	he	לוס אנגלס						
+13667236	5368381	en	Los Angeles		1				
+13667237	5368381		Los Angeles		1				
+2186547	6254927	en	Pennsylvania	1	1				
+6755199	6254927	en	Keystone State			1			
+7583086	6254927	he	פנסילבניה						
+9934820	6254927	en	Commonwealth of Pennsylvania						
+9450187	7259029	en	Springfield Township						
+12337790	7259029		Springfield CDP						
+12965396	7259029		Springfield	1					
+19131334	7259029	he	ספרינגפילד						
