@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T09:38:29Z'
-updated_date: '2026-12-16T09:55:54Z'
+updated_date: '2026-12-16T10:01:48Z'
 labels:
   - i18n
   - walkthrough
@@ -27,8 +27,8 @@ Proposal: change שלך → שלכם in both, re-record the affected walkthrough
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Every Hebrew walkthrough string addresses the user in the plural (שלכם etc.), consistent with the in-app prompts; no other wording changes
-- [ ] #2 Affected Hebrew walkthrough screenshot baselines and the Onboarding Hebrew Figma text are updated
+- [x] #1 Every Hebrew walkthrough string addresses the user in the plural (שלכם etc.), consistent with the in-app prompts; no other wording changes
+- [x] #2 Affected Hebrew walkthrough screenshot baselines and the Onboarding Hebrew Figma text are updated
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -50,3 +50,21 @@ Wording only, Hebrew only (values-iw/walkthrough_strings.xml); English, layout a
 
 Then: re-record only the Hebrew walkthrough Roborazzi baselines whose text changes; update the Onboarding page's Hebrew frames' text in Figma (text only); build/test/lint/verifyRoborazzi; emulator pass through the Hebrew walkthrough, evidence in /Users/daniel/.paseo/evidence/task-72/.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Tested commit: 8b14b0f (strings + baselines; this notes commit follows).
+
+Changes: the 11 Hebrew strings in the plan, values-iw/walkthrough_strings.xml only. Every line of the file was checked; the rest are impersonal (בוחרים, פותחים…), labels, sample data, or first person (walkthrough_allow_location 'שימוש במיקום שלי', kept). English untouched; no code changes.
+
+Build: ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug — BUILD SUCCESSFUL (log: /Users/daniel/.paseo/evidence/task-72/gradle.log).
+
+Baselines re-recorded (recordRoborazziDebug changed only these 12, all Hebrew walkthrough): walkthrough_{welcome_hebrew_calendar,zmanim_location,zmanim_location_granted,agenda,agenda_update,reminders,reminders_granted,device_calendars,device_calendars_granted,appearance,run_3_first,run_3_last}_he_dark.
+
+Figma (E1IFrxKcldXbXnvXy5Nzhd): nothing to update. The Onboarding page has no Hebrew walkthrough frames (only the English reference pages and the spec cards; its Hebrew text is sample dates and zman names), and a search of 'Screens — Hebrew (RTL)' for שלך/לך/לפניך/בחרת found only the parasha name 'לך לך'. Hebrew text was therefore checked in the baselines and on the emulator only.
+
+Emulator (Levana_Agent_Template_API_36_1, debug build of 8b14b0f, app locale he): stepped through all 9 walkthrough pages; every title, body and permission prompt shows the plural wording (UI XML text confirmed). Evidence: /Users/daniel/.paseo/evidence/task-72/he_page_01..09.{png,xml} (he_01.png is just a system 'Digital Wellbeing isn't responding' dialog at first boot, unrelated).
+
+Store listing: Hebrew walkthrough text only; store copy is English, so no store-listing impact.
+<!-- SECTION:NOTES:END -->
