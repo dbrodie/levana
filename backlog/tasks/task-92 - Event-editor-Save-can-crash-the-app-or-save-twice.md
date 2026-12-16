@@ -1,10 +1,11 @@
 ---
 id: TASK-92
 title: 'Event editor: Save can crash the app or save twice'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T13:25:57Z'
-updated_date: '2026-12-16T19:22:33Z'
+updated_date: '2026-12-16T19:35:40Z'
 labels:
   - state-machine
   - events
