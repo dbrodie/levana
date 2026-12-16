@@ -79,6 +79,25 @@ class LocationsNoPermissionScreenshotTest(variant: Variant) : SettingsStateScree
 }
 
 /**
+ * Location permission granted but no fix yet: the time-zone city stands in, and the row says so
+ * (TASK-57.17).
+ */
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@Config(application = android.app.Application::class, qualifiers = ScreenshotTest.DEVICE)
+class LocationsNoFixYetScreenshotTest(variant: Variant) : SettingsStateScreenshotTest(variant) {
+
+    override suspend fun seedPreferences(preferences: PreferencesRepository) = Unit
+
+    @Test
+    fun locationsGrantedWithoutFix() {
+        openSettings()
+        clickable(string(R.string.settings_location_label)).performClick()
+        awaitText(string(R.string.location_no_fix_yet))
+        capture("settings_locations_no_fix")
+    }
+}
+
+/**
  * Settings → Theme set against the system: Dark while the system is light and Light while it
  * is dark. The whole app, its Settings summary included, follows the setting (TASK-13).
  */
