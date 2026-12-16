@@ -1,0 +1,372 @@
+#!/usr/bin/env python3
+"""
+Build Levana's bundled city data (app/src/main/assets/geonames/) from a GeoNames download.
+
+    python3 -I scripts/geonames/build_city_data.py <download-dir>
+
+<download-dir> holds the four GeoNames files listed in scripts/geonames/sources.sha256, as
+downloaded from https://download.geonames.org/export/dump/ (see scripts/geonames/README.md).
+Their SHA-256 must match sources.sha256: the asset is only ever built from the pinned download.
+The output depends only on those files and hebrew_overrides.tsv, so running the script twice
+gives byte-identical files. The app build never runs this script and never downloads anything.
+
+Data: GeoNames (https://www.geonames.org/), CC BY 4.0.
+
+Places: cities5000 (every place with 5,000+ people, worldwide) plus every populated place
+(feature class P) in Israel's file IL, without abandoned, destroyed or historical places.
+
+Output, UTF-8, '\n' line ends (the format is described in README.md):
+  places.txt   column-wise: a header line ("levana-places-1", count), then one line per column,
+               values separated by tabs, places ordered by country, admin1 and id:
+               id (difference from the previous id), English name, country code, admin1 code,
+               latitude and longitude in thousandths of a degree (difference from the
+               previous place), time zone, population, extra search keys ('|'-separated;
+               the normalized English and Hebrew names are left out, the app derives them)
+  hebrew.tsv   id, Hebrew name; for places with one (GeoNames 'he' names plus the overrides)
+  regions.tsv  country.admin1, English name, Hebrew name (may be empty)
+  zones.tsv    zone, id, English name, country, admin1, latitude, longitude (thousandths),
+               population: the most populous place (not a city section) of each zone,
+               ordered by population, then zone; the device's time-zone fallback city
+
+Uses only the Python standard library.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import io
+import sys
+import unicodedata
+import zipfile
+from dataclasses import dataclass, field
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+DEFAULT_OUT = ROOT / "app" / "src" / "main" / "assets" / "geonames"
+OVERRIDES = HERE / "hebrew_overrides.tsv"
+SOURCES = HERE / "sources.sha256"
+
+# Abandoned, destroyed, historical places: not somewhere anyone sets as their city
+EXCLUDED_FEATURE_CODES = {"PPLQ", "PPLW", "PPLH", "PPLCH"}
+# City sections (neighbourhoods, boroughs) are searchable but never a zone's fallback city
+SECTION_FEATURE_CODE = "PPLX"
+# Alternate-name languages kept for search: no language (mostly transliteration variants),
+# English and Hebrew. Codes, links, postal codes and other languages are left out.
+SEARCH_LANGUAGES = {"", "en", "he"}
+MAX_LATIN_ALTERNATES = 6
+PLACES_FORMAT = "levana-places-1"
+
+# ---------------------------------------------------------------------------------------------
+# Search normalisation. CityNormalizer.kt implements the same rules; both are checked against
+# testdata/normalize_cases.tsv.
+
+_FOLD = {
+    "\u00df": "ss", "\u00f8": "o", "\u0111": "d", "\u0142": "l", "\u00e6": "ae", "\u0153": "oe",
+    "\u00fe": "th", "\u00f0": "d", "\u0131": "i", "\u0140": "l", "\u0127": "h", "\u0167": "t",
+    "\u014b": "n", "\u0138": "k",
+}
+# Apostrophes, quote marks, Hebrew geresh and gershayim: dropped, so Ra'anana = Raanana
+_DROP = set("'\"`\u00b4\u2018\u2019\u02b9\u02bb\u02bc\u02bd\u02be\u02bf\u05f3\u05f4")
+
+
+def normalize(text: str) -> str:
+    """Lower case, no accents, niqqud or apostrophes; other punctuation becomes one space."""
+    decomposed = unicodedata.normalize("NFKD", text)
+    out = []
+    for ch in decomposed:
+        if unicodedata.category(ch) == "Mn":
+            continue
+        ch = ch.lower()
+        ch = _FOLD.get(ch, ch)
+        if ch in _DROP:
+            continue
+        if ch.isalnum():
+            out.append(ch)
+        else:
+            out.append(" ")
+    return " ".join("".join(out).split())
+
+
+# ---------------------------------------------------------------------------------------------
+
+def is_hebrew(text: str) -> bool:
+    letters = [ch for ch in text if ch.isalpha()]
+    return bool(letters) and all(chr(0x05D0) <= ch <= chr(0x05EA) for ch in letters)
+
+
+def is_latin(text: str) -> bool:
+    letters = [ch for ch in unicodedata.normalize("NFKD", text) if ch.isalpha()]
+    return bool(letters) and all(ch.isascii() or "LATIN" in unicodedata.name(ch, "") for ch in letters)
+
+
+# Hebrew points and cantillation marks, U+0591..U+05C7, except the maqaf hyphen U+05BE
+_NIQQUD = {chr(c) for c in range(0x0591, 0x05C8)} - {chr(0x05BE)}
+_DIRECTION_MARKS = {chr(0x200E), chr(0x200F)}  # left-to-right / right-to-left marks
+_GERESH, _GERSHAYIM = chr(0x05F3), chr(0x05F4)
+
+
+def clean_hebrew(text: str) -> str:
+    """A display Hebrew name: no niqqud or direction marks; geresh and gershayim, not quotes."""
+    text = text.replace("'", _GERESH).replace(chr(0x2019), _GERESH).replace('"', _GERSHAYIM)
+    text = "".join(ch for ch in text if ch not in _NIQQUD and ch not in _DIRECTION_MARKS)
+    return " ".join(text.split())
+
+
+def has_niqqud(text: str) -> bool:
+    return any(ch in _NIQQUD for ch in text)
+
+
+@dataclass
+class Place:
+    id: int
+    name: str
+    ascii: str
+    feature: str
+    country: str
+    admin1: str
+    lat: str
+    lon: str
+    zone: str
+    population: int
+    english: list = field(default_factory=list)   # (alt id, name, preferred)
+    latin: list = field(default_factory=list)     # (alt id, name)
+    hebrew: list = field(default_factory=list)    # (rank tuple, name)
+
+
+def read_lines(data: bytes):
+    for line in io.TextIOWrapper(io.BytesIO(data), encoding="utf-8", newline="\n"):
+        line = line.rstrip("\n")
+        if line:
+            yield line.split("\t")
+
+
+def zip_member(path: Path, member: str) -> bytes:
+    with zipfile.ZipFile(path) as zf:
+        return zf.read(member)
+
+
+def verify_sources(source_dir: Path, sources: Path = SOURCES) -> None:
+    for line in sources.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        digest, name = line.split()
+        actual = hashlib.sha256((source_dir / name).read_bytes()).hexdigest()
+        if actual != digest:
+            sys.exit(f"{name}: SHA-256 {actual} does not match the pinned {digest} in {sources.name}")
+
+
+def load_places(source_dir: Path) -> dict[int, Place]:
+    places: dict[int, Place] = {}
+
+    def add(row):
+        if row[6] != "P" or row[7] in EXCLUDED_FEATURE_CODES:
+            return
+        pid = int(row[0])
+        if pid in places:
+            return
+        places[pid] = Place(
+            id=pid, name=row[1], ascii=row[2], feature=row[7], country=row[8], admin1=row[10],
+            lat=row[4], lon=row[5], zone=row[17], population=int(row[14] or 0),
+        )
+
+    for row in read_lines(zip_member(source_dir / "cities5000.zip", "cities5000.txt")):
+        add(row)
+    for row in read_lines(zip_member(source_dir / "IL.zip", "IL.txt")):
+        add(row)
+    return places
+
+
+def load_regions(source_dir: Path) -> dict[str, tuple[str, int]]:
+    """country.admin1 -> (English name, GeoNames id)"""
+    regions = {}
+    for row in read_lines((source_dir / "admin1CodesASCII.txt").read_bytes()):
+        regions[row[0]] = (row[1], int(row[3]))
+    return regions
+
+
+def hebrew_rank(alt_id: int, lang: str, preferred: str, short: str, colloquial: str, historic: str, name: str):
+    # Preferred first, then a tagged Hebrew name, then plain (not short, colloquial or
+    # historic), without niqqud, then GeoNames' own order
+    return (
+        preferred != "1", lang != "he", historic == "1", colloquial == "1", short == "1",
+        has_niqqud(name), alt_id,
+    )
+
+
+def load_alternates(source_dir: Path, places: dict[int, Place], region_ids: dict[int, str]):
+    region_hebrew: dict[str, list] = {}
+    with zipfile.ZipFile(source_dir / "alternateNamesV2.zip") as zf:
+        with zf.open("alternateNamesV2.txt") as raw:
+            for line in io.TextIOWrapper(raw, encoding="utf-8", newline="\n"):
+                row = line.rstrip("\n").split("\t")
+                if len(row) < 8:
+                    continue
+                gid = int(row[1])
+                lang, name = row[2], row[3]
+                if lang not in SEARCH_LANGUAGES:
+                    continue
+                alt_id = int(row[0])
+                preferred, short, colloquial, historic = row[4], row[5], row[6], row[7]
+                place = places.get(gid)
+                if place is None:
+                    key = region_ids.get(gid)
+                    if key is not None and lang == "he" and historic != "1":
+                        region_hebrew.setdefault(key, []).append(
+                            (hebrew_rank(alt_id, lang, preferred, short, colloquial, historic, name), name))
+                    continue
+                if is_hebrew(name):
+                    # Untagged Hebrew-script names are Hebrew only in Israel (elsewhere they
+                    # may be Yiddish)
+                    if lang == "he" or (lang == "" and place.country == "IL"):
+                        place.hebrew.append(
+                            (hebrew_rank(alt_id, lang, preferred, short, colloquial, historic, name), name))
+                elif historic == "1":
+                    # Hebrew keeps historic-flagged names, ranked last: GeoNames flags some
+                    # current Israeli names (Ariel, Rosh HaAyin) as everything at once
+                    continue
+                elif lang == "en" and is_latin(name):
+                    place.english.append((alt_id, name, preferred == "1" and colloquial != "1"))
+                elif lang == "" and is_latin(name):
+                    place.latin.append((alt_id, name))
+    return region_hebrew
+
+
+def load_overrides(path: Path = OVERRIDES) -> dict[int, str]:
+    overrides = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        cols = line.split("\t")
+        overrides[int(cols[0])] = cols[1].strip()
+    return overrides
+
+
+def display_name(place: Place) -> str:
+    """The English name: GeoNames' preferred English name, else its name."""
+    preferred = sorted((alt_id, name) for alt_id, name, pref in place.english if pref)
+    return preferred[0][1] if preferred else place.name
+
+
+def best_hebrew(candidates: list) -> str:
+    """The best-ranked name; among equals, the spelling listed most often once cleaned
+    (with and without niqqud), so a one-off typo loses to the usual spelling."""
+    counts: dict[str, int] = {}
+    for _, name in candidates:
+        counts[clean_hebrew(name)] = counts.get(clean_hebrew(name), 0) + 1
+    rank, name = min(candidates, key=lambda c: (c[0][:5], -counts[clean_hebrew(c[1])], c[0][5:]))
+    return clean_hebrew(name)
+
+
+def hebrew_name(place: Place, overrides: dict[int, str]) -> str:
+    if place.id in overrides:
+        return overrides[place.id]
+    if not place.hebrew:
+        return ""
+    return best_hebrew(place.hebrew)
+
+
+def search_keys(place: Place, name: str, hebrew: str) -> list[str]:
+    keys: list[str] = []
+
+    def add(text: str) -> bool:
+        key = normalize(text)
+        if key and "|" not in key and key not in keys:
+            keys.append(key)
+            return True
+        return False
+
+    add(name)
+    add(place.name)
+    add(place.ascii)
+    for _, alt, _ in sorted(place.english):
+        add(alt)
+    latin = 0
+    for _, alt in sorted(place.latin):
+        if latin >= MAX_LATIN_ALTERNATES:
+            break
+        if add(alt):
+            latin += 1
+    if hebrew:
+        add(hebrew)
+    for _, alt in sorted(place.hebrew):
+        add(clean_hebrew(alt))
+    return keys
+
+
+def millidegrees(value: str) -> int:
+    """Thousandths of a degree (at most 111 m): under half a second of sunrise or sunset."""
+    return round(float(value) * 1000)
+
+
+def build(source_dir: Path, out_dir: Path, verify: bool = True, overrides_path: Path = OVERRIDES) -> None:
+    if verify:
+        verify_sources(source_dir)
+    places = load_places(source_dir)
+    regions = load_regions(source_dir)
+    region_ids = {gid: key for key, (_, gid) in regions.items()}
+    region_hebrew = load_alternates(source_dir, places, region_ids)
+    overrides = load_overrides(overrides_path)
+    missing = sorted(set(overrides) - set(places))
+    if missing:
+        sys.exit(f"hebrew_overrides.tsv: ids not among the places: {missing}")
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    # By country, region and id: neighbouring values are alike, so the columns compress well
+    ordered = sorted(places.values(), key=lambda p: (p.country, p.admin1, p.id))
+    columns: list[list[str]] = [[] for _ in range(9)]
+    hebrew_lines = []
+    prev_id = prev_lat = prev_lon = 0
+    for p in ordered:
+        name = display_name(p)
+        hebrew = hebrew_name(p, overrides)
+        derived = {normalize(name), normalize(hebrew)}
+        extra = [key for key in search_keys(p, name, hebrew) if key not in derived]
+        lat, lon = millidegrees(p.lat), millidegrees(p.lon)
+        for column, value in zip(columns, (
+            p.id - prev_id, name, p.country, p.admin1, lat - prev_lat, lon - prev_lon,
+            p.zone, p.population, "|".join(extra),
+        )):
+            column.append(str(value))
+        prev_id, prev_lat, prev_lon = p.id, lat, lon
+        if hebrew:
+            hebrew_lines.append(f"{p.id}\t{hebrew}")
+    place_lines = [f"{PLACES_FORMAT}\t{len(ordered)}"] + ["\t".join(column) for column in columns]
+
+    used_regions = sorted({f"{p.country}.{p.admin1}" for p in places.values()} & set(regions))
+    region_lines = []
+    for key in used_regions:
+        he = region_hebrew.get(key)
+        region_lines.append(f"{key}\t{regions[key][0]}\t{best_hebrew(he) if he else ''}")
+
+    best: dict[str, Place] = {}
+    for p in sorted(places.values(), key=lambda p: (-p.population, p.id)):
+        if p.feature != SECTION_FEATURE_CODE and p.zone and p.zone not in best:
+            best[p.zone] = p
+    zone_lines = [
+        "\t".join([zone, str(p.id), display_name(p), p.country, p.admin1,
+                   str(millidegrees(p.lat)), str(millidegrees(p.lon)), str(p.population)])
+        for zone, p in sorted(best.items(), key=lambda item: (-item[1].population, item[0]))
+    ]
+
+    hebrew_lines.sort(key=lambda line: int(line.split("\t")[0]))
+    for filename, lines in (
+        ("places.txt", place_lines), ("hebrew.tsv", hebrew_lines),
+        ("regions.tsv", region_lines), ("zones.tsv", zone_lines),
+    ):
+        (out_dir / filename).write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
+    print(f"{len(ordered)} places, {len(hebrew_lines)} Hebrew names, "
+          f"{len(region_lines)} regions, {len(zone_lines)} zones -> {out_dir}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("source_dir", type=Path, help="directory with the pinned GeoNames files")
+    parser.add_argument("--out", type=Path, default=DEFAULT_OUT, help="output directory")
+    args = parser.parse_args()
+    build(args.source_dir, args.out)
+
+
+if __name__ == "__main__":
+    main()

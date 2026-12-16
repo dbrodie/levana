@@ -1,0 +1,7 @@
+1721	Ghazaiyl	Ghazaiyl		32.89916	35.64372	P	PPLQ	IL		03				0		-192	Asia/Jerusalem	2019-06-04
+1728	El Khashāsh	El Khashash		32.86174	35.67627	S	RUIN	IL		03				0		-72	Asia/Jerusalem	2026-04-17
+281184	Jerusalem	Jerusalem		31.76904	35.21633	P	PPLA	IL		06				971800		786	Asia/Jerusalem	2025-09-23
+293397	Tel Aviv	Tel Aviv		32.08088	34.78057	P	PPLA	IL		05				432892		15	Asia/Jerusalem	2023-04-24
+294244	Mevo Betar	Mevo Betar		31.72177	35.10669	P	PPL	IL		06				1153		768	Asia/Jerusalem	2026-11-09
+295514	Bnei Brak	Bnei Brak		32.08074	34.8338	P	PPL	IL		05				229996		51	Asia/Jerusalem	2026-11-05
+8199378	Modiin Ilit	Modiin Ilit		31.93221	35.04416	P	PPL	IL		06				89627	280	319	Asia/Jerusalem	2026-11-05

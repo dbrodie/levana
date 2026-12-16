@@ -22,3 +22,6 @@ release.keystore
 
 # Machine-local paths; copied into new worktrees via .worktreeinclude
 .env
+
+# Python bytecode (scripts/)
+__pycache__/

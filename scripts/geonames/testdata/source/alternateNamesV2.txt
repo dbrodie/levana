@@ -1,0 +1,233 @@
+1263624	2867714		München						
+1263626	2867714	de	Muenchen						
+1598916	2867714	de	München	1					
+1598917	2867714	en	Munich						
+1598934	2867714	he	מינכן						
+16241299	2867714	link	https://en.wikipedia.org/wiki/Munich						
+1894550	2951839	de	Bayern	1	1				
+1894551	2951839	en	Bavaria	1	1				
+1894570	2951839	he	בוואריה						
+2185038	2951839		Bayern	1	1				
+2426266	2951839	en	Free State of Bavaria						
+2919846	2951839	link	https://en.wikipedia.org/wiki/Bavaria						
+3054504	2951839	link	https://ru.wikipedia.org/wiki/%D0%91%D0%B0%D0%B2%D0%B0%D1%80%D0%B8%D1%8F						
+5649868	2951839		Freistaat Bayern						
+5649869	2951839		Land Bayern						
+5649870	2951839		Bavaria						
+1592106	2988507	de	Paris	1					
+1592107	2988507	en	Paris	1					
+1592127	2988507	he	פריז						
+2964086	2988507	link	https://en.wikipedia.org/wiki/Paris						
+3047080	2988507	link	http://www.paris.fr						
+10782272	2988507	link	http://id.loc.gov/authorities/names/n79058874						
+13263649	2988507	link	https://en.wikivoyage.org/wiki/Paris						
+17450838	2988507	link	https://viewer.acdh.oeaw.ac.at/viewer/image/AC03301453/7/				1	1818	
+17450848	2988507	link	https://viewer.acdh.oeaw.ac.at/viewer/image/AC03301453/43/				1	1818	
+2185297	3012874	en	Île-de-France Region	1					
+2703135	3012874	en	Île-de-France		1				
+2703136	3012874	de	Île-de-France	1	1				
+2965718	3012874	link	https://en.wikipedia.org/wiki/%C3%8Ele-de-France_%28region%29						
+3058068	3012874	link	https://ru.wikipedia.org/wiki/%D0%98%D0%BB%D1%8C-%D0%B4%D0%B5-%D0%A4%D1%80%D0%B0%D0%BD%D1%81_%28%D1%80%D0%B5%D0%B3%D0%B8%D0%BE%D0%BD%29						
+10306838	3012874	link	http://id.loc.gov/authorities/names/n81043400						
+16409414	3012874	de	Ile de France						
+17922095	3012874	he	איל-דה-פראנס						
+192751	281184		Yerushalayim						
+192752	281184		Al Quds						
+192753	281184		Yirushalāyim						
+192754	281184		El Quds esh Sherif						
+192755	281184		El Kuds						
+192758	281184		Al-Kuds						
+192759	281184		Kouds						
+1566739	281184	he	שלם						
+1566745	281184	he	שָׁלֵם						
+1566747	281184	he	מוריה						
+1566751	281184	he	מוֹרִיָּה						
+1566752	281184	he	יבוס						
+1566756	281184	he	יְבוּס						
+1566757	281184	he	ירושלם						
+1566765	281184	he	יְרוּשָׁלָםִ						
+1566766	281184	he	יְרוּשָׁלַםִ						
+1566767	281184	he	יְרוּשָׁלַיִם						
+1566772	281184	he	ציון						
+1566777	281184	he	צִיּוֹן						
+1566778	281184	en	Zion						
+1566784	281184	en	Ariel						
+1566787	281184	he	אֵילִיָּה קַפִּיטוֹלִינָה						
+1566791	281184	he	הַקֹּדֶשׁ						
+1566792	281184		al-Quds aš-Šarīf						
+1566793	281184		Ir Ha-Qodesh						
+1566795	281184		Bayt al-Maqdis						
+1566796	281184		Bayt al-Muqaddas						
+1566798	281184		al-Balat						
+1566799	281184		Ir Ha-Qdoosha						
+1566800	281184		Ir David						
+1621469	281184	de	Jerusalem	1					
+1621470	281184	en	Jerusalem	1					
+1621490	281184	he	ירושלים	1					
+2920006	281184	link	https://en.wikipedia.org/wiki/Jerusalem						
+16246239	281184	link	https://ar.wikipedia.org/wiki/%D8%A7%D9%84%D9%82%D8%AF%D8%B3						
+16246240	281184	de	Al-Quds						
+16246241	281184	en	Al-Quds						
+17312044	281184		City of David						
+205020	293198	he	Meẖoz Yerushalayim						
+205022	293198		Jerusalem Region						
+2184675	293198		Yerushalayim						
+2922565	293198	link	https://en.wikipedia.org/wiki/Jerusalem_District						
+3047571	293198	link	https://ru.wikipedia.org/wiki/%D0%98%D0%B5%D1%80%D1%83%D1%81%D0%B0%D0%BB%D0%B8%D0%BC%D1%81%D0%BA%D0%B8%D0%B9_%D0%BE%D0%BA%D1%80%D1%83%D0%B3						
+5650584	293198	en	Jerusalem District						
+7352744	293198	en	Jerusalem		1				
+7911600	293198	he	מחוז ירושלים	1					
+7911601	293198	he	ירושלים		1				
+17841886	293198	de	Bezirk Jerusalem						
+205317	293396	he	Meẖoz Tel Aviv						
+205318	293396		Tel Aviv Region						
+205319	293396		Tel-Aviv-Jaffa District						
+205320	293396		Tel-Aviv District						
+2184674	293396	en	Tel Aviv	1	1				
+2922582	293396	link	https://en.wikipedia.org/wiki/Tel_Aviv_District						
+3047578	293396	link	https://ru.wikipedia.org/wiki/%D0%A2%D0%B5%D0%BB%D1%8C-%D0%90%D0%B2%D0%B8%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D0%BE%D0%BA%D1%80%D1%83%D0%B3						
+5423889	293396	he	תל אביב	1					
+5650585	293396	en	Tel Aviv District						
+7911602	293396	he	מחוז תל אביב						
+17841957	293396	de	Bezirk Tel Aviv						
+205321	293397		Tell Afif						
+205322	293397		Tell Abīb						
+1620513	293397	de	Tel Aviv						
+1620514	293397	en	Tel Aviv	1					
+1620525	293397	he	תל אביב-יפו	1					
+2920172	293397	link	https://en.wikipedia.org/wiki/Tel_Aviv						
+3047579	293397	link	https://ru.wikipedia.org/wiki/%D0%A2%D0%B5%D0%BB%D1%8C-%D0%90%D0%B2%D0%B8%D0%B2						
+5906066	293397	en	Tel Aviv Yafo						
+5906067	293397	en	Tel Aviv Yaffo						
+10782301	293397	link	http://id.loc.gov/authorities/names/n79066414						
+13265731	293397	he	תל אביב						
+16244854	293397	link	https://ar.wikipedia.org/wiki/%D8%AA%D9%84_%D8%A3%D8%A8%D9%8A%D8%A8						
+16608215	293397		Tel Aviv-Yafo						
+16608216	293397	he	תֵּל־אָבִיב–יָפוֹ						
+206607	294244	en	Mevoot Beitar						
+206609	294244	en	Mevo Beiter	1					
+206611	294244	en	Mevoot Betar						
+206612	294244	en	Mevoot Beiter						
+7198621	294244	link	https://en.wikipedia.org/wiki/Mevo_Beitar						
+7325936	294244	he	מבוא ניתר	1					
+13265863	294244	en	Mevo Betar						
+13270801	294244		Mevo Betar						
+13270802	294244		Mevo Beter						
+13270803	294244		Mevo Beitar						
+15911821	294244	he	מבוא ביתר						
+16607505	294244	he	מְבוֹא בֵּיתָר						
+207806	294904	he	Meẖoz HaMerkaz						
+207807	294904		Central Region						
+2184689	294904		HaMerkaz	1	1				
+5650587	294904	en	Central District						
+5701690	294904	link	https://en.wikipedia.org/wiki/Central_District_(Israel)						
+7352750	294904		Central						
+7911607	294904	he	מחוז המרכז	1					
+7911608	294904	he	המרכז		1				
+13331343	294904	de	Zentralbezirk						
+19468063	294904		Merkaz	1					
+208917	295514	en	Benei Beraq						
+208918	295514	en	Beney Beraq						
+208919	295514	en	Benai Beraq						
+7954385	295514	he	בני ברק	1					
+7954386	295514	he	Bené Berak						
+8065402	295514	link	https://en.wikipedia.org/wiki/Bnei_Brak						
+8065403	295514	en	Bnei Brak	1					
+9200997	295514	he	Bné Beraq						
+13265780	295514	en	Bené Beraq						
+17998109	295514	de	Bnei Berak						
+7352426	8199378	he	מודיעין עילית	1	1	1	1		
+8488355	8199378	link	https://en.wikipedia.org/wiki/Modi'in_Illit						
+1614147	4250542	de	Springfield						
+1614148	4250542	en	Springfield	1					
+1614154	4250542	he	ספרינגפילד						
+2993451	4250542	link	https://en.wikipedia.org/wiki/Springfield%2C_Illinois						
+3058212	4250542	link	https://ru.wikipedia.org/wiki/%D0%A1%D0%BF%D1%80%D0%B8%D0%BD%D0%B3%D1%84%D0%B8%D0%BB%D0%B4_%28%D0%98%D0%BB%D0%BB%D0%B8%D0%BD%D0%BE%D0%B9%D1%81%29						
+10782295	4250542	link	http://id.loc.gov/authorities/names/n79041941						
+2080138	4398678	en	State of Missouri						
+2089572	4398678	en	Missouri	1	1				
+2186351	4398678		Missouri	1	1				
+5700911	4398678	link	https://en.wikipedia.org/wiki/Missouri						
+6755221	4398678	en	Show-Me State			1			
+7581882	4398678	he	מיזורי						
+9535665	4398678	link	http://id.loc.gov/authorities/names/n79029210						
+17955165	4398678	de	Missouri						
+1918267	4409896	de	Springfield						
+11328568	4409896	he	ספרינגפילד						
+12457597	4409896		North Springfield						
+13072877	4409896	en	Springfield	1					
+16241542	4409896	link	https://en.wikipedia.org/wiki/Springfield,_Missouri						
+3003821	4717560	link	https://en.wikipedia.org/wiki/Paris%2C_Texas						
+1614423	4736286	en	Texas	1	1				
+1614426	4736286	en	Lone Star State			1			
+2186511	4736286		Texas	1	1				
+2197480	4736286	en	State of Texas						
+5700480	4736286	link	https://en.wikipedia.org/wiki/Texas						
+8187409	4736286	he	טקסס						
+17955759	4736286	de	Texas						
+2080130	4896861	en	State of Illinois						
+2089562	4896861	en	Illinois	1	1				
+2186465	4896861		Illinois	1	1				
+5700889	4896861	link	https://en.wikipedia.org/wiki/Illinois						
+6755219	4896861	en	Prairie State			1			
+8184843	4896861	he	אילינוי						
+17956226	4896861	de	Illinois						
+1611767	4951788	de	Springfield						
+1611768	4951788	en	Springfield	1					
+3009789	4951788	link	https://en.wikipedia.org/wiki/Springfield%2C_Massachusetts						
+7583856	4951788	he	ספרינגפילד						
+8234107	4951788		Springfield						
+12396144	4951788		Agawome						
+12447954	4951788		Agawam						
+12489727	4951788		Nayasset						
+12588041	4951788		Springfield City						
+1554355	5128581	en	Big Apple			1			
+1614284	5128581	en	New York City						
+1614289	5128581	de	New York City						
+1614311	5128581	he	ניו יורק						
+3015298	5128581	link	https://en.wikipedia.org/wiki/New_York_City						
+3057013	5128581	link	https://uk.wikipedia.org/wiki/%D0%9D%D1%8C%D1%8E-%D0%99%D0%BE%D1%80%D0%BA						
+7825107	5128581		Aebura				1		
+9138713	5128581	en	New York	1	1				
+10133539	5128581	link	http://id.loc.gov/authorities/names/n79007751						
+12318140	5128581		Neu Jorck						
+12360408	5128581		Nouvelle Yorck						
+12402558	5128581		New Yorke						
+12402559	5128581		New Yorc						
+12402560	5128581		New Orange						
+12495151	5128581		Kanón:no						
+12505287	5128581		New Amsterdam						
+12590977	5128581		Njujork						
+12590978	5128581		New Yorku						
+12591040	5128581		Kanono						
+12634580	5128581		Nova Amsterda						
+12663560	5128581	en	The Big Apple			1			
+12701963	5128581		Neu Amsterdam						
+12743042	5128581		Ga-no-no						
+12743043	5128581		City of New York						
+1632215	5128638	en	Empire State			1			
+1632295	5128638		Nova York						
+1980360	5128638	de	New York	1	1				
+1980362	5128638	en	New York	1	1				
+1980381	5128638	he	ניו יורק						
+2080148	5128638	en	State of New York						
+2729434	5128638	en	New York State						
+5700954	5128638	link	https://en.wikipedia.org/wiki/New_York_(state)						
+7825169	5128638	link	https://uk.wikipedia.org/wiki/%D0%9D%D1%8C%D1%8E-%D0%99%D0%BE%D1%80%D0%BA_(%D1%88%D1%82%D0%B0%D1%82)						
+11763497	5128638	de	New York (Bundesstaat)						
+12333475	5128638		New Netherlandes						
+12333476	5128638		Nieuw Nederland						
+12375708	5128638		New Jork						
+12505022	5128638		Neu Jorck						
+12511004	5128638		Nouvelle Yorck						
+12566796	5128638		New Nederlandt						
+12566797	5128638		Nuova York						
+12675967	5128638		New Netherland						
+2186364	6254926		Massachusetts	1	1				
+5700839	6254926	link	https://en.wikipedia.org/wiki/Massachusetts						
+6755203	6254926	en	Bay State			1			
+6755490	6254926	en	Massachusetts	1	1				
+7581514	6254926	he	מסצ'וסטס						
+9535376	6254926	link	http://id.loc.gov/authorities/names/n79007084						
+9934819	6254926	en	Commonwealth of Massachusetts						
+17959753	6254926	de	Massachusetts						

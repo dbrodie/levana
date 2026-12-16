@@ -1,0 +1,10 @@
+DE.02	Bavaria	Bavaria	2951839
+FR.11	Île-de-France	Ile-de-France	3012874
+IL.06	Jerusalem	Jerusalem	293198
+IL.05	Tel Aviv	Tel Aviv	293396
+IL.02	Central District	Central District	294904
+US.MO	Missouri	Missouri	4398678
+US.TX	Texas	Texas	4736286
+US.IL	Illinois	Illinois	4896861
+US.NY	New York	New York	5128638
+US.MA	Massachusetts	Massachusetts	6254926
