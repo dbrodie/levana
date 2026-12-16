@@ -169,7 +169,7 @@ internal fun NotificationsSection(
         if (state.candleLightingNotifyMode == "hours_before") {
             SettingsStepperRow(
                 title = stringResource(R.string.settings_hours_before),
-                valueText = stringResource(R.string.settings_hours_before_sunset, state.candleLightingHoursBefore),
+                valueText = hoursBeforeSunsetLabel(context, state.candleLightingHoursBefore),
                 value = state.candleLightingHoursBefore,
                 range = 1..6,
                 step = 1,
@@ -193,7 +193,7 @@ internal fun NotificationsSection(
     if (state.notifyHolidays) {
         SettingsStepperRow(
             title = stringResource(R.string.settings_days_before),
-            valueText = stringResource(R.string.settings_days_before_value, state.holidayNotifyDaysBefore),
+            valueText = holidayDaysBeforeLabel(context, state.holidayNotifyDaysBefore),
             value = state.holidayNotifyDaysBefore,
             range = 0..14,
             step = 1,
