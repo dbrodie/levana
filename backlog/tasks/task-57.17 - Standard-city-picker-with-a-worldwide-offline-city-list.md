@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T09:18:52Z'
+updated_date: '2026-12-16T09:20:44Z'
 labels:
   - design-review
 dependencies: []
@@ -29,7 +29,7 @@ Picker design (standard pattern):
 - First row: 'Use current location' (with the existing permission handling from TASK-57.29), unless it is already the selected city.
 - Empty query: 'Use current location' and the saved cities only; no 'Popular' or suggested list (owner decision, 2026-12-16).
 - Results as you type: city name, and 'Region, Country' underneath to tell same-named places apart (e.g. Springfield, Illinois vs Missouri). Ranked by match quality, then population. Case-, accent- and punctuation-insensitive, matching ASCII names and common alternate spellings (e.g. Bnei Brak / Bene Beraq), and Hebrew names where the data has them.
-- No match: a message in the Agenda search's style ('No cities match "…"'). This covers TASK-57.33, which is closed when this task merges.
+- No match: a message in the Agenda search's style ('No cities match "…"'). This covers TASK-57.33 (folded in and archived).
 - No map, no coordinates, no elevation, no time zone, no custom location in the UI.
 - One picker everywhere (owner decision, 2026-12-16): Cities settings 'Add city', the drawer's 'Manage cities' path and the walkthrough's city page all open this same picker, unchanged.
 
