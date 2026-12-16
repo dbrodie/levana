@@ -1,12 +1,12 @@
 ---
 id: TASK-84
 title: >-
-  City data: check Israeli Wikidata Hebrew names; merge the same place listed
+  City data: Israeli names and missing communities; merge the same place listed
   under two names
 status: To Do
 assignee: []
 created_date: '2026-12-16T15:39:42Z'
-updated_date: '2026-12-16T15:45:16Z'
+updated_date: '2026-12-16T15:46:12Z'
 labels:
   - city-picker
   - data
@@ -29,10 +29,15 @@ Part B (was DRAFT-60): TASK-82 merges only places with the same English name, so
 - [ ] #1 Each of the 16 Israeli Wikidata names is checked against an authoritative source and recorded (source per name); wrong ones are fixed in hebrew_overrides.tsv (Shimron at least)
 - [ ] #2 Same-place duplicates under different names are merged into one entry (the examples above), automatically where names are alike within 6 km and by reasoned override lines otherwise; dropped ids resolve through aliases; the full list of new merges is recorded for review and contains no distinct places
 - [ ] #3 README rebuild guide updated; generator and Kotlin tests cover the new merges; asset rebuilds byte-identically; size change recorded; emulator check of Herzliya Pituah, Nahali'el and Talmon in English and Hebrew
+- [ ] #4 Shilo, Pnei Hever, Beit Haggai, Metzoke Dragot and Kerem BeYavne are found in English and Hebrew search, from a checked-in additions file with a source per line; Ro'i and Kalya read by their current names; an exact search for Carmel lists the Israeli Carmel in the top 5; search_check.py re-run and the before/after count recorded
 <!-- AC:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 Coordinator: DRAFT-60 archived, folded into this task. Queued after TASK-83 (both change scripts/geonames/build_city_data.py and the asset).
+
+Owner, 2026-12-16: finish the city-name data work, not perfection. DRAFT-41 folded in as Part C (critical for Israeli users). DRAFT-40 (Puyang population) and DRAFT-58 (far-apart namesakes with copied population) are not critical and stay drafts.
+
+Part C (was DRAFT-41, evidence /Users/daniel/.paseo/evidence/task-80/after-check.txt and search_check.py): after TASK-80, 290 of 302 usual Israeli spellings find the right place in the top 5. Fix the ones that matter: (1) add the communities missing from GeoNames as populated places (Shilo, Pnei Hever, Beit Haggai, Metzoke Dragot, Kerem BeYavne) through a small checked-in additions file with English and Hebrew names, coordinates from an authoritative source (CBS locality list or the Hebrew Wikipedia article) and a source per line; they need stable ids that cannot collide with GeoNames ids, region Judea and Samaria / district as appropriate, zone Asia/Jerusalem; (2) name the 'Nahal X' entries by the community's current name (Ro'i, Kalya) in english_overrides.tsv; (3) make Israeli places with population 0 rank near the top on an exact name match (e.g. Carmel), without pushing real cities down for partial matches. Leave the not-usual spellings (Kisarya, 'Moshav Matityahu') as they are.
 <!-- SECTION:NOTES:END -->
