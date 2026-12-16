@@ -1,10 +1,11 @@
 ---
 id: TASK-57.18
 title: Align the in-app permission prompts with the walkthrough's wording
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T09:22:34Z'
+updated_date: '2026-12-16T09:23:14Z'
 labels:
   - design-review
 dependencies: []
