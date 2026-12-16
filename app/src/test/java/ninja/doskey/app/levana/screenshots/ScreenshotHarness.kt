@@ -15,6 +15,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.lifecycle.Lifecycle
 import androidx.room.Room
 import androidx.test.core.app.ActivityScenario
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
@@ -267,6 +268,14 @@ abstract class ScreenshotTest(
         } finally {
             app.unregisterActivityLifecycleCallbacks(callbacks)
         }
+        advanceFrame()
+    }
+
+    /** The user leaves the app (e.g. for system settings) and comes back: paused, then resumed. */
+    protected fun returnToApp() {
+        val launched = checkNotNull(scenario) { "launch first" }
+        launched.moveToState(Lifecycle.State.STARTED)
+        launched.moveToState(Lifecycle.State.RESUMED)
         advanceFrame()
     }
 
