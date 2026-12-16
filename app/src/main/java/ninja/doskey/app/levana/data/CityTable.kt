@@ -181,7 +181,7 @@ internal fun parseHebrewNames(text: String): Map<Int, String> =
         line.substring(0, tab).toInt() to line.substring(tab + 1)
     }
 
-/** A region (GeoNames admin1) name in English and, where GeoNames has one, Hebrew. */
+/** A region (GeoNames admin1) or county (admin2) name in English and, where GeoNames has one, Hebrew. */
 data class RegionName(val english: String, val hebrew: String)
 
 /** regions.tsv: `country.admin1` → names. */
@@ -189,6 +189,16 @@ internal fun parseRegions(text: String): Map<String, RegionName> =
     text.lineSequence().filter { it.isNotEmpty() }.associate { line ->
         val cols = line.split('\t')
         cols[0] to RegionName(cols[1], cols.getOrElse(2) { "" })
+    }
+
+/**
+ * counties.tsv: GeoNames id → county, for the places another place in their region shares a
+ * name with (TASK-81).
+ */
+internal fun parseCounties(text: String): Map<Int, RegionName> =
+    text.lineSequence().filter { it.isNotEmpty() }.associate { line ->
+        val cols = line.split('\t')
+        cols[0].toInt() to RegionName(cols[1], cols.getOrElse(2) { "" })
     }
 
 /** A zone's fallback city from zones.tsv. */

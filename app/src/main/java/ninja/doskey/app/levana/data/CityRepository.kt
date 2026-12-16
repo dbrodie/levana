@@ -5,6 +5,7 @@ import android.os.SystemClock
 import android.util.Log
 import android.content.pm.ApplicationInfo
 import ninja.doskey.app.levana.domain.model.Location
+import ninja.doskey.app.levana.domain.model.regionAndCountry
 import java.lang.ref.SoftReference
 import java.time.Instant
 import java.time.ZoneId
@@ -24,6 +25,7 @@ class CityRepository(private val context: Context) {
 
     private val hebrewNames: Map<Int, String> by lazy { parseHebrewNames(asset(HEBREW)) }
     private val regions: Map<String, RegionName> by lazy { parseRegions(asset(REGIONS)) }
+    private val counties: Map<Int, RegionName> by lazy { parseCounties(asset(COUNTIES)) }
     /**
      * Each zone's city (zones.tsv), without its country name: preferences are read often, on
      * the main thread too, and only the chosen city needs one.
@@ -50,16 +52,21 @@ class CityRepository(private val context: Context) {
 
     /**
      * Cities matching [query], best first (see [CityTable.search]), each as stored when saved
-     * and as shown in the app language ([hebrew], [locale]).
+     * and as shown in the app language ([hebrew], [locale]), with its second line (see
+     * [placeLines]).
      */
     suspend fun search(query: String, hebrew: Boolean, locale: Locale): List<CitySearchResult> {
         val table = table()
         return withContext(Dispatchers.Default) {
             val start = SystemClock.elapsedRealtime()
-            table.search(query).map { row ->
+            val found = table.search(query).map { row ->
                 val city = city(table, row)
-                CitySearchResult(city, localize(city, hebrew, locale))
-            }.also {
+                city to localize(city, hebrew, locale)
+            }
+            val places = placeLines(found.map { it.second }) { display ->
+                counties[display.geonameId]?.let { if (hebrew) it.hebrew.ifEmpty { it.english } else it.english }.orEmpty()
+            }
+            found.mapIndexed { i, (city, display) -> CitySearchResult(city, display, places[i]) }.also {
                 if (debuggable) Log.d(TAG, "search \"$query\": ${it.size} in ${SystemClock.elapsedRealtime() - start} ms")
             }
         }
@@ -127,11 +134,33 @@ class CityRepository(private val context: Context) {
         const val HEBREW = "geonames/hebrew.tsv"
         const val REGIONS = "geonames/regions.tsv"
         const val ZONES = "geonames/zones.tsv"
+        const val COUNTIES = "geonames/counties.tsv"
     }
 }
 
-/** A search result: [city] as it is saved, [display] as it is shown in the app language. */
-data class CitySearchResult(val city: Location, val display: Location)
+/**
+ * A search result: [city] as it is saved, [display] as it is shown in the app language, and
+ * [place], its second line ("Region, Country", see [placeLines]).
+ */
+data class CitySearchResult(
+    val city: Location,
+    val display: Location,
+    val place: String = display.regionAndCountry,
+)
+
+/**
+ * The second line of each of [results]: "Region, Country", and "County, Region, Country" on the
+ * results that would otherwise read exactly like another result (same name and "Region,
+ * Country", TASK-81) and have a [county]. Every other line is left as it is.
+ */
+internal fun placeLines(results: List<Location>, county: (Location) -> String): List<String> {
+    val lines = results.map { it.regionAndCountry }
+    val alike = results.indices.groupingBy { results[it].name to lines[it] }.eachCount()
+    return results.indices.map { i ->
+        val name = if (alike.getValue(results[i].name to lines[i]) > 1) county(results[i]) else ""
+        listOf(name, lines[i]).filter { it.isNotEmpty() }.joinToString(", ")
+    }
+}
 
 /** The platform's name for the country [code] in [locale]; looked up once per pair. */
 fun countryName(code: String, locale: Locale): String =

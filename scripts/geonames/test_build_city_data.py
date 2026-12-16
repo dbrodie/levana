@@ -23,7 +23,7 @@ HERE = Path(__file__).resolve().parent
 TESTDATA = HERE / "testdata"
 SOURCE = TESTDATA / "source"
 EXPECTED = TESTDATA / "expected"
-OUTPUTS = ("places.txt", "hebrew.tsv", "regions.tsv", "zones.tsv")
+OUTPUTS = ("places.txt", "hebrew.tsv", "regions.tsv", "zones.tsv", "counties.tsv")
 
 spec = importlib.util.spec_from_file_location("build_city_data", HERE / "build_city_data.py")
 build_city_data = importlib.util.module_from_spec(spec)
@@ -38,7 +38,8 @@ def make_download(directory: Path) -> None:
     ):
         with zipfile.ZipFile(directory / archive, "w") as zf:
             zf.write(SOURCE / member, member)
-    (directory / "admin1CodesASCII.txt").write_bytes((SOURCE / "admin1CodesASCII.txt").read_bytes())
+    for name in ("admin1CodesASCII.txt", "admin2Codes.txt"):
+        (directory / name).write_bytes((SOURCE / name).read_bytes())
 
 
 def build_sample(out: Path, judea_samaria: Path = TESTDATA / "judea_samaria.tsv",
@@ -103,7 +104,7 @@ class BuildCityDataTest(unittest.TestCase):
         self.assertIn(4409896, self.places)  # Springfield, Missouri: cities5000
         self.assertNotIn(1721, self.places)  # an abandoned village (PPLQ)
         self.assertNotIn(1728, self.places)  # a ruin (feature class S)
-        self.assertEqual(26, len(self.places))
+        self.assertEqual(30, len(self.places))
 
     def test_english_name_is_the_preferred_english_name(self):
         self.assertEqual("New York", self.places[5128581]["name"])
@@ -219,6 +220,49 @@ class BuildCityDataTest(unittest.TestCase):
         self.assertEqual(["Judea and Samaria", "יהודה ושומרון"], regions["IL.WE"])
         self.assertEqual(["Northern District", "מחוז הצפון"], regions["IL.03"])  # English from GeoNames
         self.assertEqual("West Bank", regions["PS.WE"][0])
+
+    def test_counties_tell_apart_same_named_places_of_one_region(self):
+        counties = {int(row[0]): row[1:] for row in read_tsv(self.out / "counties.tsv")}
+        # Brentwood, California: two places; the county tells them apart. Hebrew where GeoNames
+        # has a Hebrew name for the county (Los Angeles County), else empty (the app shows English)
+        self.assertEqual(["Contra Costa County", ""], counties[5330642])
+        self.assertEqual(["Los Angeles County", "לוס אנגלס"], counties[5330643])
+        # Springfield, Pennsylvania: both in Delaware County, so the county doesn't help
+        self.assertNotIn(4561407, counties)
+        self.assertNotIn(7259029, counties)
+        # A name unique in its region needs no county
+        self.assertNotIn(4409896, counties)  # Springfield, Missouri
+        self.assertNotIn(284315, counties)  # Bethlehem
+        self.assertEqual([5330642, 5330643], sorted(counties))
+
+    def test_a_place_relabelled_to_another_region_loses_its_geonames_county(self):
+        with tempfile.TemporaryDirectory() as download:
+            make_download(Path(download))
+            places = build_city_data.load_places(
+                Path(download), build_city_data.load_judea_samaria(TESTDATA / "judea_samaria.tsv"),
+                build_city_data.load_ids(TESTDATA / "jerusalem.tsv"))
+        self.assertEqual("PS.WE.7870463", places[284315].admin2)  # Bethlehem keeps GeoNames' labels
+        self.assertEqual("", places[284375].admin2)  # Beitar Illit: PS.WE.7870463 in GeoNames
+        self.assertEqual("US.CA.037", places[5330643].admin2)
+
+    def test_counties_are_shown_only_where_they_tell_places_apart(self):
+        def place(pid, name, admin2, hebrew=""):
+            p = build_city_data.Place(pid, name, name, "PPL", "US", "XX", "0", "0", "", 0, admin2=admin2)
+            if hebrew:
+                p.hebrew.append(((False,) * 6 + (pid,), hebrew))
+            return p
+        admin2 = {f"US.XX.{c}": (f"{c} County", 9000 + i) for i, c in enumerate("ABC")}
+        names_hebrew = {"US.XX.A": [((False,) * 6 + (1,), "מחוז א")]}
+        places = {p.id: p for p in (
+            place(1, "One", "US.XX.A"), place(2, "One", "US.XX.B"), place(3, "One", "US.XX.B"),
+            place(4, "Two", "US.XX.A"), place(5, "Two", "US.XX.A"),       # same county: none
+            place(6, "Three", "US.XX.A"), place(7, "Three", ""),          # one without a county
+            place(8, "Four", "US.XX.A", "אותו"), place(9, "Five", "US.XX.C", "אותו"),  # alike in Hebrew only
+            place(10, "Six", "US.XX.B"),                                   # unique
+        )}
+        shown = build_city_data.counties_to_show(places, {}, {}, admin2, names_hebrew)
+        self.assertEqual({1: ("A County", "מחוז א"), 2: ("B County", ""), 3: ("B County", ""),
+                          6: ("A County", "מחוז א"), 8: ("A County", "מחוז א"), 9: ("C County", "")}, shown)
 
     def test_every_ps_settlement_must_be_decided(self):
         with tempfile.TemporaryDirectory() as tmp:

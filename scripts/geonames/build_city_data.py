@@ -4,7 +4,7 @@ Build Levana's bundled city data (app/src/main/assets/geonames/) from a GeoNames
 
     python3 -I scripts/geonames/build_city_data.py <download-dir>
 
-<download-dir> holds the five GeoNames files listed in scripts/geonames/sources.sha256, as
+<download-dir> holds the six GeoNames files listed in scripts/geonames/sources.sha256, as
 downloaded from https://download.geonames.org/export/dump/ (see scripts/geonames/README.md).
 Their SHA-256 must match sources.sha256: the asset is only ever built from the pinned download.
 The output depends only on those files and the hand-maintained tables beside this script
@@ -36,6 +36,9 @@ Output, UTF-8, '\n' line ends (the format is described in README.md):
   zones.tsv    zone, id, English name, country, admin1, latitude, longitude (thousandths),
                population: the most populous place (not a city section) of each zone,
                ordered by population, then zone; the device's time-zone fallback city
+  counties.tsv id, English county, Hebrew county (may be empty): the county (GeoNames admin2)
+               of each place that another place in its region shares its name with (in
+               English or Hebrew), when their counties tell them apart; sorted by id
 
 Uses only the Python standard library.
 """
@@ -193,6 +196,7 @@ class Place:
     lon: str
     zone: str
     population: int
+    admin2: str = ""   # GeoNames' country.admin1.admin2 key; empty if relabelled or none
     english: list = field(default_factory=list)   # (alt id, name, preferred)
     latin: list = field(default_factory=list)     # (alt id, name)
     hebrew: list = field(default_factory=list)    # (rank tuple, name)
@@ -254,6 +258,7 @@ def load_places(source_dir: Path, judea_samaria: dict[int, bool], jerusalem: set
         places[pid] = Place(
             id=pid, name=row[1], ascii=row[2], feature=row[7], country=row[8], admin1=row[10],
             lat=row[4], lon=row[5], zone=row[17], population=int(row[14] or 0),
+            admin2=f"{row[8]}.{row[10]}.{row[11]}" if row[11] else "",
         )
 
     for row in read_lines(zip_member(source_dir / "cities5000.zip", "cities5000.txt")):
@@ -275,17 +280,33 @@ def load_places(source_dir: Path, judea_samaria: dict[int, bool], jerusalem: set
         sys.exit(f"judea_samaria.tsv: ids not among the populated places of IL or PS: {missing}")
     for pid, israeli in judea_samaria.items():
         if israeli:
-            places[pid].country, places[pid].admin1 = ISRAEL, JUDEA_SAMARIA_ADMIN1
+            relabel(places[pid], JUDEA_SAMARIA_ADMIN1)
     both = sorted(jerusalem & set(judea_samaria))
     missing = sorted(jerusalem - set(places))
     if both or missing:
         sys.exit(f"jerusalem.tsv: ids also in judea_samaria.tsv {both}, or not populated places {missing}")
     for pid in jerusalem:
-        places[pid].country, places[pid].admin1 = ISRAEL, JERUSALEM_ADMIN1
+        relabel(places[pid], JERUSALEM_ADMIN1)
     for place in places.values():
         if place.country == ISRAEL:
             place.zone = ISRAEL_ZONE
     return places
+
+
+def relabel(place: Place, admin1: str) -> None:
+    """Files [place] under an Israeli region. A county GeoNames gives it in another region
+    (or under PS) is not the county of this one, so it is dropped."""
+    if (place.country, place.admin1) != (ISRAEL, admin1):
+        place.admin2 = ""
+    place.country, place.admin1 = ISRAEL, admin1
+
+
+def load_admin2(source_dir: Path) -> dict[str, tuple[str, int]]:
+    """country.admin1.admin2 -> (name, GeoNames id)"""
+    counties = {}
+    for row in read_lines((source_dir / "admin2Codes.txt").read_bytes()):
+        counties[row[0]] = (row[1], int(row[3]))
+    return counties
 
 
 def load_regions(source_dir: Path) -> dict[str, tuple[str, int]]:
@@ -305,8 +326,11 @@ def hebrew_rank(alt_id: int, lang: str, preferred: str, short: str, colloquial: 
     )
 
 
-def load_alternates(source_dir: Path, places: dict[int, Place], region_ids: dict[int, str]):
+def load_alternates(source_dir: Path, places: dict[int, Place], region_ids: dict[int, str],
+                    county_ids: dict[int, str] | None = None):
+    """Fills the places' names; returns the Hebrew names of regions and of counties (by key)"""
     region_hebrew: dict[str, list] = {}
+    county_ids = county_ids or {}
     with zipfile.ZipFile(source_dir / "alternateNamesV2.zip") as zf:
         with zf.open("alternateNamesV2.txt") as raw:
             for line in io.TextIOWrapper(raw, encoding="utf-8", newline="\n"):
@@ -319,6 +343,10 @@ def load_alternates(source_dir: Path, places: dict[int, Place], region_ids: dict
                     continue
                 alt_id = int(row[0])
                 preferred, short, colloquial, historic = row[4], row[5], row[6], row[7]
+                county = county_ids.get(gid)
+                if county is not None and lang == "he" and historic != "1":
+                    region_hebrew.setdefault(county, []).append(
+                        (hebrew_rank(alt_id, lang, preferred, short, colloquial, historic, name), name))
                 place = places.get(gid)
                 if place is None:
                     key = region_ids.get(gid)
@@ -479,6 +507,39 @@ def search_keys(place: Place, name: str, hebrew: str, drop_geonames_name: bool) 
     return keys
 
 
+def county_name(place: Place, admin2: dict[str, tuple[str, int]], names_hebrew: dict[str, list]) -> tuple[str, str]:
+    """A place's county (GeoNames admin2) in English and Hebrew; ("", "") if it has none.
+    Israeli counties are spelled like Israeli place names, without romanization marks."""
+    if place.admin2 not in admin2:
+        return "", ""
+    name = admin2[place.admin2][0]
+    he = names_hebrew.get(place.admin2)
+    return (plain_english(name) if place.country == ISRAEL else name), (best_hebrew(he) if he else "")
+
+
+def counties_to_show(places: dict[int, Place], english: dict[int, str], overrides: dict[int, str],
+                     admin2: dict[str, tuple[str, int]], names_hebrew: dict[str, list]) -> dict[int, tuple[str, str]]:
+    """id -> (English county, Hebrew county) for each place that another place in the same
+    country and region shares its shown name with, in English or in Hebrew (the Hebrew name,
+    else the English one), when the counties tell that group apart (not all the same). The app
+    adds the county only when two such places are among the results; everything else needs none,
+    which keeps the asset small."""
+    groups: dict[tuple, list[Place]] = {}
+    for p in places.values():
+        name = display_name(p, english)
+        for key in (("en", name), ("he", hebrew_name(p, overrides) or name)):
+            groups.setdefault(key + (p.country, p.admin1), []).append(p)
+    shown: dict[int, tuple[str, str]] = {}
+    for members in groups.values():
+        if len(members) < 2:
+            continue
+        counties = {p.id: county_name(p, admin2, names_hebrew) for p in members}
+        if len({c[0] for c in counties.values()}) < 2:
+            continue
+        shown.update((pid, county) for pid, county in counties.items() if county[0])
+    return shown
+
+
 def millidegrees(value: str) -> int:
     """Thousandths of a degree (at most 111 m): under half a second of sunrise or sunset."""
     return round(float(value) * 1000)
@@ -492,7 +553,10 @@ def build(source_dir: Path, out_dir: Path, verify: bool = True, overrides_path: 
     places = load_places(source_dir, load_judea_samaria(judea_samaria_path), load_ids(jerusalem_path))
     regions = load_regions(source_dir)
     region_ids = {gid: key for key, (_, gid) in regions.items()}
-    region_hebrew = load_alternates(source_dir, places, region_ids)
+    admin2 = load_admin2(source_dir)
+    used_counties = {p.admin2 for p in places.values()}
+    county_ids = {gid: key for key, (_, gid) in admin2.items() if key in used_counties}
+    names_hebrew = load_alternates(source_dir, places, region_ids, county_ids)
     overrides = load_overrides(overrides_path)
     english, dropped = load_english_overrides(english_path)
     region_overrides = load_region_overrides(region_path)
@@ -529,10 +593,16 @@ def build(source_dir: Path, out_dir: Path, verify: bool = True, overrides_path: 
     used_regions = sorted({f"{p.country}.{p.admin1}" for p in places.values()} & set(regions))
     region_lines = []
     for key in used_regions:
-        he = region_hebrew.get(key)
+        he = names_hebrew.get(key)
         english_region, hebrew_region = region_overrides.get(key, ("", ""))
         region_lines.append(f"{key}\t{english_region or regions[key][0]}\t"
                             f"{hebrew_region or (best_hebrew(he) if he else '')}")
+
+    county_lines = [
+        f"{pid}\t{english_county}\t{hebrew_county}"
+        for pid, (english_county, hebrew_county) in sorted(
+            counties_to_show(places, english, overrides, admin2, names_hebrew).items())
+    ]
 
     best: dict[str, Place] = {}
     for p in sorted(places.values(), key=lambda p: (-p.population, p.id)):
@@ -547,11 +617,11 @@ def build(source_dir: Path, out_dir: Path, verify: bool = True, overrides_path: 
     hebrew_lines.sort(key=lambda line: int(line.split("\t")[0]))
     for filename, lines in (
         ("places.txt", place_lines), ("hebrew.tsv", hebrew_lines),
-        ("regions.tsv", region_lines), ("zones.tsv", zone_lines),
+        ("regions.tsv", region_lines), ("zones.tsv", zone_lines), ("counties.tsv", county_lines),
     ):
         (out_dir / filename).write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
     print(f"{len(ordered)} places, {len(hebrew_lines)} Hebrew names, "
-          f"{len(region_lines)} regions, {len(zone_lines)} zones -> {out_dir}")
+          f"{len(region_lines)} regions, {len(zone_lines)} zones, {len(county_lines)} counties -> {out_dir}")
 
 
 def main() -> None:
