@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@task-90-agent'
 created_date: '2026-12-16T13:25:57Z'
-updated_date: '2026-12-16T20:06:58Z'
+updated_date: '2026-12-16T20:58:47Z'
 labels:
   - state-machine
   - notifications
@@ -36,9 +36,9 @@ Review: specs/reviews/2026-12-16-state-machines.md §4 M9, M4, M11, §5.5.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 BootReceiver, TimeChangeReceiver and DateChangeReceiver call one shared function; each receiver's hand-written list is gone
-- [ ] #2 The dead DATE_CHANGED manifest filter is removed or its comment corrected
-- [ ] #3 Unit test of the reason → surfaces table with fakes; gate passes; emulator check of a time-zone change and of midnight (icon and widget update)
+- [x] #1 BootReceiver, TimeChangeReceiver and DateChangeReceiver call one shared function; each receiver's hand-written list is gone
+- [x] #2 The dead DATE_CHANGED manifest filter is removed or its comment corrected
+- [x] #3 Unit test of the reason → surfaces table with fakes; gate passes; emulator check of a time-zone change and of midnight (icon and widget update)
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -55,6 +55,25 @@ Review: specs/reviews/2026-12-16-state-machines.md §4 M9, M4, M11, §5.5.
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Owner, 2026-12-16 (state-machine review follow-up): focus on simplicity and bug fixing. Do not add new state machines, types or layers beyond what this scope names; prefer deleting and merging code. Reproduce a hypothesised bug before fixing it; if it does not reproduce, say so and stop that part. Scope below supersedes the Proposal above.
-Scope: one function the three receivers call with the reason (boot, time set, zone changed, midnight) and one small table of what each refreshes (alarms, icon, roll-over, widgets, tile); delete the manifest DATE_CHANGED filter that is never delivered on API 26+ (or fix its comment if it must stay). Keep current behaviour unless the table shows an obvious gap (e.g. boot not refreshing widgets): fix that only if reproduced.
+Implemented (commits 3f325e74, 94b0f717):
+- device/DeviceClockChanged.kt: Reason {Boot, TimeSet, ZoneChanged, Midnight}, Surface {Icon, Widgets, Tile, RollOver, Alarms} (refreshed in that order), the table surfaces(reason, devOverride), and handle(receiver, context, reason): goAsync, read DeviceContext.now() once, then apply each surface in its own try/catch. Koin is read per call (get), not cached, so tests can swap modules. Alarms = DailyNotificationWorker.enqueueImmediate on Boot (re-posts today's notices as before), NotificationAlarmRebuilder.rebuild() otherwise.
+- BootReceiver, TimeChangeReceiver and DateChangeReceiver now only map their action to a Reason. BootReceiver no longer re-enqueues UpdateCheckWorker.enqueueDaily: LevanaApplication.onCreate already enqueues it (KEEP) before any receiver runs.
+- Table: Boot, TimeSet and ZoneChanged refresh every surface. Midnight refreshes all but Alarms, which only run under the developer override. This is unchanged from before, except that Boot now also redraws widgets and tile (see the gap below).
+- Manifest: removed the DATE_CHANGED filter; DateChangeReceiver is exported=false and only accepts DateRollover.ACTION (an explicit PendingIntent from the app).
+
+Reproduced before changing:
+- DATE_CHANGED is dead for the manifest receiver: on the emulator the 00:00 DATE_CHANGED broadcast history shows 'SKIPPED … skipped by policy at enqueue: Background execution not allowed … to ninja.doskey.app.levana/.icon.DateChangeReceiver' even with the app process running. The runtime receiver (systemTimeChanges) got it, and the DateRollover alarm did the midnight work (evidence 02, 03, 04).
+- Boot widgets gap: after adb reboot under heavy load (load avg ~45), Android started the app four times for TodayWidgetReceiver APPWIDGET_UPDATE; each timed out ('failed to complete startup', bg ANR) and was dropped. The widget stayed on Glance's loading spinner more than 4 min after boot while BootReceiver ran fine (evidence 07, 08). One REFRESH broadcast (what the Widgets surface sends) redrew it (09). Fixed by adding Widgets and Tile to Boot (94b0f717).
+
+Tests: device/DeviceClockChangedTest (7): the table for every reason with a recording fake (override on and off), failure isolation, DateChangeReceiver end to end with and without the override (rebuild only with it, roll-over scheduled, widget refresh sent), BootReceiver end to end (immediate work enqueued, roll-over scheduled, widgets redrawn, no direct rebuild). VerifyTimeZoneCrossingTest's Koin module now also provides a DeviceContext.
+
+Verification (tested commit 94b0f717; the emulator checks of the zone change and midnight ran on 3f325e74, which has the same zone and midnight paths):
+- Gate: assembleDebug, testDebugUnitTest (1145 tests, 0 failures), lintDebug (no new issues) and verifyRoborazziDebug all pass.
+- Emulator Levana_Agent_Template_API_36_1 (API 36), Today widget on the home screen, auto time off:
+  - Zone change Jerusalem → New York at 00:14 IST (app process started cold for the broadcast on an earlier change): 'ZoneChanged on 2026-12-16: refreshing [Icon, Widgets, Tile, RollOver, Alarms]'. Widget showed 6 Tevet · New York and the icon alias went Day07 → Day06 (05).
+  - Midnight: process killed with run-as kill at 23:59:32 EST; the roll-over alarm fired at 00:03:54 (10-min window): 'Midnight on 2026-12-17: refreshing [Icon, Widgets, Tile, RollOver]'. Widget showed 7 Tevet · New York, icon Day07, next roll-over set for 2026-12-18 00:00 (06).
+  - Reboot on 94b0f717: 'Boot on 2026-12-17: refreshing [Icon, Widgets, Tile, RollOver, Alarms]'; widget 7 Tevet · Jerusalem, icon Day07 (10). That boot had no ANR, so the fix was not re-tested under the failing load; the redraw it relies on is shown in 09.
+- Evidence: /Users/daniel/.paseo/evidence/task-90/ (00–10 png/txt).
+
+Limitations: tested on the emulator only. The 12/24-hour redraw (draft-16) is not in scope. A handover draft covers the slow cold start behind the boot ANRs (backlog/handover/TASK-90.md).
 <!-- SECTION:NOTES:END -->
