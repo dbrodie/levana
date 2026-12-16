@@ -145,6 +145,24 @@
     <string name="notification_fast_ends">סיום %1$s</string>
     <string name="notification_personal_event_title">אירוע אישי</string>
     <string name="notification_personal_event_body">היום %1$s</string>
+    <string name="notification_personal_event_tomorrow">מחר: %1$s</string>
+    <plurals name="notification_personal_event_in_days">
+        <item quantity="one">בעוד יום אחד: %1$s</item>
+        <item quantity="two">בעוד יומיים: %1$s</item>
+        <item quantity="many">בעוד %2$d ימים: %1$s</item>
+        <item quantity="other">בעוד %2$d ימים: %1$s</item>
+    </plurals>
+    <!-- Event editor: reminder section (TASK-10) -->
+    <string name="event_reminder">תזכורת</string>
+    <string name="event_reminder_description">התראה על האירוע הזה בכל שנה</string>
+    <string name="event_reminder_settings_off">התזכורות לאירועים אישיים כבויות בהגדרות</string>
+    <string name="event_reminder_on_the_day">ביום עצמו</string>
+    <plurals name="event_reminder_days_before">
+        <item quantity="one">יום אחד לפני</item>
+        <item quantity="two">יומיים לפני</item>
+        <item quantity="many">%1$d ימים לפני</item>
+        <item quantity="other">%1$d ימים לפני</item>
+    </plurals>
     <string name="notification_omer_title">ספירת העומר</string>
     <string name="notification_omer_tonight">הלילה %1$s</string>
     <string name="notification_omer_tonight_with_weeks">הלילה %1$s (%2$s)</string>

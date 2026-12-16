@@ -5,6 +5,7 @@ import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.device.DeviceNow
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.ObservanceEnd
+import ninja.doskey.app.levana.domain.model.OccurrenceLabel
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import java.time.Instant
 import java.time.LocalDate
@@ -49,6 +50,19 @@ internal sealed interface ReminderAlarm {
         override val date: LocalDate,
         override val triggerAt: Instant,
         val omerDay: Int
+    ) : ReminderAlarm
+
+    /**
+     * The reminder of personal event [eventId] for its occurrence on [date], firing
+     * [daysBefore] days earlier at the event's reminder time. [label] is the occurrence's
+     * label (e.g. Adar I); it is shown, not part of the alarm's identity.
+     */
+    data class PersonalEvent(
+        override val date: LocalDate,
+        override val triggerAt: Instant,
+        val eventId: Long,
+        val daysBefore: Int,
+        val label: OccurrenceLabel? = null
     ) : ReminderAlarm
 }
 
@@ -204,6 +218,7 @@ internal fun ReminderAlarmPlan.onSystemClock(device: DeviceNow): ReminderAlarmPl
         )
         is ReminderAlarm.OmerEvening -> copy(triggerAt = device.toSystemInstant(triggerAt))
         is ReminderAlarm.OmerMorning -> copy(triggerAt = device.toSystemInstant(triggerAt))
+        is ReminderAlarm.PersonalEvent -> copy(triggerAt = device.toSystemInstant(triggerAt))
     }
     return copy(
         alarms = alarms.map { it.mapped() },
@@ -212,4 +227,4 @@ internal fun ReminderAlarmPlan.onSystemClock(device: DeviceNow): ReminderAlarmPl
     )
 }
 
-private fun minutesToTime(minutes: Int): LocalTime = LocalTime.of(minutes / 60, minutes % 60)
+internal fun minutesToTime(minutes: Int): LocalTime = LocalTime.of(minutes / 60, minutes % 60)

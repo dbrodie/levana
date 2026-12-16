@@ -39,6 +39,12 @@ internal data class OmerDelivery(val evening: Boolean, val hebrewYear: Int, val 
     }
 }
 
+/**
+ * A personal event's reminder as the user sees it: event [eventId]'s occurrence on [date],
+ * announced [daysBefore] days ahead.
+ */
+internal data class PersonalEventDelivery(val eventId: Long, val date: LocalDate, val daysBefore: Int)
+
 /** Remembers which reminder notices were already delivered, so they are not posted twice. */
 class NotificationDeliveryLog internal constructor(private val dataStore: DataStore<Preferences>) {
 
@@ -72,7 +78,37 @@ class NotificationDeliveryLog internal constructor(private val dataStore: DataSt
             true
         }
 
+    /**
+     * Posts [notice] with [post] unless it was already delivered: the alarm and the daily
+     * worker's late post can both reach it, and a westward time-zone change can plan it again.
+     * Recorded only when [post] reports that it was posted. Returns whether it was posted now.
+     */
+    internal suspend fun deliverPersonalEventOnce(
+        notice: PersonalEventDelivery,
+        post: () -> Boolean
+    ): Boolean = eventLock.withLock {
+        val key = format(notice)
+        if (key in dataStore.data.first()[DELIVERED_EVENTS].orEmpty()) return@withLock false
+        if (!post()) return@withLock false
+        dataStore.edit { prefs ->
+            // Older occurrences can no longer be planned again
+            val oldest = notice.date.toEpochDay() - EVENT_RETENTION_DAYS
+            val kept = prefs[DELIVERED_EVENTS].orEmpty().filter { entry ->
+                entry.split('|').getOrNull(1)?.toLongOrNull()?.let { it >= oldest } == true
+            }
+            prefs[DELIVERED_EVENTS] = kept.toSet() + key
+        }
+        true
+    }
+
     private companion object {
+        val DELIVERED_EVENTS = stringSetPreferencesKey("delivered_personal_events")
+        const val EVENT_RETENTION_DAYS = 60L
+        val eventLock = Mutex()
+
+        fun format(notice: PersonalEventDelivery) =
+            "${notice.eventId}|${notice.date.toEpochDay()}|${notice.daysBefore}"
+
         val LAST_CANDLE_LIGHTING_EPOCH_DAY = longPreferencesKey("last_candle_lighting_epoch_day")
         val DELIVERED_OMER = stringSetPreferencesKey("delivered_omer")
 

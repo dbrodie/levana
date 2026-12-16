@@ -5,6 +5,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 /**
  * Holds the user's personal events, so upgrades must never lose it.
@@ -26,10 +27,29 @@ abstract class LevanaDatabase : RoomDatabase() {
 
     companion object {
         const val NAME = "levana-database"
-        const val VERSION = 1
+        const val VERSION = 2
 
-        /** Every supported upgrade step. Version 1 is the only shipped schema so far. */
-        val MIGRATIONS: Array<Migration> = emptyArray()
+        /**
+         * Version 2 (TASK-10) adds each event's reminder settings. Existing events get the
+         * defaults, which match the reminder every event had before: on, on the day, 8:00.
+         */
+        internal val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE personal_events ADD COLUMN reminderEnabled INTEGER NOT NULL DEFAULT 1"
+                )
+                db.execSQL(
+                    "ALTER TABLE personal_events ADD COLUMN reminderDaysBefore INTEGER NOT NULL DEFAULT 0"
+                )
+                db.execSQL(
+                    "ALTER TABLE personal_events ADD COLUMN reminderTime INTEGER NOT NULL " +
+                        "DEFAULT ${PersonalEvent.DEFAULT_REMINDER_TIME}"
+                )
+            }
+        }
+
+        /** Every supported upgrade step. */
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2)
 
         fun build(context: Context): LevanaDatabase = withUpgradePolicy(
             Room.databaseBuilder(context, LevanaDatabase::class.java, NAME)

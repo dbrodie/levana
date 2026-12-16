@@ -137,7 +137,10 @@ class LevanaDatabaseUpgradeTest {
         val error = assertThrows(IllegalStateException::class.java) {
             future.openHelper.writableDatabase
         }
-        assertTrue(error.message, error.message!!.contains("migration from 1 to 2", ignoreCase = true))
+        assertTrue(
+            error.message,
+            error.message!!.contains("migration from 1 to ${LevanaDatabase.VERSION + 1}", ignoreCase = true)
+        )
         future.close()
 
         assertEquals(shipped, events(production()))

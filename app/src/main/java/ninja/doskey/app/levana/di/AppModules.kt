@@ -46,6 +46,8 @@ import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -97,8 +99,10 @@ val dataModule = module {
     single { NotificationAlarmScheduler(androidContext()) }
     single { NotificationDeliveryLog(androidContext()) }
     single {
+        val events = get<PersonalEventRepository>()
         NotificationAlarmRebuilder(
-            get<PreferencesRepository>().preferences, get<DeviceContext>(), get(), get(), get()
+            get<PreferencesRepository>().preferences, get<DeviceContext>(), get(), get(), get(),
+            personalEvents = { events.getAllOnce() }
         )
     }
     single { UpdateChecker(androidContext()) }
@@ -117,7 +121,12 @@ val viewModelModule = module {
     viewModel { ZmanimViewModel(get(), get(), get()) }
     viewModel { SettingsViewModel(get(), get(), androidContext()) }
     viewModel { EventsViewModel(get(), get(), get()) }
-    viewModel { AddEditEventViewModel(get(), get(), get()) }
+    viewModel {
+        AddEditEventViewModel(
+            get(), get(), get(),
+            get<PreferencesRepository>().preferences.map { it.notifyPersonalEvents }.distinctUntilChanged()
+        )
+    }
     viewModel { ContactBirthdayViewModel(get(), get()) }
     viewModel { CalendarSelectionViewModel(get(), get()) }
     viewModel { DatePickerViewModel(get(), get(), get()) }

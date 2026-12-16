@@ -14,6 +14,7 @@ import ninja.doskey.app.levana.data.PersonalEventRepository
 import ninja.doskey.app.levana.data.PreferencesRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.device.DeviceContext
+import ninja.doskey.app.levana.device.DeviceNow
 import ninja.doskey.app.levana.domain.model.Holiday
 import ninja.doskey.app.levana.domain.model.HolidayCategory
 import ninja.doskey.app.levana.domain.model.Location
@@ -64,7 +65,7 @@ class DailyNotificationWorker(
             when (category) {
                 DailyCategory.HOLIDAYS -> handleHolidays(localized, today, prefs)
                 DailyCategory.FASTS -> handleFasts(localized, today, device.position, prefs)
-                DailyCategory.PERSONAL_EVENTS -> handlePersonalEvents(localized, today)
+                DailyCategory.PERSONAL_EVENTS -> handlePersonalEvents(localized, today, device, prefs)
             }
         }
 
@@ -107,16 +108,23 @@ class DailyNotificationWorker(
         }
     }
 
-    private suspend fun handlePersonalEvents(localized: Context, today: LocalDate) {
-        val events = personalEventRepository.getEventsForDate(today)
-        for (occurrence in events) {
-            NotificationPoster.postPersonalEvent(
-                localized,
-                today,
-                occurrence.event.id,
-                occurrence.event.title,
-                occurrence.label
-            )
+    private suspend fun handlePersonalEvents(
+        localized: Context,
+        today: LocalDate,
+        device: DeviceNow,
+        prefs: UserPreferences
+    ) {
+        // Event reminders come from their alarms; this posts today's that none delivered
+        val events = personalEventRepository.getAllOnce()
+        for (due in dueTodayPersonalEventReminders(device, prefs, events)) {
+            val event = events.first { it.id == due.eventId }
+            deliveryLog.deliverPersonalEventOnce(
+                PersonalEventDelivery(due.eventId, due.date, due.daysBefore)
+            ) {
+                NotificationPoster.postPersonalEvent(
+                    localized, due.date, due.eventId, event.title, due.label, due.daysBefore
+                )
+            }
         }
 
         val birthdays = contactBirthdayRepository.getBirthdaysForDate(today)
@@ -193,9 +201,10 @@ internal suspend fun applyReminderAlarmPlan(
     plan: ReminderAlarmPlan,
     alarmScheduler: NotificationAlarmScheduler,
     deliveryLog: NotificationDeliveryLog,
+    scope: AlarmScope = AlarmScope.All,
     postCandleLighting: (ReminderAlarm.CandleLighting) -> Unit
 ) {
-    alarmScheduler.scheduleAll(plan)
+    alarmScheduler.scheduleAll(plan, scope)
     plan.dueCandleLighting?.let { due ->
         // Posted here instead, so its pending alarm must not fire it a second time
         alarmScheduler.cancel(due)

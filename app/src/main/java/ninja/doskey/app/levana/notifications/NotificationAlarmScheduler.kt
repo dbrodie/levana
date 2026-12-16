@@ -32,6 +32,7 @@ class NotificationAlarmScheduler internal constructor(
         const val ACTION_CANDLE_LIGHTING = "ninja.doskey.app.levana.CANDLE_LIGHTING_ALARM"
         const val ACTION_OMER = "ninja.doskey.app.levana.OMER_ALARM"
         const val ACTION_OMER_MORNING = "ninja.doskey.app.levana.OMER_MORNING_ALARM"
+        const val ACTION_PERSONAL_EVENT = "ninja.doskey.app.levana.PERSONAL_EVENT_ALARM"
 
         const val EXTRA_DATE_EPOCH_DAY = "date_epoch_day"
         const val EXTRA_CANDLE_LIGHTING_TIME = "candle_lighting_time"
@@ -42,10 +43,13 @@ class NotificationAlarmScheduler internal constructor(
         const val EXTRA_END_CIVIL_DATE_EPOCH_DAY = "end_civil_date_epoch_day"
         const val EXTRA_END_INCLUDES_YOM_TOV = "end_includes_yom_tov"
         const val EXTRA_OMER_DAY = "omer_day"
+        const val EXTRA_EVENT_ID = "event_id"
+        const val EXTRA_DAYS_BEFORE = "days_before"
 
         private const val REQUEST_CANDLE_LIGHTING = 100000
         private const val REQUEST_OMER = 200000
         private const val REQUEST_OMER_MORNING = 201000
+        private const val REQUEST_PERSONAL_EVENT = 300000
 
         private const val ALARM_SCHEME = "levana-alarm"
         private val ACTIONS = listOf(ACTION_CANDLE_LIGHTING, ACTION_OMER, ACTION_OMER_MORNING)
@@ -62,6 +66,7 @@ class NotificationAlarmScheduler internal constructor(
         private fun requestCode(action: String) = when (action) {
             ACTION_CANDLE_LIGHTING -> REQUEST_CANDLE_LIGHTING
             ACTION_OMER -> REQUEST_OMER
+            ACTION_PERSONAL_EVENT -> REQUEST_PERSONAL_EVENT
             else -> REQUEST_OMER_MORNING
         }
 
@@ -70,18 +75,20 @@ class NotificationAlarmScheduler internal constructor(
          * is part of PendingIntent identity (extras are not), so alarms for different dates —
          * including the same day of different years — never replace each other, while
          * rescheduling the same reminder for the same date replaces its one pending alarm.
+         * A personal event's alarm also carries its [eventId], so each event has its own.
          */
-        internal fun alarmUri(action: String, date: LocalDate): Uri =
+        internal fun alarmUri(action: String, date: LocalDate, eventId: Long? = null): Uri =
             Uri.Builder()
                 .scheme(ALARM_SCHEME)
                 .authority("alarm")
                 .appendPath(action.substringAfterLast('.').lowercase())
                 .appendPath(date.toString())
+                .apply { if (eventId != null) appendPath(eventId.toString()) }
                 .build()
     }
 
     private fun schedule(alarm: ReminderAlarm) {
-        schedule(actionFor(alarm), alarm.date, alarm.triggerAt) {
+        schedule(alarm.id(), alarm.triggerAt) {
             when (alarm) {
                 is ReminderAlarm.CandleLighting -> {
                     putExtra(EXTRA_CANDLE_LIGHTING_TIME, alarm.candleLightingTime.toString())
@@ -94,6 +101,10 @@ class NotificationAlarmScheduler internal constructor(
                 }
                 is ReminderAlarm.OmerEvening -> putExtra(EXTRA_OMER_DAY, alarm.omerDay)
                 is ReminderAlarm.OmerMorning -> putExtra(EXTRA_OMER_DAY, alarm.omerDay)
+                is ReminderAlarm.PersonalEvent -> {
+                    putExtra(EXTRA_EVENT_ID, alarm.eventId)
+                    putExtra(EXTRA_DAYS_BEFORE, alarm.daysBefore)
+                }
             }
         }
     }
@@ -105,31 +116,40 @@ class NotificationAlarmScheduler internal constructor(
      * Overdue alarms, including today's due candle-lighting notice, are left alone, so one
      * Android has not delivered yet still fires. Use this rather than [cancelAll] followed by a
      * rebuild, which would drop such alarms.
+     *
+     * Only the alarms [scope] accepts are reconciled; every other alarm is left exactly as it
+     * is, e.g. other events' alarms after one personal event was edited.
      */
-    internal suspend fun scheduleAll(plan: ReminderAlarmPlan) = mutex.withLock {
+    internal suspend fun scheduleAll(
+        plan: ReminderAlarmPlan,
+        scope: AlarmScope = AlarmScope.All
+    ) = mutex.withLock {
+        val inScope = scope::accepts
+        // Alarms set before the registry existed are candle lighting and Omer ones
+        val sweepLegacy = scope !is AlarmScope.Events
         val wantedAlarms = plan.alarms + plan.overdue + listOfNotNull(plan.dueCandleLighting)
-        val wanted = wantedAlarms.map { it.id() }.toSet()
+        val wanted = wantedAlarms.map { it.id() }.filter(inScope).toSet()
         val candidates = buildSet {
             addAll(registry.ids())
             // Previous versions kept no registry; their alarms are around the planned dates
             for (date in plan.window + listOfNotNull(plan.previousEvening)) {
                 ACTIONS.forEach { add(AlarmId(it, date)) }
             }
-            if (!registry.isSwept()) addAll(pendingLegacyAlarms(plan))
-        }
+            if (sweepLegacy && !registry.isSwept()) addAll(pendingLegacyAlarms(plan))
+        }.filter(inScope).toSet()
         val stale = candidates - wanted
-        stale.forEach { cancel(it.action, it.date) }
+        stale.forEach(::cancel)
         registry.remove(stale)
         // Recorded before being set, so a crash cannot leave an alarm the registry misses
         registry.add(wanted)
-        plan.alarms.forEach(::schedule)
-        registry.markSwept()
+        plan.alarms.filter { inScope(it.id()) }.forEach(::schedule)
+        if (sweepLegacy) registry.markSwept()
     }
 
     /** Cancels the pending alarm for [alarm]'s reminder and date, if any. */
     internal suspend fun cancel(alarm: ReminderAlarm) = mutex.withLock {
         val id = alarm.id()
-        cancel(id.action, id.date)
+        cancel(id)
         registry.remove(listOf(id))
     }
 
@@ -148,19 +168,23 @@ class NotificationAlarmScheduler internal constructor(
     private fun isPending(id: AlarmId): Boolean = PendingIntent.getBroadcast(
         context,
         requestCode(id.action),
-        alarmIntent(id.action, id.date),
+        alarmIntent(id),
         PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
     ) != null
 
-    private fun ReminderAlarm.id() = AlarmId(actionFor(this), date)
+    private fun ReminderAlarm.id() =
+        AlarmId(actionFor(this), date, (this as? ReminderAlarm.PersonalEvent)?.eventId)
 
-    private fun cancel(action: String, date: LocalDate) {
-        cancelExisting(context.getSystemService(AlarmManager::class.java),
-            legacyAlarmIntent(action), legacyRequestCode(action, date))
+    private fun cancel(id: AlarmId) {
+        // Personal event alarms are new; no previous version set them
+        if (id.eventId == null) {
+            cancelExisting(context.getSystemService(AlarmManager::class.java),
+                legacyAlarmIntent(id.action), legacyRequestCode(id.action, id.date))
+        }
         val pendingIntent = PendingIntent.getBroadcast(
             context,
-            requestCode(action),
-            alarmIntent(action, date),
+            requestCode(id.action),
+            alarmIntent(id),
             PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
         ) ?: return
         context.getSystemService(AlarmManager::class.java).cancel(pendingIntent)
@@ -171,6 +195,7 @@ class NotificationAlarmScheduler internal constructor(
         is ReminderAlarm.CandleLighting -> ACTION_CANDLE_LIGHTING
         is ReminderAlarm.OmerEvening -> ACTION_OMER
         is ReminderAlarm.OmerMorning -> ACTION_OMER_MORNING
+        is ReminderAlarm.PersonalEvent -> ACTION_PERSONAL_EVENT
     }
 
     fun scheduleCandleLighting(
@@ -182,7 +207,7 @@ class NotificationAlarmScheduler internal constructor(
     ) {
         val zoneId = ZoneId.of(location.timezoneId)
         val triggerZoned = ZonedDateTime.of(date, triggerTime, zoneId)
-        schedule(ACTION_CANDLE_LIGHTING, date, triggerZoned.toInstant()) {
+        schedule(AlarmId(ACTION_CANDLE_LIGHTING, date), triggerZoned.toInstant()) {
             putExtra(EXTRA_CANDLE_LIGHTING_TIME, candleLightingTime.toString())
             putExtra(EXTRA_END_TIME, end?.time?.toString())
             end?.let {
@@ -201,7 +226,7 @@ class NotificationAlarmScheduler internal constructor(
     ) {
         val zoneId = ZoneId.of(location.timezoneId)
         val triggerZoned = ZonedDateTime.of(date, tzaitTime, zoneId)
-        schedule(ACTION_OMER, date, triggerZoned.toInstant()) {
+        schedule(AlarmId(ACTION_OMER, date), triggerZoned.toInstant()) {
             putExtra(EXTRA_OMER_DAY, omerDay)
         }
     }
@@ -213,14 +238,13 @@ class NotificationAlarmScheduler internal constructor(
         deviceZone: ZoneId = DeviceContext.realZone()
     ) {
         val triggerZoned = ZonedDateTime.of(date, morningTime, deviceZone)
-        schedule(ACTION_OMER_MORNING, date, triggerZoned.toInstant()) {
+        schedule(AlarmId(ACTION_OMER_MORNING, date), triggerZoned.toInstant()) {
             putExtra(EXTRA_OMER_DAY, omerDay)
         }
     }
 
     private fun schedule(
-        action: String,
-        date: LocalDate,
+        id: AlarmId,
         trigger: Instant,
         extras: Intent.() -> Unit
     ) {
@@ -228,21 +252,23 @@ class NotificationAlarmScheduler internal constructor(
 
         if (triggerMillis <= now()) return
 
-        val intent = alarmIntent(action, date).apply {
-            putExtra(EXTRA_DATE_EPOCH_DAY, date.toEpochDay())
+        val intent = alarmIntent(id).apply {
+            putExtra(EXTRA_DATE_EPOCH_DAY, id.date.toEpochDay())
             extras()
         }
 
         val pendingIntent = PendingIntent.getBroadcast(
             context,
-            requestCode(action),
+            requestCode(id.action),
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         val alarmManager = context.getSystemService(AlarmManager::class.java)
         // An alarm a previous version set for this same reminder would fire it a second time
-        cancelExisting(alarmManager, legacyAlarmIntent(action), legacyRequestCode(action, date))
+        if (id.eventId == null) {
+            cancelExisting(alarmManager, legacyAlarmIntent(id.action), legacyRequestCode(id.action, id.date))
+        }
         alarmManager.setAndAllowWhileIdle(
             AlarmManager.RTC_WAKEUP,
             triggerMillis,
@@ -261,7 +287,7 @@ class NotificationAlarmScheduler internal constructor(
             for (offset in -CANCEL_WINDOW_DAYS..CANCEL_WINDOW_DAYS) {
                 cancelExisting(
                     alarmManager,
-                    alarmIntent(action, around.plusDays(offset)),
+                    alarmIntent(AlarmId(action, around.plusDays(offset))),
                     requestCode(action)
                 )
             }
@@ -275,10 +301,10 @@ class NotificationAlarmScheduler internal constructor(
         }
     }
 
-    private fun alarmIntent(action: String, date: LocalDate) =
+    private fun alarmIntent(id: AlarmId) =
         Intent(context, NotificationAlarmReceiver::class.java).apply {
-            this.action = action
-            data = alarmUri(action, date)
+            this.action = id.action
+            data = alarmUri(id.action, id.date, id.eventId)
         }
 
     /** Previous versions keyed alarms on `REQUEST_x + dayOfYear` with no data URI. */

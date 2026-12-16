@@ -130,8 +130,8 @@ class DailyNotificationWorkerTest {
     fun setUp() {
         repo = PreferencesRepository(app, CityRepository(app))
         val zmanim = ZmanimRepository()
-        // The device clock reads the start of [date]
-        val device = DeviceContext(repo.preferences) { fixedClock(date, LocalTime.MIDNIGHT) }
+        // The device clock reads 9:00 on [date], after the event's 8:00 reminder (TASK-10)
+        val device = DeviceContext(repo.preferences) { fixedClock(date, LocalTime.of(9, 0)) }
         val rebuilder = NotificationAlarmRebuilder(
             repo.preferences, device, zmanim, calendar, NotificationAlarmScheduler(app)
         )
@@ -144,7 +144,8 @@ class DailyNotificationWorkerTest {
                 single { PersonalEventRepository(dao) }
                 single { ContactBirthdayRepository(app) }
                 single { rebuilder }
-                single { NotificationDeliveryLog(app) }
+                // Fresh per test: an event's reminder is posted once (TASK-10)
+                single { NotificationDeliveryLog(testDataStore()) }
             })
         }
         save {
@@ -207,11 +208,12 @@ class DailyNotificationWorkerTest {
         runWorker(setOf(FASTS))
         assertEquals(emptyList<Notification>(), shadowOf(notificationManager).allNotifications)
 
-        // The daily run still posts the categories that remain on
+        // The daily run still posts the categories that remain on; the event's reminder was
+        // already delivered today, so it is not posted twice (TASK-10)
         runWorker(null)
         assertNull(notification(fastId))
         assertNotNull(notification(holidayId))
-        assertNotNull(notification(personalId))
+        assertNull(notification(personalId))
     }
 
     @Test

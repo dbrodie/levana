@@ -15,8 +15,32 @@ private val Context.scheduledAlarmDataStore: DataStore<Preferences> by preferenc
     name = "scheduled_alarms"
 )
 
-/** A reminder alarm's identity: its action and source date (see [NotificationAlarmScheduler.alarmUri]). */
-internal data class AlarmId(val action: String, val date: LocalDate)
+/**
+ * A reminder alarm's identity: its action, source date and, for a personal event's reminder,
+ * the event (see [NotificationAlarmScheduler.alarmUri]).
+ */
+internal data class AlarmId(val action: String, val date: LocalDate, val eventId: Long? = null)
+
+/** Which pending alarms a reconciliation may schedule and cancel; the rest are left alone. */
+internal sealed interface AlarmScope {
+    fun accepts(id: AlarmId): Boolean
+
+    /** Every reminder alarm. */
+    data object All : AlarmScope {
+        override fun accepts(id: AlarmId) = true
+    }
+
+    /** Candle lighting and Omer: every alarm but the personal events'. */
+    data object Reminders : AlarmScope {
+        override fun accepts(id: AlarmId) = id.eventId == null
+    }
+
+    /** The personal events [eventIds], or every personal event when null. */
+    data class Events(val eventIds: Set<Long>? = null) : AlarmScope {
+        override fun accepts(id: AlarmId) =
+            id.eventId != null && (eventIds == null || id.eventId in eventIds)
+    }
+}
 
 /**
  * The reminder alarms that may still be pending. AlarmManager cannot list pending alarms, so
@@ -53,13 +77,18 @@ internal class ScheduledAlarmRegistry(private val dataStore: DataStore<Preferenc
         val IDS = stringSetPreferencesKey("alarm_ids")
         val SWEPT = booleanPreferencesKey("legacy_alarms_swept")
 
-        fun format(id: AlarmId) = "${id.action}|${id.date.toEpochDay()}"
+        /** `action|epochDay`, as before personal events had alarms, or `action|epochDay|eventId`. */
+        fun format(id: AlarmId) = buildString {
+            append(id.action).append('|').append(id.date.toEpochDay())
+            if (id.eventId != null) append('|').append(id.eventId)
+        }
 
         fun parse(value: String): AlarmId? {
-            val action = value.substringBeforeLast('|', "")
-            val epochDay = value.substringAfterLast('|').toLongOrNull()
-            if (action.isEmpty() || epochDay == null) return null
-            return AlarmId(action, LocalDate.ofEpochDay(epochDay))
+            val parts = value.split('|')
+            if (parts.size !in 2..3 || parts[0].isEmpty()) return null
+            val epochDay = parts[1].toLongOrNull() ?: return null
+            val eventId = if (parts.size == 3) parts[2].toLongOrNull() ?: return null else null
+            return AlarmId(parts[0], LocalDate.ofEpochDay(epochDay), eventId)
         }
     }
 }
