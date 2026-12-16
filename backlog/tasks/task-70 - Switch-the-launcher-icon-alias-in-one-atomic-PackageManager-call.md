@@ -1,10 +1,11 @@
 ---
 id: TASK-70
 title: Switch the launcher icon alias in one atomic PackageManager call
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T05:34:42Z'
-updated_date: '2026-12-16T05:39:49Z'
+updated_date: '2026-12-16T07:01:43Z'
 labels:
   - icon
   - hardening
