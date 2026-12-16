@@ -1,11 +1,11 @@
 ---
 id: TASK-57.11
 title: Time format follows the device setting everywhere
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T08:14:01Z'
+updated_date: '2026-12-16T08:23:05Z'
 labels:
   - design-review
   - store-listing
@@ -93,4 +93,6 @@ Store listing: walkthrough illustrations change visibly in English (12-hour samp
 Handover: backlog/handover/TASK-57.11.md (2 drafts). TASK-32's "noon shows 12:00 AM" half is fixed by this task; its plurals half remains.
 
 2026-12-16 coordinator: handover drafts filed as DRAFT-15 DRAFT-16 .
+
+2026-12-16 coordinator: merged in 10ef9a2; first local gate hit a transient lint NoClassDefFoundError (navigation lint detector, unrelated files), re-run passed; CI on master passed (run 49751620516).
 <!-- SECTION:NOTES:END -->
