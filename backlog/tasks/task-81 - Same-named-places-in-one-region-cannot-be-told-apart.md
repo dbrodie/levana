@@ -1,13 +1,16 @@
 ---
-id: DRAFT-31
+id: TASK-81
 title: Same-named places in one region cannot be told apart
-status: Draft
+status: To Do
 assignee: []
 created_date: '2026-12-16T12:14:58Z'
+updated_date: '2026-12-16T12:24:45Z'
 labels:
   - city-picker
   - data
 dependencies: []
+priority: low
+type: enhancement
 ---
 
 ## Description
@@ -17,3 +20,9 @@ Results show "Region, Country" to tell same-named places apart, but a few still 
 
 Proposal: when two results would show the same name and "Region, Country", add the county (GeoNames admin2, a small extra column) to those rows only.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 When two search results would show the same name and 'Region, Country', those rows (only those) also show the county (GeoNames admin2), so the Pennsylvania Springfields read differently; other rows are unchanged
+- [ ] #2 The admin2 data comes from the checked-in reproducible data script; asset size change recorded; generator and search tests cover it
+<!-- AC:END -->

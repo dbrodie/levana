@@ -1,11 +1,11 @@
 ---
 id: TASK-57.17
 title: Standard city picker with a worldwide offline city list
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T12:14:58Z'
+updated_date: '2026-12-16T12:22:38Z'
 labels:
   - design-review
 dependencies: []
@@ -188,4 +188,6 @@ All of these are written up as proposed drafts in `backlog/handover/TASK-57.17.m
 **Store listing:** no label. Store screenshot 8 (Cities drawer) looks the same: same layout, names now from GeoNames. No store-text claim mentions the city list or a city count. Nothing under fastlane/ was touched.
 
 2026-12-16 coordinator: handover drafts filed as DRAFT-29 DRAFT-30 DRAFT-31 DRAFT-32 DRAFT-33 DRAFT-34 DRAFT-35 DRAFT-36 DRAFT-37 DRAFT-38 .
+
+2026-12-16 coordinator: merged; local gate passed (--no-daemon); generator tests pass; CI on master passed (run 49794589934). TASK-57.33 and TASK-57.34 (folded in) are archived.
 <!-- SECTION:NOTES:END -->
