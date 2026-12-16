@@ -341,7 +341,8 @@ id shows as saved).
 - **Counts**: compare the printed line with the one above; a large change needs a reason.
 - **Size**: `ls -l app/src/main/assets/geonames/` and the APK
   (`./gradlew :app:assembleRelease`, then `ls -l app/build/outputs/apk/release/`). `places.txt`
-  compresses to about 1.3 MB; TASK-82 added about 0.1 MB to the APK (Hebrew names).
+  compresses to about 1.3 MB; TASK-82 added 80 KB to the release APK (7,178,580 → 7,260,089
+  bytes), nearly all of it the Wikidata Hebrew names.
 - **Sample searches** in the app (English and Hebrew UI): Springfield (Missouri first; one row
   for Pennsylvania), Brentwood (two California rows with their counties), Talmon and Har Adar
   (one row each, Judea and Samaria, Israel), Kochav Yaakov, Kiryat Arba, Beitar Illit, Old City

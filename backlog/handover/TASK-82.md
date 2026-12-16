@@ -37,3 +37,19 @@ Found during TASK-82. 16 Israeli places got their Hebrew name from Wikidata
 District) gets "תל שמרון", the archaeological tel, while the moshav is "שמרון". GeoNames'
 entry may be either. Proposal: a native speaker checks the 16 names and corrects any in
 `scripts/geonames/hebrew_overrides.tsv` (which takes precedence over Wikidata).
+
+## Draft: Same place listed under two different English names
+labels: city-picker, data
+
+Found during TASK-82. The TASK-82 merge only joins places with the same English name, so
+GeoNames' duplicates spelled differently stay two rows, and with Wikidata Hebrew names some now
+read alike in Hebrew. Seen on the emulator and in
+/Users/daniel/.paseo/evidence/task-82/work/he_collisions.txt: Herzliya Pituah (8478264, Hebrew
+from Wikidata "הרצליה פיתוח", and another entry "הרצליה פתוח"; 04-he-herzliya-pituah.png),
+Nahali'el / Nahliel (282604 / 8199391), Argaman / Nahal Argaman (284902 / 282609), Peterhof /
+Petrodvorets (510291 / 510225), Londonderry / Londonderry County Borough (2643736 / 2643734),
+Lexington / Lexington-Fayette KY. Also GeoNames' old sub-entries of settlements such as
+"Talmon B" and "Talmon C" (02-en-talmon.png). Proposal: owner decides whether to merge these by
+hand (`merge` lines in scripts/geonames/place_overrides.tsv, which keep the old ids as aliases)
+or to extend the automatic merge to places within 6 km whose names are alike (fold()-equal or
+sharing a Hebrew name).
