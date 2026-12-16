@@ -8,7 +8,11 @@ import kotlinx.serialization.json.Json
 
 object EventSerializer {
 
-    private val json = Json { prettyPrint = true }
+    private val json = Json {
+        prettyPrint = true
+        // Write every field, so a backup keeps its reminder settings even if the defaults change
+        encodeDefaults = true
+    }
 
     // ── JSON ─────────────────────────────────────────────────────────────────
 
@@ -25,6 +29,11 @@ object EventSerializer {
     // ── CSV ──────────────────────────────────────────────────────────────────
 
     private const val CSV_HEADER =
+        "title,hebrewDay,hebrewMonth,hebrewYear,notes,useYahrzeitRules," +
+            "reminderEnabled,reminderDaysBefore,reminderTime"
+
+    /** Files written before reminders were exported: their rows get the default reminder. */
+    private const val CSV_HEADER_WITHOUT_REMINDERS =
         "title,hebrewDay,hebrewMonth,hebrewYear,notes,useYahrzeitRules"
 
     fun toCsv(events: List<PersonalEvent>): String {
@@ -35,7 +44,10 @@ object EventSerializer {
             sb.append(event.hebrewMonth).append(',')
             sb.append(event.hebrewYear).append(',')
             sb.append(csvQuote(event.notes)).append(',')
-            sb.append(event.useYahrzeitRules).append('\n')
+            sb.append(event.useYahrzeitRules).append(',')
+            sb.append(event.reminderEnabled).append(',')
+            sb.append(event.reminderDaysBefore).append(',')
+            sb.append(event.reminderTime).append('\n')
         }
         return sb.toString()
     }
@@ -45,11 +57,12 @@ object EventSerializer {
         if (rows.isEmpty()) return emptyList()
 
         val header = rows.first().joinToString(",")
-        require(header == CSV_HEADER) {
+        require(header == CSV_HEADER || header == CSV_HEADER_WITHOUT_REMINDERS) {
             "Unexpected CSV header: $header"
         }
+        val columns = rows.first().size
 
-        return rows.drop(1).map { parseCsvRow(it) }.onEach(::validate)
+        return rows.drop(1).map { parseCsvRow(it, columns) }.onEach(::validate)
     }
 
     // ── Validation ───────────────────────────────────────────────────────────
@@ -73,6 +86,15 @@ object EventSerializer {
         require(event.hebrewDay in 1..30) {
             "Invalid Hebrew day ${event.hebrewDay} for event $name (expected 1–30)"
         }
+        require(event.reminderDaysBefore in PersonalEvent.REMINDER_DAYS_BEFORE) {
+            "Invalid reminder days before ${event.reminderDaysBefore} for event $name " +
+                "(expected ${PersonalEvent.REMINDER_DAYS_BEFORE.first}–" +
+                "${PersonalEvent.REMINDER_DAYS_BEFORE.last})"
+        }
+        require(event.reminderTime in 0 until MINUTES_PER_DAY) {
+            "Invalid reminder time ${event.reminderTime} for event $name " +
+                "(expected minutes after midnight, 0–${MINUTES_PER_DAY - 1})"
+        }
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
@@ -83,7 +105,10 @@ object EventSerializer {
         hebrewMonth = hebrewMonth,
         hebrewYear = hebrewYear,
         notes = notes,
-        useYahrzeitRules = useYahrzeitRules
+        useYahrzeitRules = useYahrzeitRules,
+        reminderEnabled = reminderEnabled,
+        reminderDaysBefore = reminderDaysBefore,
+        reminderTime = reminderTime
     )
 
     private fun PersonalEventDto.toEntity() = PersonalEvent(
@@ -92,7 +117,10 @@ object EventSerializer {
         hebrewMonth = hebrewMonth,
         hebrewYear = hebrewYear,
         notes = notes,
-        useYahrzeitRules = useYahrzeitRules
+        useYahrzeitRules = useYahrzeitRules,
+        reminderEnabled = reminderEnabled,
+        reminderDaysBefore = reminderDaysBefore,
+        reminderTime = reminderTime
     )
 
     /** RFC 4180: wrap in double-quotes if value contains comma, quote, or newline. */
@@ -156,19 +184,32 @@ object EventSerializer {
         return rows
     }
 
-    private fun parseCsvRow(fields: List<String>): PersonalEvent {
-        require(fields.size == 6) { "Expected 6 fields, got ${fields.size}" }
-        val yahrzeitRules = fields[5].trim().lowercase()
-        require(yahrzeitRules == "true" || yahrzeitRules == "false") {
-            "Invalid useYahrzeitRules value: ${fields[5]}"
-        }
+    private fun parseCsvRow(fields: List<String>, columns: Int): PersonalEvent {
+        require(fields.size == columns) { "Expected $columns fields, got ${fields.size}" }
+        val defaults = PersonalEvent(title = "", hebrewDay = 1, hebrewMonth = 1, hebrewYear = 0)
+        val hasReminder = columns > 6
         return PersonalEvent(
             title = fields[0],
             hebrewDay = fields[1].toInt(),
             hebrewMonth = fields[2].toInt(),
             hebrewYear = fields[3].toInt(),
             notes = fields[4],
-            useYahrzeitRules = yahrzeitRules == "true"
+            useYahrzeitRules = parseBoolean("useYahrzeitRules", fields[5]),
+            reminderEnabled =
+                if (hasReminder) parseBoolean("reminderEnabled", fields[6]) else defaults.reminderEnabled,
+            reminderDaysBefore =
+                if (hasReminder) fields[7].trim().toInt() else defaults.reminderDaysBefore,
+            reminderTime = if (hasReminder) fields[8].trim().toInt() else defaults.reminderTime
         )
     }
+
+    private fun parseBoolean(column: String, value: String): Boolean {
+        val normalized = value.trim().lowercase()
+        require(normalized == "true" || normalized == "false") {
+            "Invalid $column value: $value"
+        }
+        return normalized == "true"
+    }
+
+    private const val MINUTES_PER_DAY = 24 * 60
 }

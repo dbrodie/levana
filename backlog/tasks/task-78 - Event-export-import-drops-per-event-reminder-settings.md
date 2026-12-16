@@ -1,11 +1,10 @@
 ---
 id: TASK-78
 title: Event export/import drops per-event reminder settings
-status: In Progress
-assignee:
-  - '@claude'
+status: To Do
+assignee: []
 created_date: '2026-12-16T06:05:46Z'
-updated_date: '2026-12-16T11:48:28Z'
+updated_date: '2026-12-16T12:05:57Z'
 labels:
   - events
   - notifications
@@ -32,6 +31,27 @@ Direction: add the reminder fields to PersonalEventDto (with defaults) and to th
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Exporting and importing events (JSON and CSV) keeps each event's reminder settings: on/off, days before and time
-- [ ] #2 Round-trip tests cover both formats; an older file without reminder fields still imports (with default reminders) without crashing
+- [x] #1 Exporting and importing events (JSON and CSV) keeps each event's reminder settings: on/off, days before and time
+- [x] #2 Round-trip tests cover both formats; an older file without reminder fields still imports (with default reminders) without crashing
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. PersonalEventDto: add reminderEnabled (true), reminderDaysBefore (0), reminderTime (minutes after midnight, 480) with the entity defaults, so JSON without them decodes to the default reminder.
+2. EventSerializer: map the three fields in toDto/toEntity; CSV header gains reminderEnabled,reminderDaysBefore,reminderTime. On import the header must be the current one or the old six-column one (its prefix); rows must have as many fields as the header, missing reminder columns fall back to defaults. Validate imported reminders (days 0..14, time 0..1439, booleans true/false) with the existing require() style; error handling otherwise unchanged (TASK-79).
+3. Tests in EventSerializerTest: JSON and CSV round trips with reminder off / 2 days before at 9:00 / defaults; old-format JSON and CSV import with default reminders; out-of-range reminder rejected.
+4. Build/test/lint/roborazzi; emulator export-delete-import check.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Implementation: PersonalEventDto gains reminderEnabled/reminderDaysBefore/reminderTime with the entity defaults (on, on the day, 480 = 8:00), so JSON without them imports with the default reminder. JSON export now uses encodeDefaults = true, so every field (including default reminders, notes, useYahrzeitRules) is written explicitly and a backup doesn't depend on future defaults. CSV header gains reminderEnabled,reminderDaysBefore,reminderTime; import accepts that header or the old six-column one (rows must match the header's column count; missing reminder columns -> defaults). Imported reminders are validated like dates (days 0..14, time 0..1439, booleans true/false); error handling otherwise unchanged (TASK-79).
+
+Tested commit: 8344d87 (code 37a4328 + encodeDefaults follow-up).
+- ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug: BUILD SUCCESSFUL (no lint crash).
+- New EventSerializerTest cases: JSON and CSV round trips (2 days before 9:00; off with 14 days 23:59; defaults), old-format JSON and six-column CSV import with default reminders, column-count mismatch, impossible reminder values rejected. Existing six-column CSV tests still pass unchanged.
+- Emulator (Levana_Agent_Template_API_36_1, debug build of 8344d87): created TwoDays9am (2 days before, 9:00 AM) and ReminderOff (reminder off) in the editor; exported JSON and CSV (files show all reminder fields); deleted both; imported CSV -> 'Imported 2 events', editors show 2 days before / 9:00 AM and reminder off; deleted again, imported JSON -> same. Limitation: no sqlite3 on the emulator, so the hidden days/time of the reminder-off event were checked via the exported files and unit tests, not the DB.
+Evidence: /Users/daniel/.paseo/evidence/task-78/ (levana_events.json, levana_events.csv, 01..08 screenshots).
+<!-- SECTION:NOTES:END -->
