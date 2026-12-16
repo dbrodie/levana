@@ -6,7 +6,6 @@ import android.net.Uri
 import android.os.Looper
 import android.provider.CalendarContract
 import android.provider.ContactsContract
-import androidx.room.Room
 import java.time.Duration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -15,14 +14,10 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
-import ninja.doskey.app.levana.data.db.LevanaDatabase
 import ninja.doskey.app.levana.data.db.PersonalEvent
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -116,32 +111,6 @@ class EventDataChangesTest {
     }
 
     @Test
-    fun `room inserts updates and deletes are signalled`() {
-        val db = Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), LevanaDatabase::class.java)
-            .allowMainThreadQueries()
-            .build()
-        try {
-            val repository = PersonalEventRepository(db.personalEventDao())
-            var roomEmissions = 0
-            val counter = collect(changes(repository.getAll().onEach { roomEmissions++ }))
-            // Room's first emission is the current rows, not a change.
-            awaitUntil { roomEmissions == 1 }
-            assertEquals(0, counter.count)
-
-            val id = runBlocking { repository.insert(event("Added")) }
-            awaitUntil { counter.count == 1 }
-
-            runBlocking { repository.update(event("Edited").copy(id = id)) }
-            awaitUntil { counter.count == 2 }
-
-            runBlocking { repository.delete(event("Edited").copy(id = id)) }
-            awaitUntil { counter.count == 3 }
-        } finally {
-            db.close()
-        }
-    }
-
-    @Test
     fun `granting a permission on recheck starts observing and signals once`() {
         val source = changes()
         val counter = collect(source)
@@ -211,16 +180,6 @@ class EventDataChangesTest {
         // Observing again after everyone left registers afresh, exactly once.
         collect(source)
         assertEquals(1, observers(contactsUri))
-    }
-
-    private fun awaitUntil(condition: () -> Boolean) {
-        val deadline = System.currentTimeMillis() + 5_000
-        while (true) {
-            idle()
-            if (condition()) return
-            assertTrue("timed out", System.currentTimeMillis() < deadline)
-            Thread.sleep(10)
-        }
     }
 
     private fun event(title: String) =

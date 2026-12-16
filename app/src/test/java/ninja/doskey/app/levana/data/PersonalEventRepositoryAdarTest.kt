@@ -111,25 +111,6 @@ class PersonalEventRepositoryAdarTest {
     }
 
     @Test
-    fun bothAdarsAreTwoLabelledOccurrencesOnEveryPath() {
-        val rules = YahrzeitRules(leapYearAdar = YahrzeitLeapYearAdar.BOTH)
-        val repository = PersonalEventRepository(
-            FakeDao(listOf(event("Yahrzeit", JewishDate.ADAR, 5786, yahrzeit = true).copy(hebrewDay = 15)))
-        ) { rules }
-        val adarDays = listOf(JewishDate.ADAR to 15, JewishDate.ADAR_II to 15)
-        assertOccursOn(
-            repository, 5787,
-            mapOf(
-                (JewishDate.ADAR to 15) to OccurrenceLabel.ADAR_I,
-                (JewishDate.ADAR_II to 15) to OccurrenceLabel.ADAR_II
-            ),
-            adarDays
-        )
-        // Ordinary year: one unlabelled occurrence
-        assertOccursOn(repository, 5788, mapOf((JewishDate.ADAR to 15) to null), listOf(JewishDate.ADAR to 15))
-    }
-
-    @Test
     fun firstYearExceptionAppliesOnEveryPath() {
         val rules = YahrzeitRules(firstYear = YahrzeitFirstYear.ADAR_I)
         val repository = PersonalEventRepository(

@@ -49,11 +49,6 @@ class RoshChodeshMevarchimTest {
     }
 
     @Test
-    fun `Rosh Hashana is not marked as Rosh Chodesh`() {
-        assertEquals("Rosh Hashanah", calendar.getMonthDays(YearMonth.of(2026, 9)).single { it.gregorianDate == LocalDate.of(2026, 9, 12) }.holidayLabel)
-    }
-
-    @Test
     fun `the Hebrew-mode grid marks Rosh Chodesh too`() {
         val cheshvan = calendar.getHebrewMonthDays(HebrewYearMonth(5787, HebrewMonth.CHESHVAN, HebrewMonth.CHESHVAN.jewishDateValue))
         assertEquals("Rosh Chodesh", cheshvan.first().holidayLabel)

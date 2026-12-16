@@ -12,17 +12,13 @@ import org.junit.Test
 class HebrewDateMatcherTest {
 
     @Test
-    fun unknownOrOutOfRangeYearIsNonLeapAndDoesNotThrow() {
+    fun outOfRangeYearsAreUnknownNonLeapAndDoNotThrow() {
+        assertTrue(HebrewDateMatcher.isKnownYear(HebrewDateMatcher.MIN_KNOWN_YEAR))
+        assertTrue(HebrewDateMatcher.isKnownYear(HebrewDateMatcher.MAX_KNOWN_YEAR))
         for (year in listOf(0, -1, 1, 3761)) {
             assertFalse(HebrewDateMatcher.isKnownYear(year))
             assertFalse(HebrewDateMatcher.isEventLeapYear(year))
         }
-    }
-
-    @Test
-    fun absurdlyLargeYearIsUnknownAndDoesNotThrow() {
-        assertTrue(HebrewDateMatcher.isKnownYear(HebrewDateMatcher.MIN_KNOWN_YEAR))
-        assertTrue(HebrewDateMatcher.isKnownYear(HebrewDateMatcher.MAX_KNOWN_YEAR))
         for (year in listOf(10000, 99999, Int.MAX_VALUE, Int.MIN_VALUE)) {
             assertFalse(HebrewDateMatcher.isKnownYear(year))
             assertFalse(HebrewDateMatcher.isEventLeapYear(year))
@@ -129,37 +125,6 @@ class HebrewDateMatcherTest {
         assertFalse(birthdayMatches(10, JewishDate.KISLEV, 1, JewishDate.TEVES, 10, false))
     }
 
-    @Test
-    fun birthdayWithValidYearMatches() {
-        assertTrue(birthdayMatches(10, JewishDate.KISLEV, 5784, JewishDate.KISLEV, 10, false))
-        assertFalse(birthdayMatches(10, JewishDate.KISLEV, 5784, JewishDate.TEVES, 10, false))
-    }
-
-    @Test
-    fun unknownYearAdarBirthday() {
-        // Non-leap target: Adar
-        assertTrue(birthdayMatches(14, JewishDate.ADAR, 0, JewishDate.ADAR, 14, false))
-        // Leap target: Adar II, not Adar I
-        assertTrue(birthdayMatches(14, JewishDate.ADAR, 0, JewishDate.ADAR_II, 14, true))
-        assertFalse(birthdayMatches(14, JewishDate.ADAR, 0, JewishDate.ADAR, 14, true))
-        // Adar II with unknown year: Adar II in leap years, Adar otherwise
-        assertTrue(birthdayMatches(14, JewishDate.ADAR_II, 0, JewishDate.ADAR_II, 14, true))
-        assertTrue(birthdayMatches(14, JewishDate.ADAR_II, 0, JewishDate.ADAR, 14, false))
-    }
-
-    @Test
-    fun knownYearAdarBirthday() {
-        // Adar I of leap year 5784 -> Adar I in leap years, Adar otherwise
-        assertTrue(birthdayMatches(14, JewishDate.ADAR, 5784, JewishDate.ADAR, 14, true))
-        assertFalse(birthdayMatches(14, JewishDate.ADAR, 5784, JewishDate.ADAR_II, 14, true))
-        assertTrue(birthdayMatches(14, JewishDate.ADAR, 5784, JewishDate.ADAR, 14, false))
-        // Adar II of 5784 -> Adar in non-leap years
-        assertTrue(birthdayMatches(14, JewishDate.ADAR_II, 5784, JewishDate.ADAR, 14, false))
-        // Adar of non-leap 5785 -> Adar II in leap years, not Adar I
-        assertTrue(birthdayMatches(14, JewishDate.ADAR, 5785, JewishDate.ADAR_II, 14, true))
-        assertFalse(birthdayMatches(14, JewishDate.ADAR, 5785, JewishDate.ADAR, 14, true))
-    }
-
     /**
      * Full Adar matrix: stored month x stored year kind x target year kind x
      * yahrzeit rule. Stored years: 5785 regular, 5784 leap, and every flavour
@@ -222,26 +187,6 @@ class HebrewDateMatcherTest {
         }
     }
 
-    @Test
-    fun unknownYearAdarYahrzeitFollowsNonLeapRule() {
-        // Default annual setting is both Adars: Adar I and Adar II in leap years
-        assertTrue(yahrzeitMatches(7, JewishDate.ADAR, 0, JewishDate.ADAR_II, 7, true))
-        assertTrue(yahrzeitMatches(7, JewishDate.ADAR, 0, JewishDate.ADAR, 7, true))
-        assertTrue(yahrzeitMatches(7, JewishDate.ADAR, 0, JewishDate.ADAR, 7, false))
-        // With the Adar II setting, only Adar II
-        assertFalse(
-            HebrewDateMatcher.matchesDate(7, JewishDate.ADAR, 0, true, targetYear(true), JewishDate.ADAR, 7, adarIIRules)
-        )
-    }
-
-    @Test
-    fun knownYearAdarYahrzeit() {
-        // Adar of non-leap 5785 -> Adar II in leap years
-        assertTrue(yahrzeitMatches(7, JewishDate.ADAR, 5785, JewishDate.ADAR_II, 7, true))
-        // Adar I of leap 5784 -> Adar I in leap years
-        assertTrue(yahrzeitMatches(7, JewishDate.ADAR, 5784, JewishDate.ADAR, 7, true))
-    }
-
     private fun birthdayMatches(
         day: Int,
         month: Int,
@@ -251,18 +196,6 @@ class HebrewDateMatcherTest {
         targetIsLeapYear: Boolean
     ) = HebrewDateMatcher.matchesDate(
         day, month, year, useYahrzeitRules = false,
-        targetYear(targetIsLeapYear), targetMonth, targetDay
-    )
-
-    private fun yahrzeitMatches(
-        day: Int,
-        month: Int,
-        year: Int,
-        targetMonth: Int,
-        targetDay: Int,
-        targetIsLeapYear: Boolean
-    ) = HebrewDateMatcher.matchesDate(
-        day, month, year, useYahrzeitRules = true,
         targetYear(targetIsLeapYear), targetMonth, targetDay
     )
 
@@ -305,7 +238,6 @@ class HebrewDateMatcherTest {
     /** 5790 is a leap year, 5788 an ordinary year; neither is the year after a test death year. */
     private fun targetYear(leap: Boolean) = if (leap) 5790 else 5788
 
-    /** The single month a stored day-7 date falls in, with default yahrzeit settings. */
     /**
      * The yahrzeit cases in this file pin the "Adar II" annual setting, which
      * gives one month per year like the simple rule. The default (both
@@ -313,6 +245,7 @@ class HebrewDateMatcherTest {
      */
     private val adarIIRules = YahrzeitRules(leapYearAdar = YahrzeitLeapYearAdar.ADAR_II)
 
+    /** The single month a stored day-7 date falls in, with the "Adar II" yahrzeit setting. */
     private fun month(storedMonth: Int, storedYear: Int, yahrzeit: Boolean, targetLeap: Boolean): Int =
         HebrewDateMatcher.occurrences(7, storedMonth, storedYear, yahrzeit, targetYear(targetLeap), adarIIRules)
             .single().month

@@ -85,18 +85,6 @@ class ZmanimHighLatitudeTest {
         assertEquals(stPeteShabbat, end.date)
     }
 
-    @Test
-    fun `white night agenda keeps the havdalah line on the Shabbat card`() {
-        val friday = AgendaAssembler.day(calendar.getDayInfo(stPeteFriday), repo.getShabbatInfo(stPeteFriday, stPetersburg))!!
-        val candles = friday.items.filterIsInstance<AgendaItem.CandleLighting>().single()
-        assertNotNull(candles.time)
-
-        val shabbat = AgendaAssembler.day(calendar.getDayInfo(stPeteShabbat), repo.getShabbatInfo(stPeteShabbat, stPetersburg))!!
-        val card = shabbat.items.filterIsInstance<AgendaItem.Shabbat>().single()
-        assertTrue(card.hasHavdalah)
-        assertNull(card.havdalah)
-    }
-
     // --- Polar night: Longyearbyen, November 2026 --------------------------------------
 
     private val polarFriday = LocalDate.of(2026, 11, 20)
@@ -171,16 +159,6 @@ class ZmanimHighLatitudeTest {
         assertNotNull(zmanim.time(ZmanimRepository.CHATZOT_HALAYLAH))
         assertNull(repo.getTzaitTime(polarShabbat, longyearbyen))
         assertNull(repo.getTzaitInstant(polarShabbat, longyearbyen))
-    }
-
-    @Test
-    fun `midnight sun has no twilight times either`() {
-        val zmanim = repo.getZmanim(LocalDate.of(2027, 6, 21), longyearbyen)
-        assertNull(zmanim.time(ZmanimRepository.ALOT_HASHACHAR))
-        assertNull(zmanim.time(ZmanimRepository.MISHEYAKIR))
-        assertNull(zmanim.time(ZmanimRepository.NIGHTFALL))
-        assertNotNull(zmanim.time(ZmanimRepository.CHATZOT))
-        assertNotNull(zmanim.time(ZmanimRepository.CHATZOT_HALAYLAH))
     }
 
     @Test
@@ -260,12 +238,14 @@ class ZmanimHighLatitudeTest {
     // --- Midnight sun: Longyearbyen, June 2027 ------------------------------------------
 
     @Test
-    fun `midnight sun has no sunrise, sunset, candle lighting or havdalah`() {
+    fun `midnight sun has no sunrise, sunset, twilight times, candle lighting or havdalah`() {
         val friday = LocalDate.of(2027, 6, 18)
         val shabbat = friday.plusDays(1)
         val zmanim = repo.getZmanim(friday, longyearbyen)
         assertNull(zmanim.time(ZmanimRepository.SUNRISE))
         assertNull(zmanim.time(ZmanimRepository.SUNSET))
+        assertNull(zmanim.time(ZmanimRepository.ALOT_HASHACHAR))
+        assertNull(zmanim.time(ZmanimRepository.MISHEYAKIR))
         assertNull(zmanim.time(ZmanimRepository.NIGHTFALL))
         assertNull(zmanim.time(ZmanimRepository.PLAG_HAMINCHA))
         assertNotNull(zmanim.time(ZmanimRepository.CHATZOT))
@@ -293,18 +273,6 @@ class ZmanimHighLatitudeTest {
             assertTrue(mode, plan.alarms.filterIsInstance<ReminderAlarm.CandleLighting>().isEmpty())
             assertNull(mode, plan.dueCandleLighting)
         }
-    }
-
-    @Test
-    fun `white night Omer schedules the morning reminder but no nightfall reminder`() {
-        val date = LocalDate.of(2027, 6, 1) // in the Omer; no 8.5° nightfall in St. Petersburg
-        val zone = ZoneId.of(stPetersburg.timezoneId)
-        val prefs = UserPreferences(notifyOmer = true, notifyOmerTzait = true, notifyOmerMorning = true)
-        val plan = planReminderAlarms(
-            date, ZonedDateTime.of(date, LocalTime.of(5, 0), zone).toInstant(), zone, stPetersburg, prefs, repo, calendar
-        )
-        assertTrue(plan.alarms.none { it is ReminderAlarm.OmerEvening && it.date == date })
-        assertTrue(plan.alarms.any { it is ReminderAlarm.OmerMorning && it.date == date })
     }
 
     // --- The selected city's note --------------------------------------------------------

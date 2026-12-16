@@ -11,7 +11,7 @@ import java.time.LocalDate
 class ZmanNamesTest {
 
     @Test
-    fun `Hebrew UI shows only the Hebrew name`() {
+    fun `Hebrew UI shows only the Hebrew name, English UI the transliteration with Hebrew under it`() {
         assertEquals(
             ZmanDisplayName("עלות השחר", ""),
             zmanDisplayName("Alot hashachar", "עלות השחר", hebrewUi = true)
@@ -20,10 +20,6 @@ class ZmanNamesTest {
             ZmanDisplayName("הדלקת נרות", ""),
             ZmanimRepository.CANDLE_LIGHTING.displayName(hebrewUi = true)
         )
-    }
-
-    @Test
-    fun `English UI shows transliteration with Hebrew under it`() {
         assertEquals(
             ZmanDisplayName("Alot hashachar", "עלות השחר"),
             zmanDisplayName("Alot hashachar", "עלות השחר", hebrewUi = false)
