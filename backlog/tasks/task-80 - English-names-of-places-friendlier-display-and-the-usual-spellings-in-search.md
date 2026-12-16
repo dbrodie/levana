@@ -1,10 +1,11 @@
 ---
 id: TASK-80
 title: 'English names of places: friendlier display and the usual spellings in search'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T12:14:58Z'
-updated_date: '2026-12-16T12:24:24Z'
+updated_date: '2026-12-16T12:24:45Z'
 labels:
   - city-picker
   - data
