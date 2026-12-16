@@ -3,10 +3,11 @@ id: TASK-96
 title: >-
   Each worktree gets its own Gradle daemon, so one agent's clean or archive
   can't break another's lint
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T12:03:21Z'
-updated_date: '2026-12-16T19:29:12Z'
+updated_date: '2026-12-16T19:33:56Z'
 labels:
   - ci
   - tooling

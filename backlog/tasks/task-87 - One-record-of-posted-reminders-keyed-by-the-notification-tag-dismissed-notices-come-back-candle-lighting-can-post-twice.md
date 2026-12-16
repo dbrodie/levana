@@ -3,10 +3,11 @@ id: TASK-87
 title: >-
   One record of posted reminders, keyed by the notification tag (dismissed
   notices come back; candle lighting can post twice)
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T13:25:57Z'
-updated_date: '2026-12-16T19:27:14Z'
+updated_date: '2026-12-16T19:33:56Z'
 labels:
   - state-machine
   - notifications
