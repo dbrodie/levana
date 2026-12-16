@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import android.app.AlarmManager
 import android.app.Application
 import android.app.NotificationManager
@@ -151,7 +152,7 @@ class VerifyReschedulingEndToEndTest {
             saveNotifyOmer(false)
             saveNotifyOmerTzait(true)
             saveNotifyOmerMorning(false)
-            saveCandleLightingNotifyMode("morning")
+            saveCandleLightingNotifyMode(CandleLightingNotifyMode.MORNING)
             saveCandleLightingMorningTime(480)
             saveCandleLightingHoursBefore(2)
             saveNotifyOmerMorningTime(420)
@@ -174,7 +175,6 @@ class VerifyReschedulingEndToEndTest {
             saveCandleLightingOffset(18.0)
             saveNotifyCandleLighting(false)
             saveNotifyOmer(false)
-            saveSelectedZmanim(setOf("Netz hachama", "Shkia", "Tzeit hakochavim"))
             saveCalendarHebrewMode(false)
             saveDynamicHolidayTheme(true)
             saveShowModernIsraeliHolidays(true)
@@ -203,7 +203,7 @@ class VerifyReschedulingEndToEndTest {
         assertEquals(1, alarmsOnDate.size)
 
         // Switch reminder type to hours_before (2h)
-        save { saveCandleLightingNotifyMode("hours_before") }
+        save { saveCandleLightingNotifyMode(CandleLightingNotifyMode.HOURS_BEFORE) }
         awaitCondition("candle alarm at candle-2h") {
             alarmFor(NotificationAlarmScheduler.ACTION_CANDLE_LIGHTING)?.triggerAtTime ==
                 millis(candle.minusHours(2), newYork.timezoneId)

@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import ninja.doskey.app.levana.data.CalendarRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.device.DeviceContext
@@ -39,7 +40,7 @@ class DeviceVsDisplayCityTest {
         currentLocation = newYork,
         isInIsrael = false,
         notifyCandleLighting = true,
-        candleLightingNotifyMode = "hours_before",
+        candleLightingNotifyMode = CandleLightingNotifyMode.HOURS_BEFORE,
         candleLightingHoursBefore = 2,
         candleLightingMorningTime = 9 * 60,
         notifyOmer = true,
@@ -75,8 +76,8 @@ class DeviceVsDisplayCityTest {
         for (date in listOf(friday, omerDay)) {
             assertEquals(plan(base, date), plan(jerusalemSelected, date))
             assertEquals(
-                plan(base.copy(candleLightingNotifyMode = "morning"), date),
-                plan(jerusalemSelected.copy(candleLightingNotifyMode = "morning"), date)
+                plan(base.copy(candleLightingNotifyMode = CandleLightingNotifyMode.MORNING), date),
+                plan(jerusalemSelected.copy(candleLightingNotifyMode = CandleLightingNotifyMode.MORNING), date)
             )
         }
     }
@@ -93,7 +94,7 @@ class DeviceVsDisplayCityTest {
 
     @Test
     fun `row 2 - morning mode is the morning in the device zone`() {
-        val candle = plan(jerusalemSelected.copy(candleLightingNotifyMode = "morning"), friday).candle(friday)
+        val candle = plan(jerusalemSelected.copy(candleLightingNotifyMode = CandleLightingNotifyMode.MORNING), friday).candle(friday)
         // Previously 09:00 Jerusalem, i.e. 02:00 or 03:00 in New York
         assertEquals(ZonedDateTime.of(friday, LocalTime.of(9, 0), nyZone).toInstant(), candle.triggerAt)
     }
@@ -125,7 +126,7 @@ class DeviceVsDisplayCityTest {
     fun `row 12 - with the override on, the fixed date's reminders are set for the real day`() {
         // The real clock reads Tuesday 00:30; the override makes it the Friday of that week
         val tuesday = friday.minusDays(3)
-        val shifted = base.copy(devDateOverride = friday, candleLightingNotifyMode = "morning")
+        val shifted = base.copy(devDateOverride = friday, candleLightingNotifyMode = CandleLightingNotifyMode.MORNING)
         val plan = plan(shifted, tuesday)
         // Only the fixed date: later as-if days never come
         assertEquals(listOf(friday), plan.window)

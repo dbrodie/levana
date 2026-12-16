@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import android.Manifest
 import android.app.AlarmManager
 import android.app.Application
@@ -53,7 +54,7 @@ class CandleLightingDeliveryTest {
 
     private val prefs = UserPreferences(
         notifyCandleLighting = true,
-        candleLightingNotifyMode = "morning",
+        candleLightingNotifyMode = CandleLightingNotifyMode.MORNING,
         candleLightingMorningTime = 8 * 60,
         notifyOmer = false
     )

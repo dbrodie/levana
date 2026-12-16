@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import android.Manifest
 import android.app.AlarmManager
 import android.app.Application
@@ -115,7 +116,7 @@ class PostMidnightHavdalahTest {
     fun `alarm carries the civil end date to the posted notification`() {
         val prefs = UserPreferences(
             notifyCandleLighting = true,
-            candleLightingNotifyMode = "hours_before",
+            candleLightingNotifyMode = CandleLightingNotifyMode.HOURS_BEFORE,
             candleLightingHoursBefore = 2,
             notifyOmer = false
         )

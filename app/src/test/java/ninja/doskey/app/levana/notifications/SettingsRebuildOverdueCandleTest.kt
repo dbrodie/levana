@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import android.Manifest
 import android.app.AlarmManager
 import android.app.Application
@@ -54,7 +55,7 @@ class SettingsRebuildOverdueCandleTest {
         UserPreferences(
             currentLocation = newYork,
             notifyCandleLighting = true,
-            candleLightingNotifyMode = "morning",
+            candleLightingNotifyMode = CandleLightingNotifyMode.MORNING,
             candleLightingMorningTime = 9 * 60 + 30
         )
     )
@@ -136,7 +137,7 @@ class SettingsRebuildOverdueCandleTest {
 
     @Test
     fun settingsRebuildKeepsAnOverdueHoursBeforeAlarm() {
-        settingsRebuild { it.copy(candleLightingNotifyMode = "hours_before", candleLightingHoursBefore = 2) }
+        settingsRebuild { it.copy(candleLightingNotifyMode = CandleLightingNotifyMode.HOURS_BEFORE, candleLightingHoursBefore = 2) }
         val alarm = candleAlarm()!!
         val candle = LocalTime.parse(candleLightingTime(alarm)!!)
 
@@ -167,12 +168,12 @@ class SettingsRebuildOverdueCandleTest {
      */
     @Test
     fun switchingToMorningModeAfterItsTimeKeepsThePendingHoursBeforeAlarm() {
-        prefs.value = prefs.value.copy(candleLightingNotifyMode = "hours_before", candleLightingHoursBefore = 2)
+        prefs.value = prefs.value.copy(candleLightingNotifyMode = CandleLightingNotifyMode.HOURS_BEFORE, candleLightingHoursBefore = 2)
         workerRebuild()
         val before = candleAlarm()!!
 
         clock.instant = at(10, 0)
-        settingsRebuild { it.copy(candleLightingNotifyMode = "morning") } // 09:30 has passed
+        settingsRebuild { it.copy(candleLightingNotifyMode = CandleLightingNotifyMode.MORNING) } // 09:30 has passed
 
         val after = candleAlarm()
         assertNotNull(after)

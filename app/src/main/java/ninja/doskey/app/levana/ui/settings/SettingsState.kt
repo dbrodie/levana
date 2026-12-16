@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.ui.settings
 
+import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import ninja.doskey.app.levana.domain.model.IsraelMode
 import ninja.doskey.app.levana.domain.model.SavedLocation
 import ninja.doskey.app.levana.domain.model.ThemeMode
@@ -32,7 +33,7 @@ data class SettingsState(
     val overriddenDeviceDate: LocalDate? = null,
     val devForceHolidayTheme: String? = null,
     val notifyCandleLighting: Boolean = false,
-    val candleLightingNotifyMode: String = "morning",
+    val candleLightingNotifyMode: CandleLightingNotifyMode = CandleLightingNotifyMode.MORNING,
     val candleLightingMorningTime: Int = 480,
     val candleLightingHoursBefore: Int = 2,
     val notifyHolidays: Boolean = false,

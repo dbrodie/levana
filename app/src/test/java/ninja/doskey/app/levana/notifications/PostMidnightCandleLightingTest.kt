@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import com.kosherjava.zmanim.ComplexZmanimCalendar
 import com.kosherjava.zmanim.util.GeoLocation
 import ninja.doskey.app.levana.data.CalendarRepository
@@ -41,7 +42,7 @@ class PostMidnightCandleLightingTest {
     private val shavuot2028Eve2 = LocalDate.of(2028, 5, 31)
     private val shavuot2028Lighting = OffsetDateTime.parse("2028-06-01T00:08:25.617+03:00").toInstant()
 
-    private fun prefs(hoursBefore: Int = 2, inIsrael: Boolean = false, mode: String = "hours_before") =
+    private fun prefs(hoursBefore: Int = 2, inIsrael: Boolean = false, mode: CandleLightingNotifyMode = CandleLightingNotifyMode.HOURS_BEFORE) =
         UserPreferences(
             notifyCandleLighting = true,
             candleLightingNotifyMode = mode,
@@ -190,7 +191,7 @@ class PostMidnightCandleLightingTest {
 
     @Test
     fun `morning mode keeps its morning trigger on the source date`() {
-        val alarm = plan(shavuot2028Eve2, LocalTime.of(6, 0), prefs(mode = "morning")).alarms
+        val alarm = plan(shavuot2028Eve2, LocalTime.of(6, 0), prefs(mode = CandleLightingNotifyMode.MORNING)).alarms
             .filterIsInstance<ReminderAlarm.CandleLighting>().single { it.date == shavuot2028Eve2 }
         assertEquals(ZonedDateTime.of(shavuot2028Eve2, LocalTime.of(9, 0), tartuZone).toInstant(), alarm.triggerAt)
         assertNear(shavuot2028Lighting, alarm.candleLightingAt)

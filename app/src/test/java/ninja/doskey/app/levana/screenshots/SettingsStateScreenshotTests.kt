@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.screenshots
 
+import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import android.Manifest
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
@@ -42,7 +43,7 @@ class SettingsHoursBeforeScreenshotTest(variant: Variant) : SettingsStateScreens
     override suspend fun seedPreferences(preferences: PreferencesRepository) {
         super.seedPreferences(preferences)
         preferences.saveNotifyCandleLighting(true)
-        preferences.saveCandleLightingNotifyMode("hours_before")
+        preferences.saveCandleLightingNotifyMode(CandleLightingNotifyMode.HOURS_BEFORE)
         preferences.saveCandleLightingHoursBefore(3)
     }
 

@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.ui.settings
 
+import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import android.Manifest
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -138,9 +139,8 @@ internal fun NotificationsSection(
 
     if (state.notifyCandleLighting) {
         val modeLabel = when (state.candleLightingNotifyMode) {
-            "morning" -> stringResource(R.string.settings_notify_mode_morning)
-            "hours_before" -> stringResource(R.string.settings_notify_mode_hours_before)
-            else -> state.candleLightingNotifyMode
+            CandleLightingNotifyMode.MORNING -> stringResource(R.string.settings_notify_mode_morning)
+            CandleLightingNotifyMode.HOURS_BEFORE -> stringResource(R.string.settings_notify_mode_hours_before)
         }
         ListItem(
             headlineContent = { Text(stringResource(R.string.settings_notify_mode)) },
@@ -152,7 +152,7 @@ internal fun NotificationsSection(
             modifier = Modifier.clickable(onClick = onShowModeDialog)
         )
 
-        if (state.candleLightingNotifyMode == "morning") {
+        if (state.candleLightingNotifyMode == CandleLightingNotifyMode.MORNING) {
             val timeLabel = morningTimeLabel(LocalContext.current, state.candleLightingMorningTime)
             SettingsStepperRow(
                 title = stringResource(R.string.settings_notification_time),
@@ -166,7 +166,7 @@ internal fun NotificationsSection(
             )
         }
 
-        if (state.candleLightingNotifyMode == "hours_before") {
+        if (state.candleLightingNotifyMode == CandleLightingNotifyMode.HOURS_BEFORE) {
             SettingsStepperRow(
                 title = stringResource(R.string.settings_hours_before),
                 valueText = hoursBeforeSunsetLabel(context, state.candleLightingHoursBefore),

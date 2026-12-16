@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import ninja.doskey.app.levana.data.CalendarRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.device.DeviceNow
@@ -164,7 +165,7 @@ internal fun planReminderAlarms(
                 when {
                     it.triggerAt.isAfter(now) -> alarms += it
                     // Due late only while the candles are still to be lit, as its alarm expires
-                    date == today && prefs.candleLightingNotifyMode == "morning" &&
+                    date == today && prefs.candleLightingNotifyMode == CandleLightingNotifyMode.MORNING &&
                         it.candleLightingAt.isAfter(now) -> dueCandleLighting = it
                     else -> overdue += it
                 }
@@ -222,14 +223,13 @@ private fun candleLightingAlarm(
     val end = zmanimRepository.getObservanceEnd(date, location, prefs.isInIsrael)
 
     val trigger = when (prefs.candleLightingNotifyMode) {
-        "morning" -> ZonedDateTime.of(
+        CandleLightingNotifyMode.MORNING -> ZonedDateTime.of(
             date,
             minutesToTime(prefs.candleLightingMorningTime),
             deviceZone
         )
-        "hours_before" -> candleLightingAt.atZone(deviceZone)
+        CandleLightingNotifyMode.HOURS_BEFORE -> candleLightingAt.atZone(deviceZone)
             .minusHours(prefs.candleLightingHoursBefore.toLong())
-        else -> return null
     }
     return ReminderAlarm.CandleLighting(
         date,

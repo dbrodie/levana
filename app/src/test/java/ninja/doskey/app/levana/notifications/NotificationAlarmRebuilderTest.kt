@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import android.app.AlarmManager
 import android.app.Application
 import android.content.Context
@@ -46,7 +47,7 @@ class NotificationAlarmRebuilderTest {
     private val prefs = MutableStateFlow(
         UserPreferences(
             currentLocation = Location.JERUSALEM,
-            candleLightingNotifyMode = "hours_before",
+            candleLightingNotifyMode = CandleLightingNotifyMode.HOURS_BEFORE,
             candleLightingHoursBefore = 2
         )
     )
@@ -98,7 +99,7 @@ class NotificationAlarmRebuilderTest {
     fun changingReminderTypeAndTimeReplacesTheAlarm() {
         rebuild { it.copy(notifyCandleLighting = true) }
 
-        rebuild { it.copy(candleLightingNotifyMode = "morning", candleLightingMorningTime = 9 * 60) }
+        rebuild { it.copy(candleLightingNotifyMode = CandleLightingNotifyMode.MORNING, candleLightingMorningTime = 9 * 60) }
         assertEquals(
             millis(friday, LocalTime.of(9, 0), Location.JERUSALEM),
             alarmsOn(friday).single().triggerAtMs

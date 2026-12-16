@@ -17,6 +17,7 @@ import ninja.doskey.app.levana.device.DeviceContext
 import ninja.doskey.app.levana.device.localeChanges
 import ninja.doskey.app.levana.device.resolveIsInIsrael
 import ninja.doskey.app.levana.device.systemTimeChanges
+import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import ninja.doskey.app.levana.domain.model.IsraelMode
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.YahrzeitFirstYear
@@ -183,7 +184,7 @@ class PreferencesRepository(
             devDateOverride = prefs[Keys.DEV_DATE_OVERRIDE]?.let { LocalDate.ofEpochDay(it) },
             devForceHolidayTheme = prefs[Keys.DEV_FORCE_HOLIDAY_THEME],
             notifyCandleLighting = prefs[Keys.NOTIFY_CANDLE_LIGHTING] ?: false,
-            candleLightingNotifyMode = prefs[Keys.CANDLE_LIGHTING_NOTIFY_MODE] ?: "morning",
+            candleLightingNotifyMode = parseCandleLightingNotifyMode(prefs[Keys.CANDLE_LIGHTING_NOTIFY_MODE]),
             candleLightingMorningTime = prefs[Keys.CANDLE_LIGHTING_MORNING_TIME] ?: 480,
             candleLightingHoursBefore = prefs[Keys.CANDLE_LIGHTING_HOURS_BEFORE] ?: 2,
             notifyHolidays = prefs[Keys.NOTIFY_HOLIDAYS] ?: false,
@@ -374,9 +375,9 @@ class PreferencesRepository(
         }
     }
 
-    suspend fun saveCandleLightingNotifyMode(mode: String) {
+    suspend fun saveCandleLightingNotifyMode(mode: CandleLightingNotifyMode) {
         context.dataStore.edit { prefs ->
-            prefs[Keys.CANDLE_LIGHTING_NOTIFY_MODE] = mode
+            prefs[Keys.CANDLE_LIGHTING_NOTIFY_MODE] = mode.stored
         }
     }
 
@@ -440,9 +441,11 @@ class PreferencesRepository(
         }
     }
 
-    suspend fun saveSelectedZmanim(zmanim: Set<String>) {
+    /** Adds or removes one zman in the stored set, so quick toggles never overwrite each other. */
+    suspend fun toggleSelectedZman(name: String, enabled: Boolean) {
         context.dataStore.edit { prefs ->
-            prefs[Keys.SELECTED_ZMANIM] = zmanim
+            val current = parseSelectedZmanim(prefs[Keys.SELECTED_ZMANIM])
+            prefs[Keys.SELECTED_ZMANIM] = if (enabled) current + name else current - name
         }
     }
 
@@ -550,6 +553,10 @@ internal fun parseSelectedZmanim(saved: Set<String>?): Set<String> =
 /** The stored theme mode; a missing or unrecognised value follows the system. */
 internal fun parseThemeMode(value: String?): ThemeMode =
     ThemeMode.entries.firstOrNull { it.name == value } ?: ThemeMode.SYSTEM
+
+/** The stored candle-lighting reminder mode; a missing or unrecognised value is the morning one. */
+internal fun parseCandleLightingNotifyMode(value: String?): CandleLightingNotifyMode =
+    CandleLightingNotifyMode.entries.firstOrNull { it.stored == value } ?: CandleLightingNotifyMode.MORNING
 
 /** Stored yahrzeit settings; missing or unrecognised values fall back to the defaults. */
 internal fun parseYahrzeitRules(

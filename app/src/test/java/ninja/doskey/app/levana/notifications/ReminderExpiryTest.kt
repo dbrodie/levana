@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import android.Manifest
 import android.app.AlarmManager
 import android.app.Application
@@ -63,7 +64,7 @@ class ReminderExpiryTest {
 
     private val prefs = UserPreferences(
         notifyCandleLighting = true,
-        candleLightingNotifyMode = "hours_before",
+        candleLightingNotifyMode = CandleLightingNotifyMode.HOURS_BEFORE,
         candleLightingHoursBefore = 2,
         notifyOmer = true,
         notifyOmerTzait = true,
@@ -213,7 +214,7 @@ class ReminderExpiryTest {
 
     @Test
     fun `morning-mode candle lighting has the same expiry`() {
-        val morning = prefs.copy(candleLightingNotifyMode = "morning", candleLightingMorningTime = 9 * 60)
+        val morning = prefs.copy(candleLightingNotifyMode = CandleLightingNotifyMode.MORNING, candleLightingMorningTime = 9 * 60)
         val now = at(may24, 6)
         val alarm = planReminderAlarms(may24, now, nyZone, newYork, morning, zmanim, calendar).alarms
             .filterIsInstance<ReminderAlarm.CandleLighting>().single { it.date == friday }

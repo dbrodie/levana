@@ -31,7 +31,7 @@ data class UserPreferences(
     val devDateOverride: java.time.LocalDate? = null,
     val devForceHolidayTheme: String? = null,
     val notifyCandleLighting: Boolean = false,
-    val candleLightingNotifyMode: String = "morning",
+    val candleLightingNotifyMode: CandleLightingNotifyMode = CandleLightingNotifyMode.MORNING,
     val candleLightingMorningTime: Int = 480,
     val candleLightingHoursBefore: Int = 2,
     val notifyHolidays: Boolean = false,
