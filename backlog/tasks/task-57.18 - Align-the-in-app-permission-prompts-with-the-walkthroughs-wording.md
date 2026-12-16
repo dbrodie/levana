@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T09:24:14Z'
+updated_date: '2026-12-16T09:37:47Z'
 labels:
   - design-review
 dependencies: []
@@ -38,8 +38,8 @@ No Figma page: update the text in existing Figma frames that show these prompts 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The four in-app permission prompts say what access is used for and that nothing leaves the device, consistent with the walkthrough, in English and Hebrew (plural you)
-- [ ] #2 Existing Figma frames' text and affected screenshot baselines are updated; no new design
+- [x] #1 The four in-app permission prompts say what access is used for and that nothing leaves the device, consistent with the walkthrough, in English and Hebrew (plural you)
+- [x] #2 Existing Figma frames' text and affected screenshot baselines are updated; no new design
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -69,3 +69,23 @@ Wording only; no code, layout or permanently-denied handling (TASK-57.29) change
 
 Then: update text in the Figma frames that show these prompts (text only); re-record only the Roborazzi baselines whose text changes; build/test/lint/verifyRoborazzi; emulator check EN + HE of System calendars, Agenda calendars, My events > Birthdays and Add birthday without permission; evidence in /Users/daniel/.paseo/evidence/task-57.18/.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Tested commit: 0b745da (string changes + baselines; this notes/handover commit follows).
+
+Changes: calendar_selection_permission_title/_description, events_contacts_permission_title/_description and birthday_contacts_permission_description in values and values-iw (localized_ui_strings.xml), as in the plan. agenda_calendar_permission left unchanged (short invitation that leads to the Choose calendars prompt; Hebrew has no singular you). No code changes; permanently-denied handling untouched.
+
+Build: `./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug` — BUILD SUCCESSFUL.
+
+Baselines re-recorded (only these 12 changed after recordRoborazziDebug): app_contact_birthday_permission{,_blocked}_{en_light,he_dark}, app_events_birthdays{,_permission_blocked}_{en_light,he_dark}, settings_system_calendars{,_permission_blocked}_{en_light,he_dark}.
+
+Figma (file E1IFrxKcldXbXnvXy5Nzhd), text only: Screens — Light "My events / Birthdays — contacts permission" (23:832, 23:834) and "System calendars / Permission request" (29:2541, 29:2543); Screens — Dark equivalents (37:527, 37:529, 37:1182, 37:1184). No Hebrew frame and no Add birthday permission frame exist for these prompts; the Agenda banner frames keep their unchanged text.
+
+Emulator (Levana_Agent_Template_API_36_1, debug build of 0b745da), English and Hebrew: Settings > System calendars prompt, Agenda banner > Choose calendars prompt, My events > Birthdays without permission, Add birthday without permission (reached by granting contacts, opening the contact picker, revoking, then picking the contact so the screen is restored without permission). All show the new wording; Hebrew uses שלכם. Evidence (PNG + UI XML): /Users/daniel/.paseo/evidence/task-57.18/{en,he}_{settings_system_calendars,agenda_banner,agenda_choose_calendars,my_events_birthdays,add_birthday}.png.
+
+Limitations: Figma has no Hebrew frames for these prompts, so the Hebrew text was checked on the emulator and in the Hebrew baselines only.
+
+Handover: backlog/handover/TASK-57.18.md proposes two drafts (walkthrough Hebrew still uses singular שלך; prompt bodies are start-aligned under centred titles).
+<!-- SECTION:NOTES:END -->
