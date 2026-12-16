@@ -71,7 +71,9 @@ import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.domain.model.HebrewDay
 import ninja.doskey.app.levana.domain.model.HolidayCategory
 import ninja.doskey.app.levana.ui.calendar.CalendarModeSelector
+import ninja.doskey.app.levana.ui.calendar.chipColors
 import ninja.doskey.app.levana.ui.calendar.holidayCategoryColor
+import ninja.doskey.app.levana.ui.calendar.holidayChipTone
 import ninja.doskey.app.levana.ui.calendar.monthGridWeeks
 import org.koin.androidx.compose.koinViewModel
 import java.time.DayOfWeek
@@ -464,17 +466,17 @@ private fun YearGrid(state: DatePickerState, onPick: (Int) -> Unit) {
 private fun HolidayChip(day: HebrewDay, locale: Locale) {
     val category = day.holidayCategory ?: return
     val name = DatePickerFormatter.holidayName(day, locale) ?: return
-    val color = holidayCategoryColor(category, MaterialTheme.colorScheme)
+    val colors = holidayChipTone(category).chipColors(MaterialTheme.colorScheme)
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(6.dp))
-            .background(color.copy(alpha = 0.16f))
+            .background(colors.container)
             .padding(horizontal = 8.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp)
     ) {
-        Icon(categoryIcon(category), contentDescription = null, tint = color, modifier = Modifier.size(14.dp))
-        Text(name, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = color)
+        Icon(categoryIcon(category), contentDescription = null, tint = colors.content, modifier = Modifier.size(14.dp))
+        Text(name, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = colors.content)
     }
 }
 

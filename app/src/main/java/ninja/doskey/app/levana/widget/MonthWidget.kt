@@ -118,7 +118,7 @@ internal fun MonthWidgetContent(snapshot: MonthWidgetSnapshot, light: ColorSchem
             markers = HolidayCategory.entries.associateWith {
                 ColorProvider(day = holidayCategoryColor(it, light), night = holidayCategoryColor(it, dark))
             },
-            shabbat = ColorProvider(day = light.surfaceContainerLow, night = dark.surfaceContainerLow),
+            shabbat = ColorProvider(day = light.surfaceContainerHigh, night = dark.surfaceContainerHigh),
         )
     }
     GlanceTheme(colors = remember(light, dark) { ColorProviders(light = light, dark = dark) }) {
