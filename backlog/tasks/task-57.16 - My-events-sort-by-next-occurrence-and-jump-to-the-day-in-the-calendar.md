@@ -1,11 +1,11 @@
 ---
 id: TASK-57.16
 title: 'My events: sort by next occurrence and jump to the day in the calendar'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T08:31:29Z'
+updated_date: '2026-12-16T08:38:55Z'
 labels:
   - design-review
 dependencies: []
@@ -66,4 +66,6 @@ Limitations: midnight/time-zone re-sort verified by unit tests only, not on devi
 Store listing: My events list is in no store screenshot (shot 7 shows the editor) and the store text makes no ordering claim — no store-listing label. Handover: backlog/handover/TASK-57.16.md (2 proposed drafts).
 
 2026-12-16 coordinator: handover drafts filed as DRAFT-17 DRAFT-18 .
+
+2026-12-16 coordinator: merged in 3f2baa2; local gate passed; CI on master passed (run 49754472726).
 <!-- SECTION:NOTES:END -->
