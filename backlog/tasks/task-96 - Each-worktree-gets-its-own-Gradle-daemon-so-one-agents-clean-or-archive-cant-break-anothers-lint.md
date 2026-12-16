@@ -1,12 +1,12 @@
 ---
-id: DRAFT-28
+id: TASK-96
 title: >-
-  Lint crashes with NoClassDefFoundError after a Paseo worktree is archived
-  while its Gradle daemon lives on
-status: Draft
+  Each worktree gets its own Gradle daemon, so one agent's clean or archive
+  can't break another's lint
+status: To Do
 assignee: []
 created_date: '2026-12-16T12:03:21Z'
-updated_date: '2026-12-16T12:14:37Z'
+updated_date: '2026-12-16T19:29:12Z'
 labels:
   - ci
   - tooling
@@ -46,8 +46,17 @@ Proposal (owner to choose):
 Upstream: the registry cache key and the non-locking classloader are lint behaviour. No upstream fix was identified for this; worth re-checking on the AGP 9 upgrade.
 <!-- SECTION:DESCRIPTION:END -->
 
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Builds in different worktrees never share a Gradle daemon (e.g. a per-worktree marker in the daemon JVM args set from .env or the gate command), documented in AGENTS.md; the gate command stays one copy-paste line
+- [ ] #2 Reproduce the TASK-77 case (clean in one worktree, lint in another on a warm daemon) before and after: fails before, passes after; --no-daemon is no longer needed in the gate
+- [ ] #3 Memory: number of daemons and their heap recorded; idle daemons expire (document the timeout)
+<!-- AC:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-16 owner decision: option (b), a separate Gradle daemon per worktree (e.g. a per-worktree GRADLE_USER_HOME or daemon setting via .env / .worktreeinclude), so one agent's clean or archive can't break another's build. Never use ./gradlew --stop.
+
+Owner, 2026-12-16: promoted; option (b) as recorded above. Keep it simple. Queued (developer tooling).
 <!-- SECTION:NOTES:END -->
