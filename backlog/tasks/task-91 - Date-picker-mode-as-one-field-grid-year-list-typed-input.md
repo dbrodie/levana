@@ -1,11 +1,11 @@
 ---
 id: TASK-91
 title: Date picker mode as one field (grid, year list, typed input)
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T13:25:58Z'
-updated_date: '2026-12-16T19:35:20Z'
+updated_date: '2026-12-16T19:50:52Z'
 labels:
   - state-machine
   - ui
@@ -53,4 +53,6 @@ Agent, 2026-12-16 — tested commit abb2f7c7.
 - Gate: ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug — BUILD SUCCESSFUL; verifyRoborazziDebug passed and no screenshot file changed (date picker screenshots byte-identical). Log: /Users/daniel/.paseo/evidence/task-91/gate.log
 - Emulator (Levana_Agent_Template_API_36_1, headless, debug build of abb2f7c7): Go to date → grid (01); month header → year list (02); pick 2030 → grid on Dec 2030 (03); Type a date → typed input, no year button (04); typed 03/15/1985 → selection Fri 15 Mar 1985 (05); switch to Hebrew → input stays, rewritten as 22 Adar 5745 (06); Choose on calendar → grid on Adar 5745 with the typed selection (07). No app exceptions in logcat (only an unrelated GoogleTTS native crash). Evidence: /Users/daniel/.paseo/evidence/task-91/
 - Limitation: ToggleYearList during typed input cannot be triggered from the UI (no year button there); covered by the unit test only.
+
+CI run 49888319192 passed on master.
 <!-- SECTION:NOTES:END -->
