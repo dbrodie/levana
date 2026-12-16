@@ -99,8 +99,13 @@ class VerifyReschedulingEndToEndTest {
         fail("Timed out waiting for: $what; alarms=${actions()}")
     }
 
-    /** Waits long enough that a rebuild (if any were triggered) would have happened. */
-    private fun settle() = Thread.sleep(600)
+    /** The settings the observer last finished rebuilding for; null while a rebuild runs. */
+    @Volatile private var rebuiltFor: AlarmSettings? = null
+
+    /** Waits until the observer is idle and its last rebuild covered the persisted settings. */
+    private fun awaitSettled() = awaitCondition("the rebuild to settle") {
+        rebuiltFor == runBlocking { repo.preferences.first().alarmSettings() }
+    }
 
     private fun save(block: suspend PreferencesRepository.() -> Unit) = runBlocking { repo.block() }
 
@@ -160,8 +165,17 @@ class VerifyReschedulingEndToEndTest {
         shadowOf(app as Application).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
         // Same observer the production object runs, wired to this test's instances (the
         // production object caches its Koin injections for the whole JVM)
-        scope.launch { rebuildOnAlarmSettingsChange(repo.preferences) { rebuilder.rebuild() } }
-        settle()
+        scope.launch {
+            rebuildOnAlarmSettingsChange(repo.preferences) {
+                rebuiltFor = null
+                // Read before the rebuild, which reads the same or a newer value; a newer one
+                // emits again, so the next rebuild records it
+                val settings = repo.preferences.first().alarmSettings()
+                rebuilder.rebuild()
+                rebuiltFor = settings
+            }
+        }
+        awaitSettled()
     }
 
     @After
@@ -236,11 +250,12 @@ class VerifyReschedulingEndToEndTest {
             saveNotifyOmer(false)
             saveNotifyCandleLighting(true)
         }
-        awaitCondition("final state: only candle") {
-            actions().toSet() == setOf(NotificationAlarmScheduler.ACTION_CANDLE_LIGHTING)
-        }
-        settle()
-        assertEquals(setOf(NotificationAlarmScheduler.ACTION_CANDLE_LIGHTING), actions().toSet())
+        awaitSettled()
+        assertEquals(
+            "final state: only candle",
+            setOf(NotificationAlarmScheduler.ACTION_CANDLE_LIGHTING),
+            actions().toSet()
+        )
     }
 
     @Test

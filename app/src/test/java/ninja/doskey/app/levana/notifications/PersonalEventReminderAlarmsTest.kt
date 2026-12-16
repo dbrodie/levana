@@ -12,7 +12,7 @@ import android.os.LocaleList
 import com.kosherjava.zmanim.hebrewcalendar.JewishDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -271,11 +271,11 @@ class PersonalEventReminderAlarmsTest {
         )
     }.sortedBy { it.toString() }
 
-    /** Starts the settings observer as NotificationRescheduling.start() does, until [expected] are set. */
-    private fun startProcess(expected: Int) = runBlocking {
-        val job = launch { rebuildOnAlarmSettingsChange(prefs) { rebuilder().rebuild() } }
-        withTimeout(5_000) { while (scheduled.size < expected) delay(10) }
-        delay(100)
+    /** Starts the settings observer as NotificationRescheduling.start() does, until its first rebuild is done. */
+    private fun startProcess() = runBlocking {
+        val started = CompletableDeferred<Unit>()
+        val job = launch { rebuildOnAlarmSettingsChange(prefs) { rebuilder().rebuild(); started.complete(Unit) } }
+        withTimeout(5_000) { started.await() }
         job.cancel()
     }
 
@@ -291,10 +291,10 @@ class PersonalEventReminderAlarmsTest {
         assertTrue(scheduled.isEmpty())
         assertTrue(runBlocking { ScheduledAlarmRegistry(storage.store).ids() }.size >= planned.size)
 
-        startProcess(planned.size)
+        startProcess()
         assertEquals("every planned alarm set again", planned, pending())
 
-        startProcess(planned.size)
+        startProcess()
         assertEquals("a second start adds no duplicates", planned, pending())
         assertTrue("nothing posted", shadowOf(notificationManager).allNotifications.isEmpty())
     }

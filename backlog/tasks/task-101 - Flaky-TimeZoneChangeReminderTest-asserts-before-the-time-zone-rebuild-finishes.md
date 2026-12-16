@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T05:49:16Z'
-updated_date: '2026-12-16T21:51:00Z'
+updated_date: '2026-12-16T21:53:30Z'
 labels:
   - tests
   - flaky
@@ -28,3 +28,13 @@ Likely cause: line 223 awaitUntil { morningTriggers()[friday] == sevenAm(friday,
 
 Suggested fix: wait for the whole rebuild to finish (e.g. await the 8-date window / the last date in moscowZone, or await the rebuild worker/job) before asserting. Coordinate with TASK-69 (test-suite review), which is editing tests under app/src/test.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Check the current time-change path: TimeChangeReceiver -> DeviceClockChanged.handle runs rebuild() inside goAsync and finish()es after it; TASK-69 moved the broadcast case into VerifyTimeZoneCrossingTest, whose broadcast() waits on the PendingResult future. So the original race is gone; leave that test as is.
+2. Sibling notification tests that wait on part of a rebuild by polling or sleeping:
+   - VerifyReschedulingEndToEndTest: setUp's settle() sleep and the rapid-toggle 'final state' check (awaitCondition, then 600 ms sleep, then assert) can read an intermediate rebuild under load. Wrap the test's observer lambda to record the settings it finished rebuilding, and add awaitSettled() that waits until no rebuild is running and the last one covered the persisted settings; use it in place of settle().
+   - PersonalEventReminderAlarmsTest.startProcess: waits for the alarm count (already met on the second start), then 100 ms, then cancels, so the second start's rebuild may never run. Wait on a CompletableDeferred completed by the process-start rebuild instead.
+3. Keep every assertion. Run the gate + verifyRoborazziDebug and 20 reruns of the affected classes under full-suite load; record evidence in /Users/daniel/.paseo/evidence/task-101/.
+<!-- SECTION:PLAN:END -->
