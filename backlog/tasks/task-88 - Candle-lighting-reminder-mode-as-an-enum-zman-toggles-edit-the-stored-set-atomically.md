@@ -3,11 +3,11 @@ id: TASK-88
 title: >-
   Candle-lighting reminder mode as an enum; zman toggles edit the stored set
   atomically
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T13:25:58Z'
-updated_date: '2026-12-16T20:50:43Z'
+updated_date: '2026-12-16T21:09:41Z'
 labels:
   - state-machine
   - notifications
@@ -65,4 +65,6 @@ Gate: assembleDebug, testDebugUnitTest, lintDebug, verifyRoborazziDebug all pass
 
 Emulator (own headless Levana_Agent_Template_API_36_1, debug build of 38fcbe9b, Jerusalem): enabling candle lighting in morning mode set CANDLE_LIGHTING_ALARM for 2026-12-18 08:00; switching to Hours before replanned it to 14:20 (2 h before candle lighting); back to morning gave 08:00 again. The DataStore file held "hours_before" and then "morning" (stored strings unchanged). On Halachic times, three toggles sent back to back in one adb shell (Alot on, Shkia off, Sof zman Shema GRA on) all stuck in the stored set and on screen. No Levana crash in logcat. Evidence: alarms-*.txt, mode-dialog.png, hours-before.png, zman-toggles.png, zmanim-after-toggles.txt under /Users/daniel/.paseo/evidence/task-88/.
 Limitations: the device taps may be slower than the preferences round trip, so the device check shows toggles stick but is not itself a reproduction of the race; the unit test is. An unknown stored mode was checked by unit test only, not on the device. The host was heavily loaded (load ~40), so System UI showed ANR dialogs and restarted once; not app related.
+
+CI run 49902340475 passed on master (c7aa4db5e14bf9af510e0ea4e5ee3035e37a31ae).
 <!-- SECTION:NOTES:END -->
