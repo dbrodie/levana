@@ -3,11 +3,11 @@ id: TASK-74
 title: >-
   CI: cache Robolectric's runtime jars so Maven Central rate limits can't fail
   CI or block a release
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T09:45:14Z'
-updated_date: '2026-12-16T10:13:06Z'
+updated_date: '2026-12-16T10:24:05Z'
 labels:
   - ci
   - test
@@ -59,4 +59,6 @@ Verification (tested commit: f773d12 plus a temporary commit e919ebd on throwawa
 - Cleanup: throwaway branch deleted on origin and locally; its cache entry deleted (gh cache list --key robolectric- is empty).
 
 Limitations / after merge: caches written on a branch are readable only from that branch, so nothing from this verification carries over (and it was deleted anyway). The first master run after merge misses, downloads both jars from Maven Central as today (a 429 there fails it as before; re-run the failed job) and, if green, saves the entry; from then on master, branches, and release tag runs (release.yml -> ci.yml) restore it. Check that first master run's 'Save Robolectric runtime jars' step shows 'Cache saved'. The final committed workflow differs from the tested one only by the temporary steps/trigger and comments; the master-only save condition itself was exercised only in its branch-widened form. Entries unused for 7 days are evicted by GitHub; a quiet period > 7 days means one more download on the next master run.
+
+2026-12-16 coordinator: merged in b1c3daf; first master run missed the cache and hit a Maven 429 as predicted, re-run passed (run 49772623439). The cache robolectric-4.14.1-fda2c8e01718d1a0 (311.9 MiB) exists on master (saved by a concurrent master run; this run's save found the key reserved).
 <!-- SECTION:NOTES:END -->

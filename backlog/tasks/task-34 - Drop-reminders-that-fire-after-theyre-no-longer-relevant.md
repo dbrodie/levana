@@ -1,11 +1,11 @@
 ---
 id: TASK-34
 title: Drop reminders that fire after they're no longer relevant
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-10-23T07:25:39Z'
-updated_date: '2026-12-16T10:01:12Z'
+updated_date: '2026-12-16T10:24:05Z'
 labels: []
 dependencies: []
 references:
@@ -105,6 +105,8 @@ Verification on tested commit 3f23d02:
 Limitations: the eastward move was verified by unit tests only, not on the emulator (it needs a zone change while old alarms are pending; the unit test runs the real planner, scheduler reconciliation and receiver). Personal-event and Omer-morning reminders were not exercised on the emulator (unit tests only). A morning-mode catch-up posted by the daily worker is not an alarm and has no expiry (handover draft).
 
 2026-12-16 coordinator: handover draft filed as DRAFT-20 .
+
+2026-12-16 coordinator: merged in ccc7f6c; local gate passed; CI on master passed (run 49772580017, after a Maven 429 re-run).
 <!-- SECTION:NOTES:END -->
 
 ## Beads history
