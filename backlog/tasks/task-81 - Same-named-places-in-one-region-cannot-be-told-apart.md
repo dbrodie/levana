@@ -1,11 +1,11 @@
 ---
 id: TASK-81
 title: Same-named places in one region cannot be told apart
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T12:14:58Z'
-updated_date: '2026-12-16T14:55:49Z'
+updated_date: '2026-12-16T15:03:28Z'
 labels:
   - city-picker
   - data
@@ -59,4 +59,6 @@ Proposal: when two results would show the same name and "Region, Country", add t
 - Limitation: Hebrew county names from GeoNames are sometimes just the city name ('לוס אנגלס'); see the handover.
 
 Coordinator, merge 2026-12-16: owner accepted the county change as is; AC #1 reworded to the Brentwood example. Near-duplicates (Springfields, duplicated Israeli settlements), Wikidata Hebrew names and the rebuild guide moved to TASK-82 (owner request). Handover draft on Hebrew county names filed as DRAFT-56.
+
+CI run 49826272080 passed on eddf9c8 (master).
 <!-- SECTION:NOTES:END -->
