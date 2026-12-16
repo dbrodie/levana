@@ -38,6 +38,8 @@ class AddEditEventViewModelTest {
     ) : PersonalEventDao {
         val events = initial.toMutableList()
         var loads = 0
+        /** Thrown by the next insert or update, as a database failure would be. */
+        var failure: Exception? = null
         override fun getAll(): Flow<List<PersonalEvent>> = flowOf(events)
         override suspend fun getAllOnce(): List<PersonalEvent> = events
         override suspend fun getById(id: Long): PersonalEvent? {
@@ -47,10 +49,12 @@ class AddEditEventViewModelTest {
         }
         override suspend fun getByHebrewDate(month: Int, day: Int): List<PersonalEvent> = emptyList()
         override suspend fun insert(event: PersonalEvent): Long {
+            failure?.let { throw it }
             events.add(event)
             return events.size.toLong()
         }
         override suspend fun update(event: PersonalEvent) {
+            failure?.let { throw it }
             events.replaceAll { if (it.id == event.id) event else it }
         }
         override suspend fun delete(event: PersonalEvent) = Unit
@@ -568,5 +572,75 @@ class AddEditEventViewModelTest {
         val vm = viewModel(FakeDao(listOf(storedDay30(JewishDate.CHESHVAN, 0))), leapToday, eventId = 1)
         assertEquals(30, vm.state.value.hebrewDay)
         assertEquals(30, EditorDayClampCases.days(vm.state.value.hebrewYear, JewishDate.CHESHVAN))
+    }
+
+    // ── TASK-92: Save runs once, and a failure is shown ──────────────────────
+
+    private fun SavedStateHandle.afterProcessDeath() =
+        SavedStateHandle(keys().associateWith { get<Any>(it) })
+
+    @Test
+    fun twoSaveIntentsInARowInsertOneEvent() {
+        val dao = FakeDao()
+        val vm = viewModel(dao, leapToday)
+        vm.onIntent(AddEditEventIntent.SetTitle("New"))
+        vm.onIntent(AddEditEventIntent.Save)
+        vm.onIntent(AddEditEventIntent.Save)
+        idleMain()
+        assertEquals(1, dao.events.size)
+        assertTrue(vm.state.value.saved)
+    }
+
+    @Test
+    fun aFailedSaveIsShownWithoutExceptionTextAndSaveWorksAgain() {
+        val dao = FakeDao(listOf(stored(JewishDate.ADAR, 5784)))
+        dao.failure = IllegalStateException("SQLITE_FULL: database or disk is full")
+        for (vm in listOf(viewModel(dao, leapToday), viewModel(dao, leapToday, eventId = 1))) {
+            vm.onIntent(AddEditEventIntent.SetTitle("Changed"))
+            vm.onIntent(AddEditEventIntent.Save)
+            idleMain()
+            with(vm.state.value) {
+                assertTrue(saveFailed)
+                assertFalse(isSaving)
+                assertFalse(saved)
+                assertFalse(toString().contains("SQLITE_FULL"))
+            }
+        }
+        assertEquals(listOf(stored(JewishDate.ADAR, 5784)), dao.events)
+
+        dao.failure = null
+        val vm = viewModel(dao, leapToday)
+        vm.onIntent(AddEditEventIntent.SetTitle("New"))
+        dao.failure = IllegalStateException("disk I/O error")
+        vm.onIntent(AddEditEventIntent.Save)
+        idleMain()
+        assertTrue(vm.state.value.saveFailed)
+        dao.failure = null
+        vm.onIntent(AddEditEventIntent.Save)
+        idleMain()
+        assertFalse(vm.state.value.saveFailed)
+        assertTrue(vm.state.value.saved)
+        assertEquals("New", dao.events.last().title)
+        assertEquals(2, dao.events.size)
+    }
+
+    @Test
+    fun aProcessKilledRightAfterASaveDoesNotSaveAgain() {
+        val dao = FakeDao()
+        val saved = SavedStateHandle()
+        val vm = viewModel(dao, leapToday, saved)
+        vm.onIntent(AddEditEventIntent.SetTitle("New"))
+        vm.onIntent(AddEditEventIntent.Save)
+        idleMain()
+        assertTrue(vm.state.value.saved)
+
+        // Killed before navigation left the editor: it is restored already saved, so the
+        // screen leaves at once and a Save on the way out adds nothing
+        val restored = viewModel(dao, leapToday, saved.afterProcessDeath())
+        idleMain()
+        assertTrue(restored.state.value.saved)
+        restored.onIntent(AddEditEventIntent.Save)
+        idleMain()
+        assertEquals(1, dao.events.size)
     }
 }

@@ -7,6 +7,7 @@ import ninja.doskey.app.levana.data.HebrewDateMatcher
 import ninja.doskey.app.levana.data.PersonalEventRepository
 import ninja.doskey.app.levana.device.DeviceContext
 import ninja.doskey.app.levana.domain.model.SupportedHebrewYears
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import ninja.doskey.app.levana.data.db.PersonalEvent
@@ -102,6 +103,9 @@ class AddEditEventViewModel(
         val yearChosen: Boolean,
         val prefilled: Boolean,
         val preservedDate: List<Int>?,
+        // Saved, but killed before the editor closed: restored saved, so it closes
+        // instead of saving a second copy (TASK-92)
+        val saved: Boolean = false,
     )
 
     private fun draft(s: AddEditEventState) = Draft(
@@ -120,6 +124,7 @@ class AddEditEventViewModel(
         yearChosen = yearChosen,
         prefilled = prefilled,
         preservedDate = preservedDate?.toList(),
+        saved = s.saved,
     )
 
     private fun restore(d: Draft) {
@@ -140,6 +145,7 @@ class AddEditEventViewModel(
             reminderTime = d.reminderTime,
             showDatePicker = d.showDatePicker,
             showTimePicker = d.showTimePicker,
+            saved = d.saved,
         )
     }
 
@@ -275,9 +281,10 @@ class AddEditEventViewModel(
 
     private fun save() {
         val s = _state.value
-        if (s.title.isBlank()) return
+        // One Save at a time, and none once saved: a second tap must not add a second copy
+        if (s.title.isBlank() || s.isSaving || s.saved) return
 
-        _state.value = s.copy(isSaving = true)
+        _state.value = s.copy(isSaving = true, saveFailed = false)
 
         // An untouched out-of-range stored date is written back as stored
         val (day, month, year) = preservedDate ?: Triple(s.hebrewDay, s.hebrewMonth, s.hebrewYear)
@@ -295,14 +302,23 @@ class AddEditEventViewModel(
                 reminderDaysBefore = s.reminderDaysBefore,
                 reminderTime = s.reminderTime
             )
-            if (s.isEditing) {
-                repository.update(event)
-            } else {
-                repository.insert(event)
+            val saved = try {
+                if (s.isEditing) {
+                    repository.update(event)
+                } else {
+                    repository.insert(event)
+                }
+                true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // The input stays, and Save can be tried again
+                false
             }
             _state.value = _state.value.copy(
                 isSaving = false,
-                saved = true
+                saved = saved,
+                saveFailed = !saved
             )
         }
     }

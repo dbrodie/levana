@@ -193,6 +193,15 @@ fun AddEditEventScreen(
 
         EventReminderSection(state, viewModel::onIntent)
 
+        if (state.saveFailed) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.event_save_failed),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+
         Spacer(modifier = Modifier.height(24.dp))
 
         Button(
