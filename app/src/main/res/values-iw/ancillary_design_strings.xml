@@ -12,7 +12,7 @@
     <string name="zmanim_selection_hint">בחרו אילו זמנים יוצגו בלוח היום.</string>
     <string name="settings_group_calendar">לוח שנה</string>
     <string name="settings_group_preferences">העדפות לוח שנה</string>
-    <string name="settings_group_yahrzeit">הגדרות יארצייט</string>
+    <string name="settings_group_yahrzeit">יארצייט</string>
     <string name="settings_group_appearance">מראה</string>
     <string name="settings_group_halachic_times">זמני היום</string>
     <string name="settings_group_notifications">התראות</string>
@@ -46,8 +46,8 @@
     <string name="event_title_label">כותרת</string>
     <string name="event_title_example">לדוגמה: יארצייט של אבא, יום נישואין</string>
     <string name="event_hebrew_date_label">תאריך עברי</string>
-    <string name="event_yahrzeit_rules">החלת כללי יארצייט באדר</string>
-    <string name="event_yahrzeit_rules_description">תאריכי אדר נקבעים לפי הגדרות ← הגדרות יארצייט. אדר א׳ ואדר ב׳ נשארים נפרדים.</string>
+    <string name="event_yahrzeit_rules">זהו יארצייט</string>
+    <string name="event_yahrzeit_rules_description">תאריכי אדר בשנה מעוברת ויום ל׳ שחסר בחודש באותה שנה נקבעים לפי הגדרות ← יארצייט. אדר א׳ ואדר ב׳ נשארים נפרדים.</string>
     <string name="event_notes_optional">הערות (רשות)</string>
     <string name="event_save">שמירה</string>
     <string name="event_update">עדכון</string>

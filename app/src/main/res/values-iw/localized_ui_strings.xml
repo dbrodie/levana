@@ -40,7 +40,7 @@
     <string name="events_no_custom_hint">יש להקיש על + כדי להוסיף אירוע אישי</string>
     <string name="events_delete_title">מחיקת אירוע</string>
     <string name="events_delete_message">למחוק את \"%1$s\"?</string>
-    <string name="events_yahrzeit_rules">כללי יארצייט</string>
+    <string name="events_yahrzeit_rules">יארצייט</string>
 
     <!-- Birthday editor -->
     <string name="birthday_pick_contact">בחירת איש קשר</string>
@@ -94,7 +94,7 @@
     <string name="about_licenses">רישיונות קוד פתוח</string>
     <string name="about_licenses_summary">לבנה מופצת ברישיון MIT. הצגת הרישיונות של ספריות צד שלישי</string>
 
-    <!-- Yahrzeit Adar rules -->
+    <!-- Yahrzeit options -->
     <string name="settings_yahrzeit_leap_label">יארצייט של אדר בשנה מעוברת</string>
     <string name="settings_yahrzeit_leap_description">כאשר הפטירה הייתה באדר של שנה פשוטה, לציין את היארצייט בשנה מעוברת ב:</string>
     <string name="settings_yahrzeit_leap_adar_i">אדר א׳</string>
