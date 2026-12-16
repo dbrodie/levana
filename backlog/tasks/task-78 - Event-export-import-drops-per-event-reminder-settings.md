@@ -1,10 +1,11 @@
 ---
 id: TASK-78
 title: Event export/import drops per-event reminder settings
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T06:05:46Z'
-updated_date: '2026-12-16T11:43:58Z'
+updated_date: '2026-12-16T11:48:28Z'
 labels:
   - events
   - notifications
