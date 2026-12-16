@@ -87,9 +87,13 @@ internal fun LevanaStartupEffects(
         }
     }
 
-    // Handle notification and widget deep links: open the calendar on that day (day detail is inline)
+    // Handle notification and widget deep links: open the calendar on that day (day detail is inline).
+    // Only once: a rotation, fold or process death re-reads the launching intent, but the user may
+    // have moved on, and the restored back stack is theirs (TASK-93)
+    var deepLinkHandled by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(deepLinkEpochDay) {
-        if (deepLinkEpochDay != 0L) {
+        if (deepLinkEpochDay != 0L && !deepLinkHandled) {
+            deepLinkHandled = true
             navController.navigate(CalendarRoute) {
                 popUpTo(0) { inclusive = true }
                 launchSingleTop = true
