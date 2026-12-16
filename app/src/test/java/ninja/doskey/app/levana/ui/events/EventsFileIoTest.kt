@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import ninja.doskey.app.levana.data.ContactBirthdayRepository
+import ninja.doskey.app.levana.data.ContactsAccessException
 import ninja.doskey.app.levana.data.EventFileRepository
 import ninja.doskey.app.levana.data.EventSerializer
 import ninja.doskey.app.levana.data.PersonalEventRepository
@@ -25,6 +26,7 @@ import ninja.doskey.app.levana.domain.model.ContactBirthday
 import ninja.doskey.app.levana.device.DeviceContext
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -171,8 +173,14 @@ class EventsFileIoTest {
         streamThreads.forEach { assertNotSame(mainThread, it) }
     }
 
+    /** TASK-79: no exception text reaches the state the screen shows. */
+    private fun assertNoRawText(vm: EventsViewModel, vararg raw: String) {
+        val shown = vm.state.value.toString()
+        raw.forEach { assertFalse("'$it' in $shown", shown.contains(it)) }
+    }
+
     @Test
-    fun exportFailureIsReportedWithItsReason() {
+    fun exportFailureIsReportedWithoutItsReason() {
         resolver.registerOutputStream(uri, object : OutputStream() {
             override fun write(b: Int) = throw IOException("disk full")
             override fun write(b: ByteArray, off: Int, len: Int) = throw IOException("disk full")
@@ -182,7 +190,8 @@ class EventsFileIoTest {
         vm.onIntent(EventsIntent.ExportEvents(uri, isCsv = true))
         awaitOnMain { vm.state.value.message != null }
 
-        assertEquals(EventsMessage.ExportFailed("disk full"), vm.state.value.message)
+        assertEquals(EventsMessage.ExportFailed, vm.state.value.message)
+        assertNoRawText(vm, "disk full")
     }
 
     @Test
@@ -235,7 +244,7 @@ class EventsFileIoTest {
     }
 
     @Test
-    fun unreadableImportReportsTheReason() {
+    fun unreadableImportIsReportedWithoutTheReason() {
         resolver.registerInputStream(uri, object : InputStream() {
             override fun read(): Int = throw IOException("gone")
             override fun read(b: ByteArray, off: Int, len: Int): Int = throw IOException("gone")
@@ -245,17 +254,49 @@ class EventsFileIoTest {
         vm.onIntent(EventsIntent.ImportFromUri(uri))
         awaitOnMain { vm.state.value.message != null }
 
-        assertEquals(EventsMessage.ImportFailed("gone"), vm.state.value.message)
+        assertEquals(EventsMessage.ImportReadFailed, vm.state.value.message)
+        assertNoRawText(vm, "gone")
     }
 
     @Test
-    fun failedBirthdayRemovalIsReported() {
+    fun unparsableImportIsAnInvalidFileWithoutTheParserText() {
+        resolver.registerInputStream(uri, recordingInput("[{\"title\": \"Siyum\", oops".toByteArray()))
+        val dao = FakeDao(emptyList())
+        val vm = viewModel(dao)
+
+        vm.onIntent(EventsIntent.ImportFromUri(uri))
+        awaitOnMain { vm.state.value.importResult != null }
+
+        assertEquals(ImportResult(imported = 0, skipped = 0, invalidFile = true), vm.state.value.importResult)
+        assertTrue(dao.inserted.isEmpty())
+        assertNoRawText(vm, "oops", "JSON", "Unexpected")
+    }
+
+    @Test
+    fun importFailingValidationIsAnInvalidFileWithoutTheReason() {
+        // Parses, but day 31 is rejected by EventSerializer's validation
+        val invalid = listOf(PersonalEvent(title = "Siyum", hebrewDay = 31, hebrewMonth = 5, hebrewYear = 5786))
+        val csvUri = Uri.parse("content://test.documents/levana_events.csv")
+        resolver.registerInputStream(csvUri, recordingInput(EventSerializer.toCsv(invalid).toByteArray()))
+        val dao = FakeDao(emptyList())
+        val vm = viewModel(dao)
+
+        vm.onIntent(EventsIntent.ImportFromUri(csvUri))
+        awaitOnMain { vm.state.value.importResult != null }
+
+        assertEquals(ImportResult(imported = 0, skipped = 0, invalidFile = true), vm.state.value.importResult)
+        assertTrue(dao.inserted.isEmpty())
+        assertNoRawText(vm, "Invalid", "31")
+    }
+
+    @Test
+    fun failedBirthdayRemovalIsReportedWithoutItsReason() {
         shadowOf(app).grantPermissions(Manifest.permission.READ_CONTACTS, Manifest.permission.WRITE_CONTACTS)
         val stored = listOf(ContactBirthday("key", "Rivka", null, 12, 3, 5785))
         val birthdays = object : ContactBirthdayRepository(app) {
             override suspend fun getAll(): List<ContactBirthday> = stored
             override suspend fun removeBirthday(contactLookupKey: String) =
-                throw SecurityException("Permission denied")
+                throw IllegalStateException("provider crashed")
         }
         val vm = viewModel(FakeDao(emptyList()), birthdays)
         awaitOnMain { vm.state.value.birthdays.size == 1 }
@@ -263,10 +304,56 @@ class EventsFileIoTest {
         vm.onIntent(EventsIntent.DeleteBirthday("key"))
         awaitOnMain { vm.state.value.message != null }
 
-        assertEquals(EventsMessage.RemoveBirthdayFailed("Permission denied"), vm.state.value.message)
+        assertEquals(EventsMessage.RemoveBirthdayFailed, vm.state.value.message)
+        assertNoRawText(vm, "provider crashed")
         // The birthday that could not be removed is still listed
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(stored, vm.state.value.birthdays)
+    }
+
+    @Test
+    fun removingWithoutContactsPermissionAsksForIt() {
+        shadowOf(app).grantPermissions(Manifest.permission.READ_CONTACTS, Manifest.permission.WRITE_CONTACTS)
+        val stored = listOf(ContactBirthday("key", "Rivka", null, 12, 3, 5785))
+        val denial = "Permission Denial: writing com.android.providers.contacts.ContactsProvider2"
+        val birthdays = object : ContactBirthdayRepository(app) {
+            override suspend fun getAll(): List<ContactBirthday> = stored
+            override suspend fun removeBirthday(contactLookupKey: String) =
+                throw ContactsAccessException.PermissionMissing(SecurityException(denial))
+        }
+        val vm = viewModel(FakeDao(emptyList()), birthdays)
+        awaitOnMain { vm.state.value.birthdays.size == 1 && vm.state.value.hasContactsPermission }
+
+        vm.onIntent(EventsIntent.DeleteBirthday("key"))
+        awaitOnMain { !vm.state.value.hasContactsPermission }
+        shadowOf(Looper.getMainLooper()).idle()
+
+        // The Birthdays tab shows the permission card (TASK-57.29), with no snackbar
+        assertFalse(vm.state.value.hasContactsPermission)
+        assertNull(vm.state.value.message)
+        assertNoRawText(vm, "Permission Denial")
+    }
+
+    @Test
+    fun removingFromADeletedContactSaysItNoLongerExists() {
+        shadowOf(app).grantPermissions(Manifest.permission.READ_CONTACTS, Manifest.permission.WRITE_CONTACTS)
+        var stored = listOf(ContactBirthday("key", "Rivka", null, 12, 3, 5785))
+        val birthdays = object : ContactBirthdayRepository(app) {
+            override suspend fun getAll(): List<ContactBirthday> = stored
+            override suspend fun removeBirthday(contactLookupKey: String): Unit {
+                // Deleted outside Levana: its birthday went with it
+                stored = emptyList()
+                throw ContactsAccessException.ContactNotFound()
+            }
+        }
+        val vm = viewModel(FakeDao(emptyList()), birthdays)
+        awaitOnMain { vm.state.value.birthdays.size == 1 }
+
+        vm.onIntent(EventsIntent.DeleteBirthday("key"))
+        awaitOnMain { vm.state.value.message != null && vm.state.value.birthdays.isEmpty() }
+
+        assertEquals(EventsMessage.BirthdayContactGone, vm.state.value.message)
+        assertTrue(vm.state.value.hasContactsPermission)
     }
 
     @Test

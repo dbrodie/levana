@@ -25,10 +25,10 @@
         <item quantity="many">יוצאו %1$d אירועים</item>
         <item quantity="other">יוצאו %1$d אירועים</item>
     </plurals>
-    <string name="events_export_failed">הייצוא נכשל: %1$s</string>
+    <string name="events_export_failed">הייצוא נכשל. נסו שוב.</string>
     <string name="events_import_failed_read">הייבוא נכשל: לא ניתן לקרוא את הקובץ</string>
-    <string name="events_import_failed">הייבוא נכשל: %1$s</string>
     <string name="events_import_failed_title">הייבוא נכשל</string>
+    <string name="events_import_invalid_file">זה אינו קובץ אירועים תקין של לבנה. שום דבר לא יובא.</string>
     <string name="events_import_complete_title">הייבוא הושלם</string>
     <plurals name="events_imported">
         <item quantity="one">יובא אירוע אחד</item>
@@ -43,7 +43,8 @@
         <item quantity="other">, דולגו %1$d כפילויות</item>
     </plurals>
     <string name="events_import_too_large">הייבוא נכשל: הקובץ גדול מ-%1$d KB</string>
-    <string name="events_remove_birthday_failed">לא ניתן להסיר את יום ההולדת: %1$s</string>
+    <string name="events_remove_birthday_failed">לא ניתן להסיר את יום ההולדת. נסו שוב.</string>
+    <string name="events_birthday_contact_gone">איש הקשר הזה כבר לא קיים.</string>
     <string name="events_contacts_permission_title">ימי הולדת עבריים באנשי הקשר שלכם</string>
     <string name="events_contacts_permission_description">לבנה שומרת כל יום הולדת עברי באיש הקשר עצמו, בשדה משלו. שום דבר לא יוצא מהמכשיר.</string>
     <string name="events_no_birthdays">אין עדיין ימי הולדת</string>

@@ -254,9 +254,15 @@ open class ContactBirthdayRepository(
         }
     }
 
-    open suspend fun removeBirthday(contactLookupKey: String) {
-        val rawContactId = getRawContactId(contactLookupKey) ?: return
-        val existingDataId = getExistingDataId(rawContactId) ?: return
+    /**
+     * Removes the Hebrew birthday from the contact; a contact without one is left as it is.
+     * @throws ContactsAccessException.PermissionMissing without contacts permission
+     * @throws ContactsAccessException.ContactNotFound when the contact no longer exists
+     */
+    open suspend fun removeBirthday(contactLookupKey: String): Unit = contactsAccess {
+        val rawContactId = getRawContactId(contactLookupKey)
+            ?: throw ContactsAccessException.ContactNotFound()
+        val existingDataId = getExistingDataId(rawContactId) ?: return@contactsAccess
 
         val ops = ArrayList<ContentProviderOperation>()
         ops.add(

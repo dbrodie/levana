@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ninja.doskey.app.levana.data.ContactBirthdayRepository
+import ninja.doskey.app.levana.data.ContactsAccessException
 import ninja.doskey.app.levana.data.EventFileRepository
 import ninja.doskey.app.levana.data.EventSerializer
 import ninja.doskey.app.levana.data.PersonalEventRepository
@@ -158,8 +159,16 @@ class EventsViewModel(
                 contactBirthdayRepository.removeBirthday(contactLookupKey)
             } catch (e: CancellationException) {
                 throw e
+            } catch (e: ContactsAccessException.PermissionMissing) {
+                // The Birthdays tab asks for contacts access (TASK-57.29); a reload now could
+                // report the permission as granted when only the provider refused
+                birthdaysJob?.cancel()
+                _state.update { it.copy(hasContactsPermission = false) }
+                return@launch
+            } catch (e: ContactsAccessException.ContactNotFound) {
+                showMessage(EventsMessage.BirthdayContactGone)
             } catch (e: Exception) {
-                showMessage(EventsMessage.RemoveBirthdayFailed(e.message.orEmpty()))
+                showMessage(EventsMessage.RemoveBirthdayFailed)
             }
             loadBirthdays()
         }
@@ -184,7 +193,7 @@ class EventsViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                EventsMessage.ExportFailed(e.message.orEmpty())
+                EventsMessage.ExportFailed
             }
             showMessage(message)
         }
@@ -200,7 +209,7 @@ class EventsViewModel(
                 showMessage(EventsMessage.ImportTooLarge(e.maxBytes / 1024))
                 return@launch
             } catch (e: Exception) {
-                showMessage(EventsMessage.ImportFailed(e.message.orEmpty()))
+                showMessage(EventsMessage.ImportReadFailed)
                 return@launch
             }
             if (content == null) {
@@ -215,12 +224,9 @@ class EventsViewModel(
         val parsed = try {
             if (isCsv) EventSerializer.fromCsv(content) else EventSerializer.fromJson(content)
         } catch (e: Exception) {
+            // Malformed or failing validation; the parser's reason is for developers, not users
             _state.value = _state.value.copy(
-                importResult = ImportResult(
-                    imported = 0,
-                    skipped = 0,
-                    error = "Could not parse file: ${e.message}"
-                )
+                importResult = ImportResult(imported = 0, skipped = 0, invalidFile = true)
             )
             return
         }

@@ -141,6 +141,42 @@ class ContactBirthdayRepositoryIoTest {
     }
 
     @Test
+    fun removingFromADeletedContactFailsAsContactNotFound() = runBlocking<Unit> {
+        // TASK-79: was reported as a success
+        FakeContactsProvider.contactDeleted = true
+
+        val failure = runCatching { repository.removeBirthday(FakeContactsProvider.KEY) }
+
+        assertTrue("$failure", failure.exceptionOrNull() is ContactsAccessException.ContactNotFound)
+        assertFalse(FakeContactsProvider.calls.any { it.kind == "delete" })
+    }
+
+    @Test
+    fun removingWithoutPermissionOrOnARefusalFailsAsPermissionMissing() = runBlocking<Unit> {
+        FakeContactsProvider.stored = Triple(5, 8, 5790)
+        FakeContactsProvider.refusal = "Permission Denial: reading com.android.providers.contacts.ContactsProvider2"
+        val refused = runCatching { repository.removeBirthday(FakeContactsProvider.KEY) }
+
+        FakeContactsProvider.refusal = null
+        shadowOf(RuntimeEnvironment.getApplication()).denyPermissions(Manifest.permission.WRITE_CONTACTS)
+        val denied = runCatching { repository.removeBirthday(FakeContactsProvider.KEY) }
+
+        for (result in listOf(refused, denied)) {
+            assertTrue("$result", result.exceptionOrNull() is ContactsAccessException.PermissionMissing)
+        }
+        assertEquals(Triple(5, 8, 5790), FakeContactsProvider.stored)
+    }
+
+    @Test
+    fun removingFromAContactWithoutABirthdayIsANoOp() = runBlocking<Unit> {
+        FakeContactsProvider.stored = null
+
+        repository.removeBirthday(FakeContactsProvider.KEY)
+
+        assertFalse(FakeContactsProvider.calls.any { it.kind == "delete" })
+    }
+
+    @Test
     fun cancellingASlowQueryCancelsTheProviderAndReleasesTheCaller() {
         FakeContactsProvider.stored = Triple(12, 3, 5785)
         FakeContactsProvider.hold = CountDownLatch(1) // never released by the test
