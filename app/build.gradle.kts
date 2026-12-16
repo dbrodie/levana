@@ -220,5 +220,7 @@ tasks.matching { it.name == "mergeDebugAssets" }.configureEach {
 // temporary build/generated/ksp/*/java/byRounds folders and deletes them when it finishes, so a test lint
 // task running alongside KSP can list a file and then crash reading it (TASK-77). Ordering only: KSP
 // tasks don't run any more often, and lint then sees KSP's final output.
-tasks.named { it.startsWith("lintAnalyze") && (it.endsWith("UnitTest") || it.endsWith("AndroidTest")) }
-    .configureEach { mustRunAfter(tasks.named { it.startsWith("ksp") }) }
+val testLintAnalysisTask = Regex("lintAnalyze\\w*(UnitTest|AndroidTest)")
+tasks.named { testLintAnalysisTask.matches(it) }.configureEach {
+    mustRunAfter(tasks.named { it.startsWith("ksp") })
+}
