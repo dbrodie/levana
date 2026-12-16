@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T10:16:47Z'
+updated_date: '2026-12-16T10:20:58Z'
 labels:
   - design-review
   - store-listing
@@ -103,3 +103,62 @@ F2 (higher-chroma primary), C6/C7 (today and Yom Tov cell styling), E2 (delete b
 - [ ] #8 Affected Roborazzi baselines are re-recorded in the task commit, and `assembleDebug`, `testDebugUnitTest` and `lintDebug` pass.
 - [ ] #9 Checked on the emulator in light, dark and Hebrew: month (with the sheet collapsed and expanded), Shabbat day sheet, Zmanim, Agenda with a device-calendar event (calendars in at least Blueberry, Grape, Banana and Tangerine), My events, Settings, the date picker, the Month/Today/Zmanim widgets, one holiday theme (forced in Developer settings) and Material You on. Screenshots are kept outside the worktree and their paths recorded in the task notes.
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+### 1. Generator (done first, re-runnable)
+- `scripts/generate-colour-scheme.sh [kotlin|table|json]` installs MCU `@material/material-color-utilities` 0.4.0 + esbuild into a temp dir, bundles it (MCU's ESM imports lack extensions) and runs `scripts/colour-scheme/generate.mjs`.
+- Settings: `DynamicScheme`, variant TONAL_SPOT, spec 2021, contrast 0, source `#3B4A55`. Core palettes: primary `TonalPalette.fromInt(#3B4A55)`, secondary `#5A6570`, tertiary `#7A5B3A`, neutral HCT H238 C4 and neutral-variant H238 C6 (D1 cool slate, the "B-cool" column the owner chose from), MCU default error. Output equals the gap report's B-cool column hex for hex.
+
+### 2. Generated role table (Theme.kt and Figma `Color`)
+| Role | Light | Dark |
+|---|---|---|
+| primary / onPrimary | #51606C T40 / #FFFFFF | #B9C9D6 T80 / #23323D T20 |
+| primaryContainer / onPrimaryContainer | #D5E5F2 T90 / #3A4954 T30 | #3A4954 T30 / #D5E5F2 T90 |
+| inversePrimary | #B9C9D6 | #51606C |
+| secondary / onSecondary | #55606A / #FFFFFF | #BCC8D4 / #27323B |
+| secondaryContainer / onSecondaryContainer | #D8E4F1 / #3D4852 | #3D4852 / #D8E4F1 |
+| tertiary / onTertiary | #775838 / #FFFFFF | #E8BF97 / #442B0E |
+| tertiaryContainer / onTertiaryContainer | #FFDCBC / #5D4122 | #5D4122 / #FFDCBC |
+| background = surface | #F9F9FC T98 | #111416 T6 |
+| onBackground = onSurface | #191C1E T10 | #E2E2E5 T90 |
+| surfaceVariant / onSurfaceVariant | #DFE3E7 T90 / #43474B T30 | #43474B T30 / #C3C7CB T80 |
+| surfaceTint | = primary | = primary |
+| surfaceBright / surfaceDim | #F9F9FC T98 / #D9DADD T87 | #37393C T24 / #111416 T6 |
+| surfaceContainerLowest / Low | #FFFFFF T100 / #F3F3F6 T96 | #0C0E10 T4 / #191C1E T10 |
+| surfaceContainer / High / Highest | #EDEEF0 T94 / #E7E8EB T92 / #E2E2E5 T90 | #1D2022 T12 / #282A2C T17 / #333537 T22 |
+| outline / outlineVariant | #73777C T50 / #C3C7CB T80 | #8D9195 T60 / #43474B T30 |
+| inverseSurface / inverseOnSurface | #2E3133 T20 / #F0F1F3 T95 | #E2E2E5 T90 / #2E3133 T20 |
+| error / onError | #BA1A1A / #FFFFFF | #FFB4AB / #690005 |
+| errorContainer / onErrorContainer | #FFDAD6 / #93000A | #93000A / #FFDAD6 |
+| scrim | #000000 | #000000 |
+
+`Theme.kt` keeps static hex (`lightColorScheme(...)`/`darkColorScheme(...)` with every role) under a comment naming the generator, settings and core colours. `HolidayTheme.kt`, `wallpaperColorScheme` and `levanaColorScheme` precedence are unchanged.
+
+### 3. Role fixes (file:line at e158cc4)
+- `ui/calendar/CalendarScreen.kt:521` Saturday `surfaceContainerLow` → `surfaceContainerHigh`.
+- `CalendarScreen.kt:530-532` secondary date: `onSurfaceVariant` at full alpha; `onPrimaryContainer` when selected.
+- Chips, `CalendarScreen.kt:592-611` and `ui/datepicker/HebrewDatePickerDialog.kt:464-479` (HolidayChip): measured with the generated values, colour-on-18%/16% tint fails 4.5:1 (light Levana 3.7–4.2 on the new Shabbat `surfaceContainerHigh` and on the selected `primaryContainer`; Rosh Hashanah light 3.6–4.5; dark on selected 3.8–4.1). So chips switch to `on*Container` text on `*Container` fill: primary family (Torah, Israeli, parsha, candles) → `primaryContainer`, Rabbinic → `secondaryContainer`, minor/personal → `tertiaryContainer`, fast → `errorContainer`, device event → `surfaceContainerHighest` + `onSurfaceVariant`. One helper beside `holidayCategoryColor` in `ui/calendar/MonthGrid.kt`. The date-picker dots (`HebrewDatePickerDialog.kt:397`), month-widget markers and agenda holiday icons stay `holidayCategoryColor` (graphics, not text). Removes the `tint/*-18` and date-picker `tint/*-16` uses.
+- `widget/MonthWidget.kt:121` `shabbat` → `surfaceContainerHigh`.
+- `widget/ZmanimWidget.kt:80-83, 230` past times → `onSurfaceVariant`; remove `PAST_ALPHA`.
+- `ui/events/EventsScreen.kt:505, :651` delete icons `error` → `onSurfaceVariant`. The delete dialogs' confirm buttons are plain `TextButton`s today (no `error`); left unchanged (E2 out of scope).
+- `ui/zmanim/ZmanimScreen.kt:87` group card `surfaceVariant` + 1 dp → `surfaceContainer`, no elevation.
+- `ui/daydetail/DayDetailScreen.kt:606-608, 637-639, 647-649` tags `onTertiaryContainer` at 70% → `onSurfaceVariant`.
+- `ui/birthday/ContactBirthdayScreen.kt:131-132` contact card `surfaceVariant` → `surfaceContainerHigh` (the only other `surfaceVariant`-as-container, criterion 7; today's dark value equals it, light moves T90→T92).
+- Criterion 7 sweep of `ui/` and `widget/`: every other `on*Container` sits on its container; the only remaining alpha text is the 38% disabled state (`SettingsCheckboxRow.kt:33`).
+
+### 4. Device-calendar colour helper
+- `ui/theme/CalendarColor.kt`: `calendarDisplayColor(argb: Int, scheme: ColorScheme, dark: Boolean): Color` plus a `@Composable` overload that reads `MaterialTheme.colorScheme` and derives `dark` from the surface luminance. Harmonise toward `scheme.primary` (MCU `Blend.harmonize`: rotate hue by min(diff/2, 15°)), then the T40 (light) / T80 (dark) tone of that hue at chroma min(c, 48) (as the gap report's table).
+- Implementation choice: a minimal Kotlin port of MCU HCT (`ui/theme/Hct.kt`: Cam16 forward transform, default viewing conditions, `HctSolver.solveToInt`, harmonize; Apache-2.0, attributed in the file). MDC-Android isn't a dependency; adding it for two functions would pull in appcompat, recyclerview and more, and change THIRD_PARTY_NOTICES. No APK-size change to record beyond the port itself.
+- Used at `AgendaScreen.kt:746`, `DayDetailScreen.kt:693`, `CalendarSelectionScreen.kt:183` and `WalkthroughIllustrations.kt:560-561` (`WORK_COLOR`/`FAMILY_COLOR`, applied where drawn).
+
+### 5. Tests and baselines
+- `CalendarColorTest`: the 11 Google Calendar colours (Tomato, Flamingo, Tangerine, Banana, Sage, Basil, Peacock, Blueberry, Lavender, Grape, Graphite): hue within 15° of the input (HCT) and ≥ 3:1 against `surface` in light and dark (Levana and holiday schemes); port parity with MCU JS for a few known values.
+- `ThemeContrastTest`: for Levana and every `HolidayTheme`, light and dark: `onSurface`/`onSurfaceVariant` on `surface` and every surface container ≥ 4.5; day-cell secondary date on `surface`, `surfaceContainerHigh`, and `onPrimaryContainer` on `primaryContainer` ≥ 4.5; each chip's content on its container ≥ 4.5; every `on*` on its container/colour ≥ 4.5; `primary` on `surface` (and `surfaceContainerHigh`) ≥ 4.5; `outline` vs `surface` and the today ring (`primary`) vs `surface`/`surfaceContainerHigh`/`primaryContainer` ≥ 3. Plus a check that every neutral role's HCT tone equals the 2021 spec tone.
+- Re-record Roborazzi baselines (`recordRoborazziDebug --tests '*.screenshots.*'`) in the same commit as the code; before images copied to the evidence folder first.
+- Build: `assembleDebug testDebugUnitTest lintDebug`; emulator checks per criterion 9; evidence in `/Users/daniel/.paseo/evidence/task-57.19/impl/`.
+
+### 6. Figma (task page only; production variables untouched until the owner accepts)
+- Page "TASK-57.19 — Colour scheme from core colours": swatch table of today's vs generated Light/Dark values; a local proposed-values collection on the page so duplicated frames can be rebound; before/after of the dark month, day sheet, My events and agenda frames with the role fixes; one holiday-theme spot check.
+<!-- SECTION:PLAN:END -->
