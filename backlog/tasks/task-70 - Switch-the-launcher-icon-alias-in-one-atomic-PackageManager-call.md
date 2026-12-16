@@ -1,11 +1,11 @@
 ---
 id: TASK-70
 title: Switch the launcher icon alias in one atomic PackageManager call
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T05:34:42Z'
-updated_date: '2026-12-16T07:14:31Z'
+updated_date: '2026-12-16T07:22:10Z'
 labels:
   - icon
   - hardening
@@ -70,4 +70,6 @@ Emulator and Pixel Launcher only (no Lawnchair/OEM launcher rerun, no physical d
 
 ## Evidence: /Users/daniel/.paseo/evidence/task-70/
 01-pinned-launcheractivity.png, 02-after-firstrun-day06.png, rollover{1-alive,2-killed,3-reboot}-home.png and -app.png; logcat-firstrun*.txt, logcat-rollover*.txt (+ -tap); broadcasts-*.txt (dumpsys broadcast history); scripts/ (rollover.sh, tap.sh, pkgchanged.sh).
+
+2026-12-16 coordinator: merged in a0308ec; local gate passed; CI on master passed (run 49742284352).
 <!-- SECTION:NOTES:END -->
