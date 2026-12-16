@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T10:14:51Z'
+updated_date: '2026-12-16T10:15:00Z'
 labels:
   - design-review
   - store-listing
@@ -92,14 +92,13 @@ F2 (higher-chroma primary), C6/C7 (today and Yom Tov cell styling), E2 (delete b
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Verified on the emulator
-- [ ] #2 With the owner's D1–D3 decisions applied (cool slate neutrals, generated #51606C primary, T30 on-containers), The generated light and dark values are accepted on the Figma task page, then applied to the Figma `Color` variables and to `Theme.kt`, which carries a comment naming the generator, its settings and the core colours. Figma and code still match hex for hex.
-- [ ] #3 Every surface and neutral role in both modes comes from one neutral palette and sits at its M3 tone (2021 spec, contrast 0). No role is hand-tuned.
-- [ ] #4 The Shabbat column uses `surfaceContainerHigh` in the app month grid, the month widget and the Figma Day cell. Selected, today and Shabbat cells stay distinguishable in light and dark.
-- [ ] #5 My events delete icons use `onSurfaceVariant`. `error` appears only for errors and destructive confirmation.
-- [ ] #6 Device-calendar colours in the agenda, the day sheet, System calendars and the walkthrough go through one harmonise + T40/T80 helper. A unit test shows every Google Calendar default colour at ≥ 3:1 against `surface` in both modes, with hue within 15° of the original.
-- [ ] #7 A theme unit test passes for the Levana scheme and every holiday theme, in light and dark: - text ≥ 4.5:1: `onSurface`/`onSurfaceVariant` on `surface` and on every surface container; the day-cell secondary date on `surface`, `surfaceContainerHigh` and `primaryContainer`; each chip's text on its fill; `on*` on its container; `primary` on `surface` - non-text ≥ 3:1: `outline` and the today ring
-- [ ] #8 There is no `surfaceVariant` used as a container, no alpha-faded text colour, and no `on*Container` colour drawn on a non-matching container, in `ui/` or `widget/`. The disabled 38% state is the only exception.
-- [ ] #9 Affected Roborazzi baselines are re-recorded in the task commit, and `assembleDebug`, `testDebugUnitTest` and `lintDebug` pass.
-- [ ] #10 Checked on the emulator in light, dark and Hebrew: month (with the sheet collapsed and expanded), Shabbat day sheet, Zmanim, Agenda with a device-calendar event (calendars in at least Blueberry, Grape, Banana and Tangerine), My events, Settings, the date picker, the Month/Today/Zmanim widgets, one holiday theme (forced in Developer settings) and Material You on. Screenshots are kept outside the worktree and their paths recorded in the task notes.
+- [ ] #1 With the owner's D1–D3 decisions applied (cool slate neutrals, generated #51606C primary, T30 on-containers), The generated light and dark values are accepted on the Figma task page, then applied to the Figma `Color` variables and to `Theme.kt`, which carries a comment naming the generator, its settings and the core colours. Figma and code still match hex for hex.
+- [ ] #2 Every surface and neutral role in both modes comes from one neutral palette and sits at its M3 tone (2021 spec, contrast 0). No role is hand-tuned.
+- [ ] #3 The Shabbat column uses `surfaceContainerHigh` in the app month grid, the month widget and the Figma Day cell. Selected, today and Shabbat cells stay distinguishable in light and dark.
+- [ ] #4 My events delete icons use `onSurfaceVariant`. `error` appears only for errors and destructive confirmation.
+- [ ] #5 Device-calendar colours in the agenda, the day sheet, System calendars and the walkthrough go through one harmonise + T40/T80 helper. A unit test shows every Google Calendar default colour at ≥ 3:1 against `surface` in both modes, with hue within 15° of the original.
+- [ ] #6 A theme unit test passes for the Levana scheme and every holiday theme, in light and dark: - text ≥ 4.5:1: `onSurface`/`onSurfaceVariant` on `surface` and on every surface container; the day-cell secondary date on `surface`, `surfaceContainerHigh` and `primaryContainer`; each chip's text on its fill; `on*` on its container; `primary` on `surface` - non-text ≥ 3:1: `outline` and the today ring
+- [ ] #7 There is no `surfaceVariant` used as a container, no alpha-faded text colour, and no `on*Container` colour drawn on a non-matching container, in `ui/` or `widget/`. The disabled 38% state is the only exception.
+- [ ] #8 Affected Roborazzi baselines are re-recorded in the task commit, and `assembleDebug`, `testDebugUnitTest` and `lintDebug` pass.
+- [ ] #9 Checked on the emulator in light, dark and Hebrew: month (with the sheet collapsed and expanded), Shabbat day sheet, Zmanim, Agenda with a device-calendar event (calendars in at least Blueberry, Grape, Banana and Tangerine), My events, Settings, the date picker, the Month/Today/Zmanim widgets, one holiday theme (forced in Developer settings) and Material You on. Screenshots are kept outside the worktree and their paths recorded in the task notes.
 <!-- AC:END -->
