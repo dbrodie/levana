@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T09:20:44Z'
+updated_date: '2026-12-16T09:32:18Z'
 labels:
   - design-review
 dependencies: []
@@ -26,8 +26,7 @@ Today: the picker is a search field over a flat list of 79 bundled cities (asset
 
 Picker design (standard pattern):
 - Full-screen search: a search bar at the top, focused with the keyboard up when the picker opens.
-- First row: 'Use current location' (with the existing permission handling from TASK-57.29), unless it is already the selected city.
-- Empty query: 'Use current location' and the saved cities only; no 'Popular' or suggested list (owner decision, 2026-12-16).
+- No 'Use current location' row in the picker (owner decision, 2026-12-16): the current location is handled by the drawer and Cities settings, not the picker. No 'Popular' or suggested list either. What an empty query shows and what tapping a row does is decided by the task agent after reviewing selection across the app (drawer selection, Cities settings, walkthrough city page, PROJECT_SPEC), choosing the simplest consistent behaviour; recorded in the task.
 - Results as you type: city name, and 'Region, Country' underneath to tell same-named places apart (e.g. Springfield, Illinois vs Missouri). Ranked by match quality, then population. Case-, accent- and punctuation-insensitive, matching ASCII names and common alternate spellings (e.g. Bnei Brak / Bene Beraq), and Hebrew names where the data has them.
 - No match: a message in the Agenda search's style ('No cities match "…"'). This covers TASK-57.33 (folded in and archived).
 - No map, no coordinates, no elevation, no time zone, no custom location in the UI.
@@ -60,6 +59,6 @@ Findings for context (specs/reviews/2026-11-01-figma-design-review.md): L1 (Medi
 - [ ] #2 Cities settings make clear whether the current location is confirmed or a fallback, and which city is selected
 - [ ] #3 Existing saved cities survive an upgrade unchanged; verified on an emulator in English and Hebrew
 - [ ] #4 GeoNames is the only city source (cities5000 worldwide plus every populated place in Israel), bundled offline from a checked-in reproducible script; cities.json and per-city Hebrew strings retired; Hebrew from GeoNames plus a small override table; time-zone fallback uses GeoNames; APK size increase recorded; GeoNames attributed
-- [ ] #5 The city picker follows the standard search-first pattern: search bar, 'Use current location' and saved cities on an empty query (no popular list), 'Region, Country' results, a no-match message; the same picker from Cities settings, the drawer and the walkthrough; no map, coordinates, elevation, time zone or custom location in the UI
-- [ ] #6 Without location permission the stored fix is ignored and the time-zone city is used everywhere, so the Cities row's name and subtitle agree; the 'granted, no fix yet' state is designed (folds in TASK-57.34)
+- [ ] #5 Without location permission the stored fix is ignored and the time-zone city is used everywhere, so the Cities row's name and subtitle agree; the 'granted, no fix yet' state is designed (folds in TASK-57.34)
+- [ ] #6 The city picker follows the standard search-first pattern: search bar, 'Region, Country' results, a no-match message, no 'Use current location' row and no popular list; tap behaviour consistent with selection elsewhere in the app and recorded; the same picker from Cities settings, the drawer and the walkthrough; no map, coordinates, elevation, time zone or custom location in the UI
 <!-- AC:END -->
