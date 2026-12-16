@@ -1,11 +1,11 @@
 ---
 id: TASK-57.13
 title: 'Date picker: reach any year quickly, the standard Android way'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T11:44:16Z'
+updated_date: '2026-12-16T11:52:15Z'
 labels:
   - design-review
   - store-listing
@@ -181,4 +181,6 @@ Merge of origin/master (TASK-57.19 colour scheme), 2026-12-16:
 Merged tested commit: 7e0161e (merge of origin/master into task-57.13-date-picker-years). The gate passed on this tree before commit; the only later change is this notes line.
 
 2026-12-16 coordinator: handover draft filed as DRAFT-27 .
+
+2026-12-16 coordinator: merged; local gate passed; CI on master passed (run 49789272505). Store screenshot 7 changes (pencil); regenerate with owner approval at release.
 <!-- SECTION:NOTES:END -->
