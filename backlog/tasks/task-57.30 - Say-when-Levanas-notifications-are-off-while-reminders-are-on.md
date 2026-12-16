@@ -1,11 +1,11 @@
 ---
 id: TASK-57.30
 title: Say when Levana's notifications are off while reminders are on
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-02T14:27:00Z'
-updated_date: '2026-12-16T09:40:41Z'
+updated_date: '2026-12-16T09:49:21Z'
 labels:
   - design-review
 dependencies: []
@@ -56,4 +56,6 @@ Emulator (own Levana_Agent_Template_API_36_1, emulator-5556), evidence /Users/da
 Limitations: on API 33+ the system 'All notifications' toggle revokes POST_NOTIFICATIONS itself, so 'permission granted but app notifications blocked' isn't reachable from the UI on API 36; that branch is covered by the Robolectric tests only. Reminder times on the emulator looked odd (IST time zone vs emulator GPS location; the app's existing time-zone-mismatch dialog showed), unrelated to this task.
 
 2026-12-16 coordinator: handover had no drafts; its note (agent emulator template boots with time zone IST while its location is elsewhere, so Levana shows the time-zone mismatch dialog on launch) is recorded here.
+
+2026-12-16 coordinator: merged in f01d2d4; local gate passed; CI on master passed (run 49766833249).
 <!-- SECTION:NOTES:END -->
