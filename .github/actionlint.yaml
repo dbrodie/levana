@@ -1,0 +1,5 @@
+# actionlint (v1.7.12) predates GitHub's ubuntu-26.04 runner label, which the workflows pin
+# (specs/rfes/release-process.md, CI Gate). Drop this once actionlint knows the label.
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04

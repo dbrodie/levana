@@ -61,7 +61,8 @@ git tag v0.1.1
 git push origin v0.1.1
 ```
 
-GitHub Actions builds and publishes automatically. The workflow checks the changelog
+GitHub Actions runs the CI checks on the tagged commit, then builds and publishes (see
+[CI Gate](#ci-gate)). The workflow checks the changelog
 after parsing the tag. If `changelogs/<versionCode>.txt` is missing, empty or longer than
 500 characters, it **warns** and carries on: the GitHub release then has only the
 generated notes, and Play gets no "What's new". An over-long file is still used on GitHub,
@@ -93,6 +94,33 @@ The tag `store-listing-published` marks the commit of the last uploaded listing.
 shows what changed since it, and after a successful upload prints the commands to move it.
 A pending listing change is therefore `git diff store-listing-published -- fastlane/metadata/android/en-US`.
 
+## CI Gate
+
+`.github/workflows/ci.yml` runs `:app:assembleDebug :app:testDebugUnitTest :app:lintDebug`, the
+same tasks as the local gate in `AGENTS.md`. It runs on every push to `master`, by hand from the
+Actions tab (**Run workflow**, or `gh workflow run ci.yml --ref <branch>`), and from `release.yml`.
+On failure it uploads the test and lint reports as a `ci-reports-*` artifact.
+
+`release.yml` first calls `ci.yml` on the tagged commit (job **Checks**, no secrets, read-only).
+The release job `needs:` it, so if the checks fail nothing is signed, no GitHub Release is
+created and nothing is uploaded to Play; the Release run then fails, so `verify-release.yml`
+does not run either. If the failure was transient (a dependency download, a flaky test), re-run
+the failed jobs of that Release run (`gh run rerun <run-id> --failed`); the release job runs once
+the checks pass. Otherwise fix the problem on `master`, delete the tag (`git push origin :refs/tags/vX.Y.Z`
+and `git tag -d vX.Y.Z`; nothing was published under it) and tag the fixed commit. Before tagging,
+check that the last CI run on `master` is green: `gh run list --workflow ci.yml -L 1`.
+
+Roborazzi screenshot verification (`verifyRoborazziDebug`) is **not** part of CI or the release
+gate. The baselines are recorded on macOS, and pixel comparison on Linux runners must not become
+the hard part of releasing. CI passes `-Proborazzi.test.record=false -Proborazzi.test.compare=false
+-Proborazzi.test.verify=false`, so the screenshot tests still run their composables under
+`testDebugUnitTest` but never record or compare an image. Screenshots are verified locally with `verifyRoborazziDebug` (specs/ARCHITECTURE_SPEC.md).
+
+All workflows pin actions by commit SHA and run on `ubuntu-26.04`, not `ubuntu-latest`: the
+release job and the reproducible rebuild must use the same image, so move them together.
+`gradle/actions` stays on v5: from v6 its caching component is proprietary, under separate
+terms of use.
+
 ## Reproducible Build Check
 
 Every release APK must be reproducible from the tag without the signing key, because F-Droid
@@ -123,7 +151,8 @@ how to regenerate them and the approval rules are in `specs/STORE_LISTING.md`.
 
 - `app/build.gradle.kts` — version from env vars; release signing config
 - `.gitignore` — ignore `keystore.properties` and `*.keystore`
-- `.github/workflows/release.yml` — CI workflow (changelog and certificate checks, Play "What's new")
+- `.github/workflows/ci.yml` — build, unit tests and lint on `master` pushes and release tags
+- `.github/workflows/release.yml` — release workflow (CI gate, changelog and certificate checks, Play "What's new")
 - `scripts/upload-store-listing.sh` — manual Play listing upload
 - `.github/workflows/verify-release.yml` — secret-free reproducible-build check
 - `docs/fdroid/README.md` — reproducible build, manual verification, key backup
