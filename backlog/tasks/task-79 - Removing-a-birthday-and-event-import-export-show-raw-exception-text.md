@@ -1,11 +1,11 @@
 ---
 id: TASK-79
 title: Removing a birthday and event import/export show raw exception text
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T08:00:10Z'
-updated_date: '2026-12-16T12:31:32Z'
+updated_date: '2026-12-16T12:39:03Z'
 labels:
   - bug
   - design-review
@@ -64,4 +64,6 @@ Limitations: on a device, removing a birthday while permission is missing can't 
 Handover: backlog/handover/TASK-79.md (one draft: a database failure during import is uncaught).
 
 2026-12-16 coordinator: handover draft filed as DRAFT-39 .
+
+2026-12-16 coordinator: merged; local gate passed (--no-daemon); CI on master passed (run 49797600680).
 <!-- SECTION:NOTES:END -->
