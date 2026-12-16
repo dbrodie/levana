@@ -3,10 +3,11 @@ id: TASK-90
 title: >-
   Boot, time-change and midnight receivers share one refresh function; drop the
   dead DATE_CHANGED filter
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@task-90-agent'
 created_date: '2026-12-16T13:25:57Z'
-updated_date: '2026-12-16T19:22:32Z'
+updated_date: '2026-12-16T20:06:58Z'
 labels:
   - state-machine
   - notifications
@@ -39,6 +40,17 @@ Review: specs/reviews/2026-12-16-state-machines.md §4 M9, M4, M11, §5.5.
 - [ ] #2 The dead DATE_CHANGED manifest filter is removed or its comment corrected
 - [ ] #3 Unit test of the reason → surfaces table with fakes; gate passes; emulator check of a time-zone change and of midnight (icon and widget update)
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Add notifications/DeviceClockChanged.kt: enum Reason {Boot, TimeSet, ZoneChanged, Midnight}, enum Surface {Alarms, RollOver, Icon, Widgets, Tile}, a pure table surfaces(reason, devOverride) keeping today's behaviour (Boot: alarms via the immediate worker, roll-over, icon; TimeSet/ZoneChanged: all five; Midnight: roll-over, icon, widgets, tile, alarms only under the developer override), handle(receiver, context, reason) doing goAsync + running each surface in its own try/catch.
+2. The three receivers become thin: check the action, call handle with their reason. Drop BootReceiver's duplicate UpdateCheckWorker.enqueueDaily (LevanaApplication.onCreate already enqueues it with KEEP before any receiver runs).
+3. Manifest: reproduce on the emulator whether DATE_CHANGED reaches the stopped app's manifest receiver; drop the filter (and the receiver's DATE_CHANGED action) if it never arrives, otherwise fix the comment.
+4. Tests: table test with a recording fake for each reason and the override; DateChangeReceiver with/without override (rebuild only with it); BootReceiver (enqueues immediate work, schedules roll-over).
+5. Emulator: zone change and midnight roll-over (icon + widget); check boot widget refresh to decide the boot-widgets gap (fix only if reproduced).
+6. Gate + verifyRoborazziDebug; notes, evidence, commit.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 

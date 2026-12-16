@@ -62,14 +62,11 @@
             </intent-filter>
         </receiver>
 
-        <!-- Updates the launcher icon at midnight when the Hebrew date changes -->
+        <!-- Updates the launcher icon, widgets and tile at midnight, woken by the app's own
+             DateRollover alarm. Android skips DATE_CHANGED for manifest receivers since API 26. -->
         <receiver
             android:name=".icon.DateChangeReceiver"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.DATE_CHANGED" />
-            </intent-filter>
-        </receiver>
+            android:exported="false" />
 
         <!-- 30 activity aliases — one per Hebrew day of month (1–30).
              DynamicIconManager enables the matching alias at runtime so the

@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.runBlocking
 import ninja.doskey.app.levana.data.CalendarRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
+import ninja.doskey.app.levana.device.DeviceContext
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import org.junit.After
@@ -107,7 +108,8 @@ class VerifyTimeZoneCrossingTest {
             CalendarRepository(),
             NotificationAlarmScheduler(app) { now.toEpochMilli() }
         ) { deviceClock }
-        startKoin { modules(module { single { rebuilder } }) }
+        val deviceContext = DeviceContext(prefs) { deviceClock }
+        startKoin { modules(module { single { rebuilder }; single { deviceContext } }) }
         runBlocking { NotificationDeliveryLog(app).recordCandleLighting(LocalDate.of(2001, 1, 1)) }
     }
 
