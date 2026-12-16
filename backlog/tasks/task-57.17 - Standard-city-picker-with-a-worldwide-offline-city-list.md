@@ -1,10 +1,11 @@
 ---
 id: TASK-57.17
 title: Standard city picker with a worldwide offline city list
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T09:18:10Z'
+updated_date: '2026-12-16T09:18:52Z'
 labels:
   - design-review
 dependencies: []
