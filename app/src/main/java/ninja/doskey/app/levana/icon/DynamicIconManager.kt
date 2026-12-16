@@ -25,7 +25,7 @@ import java.util.GregorianCalendar
  * has a launcher entry) and sends a single package-changed broadcast. Every setting carries
  * [PackageManager.DONT_KILL_APP] so the switch never kills the running process.
  *
- * Call sites: AppStartupEffects (on resume), BootReceiver, DateChangeReceiver, TimeChangeReceiver.
+ * Call sites: AppStartupEffects (on resume) and DeviceClockChanged (boot, clock, zone, midnight).
  */
 object DynamicIconManager {
 
