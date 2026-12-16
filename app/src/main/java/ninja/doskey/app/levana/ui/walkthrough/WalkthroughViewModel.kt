@@ -113,11 +113,7 @@ class WalkthroughViewModel(
         val status = if (granted) PermissionStatus.GRANTED else PermissionStatus.DENIED
         _state.update { it.copy(permissions = it.permissions + (permission to status)) }
         // As in Settings → Locations: a grant brings in the current location right away
-        if (granted && permission == WalkthroughPermission.LOCATION) {
-            viewModelScope.launch {
-                locationService.getCurrentLocationOrNull()?.let { preferencesRepository.updateCurrentLocation(it) }
-            }
-        }
+        if (granted && permission == WalkthroughPermission.LOCATION) viewModelScope.launch { locationService.refresh() }
     }
 
     /** The device's grants; a refusal in this run stays shown as refused until granted. */

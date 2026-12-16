@@ -3,12 +3,25 @@ package ninja.doskey.app.levana.data
 import android.app.Application
 import android.location.LocationManager
 import android.os.SystemClock
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
+import ninja.doskey.app.levana.AppDataStores
 import ninja.doskey.app.levana.device.DeviceContext
+import ninja.doskey.app.levana.domain.model.Location
+import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
@@ -18,7 +31,10 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLocationManager
 
-/** [LocationService] over the platform [LocationManager], with no Play services. */
+/**
+ * [LocationService.refresh] over the platform [LocationManager], with no Play services: what
+ * it stores, and that a same-place fix (TASK-89) stores nothing.
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)
 class LocationServiceTest {
@@ -26,34 +42,50 @@ class LocationServiceTest {
     private val app: Application = ApplicationProvider.getApplicationContext()
     private val manager = app.getSystemService(LocationManager::class.java)
     private val shadow: ShadowLocationManager = shadowOf(manager)
-    private val service = LocationService(app, geocoder = { _, _, _ -> listOf("Ukiah") })
+    private val repository =
+        PreferencesRepository(app, CityRepository(app), systemTimeChanges = MutableSharedFlow(), localeChanges = MutableSharedFlow())
+    private var placeName = "Ukiah"
+    private val service = LocationService(app, repository, geocoder = { _, _, _ -> listOf(placeName) })
 
     @Before
     fun setUp() {
+        AppDataStores.clearPreferences(app)
         shadow.setLocationEnabled(true)
         LocationFixer.PROVIDER_ORDER.forEach { shadow.setProviderEnabled(it, true) }
     }
 
-    private fun location(provider: String, ageMillis: Long = 0) = android.location.Location(provider).apply {
-        latitude = 39.15
-        longitude = -123.21
-        altitude = 190.0
-        time = System.currentTimeMillis()
-        elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos() - ageMillis * 1_000_000
-    }
+    @After
+    fun tearDown() = AppDataStores.clearPreferences(app)
+
+    private fun location(provider: String, latitude: Double = 39.15, longitude: Double = -123.21) =
+        android.location.Location(provider).apply {
+            this.latitude = latitude
+            this.longitude = longitude
+            altitude = 190.0
+            time = System.currentTimeMillis()
+            elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos()
+        }
+
+    /** A recent last-known fix at ([latitude], [longitude]), so [LocationService.refresh] takes it at once. */
+    private fun lastKnownAt(latitude: Double, longitude: Double = -123.21) =
+        shadow.setLastKnownLocation(LocationManager.NETWORK_PROVIDER, location(LocationManager.NETWORK_PROVIDER, latitude, longitude))
+
+    private suspend fun current(): Location = repository.preferences.first().currentLocation
 
     @Test
-    fun `no permission gives null`() = runBlocking {
+    fun `no permission stores nothing`() = runBlocking {
         shadowOf(app).denyPermissions(*LocationService.PERMISSIONS)
-        shadow.setLastKnownLocation(LocationManager.GPS_PROVIDER, location(LocationManager.GPS_PROVIDER))
-        assertNull(service.getCurrentLocationOrNull())
+        lastKnownAt(39.15)
+        service.refresh()
+        assertNull(AppDataStores.preferences(app).data.first()[stringPreferencesKey("gps_location")])
     }
 
     @Test
-    fun `recent last known fix is named and stamped with the device zone`() = runBlocking {
+    fun `recent last known fix is stored, named and stamped with the device zone`() = runBlocking {
         shadowOf(app).grantPermissions(*LocationService.PERMISSIONS)
-        shadow.setLastKnownLocation(LocationManager.NETWORK_PROVIDER, location(LocationManager.NETWORK_PROVIDER))
-        val result = service.getCurrentLocationOrNull()!!
+        lastKnownAt(39.15)
+        service.refresh()
+        val result = current()
         assertEquals(39.15, result.latitude, 1e-9)
         assertEquals(-123.21, result.longitude, 1e-9)
         assertEquals(190.0, result.elevation, 1e-9)
@@ -67,8 +99,67 @@ class LocationServiceTest {
         shadowOf(app).grantPermissions(*LocationService.PERMISSIONS)
         val provider = LocationFixer(PlatformLocationSource(app)).usableProviders().first()
         assertEquals(LocationManager.FUSED_PROVIDER, provider)
-        val request = async(start = CoroutineStart.UNDISPATCHED) { service.getCurrentLocationOrNull() }
+        val request = async(start = CoroutineStart.UNDISPATCHED) { service.refresh() }
         shadow.simulateLocation(provider, location(provider))
-        assertEquals(39.15, request.await()!!.latitude, 1e-9)
+        request.await()
+        assertEquals(39.15, current().latitude, 1e-9)
+    }
+
+    @Test
+    fun `a failed fix keeps the stored one`() = runBlocking {
+        shadowOf(app).grantPermissions(*LocationService.PERMISSIONS)
+        lastKnownAt(39.15)
+        service.refresh()
+        // Location services off: no provider gives a fix
+        LocationFixer.PROVIDER_ORDER.forEach { shadow.setProviderEnabled(it, false) }
+        service.refresh()
+        assertEquals(39.15, current().latitude, 1e-9)
+    }
+
+    @Test
+    fun `a fix within 500 m with the same names writes nothing`() = runBlocking {
+        // 0.003° of latitude is about 330 m
+        val emissions = refreshTwice(firstLatitude = 39.15, secondLatitude = 39.153)
+        assertNull("no preferences emission", emissions)
+        assertEquals(39.15, current().latitude, 1e-9)
+    }
+
+    @Test
+    fun `a move of over 500 m is stored`() = runBlocking {
+        // 0.006° of latitude is about 670 m
+        val emitted = refreshTwice(firstLatitude = 39.15, secondLatitude = 39.156)
+        assertNotNull(emitted)
+        assertEquals(39.156, emitted!!.latitude, 1e-9)
+    }
+
+    @Test
+    fun `a fix in the same place under new names is stored`() = runBlocking {
+        val emitted = refreshTwice(firstLatitude = 39.15, secondLatitude = 39.15) { placeName = "Talmage" }
+        assertEquals("Talmage", emitted?.name)
+    }
+
+    /**
+     * Stores a fix at [firstLatitude], then refreshes at [secondLatitude] after [between]; the
+     * current location of the preferences emission that follows, or null when none follows.
+     */
+    private suspend fun refreshTwice(
+        firstLatitude: Double,
+        secondLatitude: Double,
+        between: () -> Unit = {},
+    ): Location? = coroutineScope {
+        shadowOf(app).grantPermissions(*LocationService.PERMISSIONS)
+        lastKnownAt(firstLatitude)
+        service.refresh()
+        val emissions = Channel<Location>(Channel.UNLIMITED)
+        val collector = launch { repository.preferences.collect { emissions.send(it.currentLocation) } }
+        assertEquals(firstLatitude, withTimeout(10_000) { emissions.receive() }.latitude, 1e-9)
+
+        between()
+        lastKnownAt(secondLatitude)
+        service.refresh()
+        val next = withTimeoutOrNull(1_000) { emissions.receive() }
+        collector.cancel()
+        assertFalse(emissions.tryReceive().isSuccess)
+        next
     }
 }
