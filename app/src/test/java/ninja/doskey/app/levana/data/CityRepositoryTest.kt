@@ -12,6 +12,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import java.text.Normalizer
 import java.time.ZoneId
 import java.util.Locale
 
@@ -157,6 +158,42 @@ class CityRepositoryTest {
     }
 
     @Test
+    fun usualEnglishSpellingsFindIsraeliPlaces() = runBlocking {
+        // GeoNames spells these in its romanization (Kokhav Ya‘aqov, Miẕpé Yeriẖo, Ẕefat...) (TASK-80)
+        listOf(
+            "Kochav Yaakov" to KOCHAV_YAAKOV, "Kfar Chabad" to KFAR_CHABAD, "Kfar Habad" to KFAR_CHABAD,
+            "Mitzpe Yericho" to MITZPE_YERICHO, "Kiryat Arba" to KIRYAT_ARBA, "Qiryat Arba" to KIRYAT_ARBA,
+            "Kiryat Shmona" to KIRYAT_SHMONA, "Kiryat Shemona" to KIRYAT_SHMONA, "Tzfat" to SAFED,
+            "Tsfat" to SAFED, "Rechovot" to REHOVOT, "Rehovot" to REHOVOT, "Petach Tikvah" to PETAH_TIKVA,
+            "Beit Shemesh" to BEIT_SHEMESH, "Kfar Saba" to KFAR_SABA, "Bnei Brack" to BNEI_BRAK,
+            "Zichron Yaakov" to ZICHRON_YAAKOV,
+        ).forEach { (spelling, id) -> assertEquals(spelling, id, first(spelling)) }
+        // Display names without romanization marks: no H̱, ẕ, é or ‘ (GeoNames' "Kfar H̱abad",
+        // "Miẕpé Yeriẖo", "Qiryat Arba‘"), and GeoNames' English alternate where it is the same name
+        assertEquals("Kfar Chabad", repo.search("Kfar Chabad", false, Locale.ENGLISH).first().display.name)
+        assertEquals("Mizpe Yeriho", repo.search("Mitzpe Yericho", false, Locale.ENGLISH).first().display.name)
+        assertEquals("Qiryat Arba", repo.search("Kiryat Arba", false, Locale.ENGLISH).first().display.name)
+        val table = repo.table()
+        (0 until table.size).filter { table.countries[it] == "IL" }.forEach { row ->
+            val name = table.names[row]
+            assertTrue(name, Normalizer.normalize(name, Normalizer.Form.NFD)
+                .none { Character.getType(it) == Character.NON_SPACING_MARK.toInt() || it in "‘’`ʻʼ" })
+        }
+    }
+
+    @Test
+    fun commonSearchesElsewhereKeepTheirFirstResults() {
+        // Folding applies to Israeli places only, and ranks like an alternate spelling (TASK-80)
+        mapOf(
+            "London" to LONDON, "New York" to NEW_YORK, "Paris" to PARIS_FRANCE, "Springfield" to SPRINGFIELD_MO,
+            "Moscow" to MOSCOW, "Sao Paulo" to SAO_PAULO, "Zurich" to ZURICH, "Cherry Hill" to CHERRY_HILL,
+            "Cherr" to CHERRY_HILL, "Gateshead" to GATESHEAD, "Chicago" to CHICAGO, "Manc" to MANCHESTER,
+        ).forEach { (query, id) -> assertEquals(query, id, first(query)) }
+        // Taguig: GeoNames' preferred English name is the administrative title "City of Taguig"
+        assertEquals("Taguig", runBlocking { repo.search("Taguig", false, Locale.ENGLISH) }.first().display.name)
+    }
+
+    @Test
     fun citiesSavedFromTheRetiredListReadLikeNewOnes() {
         LegacyCities.CITIES.forEach { (name, city) ->
             val row = runBlocking { repo.table() }.rowOf(city.geonameId)
@@ -193,6 +230,23 @@ class CityRepositoryTest {
 
     private companion object {
         const val BNEI_BRAK = 295514
+        const val KOCHAV_YAAKOV = 283046
+        const val MITZPE_YERICHO = 282727
+        const val KIRYAT_SHMONA = 293825
+        const val SAFED = 293100
+        const val REHOVOT = 293725
+        const val PETAH_TIKVA = 293918
+        const val BEIT_SHEMESH = 295432
+        const val KFAR_SABA = 294514
+        const val ZICHRON_YAAKOV = 293067
+        const val LONDON = 2643743
+        const val SPRINGFIELD_MO = 4409896
+        const val MOSCOW = 524901
+        const val ZURICH = 2657896
+        const val CHERRY_HILL = 4501198
+        const val GATESHEAD = 2648773
+        const val CHICAGO = 4887398
+        const val MANCHESTER = 2643123
         const val SAO_PAULO = 3448439
         const val RAANANA = 293807
         const val KFAR_CHABAD = 294545

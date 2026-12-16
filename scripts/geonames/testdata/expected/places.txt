@@ -1,10 +1,10 @@
-levana-places-1	20
-2867714	120793	7805498	-10500608	2117	-14330	105	12955	6651047	1254087	-7917038	707	1328	7915019	-7915079	3966227	701246	-541892	718685	-411021
-Munich	Paris	Bruchim Qela' Alon	Tel Aviv	Bnei Brak	Jerusalem	Yafé Nof	Mevo Beiter	Old City	Modi'in Illit	Qiryat Arba‘	Kokhav HaShaẖar	Beitar Illit	Ariel	Bethlehem	Springfield	Springfield	Springfield	New York	Paris
-DE	FR	IL	IL	IL	IL	IL	IL	IL	IL	IL	IL	IL	IL	PS	US	US	US	US	US
-02	11	03	05	05	06	06	06	06	06	WE	WE	WE	WE	WE	IL	MA	MO	NY	TX
-48137	716	-15722	-1050	0	-312	9	-56	55	155	-404	432	-260	406	-401	8097	2299	-4886	3499	-7053
-11575	-9226	33333	-901	53	382	-33	-76	127	-190	75	230	-232	67	20	-124848	17054	-20708	19292	-21550
-Europe/Berlin	Europe/Paris	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Hebron	America/Chicago	America/New_York	America/Chicago	America/New_York	America/Chicago
-1505005	2138551	0	432892	229996	971800	0	1153	36000	89627	0	2122	56746	20540	29019	114394	154341	170188	8804190	24782
-munchen		kela alon|קלע|קלע גולן	tel aviv yafo|tel aviv yaffo|tell afif|tell abib|תל אביב יפו|תל אביב	benei beraq|beney beraq|benai beraq|bene beraq	zion|ariel|al quds|yerushalayim|yirushalayim|el quds esh sherif|el kuds|al kuds|kouds|שלם|מוריה|יבוס|ירושלם|ציון|איליה קפיטולינה|הקדש	yefe nof	mevo betar|mevoot beitar|mevoot betar|mevoot beiter|mevo beter|mevo beitar|מבוא ביתר	al madina al qadima	modiin ilit	kiryat arba	nahal kochav hashahar|kochav shachar|kochav hashachar	betar|betar illit		bayt lahm|bethleem|beit lahm|beit lehem		agawome|agawam|nayasset|springfield city	north springfield	new york city|big apple|the big apple|neu jorck|nouvelle yorck|new yorke|new yorc|new orange|kanon no	
+levana-places-1	26
+3448439	-580725	120793	-2692887	-1075	10499460	-10500608	2117	-14330	105	1438	11517	6651047	1254087	-7917038	706	1	1328	7915019	-6515086	-1399993	3966227	701246	-541892	718685	-411021
+São Paulo	Munich	Paris	Ashkelon	Kfar Chabad	Bruchim Qela Alon	Tel Aviv	Bnei Brak	Jerusalem	Yafe Nof	Mizpe Yeriho	Mevo Beiter	Old City	Modi'in Illit	Qiryat Arba	Kokhav Ya'aqov	Kokhav HaShahar	Beitar Illit	Ariel	Taguig	Bethlehem	Springfield	Springfield	Springfield	New York	Paris
+BR	DE	FR	IL	IL	IL	IL	IL	IL	IL	IL	IL	IL	IL	IL	IL	IL	IL	IL	PH	PS	US	US	US	US	US
+27	02	11	01	02	03	05	05	06	06	06	06	06	06	WE	WE	WE	WE	WE	NCR	WE	IL	MA	MO	NY	TX
+-23548	71685	716	-17184	321	1141	-1050	0	-312	9	39	-95	55	155	-404	353	79	-260	406	-17582	17181	8097	2299	-4886	3499	-7053
+-46636	58211	-9226	32222	279	832	-901	53	382	-33	211	-287	127	-190	75	125	105	-232	67	85895	-85875	-124848	17054	-20708	19292	-21550
+America/Sao_Paulo	Europe/Berlin	Europe/Paris	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Jerusalem	Asia/Manila	Asia/Hebron	America/Chicago	America/New_York	America/Chicago	America/New_York	America/Chicago
+12400232	1505005	2138551	166864	6598	0	432892	229996	971800	0	2453	1153	36000	89627	0	8194	2122	56746	20540	1308085	29019	114394	154341	170188	8804190	24782
+san paulo	munchen		ashquelon|ashqelon|majdal|majdal asqalan|el medjdel|migdal ascalon|migdal gad|el majdal	kfar habad|kfarhabad|kefar habbad|kefar habad	kela alon|קלע|קלע גולן	tel aviv yafo|tel aviv yaffo|tell afif|tell abib|תל אביב יפו|תל אביב	benei beraq|beney beraq|benai beraq|bene beraq	zion|ariel|al quds|yerushalayim|yirushalayim|el quds esh sherif|el kuds|al kuds|kouds|שלם|מוריה|יבוס|ירושלם|ציון|איליה קפיטולינה|הקדש	yefe nof	mitzpe yeriho|mitzpeh yericho	mevo betar|mevoot beitar|mevoot betar|mevoot beiter|mevo beter|mevo beitar|מבוא ביתר	al madina al qadima	modiin ilit	kiryat arba	kokhav yaakov	nahal kochav hashahar|kochav shachar|kochav hashachar	betar|betar illit		city of taguig|santa ana	bayt lahm|bethleem|beit lahm|beit lehem		agawome|agawam|nayasset|springfield city	north springfield	new york city|big apple|the big apple|neu jorck|nouvelle yorck|new yorke|new yorc|new orange|kanon no	

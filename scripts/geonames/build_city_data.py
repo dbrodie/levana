@@ -21,7 +21,8 @@ Palestinian territories' file PS (judea_samaria.tsv), without abandoned, destroy
 historical places. Israeli communities in Judea and Samaria are labelled IL.WE ("Judea and
 Samaria") and places inside Jerusalem's municipal boundary IL.06 (Jerusalem District),
 whichever country and region GeoNames files them under (jerusalem.tsv), and every Israeli
-place has Israel's time zone.
+place has Israel's time zone. Israeli places' English names are shown without romanization
+marks, in GeoNames' English spelling where it has one for the same name.
 
 Output, UTF-8, '\n' line ends (the format is described in README.md):
   places.txt   column-wise: a header line ("levana-places-1", count), then one line per column,
@@ -105,6 +106,48 @@ def normalize(text: str) -> str:
         else:
             out.append(" ")
     return " ".join("".join(out).split())
+
+
+# Transliteration folding, for Israeli places only. CityNormalizer.fold implements the same
+# rules; both are checked against testdata/fold_cases.tsv. GeoNames spells most Israeli places
+# in a scholarly romanization (Qiryat, Kefar, Ẕ, H̱, doubled letters, Tiqwa) and people type
+# Kiryat, Kfar, Tz, Ch, Tikva: both sides of a match fold to one form. The app folds the
+# Israeli places' search keys when it loads them, and the query; the generator uses fold() to
+# recognize an English alternate name that is the same name spelled another way.
+
+_VOWELS = "aeiou"
+
+
+def _consonant(ch: str) -> bool:
+    return "a" <= ch <= "z" and ch not in _VOWELS and ch != "y"
+
+
+def fold_word(word: str) -> str:
+    """One normalized word; words with other than a-z and digits (Hebrew) are left as they are."""
+    if not all("a" <= ch <= "z" or "0" <= ch <= "9" for ch in word):
+        return word
+    word = word.replace("q", "k").replace("c", "k").replace("w", "v")
+    for spelling, folded in (("kh", "h"), ("tz", "z"), ("ts", "z"), ("th", "t"), ("ei", "e")):
+        word = word.replace(spelling, folded)
+    if word.startswith("yi"):  # Yitzhak = Itzhak
+        word = word[1:]
+    word = word[:1] + word[1:].replace("y", "i")  # Givatayim = Givataim, Daniyyel = Daniel
+    single = []
+    for ch in word:  # Mevasseret = Mevaseret (letters only: 11 stays 11)
+        if not single or single[-1] != ch or ch.isdigit():
+            single.append(ch)
+    word = "".join(single)
+    if len(word) > 2 and word[-1] == "h" and word[-2] in _VOWELS:  # Tikvah = Tikva
+        word = word[:-1]
+    # A vowel-less e between consonants: Kefar = Kfar, Shemona = Shmona, Beraq = Brak
+    return "".join(ch for i, ch in enumerate(word)
+                   if not (ch == "e" and 0 < i < len(word) - 1
+                           and _consonant(word[i - 1]) and _consonant(word[i + 1])))
+
+
+def fold(text: str) -> str:
+    """normalize()d text with each Latin word folded (see fold_word)."""
+    return " ".join(fold_word(word) for word in text.split(" "))
 
 
 # ---------------------------------------------------------------------------------------------
@@ -337,12 +380,55 @@ def load_english_overrides(path: Path = ENGLISH_OVERRIDES) -> tuple[dict[int, st
     return names, dropped
 
 
+# Quote marks of romanizations (ayin, alef, soft sign), and the apostrophe
+_QUOTE_MARKS = "‘’`´ʹʻʼ'"
+
+
+def romanization_marks(name: str) -> int:
+    """How many romanization marks a name has: diacritics, quote marks other than ', and q."""
+    return sum(1 for ch in unicodedata.normalize("NFD", name)
+               if unicodedata.category(ch) == "Mn" or (ch in _QUOTE_MARKS and ch != "'") or ch in "qQ")
+
+
+def plain_english(name: str) -> str:
+    """An Israeli place's English name without romanization marks: no diacritics (H̱, ẕ, é, ā),
+    and quote marks dropped at the edge of a word and written ' inside one (Ma'ale, Be'er)."""
+    text = unicodedata.normalize(
+        "NFC", "".join(ch for ch in unicodedata.normalize("NFD", name) if unicodedata.category(ch) != "Mn"))
+    out = []
+    for i, ch in enumerate(text):
+        if ch in _QUOTE_MARKS:
+            if 0 < i < len(text) - 1 and text[i - 1].isalpha() and text[i + 1].isalpha():
+                out.append("'")
+            continue
+        out.append(ch)
+    return "".join(out)
+
+
+def same_name_in_english(place: Place) -> str:
+    """GeoNames' name, or an English alternate name that is the same name in a more usual
+    spelling (equal under fold(), no more romanization marks; Kfar H̱abad -> Kfar Chabad, but
+    not Tiberias -> Teverya or Ashkelon -> Ashqelon), the first in GeoNames' order."""
+    alternates = [name for _, name, _ in sorted(place.english)]
+    if place.name in alternates:
+        return place.name
+    forms = {fold(normalize(place.name)), fold(normalize(place.ascii))}
+    same = [name for name in alternates if fold(normalize(name)) in forms]
+    best = min(same, key=romanization_marks, default=None)
+    if best is not None and romanization_marks(best) <= romanization_marks(place.name):
+        return best
+    return place.name
+
+
 def display_name(place: Place, english: dict[int, str]) -> str:
-    """The English name: the override, else GeoNames' preferred English name, else its name."""
+    """The English name: the override, else GeoNames' preferred English name, else its name.
+    Israeli places: else the same name as an English alternate, and without romanization marks."""
     if place.id in english:
         return english[place.id]
     preferred = sorted((alt_id, name) for alt_id, name, pref in place.english if pref)
-    return preferred[0][1] if preferred else place.name
+    if place.country != ISRAEL:
+        return preferred[0][1] if preferred else place.name
+    return plain_english(preferred[0][1] if preferred else same_name_in_english(place))
 
 
 def best_hebrew(candidates: list) -> str:

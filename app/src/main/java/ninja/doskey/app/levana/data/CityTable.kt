@@ -23,6 +23,15 @@ class CityTable internal constructor(
     private val keyStart: IntArray,
     /** Where each place's alternate keys begin; matches before it are on a primary name. */
     private val primaryEnd: IntArray,
+    /**
+     * The Latin-script keys of Israeli places, [CityNormalizer.fold]ed, in the same layout as
+     * [keys]: GeoNames' romanization (Kokhav Ya‘aqov) meets the usual spelling (Kochav Yaakov).
+     */
+    private val foldedKeys: String,
+    /** Where each Israeli place's folded keys begin in [foldedKeys]; one extra entry marks the end. */
+    private val foldedStart: IntArray,
+    /** The row of each Israeli place in [foldedKeys]. */
+    private val foldedRows: IntArray,
 ) {
     val size: Int get() = ids.size
 
@@ -31,7 +40,9 @@ class CityTable internal constructor(
      * start of a word in a name, where a match on an alternate spelling counts two steps lower
      * than the same match on the English or Hebrew name (GeoNames lists former names such as
      * "Jerusalem" for El Rio, California); then larger population first, then name. At most
-     * [limit] rows.
+     * [limit] rows. An Israeli place also matches on its transliteration-folded keys (Kochav
+     * Yaakov finds Kokhav Ya‘aqov); such a match counts like one on an alternate spelling, so
+     * it never pushes down a place elsewhere that matches as typed (TASK-80).
      */
     fun search(query: String, limit: Int = MAX_RESULTS): List<Int> {
         val q = CityNormalizer.normalize(query)
@@ -43,12 +54,22 @@ class CityTable internal constructor(
             if (rank < best[row]) best[row] = rank
         }
         // The start of a key: an exact name when the key ends right after the query
-        scan("$SEP$q") { at, row ->
+        scan(keys, keyStart, "$SEP$q") { at, row ->
             val tier = if (keys[at + q.length + 1] == SEP) 0 else 1
             record(row, tier + if (at < primaryEnd[row]) 0 else ALTERNATE)
         }
         // The start of a later word in a key
-        scan(" $q") { at, row -> record(row, 2 + if (at < primaryEnd[row]) 0 else ALTERNATE) }
+        scan(keys, keyStart, " $q") { at, row -> record(row, 2 + if (at < primaryEnd[row]) 0 else ALTERNATE) }
+        // Israeli places, transliteration-folded on both sides
+        if (q.any { it in 'a'..'z' }) {
+            for (f in CityNormalizer.foldQuery(q).distinct()) {
+                if (f.isEmpty()) continue
+                scan(foldedKeys, foldedStart, "$SEP$f") { at, i ->
+                    record(foldedRows[i], ALTERNATE + if (foldedKeys[at + f.length + 1] == SEP) 0 else 1)
+                }
+                scan(foldedKeys, foldedStart, " $f") { _, i -> record(foldedRows[i], ALTERNATE + 2) }
+            }
+        }
         if (matched.isEmpty()) return emptyList()
         // A short query matches tens of thousands of places: order them by rank and population
         // as plain numbers, then by name only the few that reach the top
@@ -67,13 +88,13 @@ class CityTable internal constructor(
             .take(limit)
     }
 
-    /** Calls [onMatch] with each occurrence of [pattern] in [keys] and the place it is in. */
-    private inline fun scan(pattern: String, onMatch: (at: Int, row: Int) -> Unit) {
-        var at = keys.indexOf(pattern)
+    /** Calls [onMatch] with each occurrence of [pattern] in [text] and the entry (by [starts]) it is in. */
+    private inline fun scan(text: String, starts: IntArray, pattern: String, onMatch: (at: Int, entry: Int) -> Unit) {
+        var at = text.indexOf(pattern)
         while (at >= 0) {
-            val found = keyStart.binarySearch(at)
+            val found = starts.binarySearch(at)
             onMatch(at, if (found >= 0) found else -found - 2)
-            at = keys.indexOf(pattern, at + 1)
+            at = text.indexOf(pattern, at + 1)
         }
     }
 
@@ -83,6 +104,8 @@ class CityTable internal constructor(
         const val FORMAT = "levana-places-1"
         const val MAX_RESULTS = 50
         private const val SEP = '\u0001'
+        /** The country whose places' keys are transliteration-folded. */
+        private const val ISRAEL = "IL"
         private const val NO_MATCH = Int.MAX_VALUE
         /** How many steps lower a match on an alternate spelling ranks. */
         private const val ALTERNATE = 2
@@ -116,16 +139,32 @@ class CityTable internal constructor(
             val keyStart = IntArray(n + 1)
             val primaryEnd = IntArray(n)
             val sb = StringBuilder(text.length)
+            val folded = StringBuilder()
+            val foldedStart = ArrayList<Int>()
+            val foldedRows = ArrayList<Int>()
             for (i in 0 until n) {
                 keyStart[i] = sb.length
-                sb.append(SEP).append(CityNormalizer.normalize(names[i])).append(SEP)
+                val name = CityNormalizer.normalize(names[i])
+                sb.append(SEP).append(name).append(SEP)
                 hebrew[ids[i]]?.let { sb.append(CityNormalizer.normalize(it)).append(SEP) }
                 primaryEnd[i] = sb.length - 1
                 if (extra[i].isNotEmpty()) sb.append(extra[i].replace('|', SEP)).append(SEP)
+                if (countries[i] == ISRAEL) {
+                    val latin = (sequenceOf(name) + extra[i].splitToSequence('|'))
+                        .filter { key -> key.isNotEmpty() && key.all { it in 'a'..'z' || it in '0'..'9' || it == ' ' } }
+                        .map(CityNormalizer::fold).distinct().toList()
+                    if (latin.isNotEmpty()) {
+                        foldedStart.add(folded.length)
+                        foldedRows.add(i)
+                        folded.append(SEP)
+                        latin.forEach { folded.append(it).append(SEP) }
+                    }
+                }
             }
             keyStart[n] = sb.length
+            foldedStart.add(folded.length)
             return CityTable(ids, names, countries, admin1, latitudes, longitudes, zones, populations,
-                sb.toString(), keyStart, primaryEnd)
+                sb.toString(), keyStart, primaryEnd, folded.toString(), foldedStart.toIntArray(), foldedRows.toIntArray())
         }
 
         private fun deltas(values: List<String>): IntArray {

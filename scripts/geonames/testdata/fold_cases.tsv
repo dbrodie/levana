@@ -1,0 +1,41 @@
+# normalize()d input<TAB>fold(): shared by test_build_city_data.py and CityNormalizerTest.kt
+kefar habad	kfar habad
+kfar chabad	kfar habad
+kfar habbad	kfar habad
+kokhav yaaqov	kohav yakov
+kochav yaakov	kohav yakov
+kochav yaacov	kohav yakov
+qiryat shemona	kiriat shmona
+kiryat shmona	kiriat shmona
+mizpe yeriho	mizpe yeriho
+mitzpe yericho	mizpe yeriho
+mitzpeh yericho	mizpe yeriho
+bet shemesh	bt shmsh
+beit shemesh	bt shmsh
+beth shemesh	bt shmsh
+rehovot	rhovot
+rechovot	rhovot
+petah tiqwa	pta tikva
+petach tikvah	pta tikva
+givatayim	givataim
+givataim	givataim
+nahariyya	naharia
+naharia	naharia
+yitzhak	izhak
+itshak	izhak
+tzfat	zfat
+tsfat	zfat
+zefat	zfat
+bene beraq	bne brak
+bnei brak	bne brak
+mevasseret ziyyon	mvasrt zion
+mevaseret zion	mvasrt zion
+kreis 11	krs 11
+tel aviv yafo	tl aviv yafo
+ah	ah
+k	k
+c	k
+y	y
+yi	i
+כפר חבד	כפר חבד
+tel aviv כפר	tl aviv כפר
