@@ -1,11 +1,13 @@
 ---
-id: DRAFT-7
+id: TASK-101
 title: >-
   Flaky TimeZoneChangeReminderTest: asserts before the time-zone rebuild
   finishes
-status: Draft
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T05:49:16Z'
+updated_date: '2026-12-16T21:51:00Z'
 labels:
   - tests
   - flaky

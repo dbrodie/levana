@@ -1,12 +1,13 @@
 ---
-id: DRAFT-9
+id: TASK-99
 title: >-
   Remove production API that only tests call (NotificationAlarmScheduler
   single-reminder methods, ZmanimRepository.getSunsetTime)
-status: Draft
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T05:50:06Z'
-updated_date: '2026-12-16T05:50:14Z'
+updated_date: '2026-12-16T21:51:00Z'
 labels:
   - chore
   - test

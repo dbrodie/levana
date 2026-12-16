@@ -1,9 +1,11 @@
 ---
-id: DRAFT-62
+id: TASK-100
 title: Same-worktree clean can still break lint on that worktree's own daemon
-status: Draft
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T19:57:25Z'
+updated_date: '2026-12-16T21:51:00Z'
 labels:
   - ci
   - tooling

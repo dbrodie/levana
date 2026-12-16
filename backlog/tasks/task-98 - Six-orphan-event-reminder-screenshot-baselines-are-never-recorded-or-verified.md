@@ -1,9 +1,11 @@
 ---
-id: DRAFT-26
+id: TASK-98
 title: Six orphan event-reminder screenshot baselines are never recorded or verified
-status: Draft
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T11:17:40Z'
+updated_date: '2026-12-16T21:51:00Z'
 labels:
   - testing
   - screenshots
