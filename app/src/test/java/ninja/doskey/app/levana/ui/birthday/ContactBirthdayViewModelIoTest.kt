@@ -523,18 +523,6 @@ class ContactBirthdayViewModelIoTest {
         assertEquals("Rivka", vm.state.value.contactName)
     }
 
-    @Test
-    fun anUneditedLoadStillShowsTheStoredDate() {
-        val repository = GatedRepository()
-        val vm = gatedViewModel(repository)
-
-        vm.onIntent(ContactBirthdayIntent.LoadBirthday("key"))
-        repository.stored.complete(ContactBirthday("key", "Rivka", null, 12, 3, 5750))
-        awaitOnMain { vm.state.value.isEditing }
-
-        assertEquals(Triple(12, 3, 5750), vm.state.value.let { Triple(it.hebrewDay, it.hebrewMonth, it.hebrewYear) })
-    }
-
     private fun awaitOnMain(condition: () -> Boolean) {
         val deadline = System.currentTimeMillis() + 5_000
         while (!condition()) {

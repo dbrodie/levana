@@ -130,6 +130,8 @@ class WalkthroughNextScrollTest {
     fun aPageThatFitsAdvancesOnTheFirstTap() {
         show(listOf(short, tall))
         assertEquals(0f, scroll().second)
+        // Already at the bottom: TalkBack's action has no "show more" label
+        assertEquals(null, button(R.string.walkthrough_next).fetchSemanticsNode().config[SemanticsActions.OnClick].label)
         button(R.string.walkthrough_next).performClick()
         compose.waitForIdle()
         assertEquals(listOf(WalkthroughIntent.Next), forwardIntents)
@@ -193,12 +195,6 @@ class WalkthroughNextScrollTest {
             compose.waitForIdle()
         }
         assertEquals(listOf(WalkthroughIntent.Next), forwardIntents)
-    }
-
-    @Test
-    fun talkBackActionHasNoLabelOnceAtTheBottom() {
-        show(listOf(short, tall))
-        assertEquals(null, button(R.string.walkthrough_next).fetchSemanticsNode().config[SemanticsActions.OnClick].label)
     }
 
     /** A real permission page at 200% on a small phone: as it opens, and after one Next. */

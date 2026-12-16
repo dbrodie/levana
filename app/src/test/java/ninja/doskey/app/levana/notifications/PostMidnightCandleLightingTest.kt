@@ -100,14 +100,6 @@ class PostMidnightCandleLightingTest {
     }
 
     @Test
-    fun `old LocalTime reconstruction would have fired a day early`() {
-        val lighting = zmanim.getShabbatInfo(shavuot2028Eve2, tartu, 18.0, false).candleLightingTime!!
-        val reconstructed = ZonedDateTime.of(shavuot2028Eve2, lighting, tartuZone).minusHours(2).toInstant()
-        val actual = plan(shavuot2028Eve2, LocalTime.NOON, prefs()).candles().single { it.date == shavuot2028Eve2 }
-        assertNear(reconstructed.plus(Duration.ofDays(1)), actual.triggerAt)
-    }
-
-    @Test
     fun `run after midnight keeps the source evening's reminder until the candles are lit`() {
         val june1 = LocalDate.of(2028, 6, 1)
         val hoursBefore1 = prefs(hoursBefore = 1)

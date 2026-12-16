@@ -37,10 +37,7 @@ class SettingsTimeFormatTest {
         assertEquals("At 6:30 AM", label(390))
         assertEquals("At 9:00 AM", label(540))
         assertEquals("At 11:30 AM", label(690))
-    }
-
-    @Test
-    fun englishNoonCurrentlyReadsAm() {
+        // Noon currently reads AM (TASK-32)
         assertEquals("At 12:00 AM", label(720))
     }
 

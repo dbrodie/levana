@@ -8,7 +8,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Clock
-import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -41,11 +40,8 @@ class DeviceContextTest {
         assertEquals(LocalDate.of(2026, 10, 29), now.today)
         assertEquals(0L, now.devDayShift)
         assertEquals(now.instant, now.toSystemInstant(now.instant))
-    }
-
-    @Test
-    fun thePositionIsTheDevicesNeverTheSelectedCity() {
-        assertEquals(newYork, now().position)
+        // The position is the device's, never the selected city (Jerusalem here)
+        assertEquals(newYork, now.position)
     }
 
     @Test
@@ -107,12 +103,5 @@ class DeviceContextTest {
         prefs.value = prefs.value.copy(devDateOverride = null)
         assertEquals(clock.instant(), now().instant)
         assertFalse(now().devOverride)
-    }
-
-    @Test
-    fun theRealClockIsUnshifted() {
-        val before = Instant.now()
-        val real = DeviceContext.realClock().instant()
-        assertTrue(!real.isBefore(before))
     }
 }

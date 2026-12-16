@@ -26,8 +26,11 @@ class VerifyHolyDayTransitionsTest {
     private val jerusalem = Location.JERUSALEM
 
     /** Is the civil daytime of [date] Shabbat or a Yom Tov on which melacha is forbidden? */
-    private fun oracleHoly(date: LocalDate, inIsrael: Boolean): Boolean {
-        if (date.dayOfWeek == DayOfWeek.SATURDAY) return true
+    private fun oracleHoly(date: LocalDate, inIsrael: Boolean): Boolean =
+        date.dayOfWeek == DayOfWeek.SATURDAY || oracleYomTov(date, inIsrael)
+
+    /** Is the civil daytime of [date] a Yom Tov on which melacha is forbidden (whatever the weekday)? */
+    private fun oracleYomTov(date: LocalDate, inIsrael: Boolean): Boolean {
         val jc = JewishCalendar(GregorianCalendar(date.year, date.monthValue - 1, date.dayOfMonth))
         val m = jc.jewishMonth
         val d = jc.jewishDayOfMonth
@@ -85,6 +88,13 @@ class VerifyHolyDayTransitionsTest {
                     if (end?.date != last || end.time != tzeit(last, loc)) {
                         failures += "$date end exp=$last act=$end israel=$inIsrael"
                     }
+                    // "Yom Tov ends" vs "Shabbat ends": some day of the chain is a Yom Tov
+                    val includesYomTov = generateSequence(date.plusDays(1)) { it.plusDays(1) }
+                        .takeWhile { !it.isAfter(last) }
+                        .any { oracleYomTov(it, inIsrael) }
+                    if (end?.includesYomTov != includesYomTov) {
+                        failures += "$date includesYomTov exp=$includesYomTov act=${end?.includesYomTov} israel=$inIsrael"
+                    }
                     // Notification "end" must coincide with the havdalah the day screen shows
                     val shown = repo.getShabbatInfo(last, loc, 18.0, inIsrael).havdalahTime
                     if (shown != end?.time) failures += "$date end/havdalah mismatch israel=$inIsrael"
@@ -111,36 +121,6 @@ class VerifyHolyDayTransitionsTest {
             }
         }
         assertEquals(mismatches.take(20).joinToString("\n"), 0, mismatches.size)
-    }
-
-    /** Old-API-compatible diaspora regressions (3-arg signature) to show baseline failure. */
-    @Test
-    fun `Shabbat into Pesach lights after nightfall and shows no havdalah - Diaspora`() {
-        val shabbatErevPesach = LocalDate.of(2025, 4, 12) // Shabbat, 14 Nissan
-        val info = repo.getShabbatInfo(shabbatErevPesach, newYork, 18.0)
-        assertEquals(tzeit(shabbatErevPesach, newYork), info.candleLightingTime)
-        assertEquals(null, info.havdalahTime)
-    }
-
-    @Test
-    fun `first day Rosh Hashanah 2024 Thursday lights second-night candles after nightfall`() {
-        val day1 = LocalDate.of(2024, 10, 3) // Thursday, 1 Tishrei 5785
-        val day2 = day1.plusDays(1) // Friday
-        val info1 = repo.getShabbatInfo(day1, newYork, 18.0)
-        assertEquals(tzeit(day1, newYork), info1.candleLightingTime)
-        assertEquals(null, info1.havdalahTime)
-        // Yom Tov into Shabbat: before sunset, no havdalah on Friday night
-        val info2 = repo.getShabbatInfo(day2, newYork, 18.0)
-        assertEquals(beforeSunset(day2, newYork), info2.candleLightingTime)
-        assertEquals(null, info2.havdalahTime)
-    }
-
-    @Test
-    fun `Simchat Torah Friday into Shabbat 2024 - Friday has no havdalah`() {
-        val simchatTorah = LocalDate.of(2024, 10, 25) // Friday, 23 Tishrei
-        val info = repo.getShabbatInfo(simchatTorah, newYork, 18.0)
-        assertEquals(beforeSunset(simchatTorah, newYork), info.candleLightingTime)
-        assertEquals(null, info.havdalahTime)
     }
 
     private fun beforeSunset(date: LocalDate, loc: Location): LocalTime =

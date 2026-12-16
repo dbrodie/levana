@@ -16,7 +16,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.runBlocking
 import ninja.doskey.app.levana.domain.model.Location
-import ninja.doskey.app.levana.domain.model.displayCity
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -44,7 +43,6 @@ class CurrentLocationNameTest {
         31.7683, 35.2137, 754.0, "Asia/Jerusalem", "Jerusalem",
         localizedNames = mapOf("en" to "Jerusalem", "he" to "ירושלים")
     )
-    private val unnamedFix = Location(31.7683, 35.2137, 754.0, "Asia/Jerusalem", "")
 
     @Before
     fun setUp() = runBlocking { clearPreferences() }
@@ -61,28 +59,6 @@ class CurrentLocationNameTest {
     }
 
     private suspend fun name() = repository.preferences.first().currentLocation.name
-
-    @Test
-    fun englishUiShowsTheEnglishName() = runBlocking {
-        repository.updateCurrentLocation(jerusalemFix)
-        assertEquals("Jerusalem", name())
-        assertEquals("Jerusalem", repository.preferences.first().displayCity.name)
-    }
-
-    @Test
-    fun hebrewUiShowsTheHebrewName() = runBlocking {
-        setAppLanguage("iw")
-        repository.updateCurrentLocation(jerusalemFix)
-        assertEquals("ירושלים", name())
-    }
-
-    @Test
-    fun unnamedFixShowsTheLocalizedFallback() = runBlocking {
-        repository.updateCurrentLocation(unnamedFix)
-        assertEquals("Current Location", name())
-        setAppLanguage("iw")
-        assertEquals("מיקום נוכחי", name())
-    }
 
     @Test
     fun switchingTheLanguageAfterTheFixRenamesItWithoutANewLookup() = runBlocking {

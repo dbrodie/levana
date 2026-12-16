@@ -78,6 +78,18 @@ class OmerReminderPlanVerificationTest {
     }
 
     @Test
+    fun `disabled preferences produce no reminder`() {
+        // 1 Iyar 5786: the morning counts 16, the evening 17
+        val today = LocalDate.of(2026, 4, 18)
+        fun plan(notifyTzait: Boolean, notifyMorning: Boolean) =
+            planOmerReminders(today, notifyTzait, notifyMorning, repo) { tzait }
+        assertNull(plan(notifyTzait = false, notifyMorning = true).evening)
+        assertEquals(16, plan(notifyTzait = false, notifyMorning = true).morningOmerDay)
+        assertNull(plan(notifyTzait = true, notifyMorning = false).morningOmerDay)
+        assertEquals(EveningOmerReminder(tzait, 17), plan(notifyTzait = true, notifyMorning = false).evening)
+    }
+
+    @Test
     fun `evening count always equals next day's morning count over a full year`() {
         var d = LocalDate.of(2026, 1, 1)
         while (d.year == 2026) {

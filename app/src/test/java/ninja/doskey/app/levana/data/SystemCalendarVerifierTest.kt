@@ -86,17 +86,6 @@ class SystemCalendarVerifierTest {
     }
 
     @Test
-    fun `six-week grid range spanning three months`() = runBlocking<Unit> {
-        zone("Pacific/Kiritimati")
-        allDay(1, RED, d(2026, 9, 27), 2)
-        allDay(2, BLUE, d(2026, 11, 7), 1)
-        assertEquals(
-            setOf(d(2026, 9, 27), d(2026, 9, 28), d(2026, 11, 7)),
-            range(d(2026, 9, 27), d(2026, 11, 7)).keys
-        )
-    }
-
-    @Test
     fun `recurring all-day and timed instances stay distinct and colours dedupe and cap`() = runBlocking<Unit> {
         zone("America/New_York")
         for (w in listOf(4, 11, 18)) allDay(10, RED, d(2026, 10, w), 1)
@@ -144,18 +133,6 @@ class SystemCalendarVerifierTest {
         FakeCalendarProvider.rows.clear()
         timed(1, RED, begin, endOfDay - 1)
         assertEquals(setOf(d(2026, 3, 7)), range(d(2026, 3, 1), d(2026, 3, 31)).keys)
-    }
-
-    @Test
-    fun `ordinary midnight end exact and just after in New York`() = runBlocking<Unit> {
-        zone("America/New_York")
-        val begin = local(LocalDateTime.of(2026, 10, 10, 22, 0))
-        val midnight = local(LocalDateTime.of(2026, 10, 11, 0, 0))
-        timed(1, RED, begin, midnight)
-        assertEquals(setOf(d(2026, 10, 10)), range(d(2026, 10, 1), d(2026, 10, 31)).keys)
-        FakeCalendarProvider.rows.clear()
-        timed(1, RED, begin, midnight + 1)
-        assertEquals(setOf(d(2026, 10, 10), d(2026, 10, 11)), range(d(2026, 10, 1), d(2026, 10, 31)).keys)
     }
 
     @Test

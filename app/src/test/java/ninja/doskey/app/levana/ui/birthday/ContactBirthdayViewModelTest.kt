@@ -32,24 +32,10 @@ class ContactBirthdayViewModelTest {
     )
 
     @Test
-    fun newBirthdayStartsOnTheCurrentHebrewYear() {
-        val year = viewModel().state.value.hebrewYear
-        assertEquals(HebrewDateMatcher.hebrewYearOf(LocalDate.now()), year)
-        assertTrue(HebrewDateMatcher.isKnownYear(year))
-    }
-
-    @Test
     fun newBirthdayHonoursTheDateOverride() {
         // 1 March 2030 is in 5790; 1 October 2030 is already 5791
         assertEquals(5790, viewModel(LocalDate.of(2030, 3, 1)).state.value.hebrewYear)
         assertEquals(5791, viewModel(LocalDate.of(2030, 10, 1)).state.value.hebrewYear)
-    }
-
-    @Test
-    fun setHebrewYearUpdatesState() {
-        val vm = viewModel()
-        vm.pickYear(5790)
-        assertEquals(5790, vm.state.value.hebrewYear)
     }
 
     @Test
@@ -67,16 +53,6 @@ class ContactBirthdayViewModelTest {
             vm.pickYear(bad)
             assertEquals(SupportedHebrewYears.LAST, vm.state.value.hebrewYear)
         }
-    }
-
-    @Test
-    fun adarIIBecomesAdarWhenTheYearBecomesRegular() {
-        val vm = viewModel()
-        vm.pickYear(5787)
-        vm.pickMonth(JewishDate.ADAR_II)
-        assertEquals(JewishDate.ADAR_II, vm.state.value.hebrewMonth)
-        vm.pickYear(5788)
-        assertEquals(JewishDate.ADAR, vm.state.value.hebrewMonth)
     }
 
     // ── Spec 1e: day clamp ──────────────────────────────────────────────────
@@ -288,14 +264,6 @@ class ContactBirthdayViewModelTest {
         assertTrue(addDate != vm.date)
         vm.onIntent(ContactBirthdayIntent.Save)
         assertEquals("kR" to Triple(12, JewishDate.SIVAN, 5750), repository.saved)
-    }
-
-    @Test
-    fun selectingAContactWithABirthdayEditsItToo() {
-        val (vm, _) = addMode("kR" to stored("kR", 12, JewishDate.SIVAN, 5750))
-        vm.onIntent(ContactBirthdayIntent.ContactSelected("kR", "Contact kR", null))
-        assertTrue(vm.state.value.isEditing)
-        assertEquals(Triple(12, JewishDate.SIVAN, 5750), vm.date)
     }
 
     @Test

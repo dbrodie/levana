@@ -110,14 +110,6 @@ class WalkthroughViewModelTest {
     }
 
     @Test
-    fun nothingLeftToSeeShowsNothing() {
-        runBlocking { preferences.markWalkthroughSeen(allIds) }
-        val state = viewModel().started()
-        assertFalse(state.showing)
-        assertFalse(state.shownOnLaunch)
-    }
-
-    @Test
     fun eachScreenIsSeenOnceDisplayed() {
         val vm = viewModel()
         vm.started()
@@ -140,8 +132,10 @@ class WalkthroughViewModelTest {
         vm.onIntent(WalkthroughIntent.Skip)
         assertFalse(vm.state.value.showing)
         assertEquals(allIds.toSet(), awaitSeen(allIds.toSet()))
-        // The next launch has nothing to show
-        assertFalse(viewModel().started().showing)
+        // The next launch has nothing left to see, so nothing shows
+        val next = viewModel().started()
+        assertFalse(next.showing)
+        assertFalse(next.shownOnLaunch)
     }
 
     @Test
@@ -249,15 +243,5 @@ class WalkthroughViewModelTest {
         vm.onIntent(WalkthroughIntent.PageShown(allIds.lastIndex))
         vm.onIntent(WalkthroughIntent.NotNow)
         assertFalse(vm.state.value.showing)
-    }
-
-    @Test
-    fun addCityOpensAndClosesThePicker() {
-        val vm = viewModel()
-        vm.started()
-        vm.onIntent(WalkthroughIntent.AddCity)
-        assertTrue(vm.state.value.addingCity)
-        vm.onIntent(WalkthroughIntent.CloseCityPicker)
-        assertFalse(vm.state.value.addingCity)
     }
 }

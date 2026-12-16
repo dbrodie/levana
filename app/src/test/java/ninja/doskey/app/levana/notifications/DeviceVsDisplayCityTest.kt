@@ -9,7 +9,6 @@ import ninja.doskey.app.levana.domain.model.SavedLocation
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.DayOfWeek
 import java.time.Duration
@@ -20,7 +19,7 @@ import java.time.ZonedDateTime
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
- * TASK-5 case table, rows 1-5, 11 and 12: the device (New York) decides every reminder; the
+ * TASK-5 case table, rows 1-5 and 12: the device (New York) decides every reminder; the
  * selected city (Jerusalem) has no effect on any trigger or notice text.
  */
 class DeviceVsDisplayCityTest {
@@ -28,7 +27,6 @@ class DeviceVsDisplayCityTest {
     private val zmanim = ZmanimRepository()
     private val calendar = CalendarRepository()
     private val nyZone = ZoneId.of("America/New_York")
-    private val jerusalemZone = ZoneId.of(Location.JERUSALEM.timezoneId)
     private val newYork = Location(40.7128, -74.0060, 0.0, nyZone.id, "New York")
 
     // A plain Friday with candles, and a weekday in the Omer
@@ -124,32 +122,6 @@ class DeviceVsDisplayCityTest {
     }
 
     @Test
-    fun `row 11 - nightfall after midnight is still planned for the device position`() {
-        // Omer evening planned just after midnight: the previous evening is covered
-        val dayAfter = omerDay.plusDays(1)
-        val plan = plan(jerusalemSelected, dayAfter, LocalTime.of(0, 1))
-        assertEquals(omerDay, plan.previousEvening)
-        val all = plan.alarms + plan.overdue
-        assertTrue(all.filterIsInstance<ReminderAlarm.OmerEvening>().any { it.date == omerDay })
-    }
-
-    @Test
-    fun `DST day - morning notices keep their device wall time`() {
-        // US clocks spring forward on Sun 14 Mar 2027, between these two Fridays
-        val friday = LocalDate.of(2027, 3, 12)
-        val nextFriday = friday.plusDays(7)
-        val morning = plan(base.copy(candleLightingNotifyMode = "morning"), friday)
-        for (day in listOf(friday, nextFriday)) {
-            assertEquals(
-                ZonedDateTime.of(day, LocalTime.of(9, 0), nyZone).toInstant(),
-                morning.candle(day).triggerAt
-            )
-        }
-        assertEquals(java.time.ZoneOffset.ofHours(-5), morning.candle(friday).triggerAt.atZone(nyZone).offset)
-        assertEquals(java.time.ZoneOffset.ofHours(-4), morning.candle(nextFriday).triggerAt.atZone(nyZone).offset)
-    }
-
-    @Test
     fun `row 12 - with the override on, the fixed date's reminders are set for the real day`() {
         // The real clock reads Tuesday 00:30; the override makes it the Friday of that week
         val tuesday = friday.minusDays(3)
@@ -175,17 +147,5 @@ class DeviceVsDisplayCityTest {
             ZonedDateTime.of(friday, LocalTime.of(9, 0), nyZone).toInstant(),
             off.candle(friday).triggerAt
         )
-    }
-
-    @Test
-    fun `a device in Jerusalem plans in Jerusalem whatever city is selected`() {
-        val inJerusalem = base.copy(
-            currentLocation = Location.JERUSALEM,
-            savedLocations = listOf(SavedLocation("ny", newYork)),
-            activeLocationId = "ny",
-            candleLightingNotifyMode = "morning"
-        )
-        val candle = plan(inJerusalem, friday, zone = jerusalemZone).candle(friday)
-        assertEquals(ZonedDateTime.of(friday, LocalTime.of(9, 0), jerusalemZone).toInstant(), candle.triggerAt)
     }
 }

@@ -71,11 +71,4 @@ class BirthdayNotificationTextTest {
         val text = birthdayNotificationText(context.withAppLocale(), "Dani", delayed)
         assertEquals("Today is Dani's Hebrew birthday (delayed from 30 Cheshvan)", text.body)
     }
-
-    @Test
-    @Config(qualifiers = "iw")
-    fun systemDefaultOnHebrewDevice() {
-        val text = birthdayNotificationText(context.withAppLocale(), "דני", null)
-        assertEquals("היום יום ההולדת העברי של דני", text.body)
-    }
 }

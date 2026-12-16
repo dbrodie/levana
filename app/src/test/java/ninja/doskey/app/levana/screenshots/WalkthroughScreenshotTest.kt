@@ -22,7 +22,7 @@ import org.robolectric.annotation.Config
 /**
  * The feature walkthrough (TASK-43) as it opens in [ninja.doskey.app.levana.MainActivity]:
  * each screen with its permission asks, the granted states, and runs of 1, 3 and 12 screens
- * for the page indicator.
+ * for the page indicator (the run of 1 is the agenda screen after an update).
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @Config(application = android.app.Application::class, qualifiers = ScreenshotTest.DEVICE)
@@ -55,15 +55,10 @@ class WalkthroughScreenshotTest(variant: Variant) : ScreenshotTest(variant) {
         }
     }
 
-    /** After an update with one new screen: no dots, no Skip, Back or Next, just Got it. */
-    @Test
-    fun runOfOne() {
-        runBlocking { preferences.markWalkthroughSeen(ids - "appearance") }
-        launch(hasText(string(R.string.walkthrough_appearance_title)))
-        capture("walkthrough_run_1")
-    }
-
-    /** TASK-8: someone who saw TASK-43's walkthrough gets only the agenda screen, with Got it. */
+    /**
+     * TASK-8: someone who saw TASK-43's walkthrough gets only the agenda screen. A run of one
+     * screen: no dots, no Skip, Back or Next, just Got it.
+     */
     @Test
     fun agendaAfterUpdate() {
         runBlocking { preferences.markWalkthroughSeen(ids - "agenda") }

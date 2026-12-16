@@ -76,7 +76,7 @@ abstract class ScreenshotTest(
 ) {
 
     /**
-     * Light/dark × English/Hebrew, applied on top of the device before the activity starts:
+     * Light/dark × English/Hebrew (baselines use [BASELINE_VARIANTS]), applied on top of the device before the activity starts:
      * the class's `@Config` qualifiers ([DEVICE]), or [device] when given (see [FoldableSize]).
      * [fontScale], when given, is the system font size (2 = 200%).
      */
@@ -417,7 +417,14 @@ abstract class ScreenshotTest(
             timezoneId = "Europe/London", name = "London", country = "United Kingdom"
         )
 
+        /**
+         * The variants a baseline is recorded in: English light and Hebrew dark, so each screen
+         * is seen once left-to-right and once right-to-left, and once in each theme. No layout
+         * depends on the combination, so the other two would repeat what these show (TASK-69).
+         */
+        val BASELINE_VARIANTS = listOf(Variant.EN_LIGHT, Variant.HE_DARK)
+
         @JvmStatic
-        fun variants(): List<Array<Any>> = Variant.entries.map { arrayOf(it) }
+        fun variants(): List<Array<Any>> = BASELINE_VARIANTS.map { arrayOf(it) }
     }
 }

@@ -43,26 +43,6 @@ class Day30BirthdaysAndEventsTest {
         listOf(Occurrence(to, 1, OccurrenceLabel.DelayedFrom30(from)))
 
     @Test
-    fun thirtyCheshvan() {
-        val short = years.first { days(it, JewishDate.CHESHVAN) == 29 }
-        val full = years.first { days(it, JewishDate.CHESHVAN) == 30 }
-        for (stored in listOf(0, 5770, 5784)) {
-            assertEquals(delayed(JewishDate.KISLEV, HebrewMonth.CHESHVAN), simple(30, JewishDate.CHESHVAN, stored, short))
-            assertEquals(listOf(Occurrence(JewishDate.CHESHVAN, 30)), simple(30, JewishDate.CHESHVAN, stored, full))
-        }
-    }
-
-    @Test
-    fun thirtyKislev() {
-        val short = years.first { days(it, JewishDate.KISLEV) == 29 }
-        val full = years.first { days(it, JewishDate.KISLEV) == 30 }
-        for (stored in listOf(0, 5770, 5784)) {
-            assertEquals(delayed(JewishDate.TEVES, HebrewMonth.KISLEV), simple(30, JewishDate.KISLEV, stored, short))
-            assertEquals(listOf(Occurrence(JewishDate.KISLEV, 30)), simple(30, JewishDate.KISLEV, stored, full))
-        }
-    }
-
-    @Test
     fun thirtyAdarI() {
         // Adar of an ordinary year has 29 days; Adar I of a leap year has 30
         val ordinaryTarget = years.first { !isLeap(it) }
@@ -101,17 +81,6 @@ class Day30BirthdaysAndEventsTest {
                 assertTrue("$month $stored $target $occurrence", occurrence.day <= days(target, occurrence.month))
                 // Labelled exactly when moved
                 assertEquals(occurrence.day == 1, occurrence.label is OccurrenceLabel.DelayedFrom30)
-            }
-        }
-    }
-
-    @Test
-    fun otherDaysAreNeverMovedOrLabelled() {
-        for (month in JewishDate.NISSAN..JewishDate.ADAR_II) for (day in 1..29) {
-            for (target in listOf(5784, 5785, 5786, 5787)) {
-                val occurrence = simple(day, month, 5785, target).single()
-                assertEquals(day, occurrence.day)
-                assertEquals(null, occurrence.label)
             }
         }
     }

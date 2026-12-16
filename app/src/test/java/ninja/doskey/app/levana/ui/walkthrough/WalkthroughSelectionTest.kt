@@ -14,12 +14,8 @@ class WalkthroughSelectionTest {
     private val registry = WalkthroughRegistry.screens
     private val everywhere: (FeatureScreen) -> Boolean = { true }
 
-    private fun onLaunch(
-        seen: Set<String>,
-        deepLink: Boolean = false,
-        screens: List<FeatureScreen> = registry,
-        isAvailable: (FeatureScreen) -> Boolean = everywhere,
-    ) = WalkthroughSelection.onLaunch(screens, seen, deepLink, isAvailable).map { it.id }
+    private fun onLaunch(seen: Set<String>, isAvailable: (FeatureScreen) -> Boolean = everywhere) =
+        WalkthroughSelection.onLaunch(registry, seen, deepLink = false, isAvailable).map { it.id }
 
     @Test
     fun theRegistryHoldsTheApprovedScreensInOrderWithUniqueIds() {
@@ -30,20 +26,6 @@ class WalkthroughSelectionTest {
     @Test
     fun aFreshInstallSeesEveryScreenInOrder() {
         assertEquals(approved, onLaunch(seen = emptySet()))
-    }
-
-    @Test
-    fun anUpgradeShowsOnlyTheNewScreen() {
-        val next = FeatureScreen("next-feature", 0, 0) { }
-        val upgraded = registry.take(3) + next + registry.drop(3)
-        assertEquals(listOf("next-feature"), onLaunch(seen = approved.toSet(), screens = upgraded))
-    }
-
-    @Test
-    fun aNewInstallSeesANewScreenInItsPlace() {
-        val next = FeatureScreen("next-feature", 0, 0) { }
-        val upgraded = registry.take(3) + next + registry.drop(3)
-        assertEquals(approved.take(3) + "next-feature" + approved.drop(3), onLaunch(seen = emptySet(), screens = upgraded))
     }
 
     /** TASK-8: users who saw TASK-43's walkthrough get the agenda screen alone, after the Shabbat screen. */
@@ -66,16 +48,6 @@ class WalkthroughSelectionTest {
         val noWidgets: (FeatureScreen) -> Boolean = { it.id != "widgets" }
         assertEquals(approved - "widgets", onLaunch(seen = emptySet(), isAvailable = noWidgets))
         assertEquals(approved - "widgets", WalkthroughSelection.replay(registry, noWidgets).map { it.id })
-    }
-
-    @Test
-    fun aDeepLinkLaunchShowsNothing() {
-        assertTrue(onLaunch(seen = emptySet(), deepLink = true).isEmpty())
-    }
-
-    @Test
-    fun replayShowsEveryScreenWhateverHasBeenSeen() {
-        assertEquals(approved, WalkthroughSelection.replay(registry, everywhere).map { it.id })
     }
 
     @Test

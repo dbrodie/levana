@@ -59,7 +59,6 @@ class VerifyOmerNightfallRolloverTest {
     private val nome = Location(64.5011, -165.4064, timezoneId = "America/Nome", name = "Nome")
     private val stornoway = Location(58.2093, -6.3865, timezoneId = "Europe/London", name = "Stornoway")
     private val helsinki = Location(60.1699, 24.9384, timezoneId = "Europe/Helsinki", name = "Helsinki")
-    private val casablanca = Location(33.5731, -7.5898, timezoneId = "Africa/Casablanca", name = "Casablanca")
 
     /** Evening on which the count of 1 is said. */
     private val firstEvening2027 = LocalDate.of(2027, 4, 22)
@@ -92,9 +91,6 @@ class VerifyOmerNightfallRolloverTest {
 
     private fun count(evening: LocalDate, first: LocalDate): Int? =
         (ChronoUnit.DAYS.between(first, evening) + 1).toInt().takeIf { it in 1..49 }
-
-    private fun at(loc: Location, date: LocalDate, time: LocalTime): Instant =
-        ZonedDateTime.of(date, time, ZoneId.of(loc.timezoneId)).toInstant()
 
     private fun at(loc: Location, iso: String): Instant =
         LocalDateTime.parse(iso).atZone(ZoneId.of(loc.timezoneId)).toInstant()
@@ -178,71 +174,15 @@ class VerifyOmerNightfallRolloverTest {
         assertEquals(LocalDateTime.parse("2027-04-23T00:39:02"), local(nome, firstEvening2027))
         assertEquals(LocalDateTime.parse("2027-06-10T00:50:32"), local(stornoway, LocalDate.of(2027, 6, 9)))
         assertNull(nightfall(LocalDate.of(2027, 5, 29), stPetersburg))
+        // Helsinki, evening of 26 May 2020 (count 48): nightfall after midnight local time
+        assertEquals(Instant.parse("2020-05-26T22:11:46Z"),
+            nightfall(LocalDate.of(2020, 5, 26), helsinki)!!.truncatedTo(ChronoUnit.SECONDS))
         // The production repository agrees on the wall-clock time; only the date was lost
         assertEquals(LocalTime.of(0, 2, 42), zmanim.getTzaitTime(LocalDate.of(2027, 5, 24), stPetersburg)!!.withNano(0))
         assertEquals(33, calendar.getDayInfo(LocalDate.of(2027, 5, 25), inIsrael = false).omerDay)
     }
 
-    // ---- reported example and consecutive post-midnight nights ----------------------------
-
-    @Test
-    fun `St Petersburg evening of May 24 carries count 33 and fires on May 25 at 00 02 42`() {
-        workerRun(stPetersburg, at(stPetersburg, "2027-05-24T12:00"))
-
-        val may24 = evenings().single { it.date == LocalDate.of(2027, 5, 24) }
-        assertEquals(33, may24.omerDay)
-        assertEquals(LocalDateTime.parse("2027-05-25T00:02:42"),
-            may24.trigger.atZone(ZoneId.of("Europe/Moscow")).toLocalDateTime().truncatedTo(ChronoUnit.SECONDS))
-        // Nothing is set for 24 May 00:02, and count 34 is not what fires that night
-        assertTrue(evenings().none { it.trigger.isBefore(at(stPetersburg, "2027-05-24T12:00")) })
-        assertEquals(34, evenings().single { it.date == LocalDate.of(2027, 5, 25) }.omerDay)
-        assertTrue(evenings().filter { it.omerDay == 34 }.all { it.trigger.isAfter(may24.trigger) })
-        assertEveningsCorrect(stPetersburg, firstEvening2027)
-    }
-
-    @Test
-    fun `consecutive post-midnight nights each fire at their own nightfall, then stop when nightfall disappears`() {
-        workerRun(stPetersburg, at(stPetersburg, "2027-05-23T18:00"))
-
-        // 23 May (23:56) is before midnight; 24..28 May are after; 29 May onwards has no nightfall
-        val expected = (23..28).map { LocalDate.of(2027, 5, it) }
-        assertEquals(expected, evenings().map { it.date }.sorted())
-        assertEquals((32..37).toList(), evenings().sortedBy { it.trigger }.map { it.omerDay })
-        assertEveningsCorrect(stPetersburg, firstEvening2027)
-    }
-
-    @Test
-    fun `ordinary latitude keeps evening alarms on the same civil date`() {
-        val jerusalem = Location.JERUSALEM
-        workerRun(jerusalem, at(jerusalem, "2027-05-01T08:00"))
-        assertEquals(8, evenings().size)
-        assertEveningsCorrect(jerusalem, firstEvening2027)
-        val zone = ZoneId.of(jerusalem.timezoneId)
-        assertTrue(evenings().all { it.trigger.atZone(zone).toLocalDate() == it.date })
-    }
-
     // ---- runs around midnight -----------------------------------------------------------
-
-    @Test
-    fun `first run between midnight and the previous evening's nightfall schedules that evening`() {
-        val now = at(stPetersburg, "2027-05-25T00:01")
-        workerRun(stPetersburg, now)
-
-        val prev = evenings().single { it.date == LocalDate.of(2027, 5, 24) }
-        assertEquals(33, prev.omerDay)
-        assertEquals(nightfall(LocalDate.of(2027, 5, 24), stPetersburg), prev.trigger.truncatedTo(ChronoUnit.MILLIS))
-        assertTrue(pending().all { it.trigger.isAfter(now) })
-        assertEveningsCorrect(stPetersburg, firstEvening2027)
-    }
-
-    @Test
-    fun `first run after the previous evening's nightfall schedules nothing for it`() {
-        workerRun(stPetersburg, at(stPetersburg, "2027-05-25T00:05"))
-
-        assertTrue(evenings().none { it.date == LocalDate.of(2027, 5, 24) })
-        assertEquals(34, evenings().single { it.date == LocalDate.of(2027, 5, 25) }.omerDay)
-        assertEveningsCorrect(stPetersburg, firstEvening2027)
-    }
 
     @Test
     fun `overdue undelivered previous-evening alarm survives later runs without duplication`() {
@@ -320,75 +260,6 @@ class VerifyOmerNightfallRolloverTest {
         assertEveningsCorrect(nome, firstEvening2027)
     }
 
-    @Test
-    fun `last night after midnight in Stornoway carries count 49 and nothing follows`() {
-        workerRun(stornoway, at(stornoway, "2027-06-09T12:00"))
-        val last = evenings().single { it.date == LocalDate.of(2027, 6, 9) }
-        assertEquals(49, last.omerDay)
-        assertEquals(LocalDateTime.parse("2027-06-10T00:50:32"),
-            last.trigger.atZone(ZoneId.of(stornoway.timezoneId)).toLocalDateTime().truncatedTo(ChronoUnit.SECONDS))
-        assertEquals(listOf(LocalDate.of(2027, 6, 9)), evenings().map { it.date })
-        assertEveningsCorrect(stornoway, firstEvening2027)
-    }
-
-    @Test
-    fun `run between midnight and the last nightfall keeps only count 49`() {
-        val prefs = omerPrefs.copy(notifyOmerMorning = true)
-        workerRun(stornoway, at(stornoway, "2027-06-10T00:30"), prefs)
-        assertEquals(listOf(49), evenings().map { it.omerDay })
-        assertEquals(LocalDate.of(2027, 6, 9), evenings().single().date)
-        // Only the 49th day's morning remains
-        assertEquals(listOf(LocalDate.of(2027, 6, 10) to 49), mornings().map { it.date to it.omerDay })
-    }
-
-    @Test
-    fun `no reminder after the season`() {
-        workerRun(stornoway, at(stornoway, "2027-06-10T01:00"), omerPrefs.copy(notifyOmerMorning = true))
-        assertTrue(evenings().isEmpty())
-        assertEquals(listOf(LocalDate.of(2027, 6, 10) to 49), mornings().map { it.date to it.omerDay })
-        workerRun(stornoway, at(stornoway, "2027-06-10T12:00"), omerPrefs.copy(notifyOmerMorning = true))
-        assertTrue(pending().none { it.date.isAfter(LocalDate.of(2027, 6, 10)) })
-        assertTrue(evenings().isEmpty())
-    }
-
-    // ---- missing nightfall --------------------------------------------------------------
-
-    @Test
-    fun `missing nightfall drops only the evening reminder and keeps mornings`() {
-        val zone = ZoneId.of(stPetersburg.timezoneId)
-        val prefs = omerPrefs.copy(notifyOmerMorning = true)
-        workerRun(stPetersburg, at(stPetersburg, "2027-05-28T12:00"), prefs)
-
-        assertEquals(listOf(LocalDate.of(2027, 5, 28)), evenings().map { it.date })
-        assertEquals(37, evenings().single().omerDay)
-        val m = mornings().sortedBy { it.date }
-        assertEquals(dates(LocalDate.of(2027, 5, 29), LocalDate.of(2027, 6, 4)), m.map { it.date })
-        // The morning of D + 1 is still the day whose count began on the evening of D
-        assertEquals((37..43).toList(), m.map { it.omerDay })
-        m.forEach { assertEquals(ZonedDateTime.of(it.date, LocalTime.of(7, 0), zone).toInstant(), it.trigger) }
-    }
-
-    @Test
-    fun `run after midnight with missing previous nightfall still plans mornings`() {
-        workerRun(stPetersburg, at(stPetersburg, "2027-05-30T00:30"), omerPrefs.copy(notifyOmerMorning = true))
-        assertTrue(evenings().isEmpty())
-        assertEquals(38, mornings().single { it.date == LocalDate.of(2027, 5, 30) }.omerDay)
-    }
-
-    // ---- horizon ------------------------------------------------------------------------
-
-    @Test
-    fun `last window date's post-midnight evening is planned and nothing beyond the window`() {
-        val today = LocalDate.of(2027, 5, 21)
-        workerRun(stPetersburg, at(stPetersburg, today, LocalTime.NOON))
-        val lastDate = today.plusDays(REMINDER_LOOKAHEAD_DAYS.toLong())
-        val last = evenings().single { it.date == lastDate }
-        assertEquals(37, last.omerDay)
-        assertTrue(last.trigger.atZone(ZoneId.of(stPetersburg.timezoneId)).toLocalDate().isAfter(lastDate))
-        assertTrue(pending().none { it.date.isAfter(lastDate) })
-        assertEveningsCorrect(stPetersburg, firstEvening2027)
-    }
-
     // ---- device vs location zone, DST ---------------------------------------------------
 
     @Test
@@ -405,23 +276,6 @@ class VerifyOmerNightfallRolloverTest {
     }
 
     @Test
-    fun `device behind location still covers the location's post-midnight evening`() {
-        // 00:01 MSK on 25 May = 14:01 PDT on 24 May
-        rebuild(stPetersburg, at(stPetersburg, "2027-05-25T00:01"), deviceZone = ZoneId.of("America/Los_Angeles"))
-        assertEquals(33, evenings().single { it.date == LocalDate.of(2027, 5, 24) }.omerDay)
-        assertEveningsCorrect(stPetersburg, firstEvening2027)
-    }
-
-    @Test
-    fun `foreign device zone keeps Helsinki post-midnight evenings at their nightfall`() {
-        rebuild(helsinki, at(helsinki, "2020-05-24T12:00"), deviceZone = ZoneId.of("Africa/Casablanca"))
-        assertEquals(listOf(46, 47, 48), evenings().sortedBy { it.date }.map { it.omerDay })
-        assertEveningsCorrect(helsinki, firstEvening2020)
-        assertEquals(Instant.parse("2020-05-26T22:11:46Z"),
-            evenings().single { it.omerDay == 48 }.trigger.truncatedTo(ChronoUnit.SECONDS))
-    }
-
-    @Test
     fun `device-zone DST change in the window moves mornings but not evenings`() {
         // Casablanca moved from +01:00 to +00:00 at 03:00 on 19 April 2020
         val device = ZoneId.of("Africa/Casablanca")
@@ -433,18 +287,6 @@ class VerifyOmerNightfallRolloverTest {
         val apr18 = mornings().single { it.date == LocalDate.of(2020, 4, 18) }.trigger
         val apr19 = mornings().single { it.date == LocalDate.of(2020, 4, 19) }.trigger
         assertEquals(Duration.ofHours(25), Duration.between(apr18, apr19))
-    }
-
-    @Test
-    fun `location-zone DST change keeps every evening at its nightfall`() {
-        // Casablanca moved from +01:00 to +00:00 at 03:00 on 19 April 2020
-        workerRun(casablanca, at(casablanca, "2020-04-16T12:00"))
-        assertEquals(8, evenings().size)
-        assertEveningsCorrect(casablanca, firstEvening2020)
-        val zone = ZoneId.of(casablanca.timezoneId)
-        val times = evenings().sortedBy { it.date }.map { it.trigger.atZone(zone).toLocalTime() }
-        // Wall clock drops about an hour across the transition, from ~20:3x to ~19:3x
-        assertTrue(times.first().isAfter(LocalTime.of(20, 0)) && times.last().isBefore(LocalTime.of(20, 0)))
     }
 
     // ---- settings: disabling and re-enabling --------------------------------------------

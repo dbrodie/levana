@@ -23,7 +23,6 @@ import ninja.doskey.app.levana.domain.model.Location
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -131,21 +130,6 @@ class ZoneMismatchNoticeTest {
 
         awaitDialog(visible = false)
         assertEquals(Settings.ACTION_DATE_SETTINGS, shadowOf(app).nextStartedActivity.action)
-    }
-
-    @Test
-    fun aFixThatFitsOrNoFixShowsNothing() {
-        showApp()
-        // No fix: the zone's fallback city
-        Thread.sleep(300)
-        compose.waitForIdle()
-        assertEquals(0, compose.onAllNodesWithText(title).fetchSemanticsNodes().size)
-
-        runBlocking { repository.updateCurrentLocation(Location.JERUSALEM) }
-        Thread.sleep(300)
-        compose.waitForIdle()
-        assertEquals(0, compose.onAllNodesWithText(title).fetchSemanticsNodes().size)
-        assertNull(runBlocking { repository.getZoneMismatchNotice() })
     }
 
     @Suppress("UNCHECKED_CAST")

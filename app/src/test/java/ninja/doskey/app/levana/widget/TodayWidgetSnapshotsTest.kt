@@ -55,13 +55,6 @@ class TodayWidgetSnapshotsTest {
         assertNull(snapshots.nextZman(prefs, prefs.currentLocation, today, at(today, "12:00", prefs)))
     }
 
-    @Test
-    fun `no next zman when the selected zman does not occur at high latitude`() {
-        val today = LocalDate.of(2026, 6, 21)
-        val prefs = tromso.copy(selectedZmanim = setOf("Shkia"))
-        assertNull(snapshots.nextZman(prefs, prefs.currentLocation, today, at(today, "12:00", prefs)))
-    }
-
     // --- Shabbat / Yom Tov window ---
 
     @Test

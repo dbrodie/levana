@@ -29,40 +29,41 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
  * What a tap in the agenda does, with the day panel beside the list (two panes) and without it
- * (phone). Only a day's date rail changes the panel's day (TASK-59); every card opens what it
- * opens on a phone, and Today, Go to date and a search result only ask the list to scroll.
+ * (phone). Only a day's date rail changes the panel's day (TASK-59): [AgendaRailTapTest] checks
+ * the rail in both layouts. Cards and the toolbar are the same in both layouts, so
+ * [AgendaTapTest] checks them beside the panel, where TASK-59 changed them: every card opens what
+ * it opens on a phone, and Today, Go to date and a search result only ask the list to scroll.
  */
-@RunWith(ParameterizedRobolectricTestRunner::class)
-@Config(application = Application::class, qualifiers = "w1000dp-h1400dp")
-class AgendaTapTest(private val twoPanes: Boolean) {
+abstract class AgendaTapFixture(protected val twoPanes: Boolean) {
 
     @get:Rule
     val compose = createComposeRule()
 
-    private val app = RuntimeEnvironment.getApplication()
-    private val calendar = CalendarRepository()
-    private val today = LocalDate.of(2026, 11, 17)
-    private val friday = LocalDate.of(2026, 11, 20)
-    private val shabbat = LocalDate.of(2026, 11, 21)
+    protected val app = RuntimeEnvironment.getApplication()
+    protected val calendar = CalendarRepository()
+    protected val today = LocalDate.of(2026, 11, 17)
+    protected val friday = LocalDate.of(2026, 11, 20)
+    protected val shabbat = LocalDate.of(2026, 11, 21)
 
-    private val intents = mutableListOf<AgendaIntent>()
-    private val opened = mutableListOf<String>()
-    private val navigation = AgendaNavigation(
+    protected val intents = mutableListOf<AgendaIntent>()
+    protected val opened = mutableListOf<String>()
+    protected val navigation = AgendaNavigation(
         onEditEvent = { opened += "event $it" },
         onEditBirthday = { opened += "birthday $it" },
         onShowZmanim = { opened += "zmanim $it" },
         onShowDay = { opened += "month $it" },
     )
 
-    private fun day(date: LocalDate, vararg items: AgendaItem) = AgendaDay(date, calendar.getHebrewDay(date), items.toList())
+    protected fun day(date: LocalDate, vararg items: AgendaItem) = AgendaDay(date, calendar.getHebrewDay(date), items.toList())
 
-    private val days = listOf(
+    protected val days = listOf(
         day(
             friday,
             AgendaItem.HolidayItem(Holiday("Test holiday", "חג", HolidayCategory.MINOR)),
@@ -78,7 +79,7 @@ class AgendaTapTest(private val twoPanes: Boolean) {
         day(shabbat, AgendaItem.Shabbat("Vayetzei", "ויצא", null, havdalah = null), AgendaItem.Havdalah(LocalTime.of(17, 20))),
     )
 
-    private fun show(state: AgendaState) {
+    protected fun show(state: AgendaState) {
         compose.setContent {
             AgendaContent(
                 state = state,
@@ -92,21 +93,27 @@ class AgendaTapTest(private val twoPanes: Boolean) {
         intents.clear()
     }
 
-    private fun showAgenda(selected: LocalDate? = null) = show(
+    protected fun showAgenda(selected: LocalDate? = null) = show(
         AgendaState(today = today, days = days, start = friday, end = shabbat, isLoading = false, selectedDate = selected)
     )
 
-    private fun string(id: Int) = app.getString(id)
+    protected fun string(id: Int) = app.getString(id)
 
-    private fun card(description: String) =
+    protected fun card(description: String) =
         compose.onNode(hasContentDescription(description, substring = true) and hasClickAction() and isRail().not())
 
-    private fun rail(date: String) = compose.onNode(hasContentDescription(date, substring = true) and isRail())
+    protected fun rail(date: String) = compose.onNode(hasContentDescription(date, substring = true) and isRail())
 
     /** Date rails are headings; cards are not. */
-    private fun isRail() = SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.Heading)
+    protected fun isRail() = SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.Heading)
 
-    private fun assertNoSelection() = assertEquals(emptyList<AgendaIntent>(), intents.filterIsInstance<AgendaIntent.SelectDay>())
+    protected fun assertNoSelection() = assertEquals(emptyList<AgendaIntent>(), intents.filterIsInstance<AgendaIntent.SelectDay>())
+}
+
+/** The date rail selects the panel's day only beside the panel, in either layout. */
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@Config(application = Application::class, qualifiers = "w1000dp-h1400dp")
+class AgendaRailTapTest(twoPanes: Boolean) : AgendaTapFixture(twoPanes) {
 
     @Test
     fun aDateRailTapSelectsItsDayOnlyBesideThePanel() {
@@ -123,6 +130,18 @@ class AgendaTapTest(private val twoPanes: Boolean) {
         }
         assertEquals(emptyList<String>(), opened)
     }
+
+    companion object {
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "twoPanes={0}")
+        fun params() = listOf(arrayOf<Any>(true), arrayOf<Any>(false))
+    }
+}
+
+/** Cards and the toolbar beside the day panel: they never change its day (TASK-59). */
+@RunWith(RobolectricTestRunner::class)
+@Config(application = Application::class, qualifiers = "w1000dp-h1400dp")
+class AgendaTapTest : AgendaTapFixture(twoPanes = true) {
 
     @Test
     fun aHolidayCardOpensTheMonthOnItsDay() {
@@ -185,11 +204,5 @@ class AgendaTapTest(private val twoPanes: Boolean) {
         card("Sarah Cohen").performClick()
         assertEquals(listOf(AgendaIntent.SelectSearchResult(friday)), intents)
         assertEquals(emptyList<String>(), opened)
-    }
-
-    companion object {
-        @JvmStatic
-        @ParameterizedRobolectricTestRunner.Parameters(name = "twoPanes={0}")
-        fun params() = listOf(arrayOf<Any>(true), arrayOf<Any>(false))
     }
 }

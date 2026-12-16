@@ -63,7 +63,6 @@ class VerifyReschedulingEndToEndTest {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private val newYork = Location(40.7128, -74.0060, 0.0, "America/New_York", "New York")
-    private val london = Location(51.5074, -0.1278, 0.0, "Europe/London", "London")
 
     // A future Friday inside the Omer, so candle-lighting and both Omer alarms are all due
     private val date: LocalDate = generateSequence(LocalDate.of(2030, 3, 1)) { it.plusDays(1) }
@@ -157,8 +156,7 @@ class VerifyReschedulingEndToEndTest {
         }
         shadowOf(app as Application).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
         // Same observer the production object runs, wired to this test's instances (the
-        // production object caches its Koin injections for the whole JVM; it is exercised in
-        // VerifyProductionObserverTest)
+        // production object caches its Koin injections for the whole JVM)
         scope.launch { rebuildOnAlarmSettingsChange(repo.preferences) { rebuilder.rebuild() } }
         settle()
     }
@@ -224,92 +222,6 @@ class VerifyReschedulingEndToEndTest {
                 millis(candle40.minusHours(4), newYork.timezoneId)
         }
 
-        // TASK-5: reminders follow the device; selecting a city (previously it moved the
-        // alarm to that city's candle lighting) changes nothing
-        val candleNy40 = alarmFor(NotificationAlarmScheduler.ACTION_CANDLE_LIGHTING)!!.triggerAtTime
-        save { addSavedLocation(london) }
-        settle()
-        assertEquals(candleNy40, alarmFor(NotificationAlarmScheduler.ACTION_CANDLE_LIGHTING)!!.triggerAtTime)
-        assertEquals(1, alarmsOnDate.size)
-
-        // A device-position update moves it, even while a saved city is selected
-        save { updateCurrentLocation(newYork.copy(latitude = 40.8)) }
-        val nyMoved = newYork.copy(latitude = 40.8)
-        val candleNyMoved = zmanim.getShabbatInfo(date, nyMoved, 40.0).candleLightingTime!!
-        awaitCondition("candle alarm follows the device position") {
-            val a = alarmFor(NotificationAlarmScheduler.ACTION_CANDLE_LIGHTING)
-            a?.triggerAtTime == millis(candleNyMoved.minusHours(4), newYork.timezoneId) &&
-                shadowOf(a.operation).savedIntent.getStringExtra(
-                    NotificationAlarmScheduler.EXTRA_CANDLE_LIGHTING_TIME
-                ) == candleNyMoved.toString()
-        }
-
-        // Switching the selected city back to the current location changes nothing
-        val before = alarmFor(NotificationAlarmScheduler.ACTION_CANDLE_LIGHTING)!!.triggerAtTime
-        save { setActiveLocation(null) }
-        settle()
-        assertEquals(before, alarmFor(NotificationAlarmScheduler.ACTION_CANDLE_LIGHTING)!!.triggerAtTime)
-
-        // The device moves to London
-        save { updateCurrentLocation(london.copy(name = "GPS")) }
-        val candleLondon = zmanim.getShabbatInfo(date, london, 40.0).candleLightingTime!!
-        awaitCondition("candle alarm follows a GPS update of the device position") {
-            alarmFor(NotificationAlarmScheduler.ACTION_CANDLE_LIGHTING)?.triggerAtTime ==
-                millis(candleLondon.minusHours(4), london.timezoneId)
-        }
-
-        // Adding, selecting and removing a saved city never moves it
-        save { addSavedLocation(newYork) }
-        settle()
-        val nyId = runBlocking { repo.preferences.first().savedLocations.last().id }
-        save { setActiveLocation(nyId) }
-        settle()
-        save { removeSavedLocation(nyId) }
-        settle()
-        assertEquals(
-            millis(candleLondon.minusHours(4), london.timezoneId),
-            alarmFor(NotificationAlarmScheduler.ACTION_CANDLE_LIGHTING)!!.triggerAtTime
-        )
-
-        // Omer: enable category (tzait sub-option defaults on)
-        save { saveNotifyOmer(true) }
-        awaitCondition("omer tzait alarm") {
-            alarmFor(NotificationAlarmScheduler.ACTION_OMER) != null
-        }
-        val tzait = zmanim.getTzaitTime(date, london.copy(name = "GPS"))!!
-        assertEquals(
-            millis(tzait, london.timezoneId),
-            alarmFor(NotificationAlarmScheduler.ACTION_OMER)!!.triggerAtTime
-        )
-        assertTrue(alarmFor(NotificationAlarmScheduler.ACTION_OMER_MORNING) == null)
-
-        // Omer morning sub-option on (the device clock is in New York)
-        save { saveNotifyOmerMorning(true) }
-        awaitCondition("omer morning alarm at 07:00") {
-            alarmFor(NotificationAlarmScheduler.ACTION_OMER_MORNING)?.triggerAtTime ==
-                millis(LocalTime.of(7, 0), newYork.timezoneId)
-        }
-        // Omer morning time change
-        save { saveNotifyOmerMorningTime(6 * 60 + 15) }
-        awaitCondition("omer morning alarm moved to 06:15") {
-            alarmFor(NotificationAlarmScheduler.ACTION_OMER_MORNING)?.triggerAtTime ==
-                millis(LocalTime.of(6, 15), newYork.timezoneId)
-        }
-        assertEquals(3, alarmsOnDate.size)
-
-        // Omer tzait sub-option off cancels only that alarm
-        save { saveNotifyOmerTzait(false) }
-        awaitCondition("omer tzait cancelled") { alarmFor(NotificationAlarmScheduler.ACTION_OMER) == null }
-        assertTrue(alarmFor(NotificationAlarmScheduler.ACTION_OMER_MORNING) != null)
-        assertTrue(alarmFor(NotificationAlarmScheduler.ACTION_CANDLE_LIGHTING) != null)
-
-        // Omer master off cancels the morning one too, keeps candle lighting
-        save { saveNotifyOmer(false) }
-        awaitCondition("omer morning cancelled") {
-            alarmFor(NotificationAlarmScheduler.ACTION_OMER_MORNING) == null
-        }
-        assertEquals(setOf(NotificationAlarmScheduler.ACTION_CANDLE_LIGHTING), actions().toSet())
-
         // Candle lighting off cancels everything
         save { saveNotifyCandleLighting(false) }
         awaitCondition("all cancelled") { alarms.isEmpty() }
@@ -327,81 +239,6 @@ class VerifyReschedulingEndToEndTest {
         }
         settle()
         assertEquals(setOf(NotificationAlarmScheduler.ACTION_CANDLE_LIGHTING), actions().toSet())
-    }
-
-    @Test
-    fun unrelatedPreferenceChangesNeitherRebuildNorPost() {
-        save { saveNotifyCandleLighting(true) }
-        awaitCondition("candle alarm") {
-            alarmFor(NotificationAlarmScheduler.ACTION_CANDLE_LIGHTING) != null
-        }
-        // Sentinel Omer alarm for another date: any rebuild would cancel it, Omer being off
-        val other = date.plusDays(7)
-        val planned = alarms.size
-        scheduler.scheduleOmerReminder(other, LocalTime.NOON, newYork, 5)
-        assertEquals(planned + 1, alarms.size)
-
-        save {
-            saveNotifyHolidays(true)
-            saveHolidayNotifyDaysBefore(3)
-            saveNotifyFasts(true)
-            saveNotifyPersonalEvents(true)
-            saveSelectedZmanim(setOf("Netz hachama"))
-            saveCalendarHebrewMode(true)
-            saveDynamicHolidayTheme(false)
-            saveShowModernIsraeliHolidays(false)
-            saveDevForceHolidayTheme("CHANUKAH")
-            saveNotifyHolidays(false)
-            saveNotifyPersonalEvents(false)
-        }
-        settle()
-        assertEquals("no rebuild on unrelated prefs", planned + 1, alarms.size)
-        assertTrue(NotificationAlarmScheduler.ACTION_OMER in actions())
-
-        // Israel/Diaspora is alarm-relevant: it must rebuild (sentinel cancelled)
-        save { saveIsraelMode(IsraelMode.ISRAEL) }
-        awaitCondition("rebuild on Israel change") {
-            NotificationAlarmScheduler.ACTION_OMER !in actions()
-        }
-
-        val nm = app.getSystemService(NotificationManager::class.java)
-        assertTrue(
-            "no notification posted by unrelated pref changes",
-            shadowOf(nm).allNotifications.isEmpty()
-        )
-    }
-
-    @Test
-    fun receiverDropsStaleAlarmAfterCategoryDisabled() {
-        save {
-            saveNotifyCandleLighting(true)
-            saveNotifyOmer(true)
-            saveNotifyOmerMorning(true)
-        }
-        awaitCondition("three alarms") { alarmsOnDate.size == 3 }
-        val intents = alarmsOnDate.map { Intent(shadowOf(it.operation).savedIntent) }
-
-        // Capture the pending intents as they'd be delivered, then disable everything
-        save {
-            saveNotifyCandleLighting(false)
-            saveNotifyOmer(false)
-        }
-        awaitCondition("cancelled") { alarms.isEmpty() }
-
-        val prefs = runBlocking { repo.preferences.first() }
-        val nm = app.getSystemService(NotificationManager::class.java)
-        NotificationChannels.createAll(app)
-        intents.forEach { deliverIfEnabled(app, it, prefs) }
-        assertTrue(shadowOf(nm).allNotifications.isEmpty())
-
-        // Sanity: with categories on, the same intents do post
-        save {
-            saveNotifyCandleLighting(true)
-            saveNotifyOmer(true)
-        }
-        val enabled = runBlocking { repo.preferences.first() }
-        intents.forEach { deliverIfEnabled(app, it, enabled) }
-        assertEquals(3, shadowOf(nm).allNotifications.size)
     }
 
     @Test

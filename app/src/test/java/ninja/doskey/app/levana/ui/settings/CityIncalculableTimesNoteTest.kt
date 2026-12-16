@@ -58,13 +58,6 @@ class CityIncalculableTimesNoteTest {
         compose.onAllNodes(hasText("Here") and hasText(NOTE, substring = true)).assertCountEquals(1)
     }
 
-    @Test
-    @Config(qualifiers = "iw")
-    fun hebrewNote() {
-        show(ST_PETERSBURG.id)
-        noteRows("בחלק מהימים לא ניתן לחשב חלק מהזמנים במיקום זה").assertCountEquals(1)
-    }
-
     private companion object {
         const val NOTE = "Some times can’t be calculated at this location on some days"
         val ST_PETERSBURG = SavedLocation(

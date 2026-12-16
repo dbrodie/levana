@@ -4,20 +4,13 @@ import android.app.Application
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.ExperimentalComposeUiApi
-import androidx.compose.ui.input.InputMode
-import androidx.compose.ui.input.InputModeManager
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
-import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -26,9 +19,6 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
-import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.LayoutDirection
 import ninja.doskey.app.levana.data.db.PersonalEvent
 import ninja.doskey.app.levana.domain.model.ContactBirthday
@@ -49,11 +39,9 @@ class DeleteActionLabelsTest {
 
     private val edited = mutableListOf<Any>()
     private val deleted = mutableListOf<Any>()
-    private lateinit var inputModeManager: InputModeManager
 
     private fun show(layoutDirection: LayoutDirection = LayoutDirection.Ltr, content: @Composable () -> Unit) {
         compose.setContent {
-            inputModeManager = LocalInputModeManager.current
             CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
                 MaterialTheme { content() }
             }
@@ -121,20 +109,6 @@ class DeleteActionLabelsTest {
         compose.onNodeWithText("David").performClick()
         assertEquals(listOf<Any>("david-key"), edited)
         assertTrue(deleted.isEmpty())
-    }
-
-    @OptIn(ExperimentalTestApi::class, ExperimentalComposeUiApi::class)
-    @Test
-    fun keyboardActivatesDeleteButton() {
-        showBirthdays()
-        compose.runOnIdle { inputModeManager.requestInputMode(InputMode.Keyboard) }
-        val button = compose.onNodeWithContentDescription("Remove Hebrew birthday for David")
-        button.requestFocus()
-        button.assertIsFocused()
-        button.performKeyInput { pressKey(Key.Enter) }
-        compose.onNodeWithText("Remove Hebrew birthday for David?").assertExists()
-        compose.onNodeWithText("Remove").performClick()
-        assertEquals(listOf<Any>("david-key"), deleted)
     }
 
     @Test

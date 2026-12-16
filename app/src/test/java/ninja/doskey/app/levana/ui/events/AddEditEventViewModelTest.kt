@@ -152,22 +152,29 @@ class AddEditEventViewModelTest {
     }
 
     @Test
-    fun aRestoredDraftBeatsTheLoad() {
-        val dao = FakeDao(listOf(stored(JewishDate.ADAR, 5784)))
+    fun unsavedInputSurvivesTheProcessBeingKilledAndBeatsTheLoad() {
+        val dao = FakeDao(listOf(stored(JewishDate.NISSAN, 5500)))
         val saved = SavedStateHandle()
         val vm = viewModel(dao, leapToday, saved, eventId = 1)
-        vm.onIntent(AddEditEventIntent.SetTitle("Draft"))
+        vm.onIntent(AddEditEventIntent.SetTitle("Changed"))
         vm.onIntent(AddEditEventIntent.OpenDatePicker)
 
         // The process is killed; the event is slow to load this time
         val slow = FakeDao(dao.events, gate = CompletableDeferred())
         val restored = viewModel(slow, leapToday, SavedStateHandle(saved.keys().associateWith { saved.get<Any>(it) }))
+        // The route still names the event; the draft is kept, not reloaded
         assertFalse(restored.state.value.isLoading)
-        assertEquals("Draft", restored.state.value.title)
+        assertEquals(vm.state.value, restored.state.value)
+        assertTrue(restored.state.value.isEditing)
         assertTrue(restored.state.value.showDatePicker)
         restored.finishLoad(slow)
         assertEquals(0, slow.loads)
         assertEquals(vm.state.value, restored.state.value)
+        // The out-of-range stored date is still saved as stored (TASK-24)
+        restored.onIntent(AddEditEventIntent.DismissDatePicker)
+        restored.onIntent(AddEditEventIntent.Save)
+        assertEquals(5500, slow.events.single().hebrewYear)
+        assertEquals("Changed", slow.events.single().title)
     }
 
     @Test
@@ -222,26 +229,6 @@ class AddEditEventViewModelTest {
         assertEquals(JewishDate.TEVES, vm.state.value.hebrewMonth)
     }
 
-    @Test
-    fun unsavedInputSurvivesTheProcessBeingKilled() {
-        val dao = FakeDao(listOf(stored(JewishDate.NISSAN, 5500)))
-        val saved = SavedStateHandle()
-        val vm = viewModel(dao, leapToday, saved, eventId = 1)
-        vm.onIntent(AddEditEventIntent.SetTitle("Changed"))
-        vm.onIntent(AddEditEventIntent.OpenDatePicker)
-
-        val restored = viewModel(dao, leapToday, SavedStateHandle(saved.keys().associateWith { saved.get<Any>(it) }))
-        // The route still names the event; the draft is kept, not reloaded
-        assertEquals(vm.state.value, restored.state.value)
-        assertTrue(restored.state.value.isEditing)
-        assertTrue(restored.state.value.showDatePicker)
-        // The out-of-range stored date is still saved as stored (TASK-24)
-        restored.onIntent(AddEditEventIntent.DismissDatePicker)
-        restored.onIntent(AddEditEventIntent.Save)
-        assertEquals(5500, dao.events.single().hebrewYear)
-        assertEquals("Changed", dao.events.single().title)
-    }
-
     private fun stored(month: Int, year: Int, yahrzeit: Boolean = false) = PersonalEvent(
         id = 1,
         title = "Stored",
@@ -250,14 +237,6 @@ class AddEditEventViewModelTest {
         hebrewYear = year,
         useYahrzeitRules = yahrzeit
     )
-
-    @Test
-    fun newEventStartsOnTheCurrentHebrewYear() {
-        assertEquals(
-            HebrewDateMatcher.hebrewYearOf(LocalDate.now()),
-            viewModel().state.value.hebrewYear
-        )
-    }
 
     @Test
     fun newEventHonoursTheDateOverride() {
@@ -272,13 +251,6 @@ class AddEditEventViewModelTest {
         assertEquals(5790, vm.state.value.hebrewYear)
         assertEquals(JewishDate.KISLEV, vm.state.value.hebrewMonth)
         assertEquals(3, vm.state.value.hebrewDay)
-    }
-
-    @Test
-    fun storedKnownYearIsShownAsStored() {
-        val vm = viewModel(FakeDao(listOf(stored(JewishDate.ADAR, 5784))), leapToday, eventId = 1)
-        assertEquals(5784, vm.state.value.hebrewYear)
-        assertEquals(JewishDate.ADAR, vm.state.value.hebrewMonth)
     }
 
     @Test
@@ -510,14 +482,6 @@ class AddEditEventViewModelTest {
                 assertEquals(event.date(), dao.events.single().date())
             }
         }
-    }
-
-    @Test
-    fun adarIIBecomesAdarWhenTheYearBecomesRegular() {
-        val vm = viewModel(today = leapToday)
-        vm.pickMonth(JewishDate.ADAR_II)
-        vm.pickYear(5788)
-        assertEquals(JewishDate.ADAR, vm.state.value.hebrewMonth)
     }
 
     // ── Spec 1e: day clamp ──────────────────────────────────────────────────

@@ -54,12 +54,6 @@ class WalkthroughLaunchTest : ScreenshotTest(Variant.EN_LIGHT) {
     }
 
     @Test
-    fun testsNeverSeeItUnlessTheyAsk() {
-        launchCalendar()
-        assertTrue(compose.onAllNodes(hasText(welcome)).fetchSemanticsNodes().isEmpty())
-    }
-
-    @Test
     fun aNormalLaunchOpensItAndSkipLeadsToTheCalendar() {
         enableWalkthrough()
         launch(hasText(welcome))

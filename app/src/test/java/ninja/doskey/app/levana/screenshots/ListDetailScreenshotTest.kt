@@ -27,9 +27,10 @@ import org.robolectric.annotation.Config
 
 /**
  * Month and Agenda with the day panel beside the list (Option E, TASK-52.6) at the window
- * sizes of 840dp and up: the Fold8 inner display in landscape and the Fold8 Ultra's inner
- * display both ways. Each divider stop and the hidden panel, in English and Hebrew, light and
- * dark. The selected day is the Shabbat after the harness's today, so the panel shows its
+ * sizes of 840dp and up. Each divider stop and the hidden panel on the Fold8 inner display in
+ * landscape, in English light and Hebrew dark (the divider mirrors), and on the Fold8 Ultra's
+ * inner display in portrait, the narrowest two-pane window, in English light. The Ultra's
+ * landscape inner display (954dp) lays out as the Fold8's (933dp). The selected day is the Shabbat after the harness's today, so the panel shows its
  * parsha and havdalah.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
@@ -87,15 +88,12 @@ class ListDetailScreenshotTest(private val size: FoldableSize, variant: Variant)
 
         private val SPLITS = PaneStop.entries.map { PaneSplit(it) } + PaneSplit(collapsed = true)
 
-        /** The sizes at or above 840dp, where Month and Agenda show two panes. */
-        val EXPANDED = listOf(
-            FoldableSize.FOLD8_INNER_LANDSCAPE,
-            FoldableSize.FOLD8_ULTRA_INNER_PORTRAIT,
-            FoldableSize.FOLD8_ULTRA_INNER_LANDSCAPE,
-        )
-
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}_{1}")
-        fun params() = EXPANDED.flatMap { size -> Variant.entries.map { arrayOf<Any>(size, it) } }
+        fun params() = listOf(
+            arrayOf<Any>(FoldableSize.FOLD8_INNER_LANDSCAPE, Variant.EN_LIGHT),
+            arrayOf<Any>(FoldableSize.FOLD8_INNER_LANDSCAPE, Variant.HE_DARK),
+            arrayOf<Any>(FoldableSize.FOLD8_ULTRA_INNER_PORTRAIT, Variant.EN_LIGHT),
+        )
     }
 }

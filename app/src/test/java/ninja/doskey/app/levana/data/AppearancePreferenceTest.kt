@@ -34,16 +34,12 @@ class AppearancePreferenceTest {
     fun tearDown() = AppDataStores.clearPreferences(RuntimeEnvironment.getApplication())
 
     @Test
-    fun `defaults follow the system without wallpaper colors`() {
+    fun `defaults and unrecognised stored modes follow the system without wallpaper colors`() {
         assertEquals(ThemeMode.SYSTEM, parseThemeMode(null))
+        assertEquals(ThemeMode.SYSTEM, parseThemeMode("SEPIA"))
         val prefs = runBlocking { preferences.preferences.first() }
         assertEquals(ThemeMode.SYSTEM, prefs.themeMode)
         assertFalse(prefs.materialYou)
-    }
-
-    @Test
-    fun `an unrecognised stored mode follows the system`() {
-        assertEquals(ThemeMode.SYSTEM, parseThemeMode("SEPIA"))
     }
 
     @Test

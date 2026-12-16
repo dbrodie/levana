@@ -152,27 +152,6 @@ class AgendaViewModelTest {
     }
 
     @Test
-    fun `a date inside the window only scrolls, one outside reloads around it`() {
-        val vm = viewModel()
-        vm.onIntent(AgendaIntent.ScrollHandled(vm.state.value.scrollRequest!!.id))
-        assertNull(vm.state.value.scrollRequest)
-
-        val inside = today.plusDays(10)
-        vm.onIntent(AgendaIntent.GoToDate(inside))
-        assertEquals(inside, vm.state.value.scrollRequest?.date)
-        assertEquals(today.minusDays(chunk), vm.state.value.start)
-
-        val far = LocalDate.of(2028, 3, 1)
-        vm.onIntent(AgendaIntent.GoToDate(far))
-        awaitUntil { vm.state.value.start == far.minusDays(chunk) && !vm.state.value.isLoading }
-        assertEquals(far, vm.state.value.scrollRequest?.date)
-
-        vm.onIntent(AgendaIntent.GoToToday)
-        awaitUntil { vm.state.value.start == today.minusDays(chunk) && !vm.state.value.isLoading }
-        assertEquals(today, vm.state.value.scrollRequest?.date)
-    }
-
-    @Test
     fun `search finds entries in the year around today and jumps to them`() {
         val vm = viewModel()
         vm.onIntent(AgendaIntent.OpenSearch)
@@ -215,6 +194,7 @@ class AgendaViewModelTest {
         val saved = SavedStateHandle()
         val vm = viewModel(saved)
         vm.onIntent(AgendaIntent.ScrollHandled(vm.state.value.scrollRequest!!.id))
+        assertNull(vm.state.value.scrollRequest)
         // Today until a day is tapped, kept as null so it follows midnight
         assertNull(vm.state.value.selectedDate)
         val tapped = today.plusDays(8)
@@ -224,16 +204,19 @@ class AgendaViewModelTest {
         assertNull(vm.state.value.selectedDate)
         vm.onIntent(AgendaIntent.SelectDay(tapped))
 
-        // A picked date, inside the window and outside it, only scrolls the list (TASK-59)
+        // A picked date, inside the window and outside it, only scrolls the list (TASK-59).
+        // Inside the window it only scrolls; outside it the window reloads around the date.
         val picked = today.plusDays(20)
         vm.onIntent(AgendaIntent.OpenDatePicker(today))
         vm.onIntent(AgendaIntent.GoToDate(picked))
         assertEquals(picked, vm.state.value.scrollRequest?.date)
+        assertEquals(today.minusDays(chunk), vm.state.value.start)
         assertNull(vm.state.value.datePickerDate)
         assertEquals(tapped, vm.state.value.selectedDate)
         val far = LocalDate.of(2028, 3, 1)
         vm.onIntent(AgendaIntent.GoToDate(far))
         awaitUntil { vm.state.value.start == far.minusDays(chunk) && !vm.state.value.isLoading }
+        assertEquals(far, vm.state.value.scrollRequest?.date)
         assertEquals(tapped, vm.state.value.selectedDate)
 
         // So does Today

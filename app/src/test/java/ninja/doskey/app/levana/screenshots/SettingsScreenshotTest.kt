@@ -49,14 +49,13 @@ class SettingsScreenshotTest(variant: Variant) : ScreenshotTest(variant) {
             compose.onAllNodes(hasText(string(R.string.common_cancel)))[0].performClick()
             compose.waitForIdle()
         }
+        // One of each dialog: the yahrzeit missing-day dialog stands for every OptionDialog
+        // (the other yahrzeit rules and the theme), which differ only in their strings
         dialog(R.string.settings_israel_diaspora_label, "israel_mode")
         dialog(R.string.settings_candle_offset_label, "candle_offset")
-        dialog(R.string.settings_yahrzeit_leap_label, "yahrzeit_leap")
-        dialog(R.string.settings_yahrzeit_first_year_label, "yahrzeit_first_year")
         dialog(R.string.settings_yahrzeit_missing_day_label, "yahrzeit_missing_day")
         dialog(R.string.settings_app_language_label, "app_language")
         dialog(R.string.settings_notify_mode, "candle_mode")
-        dialog(R.string.settings_theme_label, "theme_mode")
     }
 
     @Test

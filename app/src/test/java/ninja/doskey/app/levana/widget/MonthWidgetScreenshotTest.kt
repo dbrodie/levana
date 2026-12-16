@@ -70,6 +70,6 @@ class MonthWidgetScreenshotTest(private val variant: ScreenshotTest.Variant) {
     companion object {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun variants() = ScreenshotTest.Variant.entries.map { arrayOf(it) }
+        fun variants() = ScreenshotTest.variants()
     }
 }

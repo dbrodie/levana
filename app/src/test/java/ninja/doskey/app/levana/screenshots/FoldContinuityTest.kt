@@ -31,7 +31,6 @@ import org.junit.Assert.assertTrue
 import ninja.doskey.app.levana.ui.panes.PANE_DIVIDER_TAG
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
@@ -41,22 +40,20 @@ import org.robolectric.annotation.Config
  * MainActivity with the new size, keeping its view models, as the system does. The user must
  * still be on the same screen, with the same back stack and in-progress state. A few tests
  * also kill the process (saved state only, new view models).
+ *
+ * The device is the Fold8: it starts on the inner display in landscape (two panes) and every
+ * change crosses between two panes and one, folding (cover), rotating (inner portrait, 704dp)
+ * and entering split screen. The Fold8 Ultra took the same code paths with fewer crossings,
+ * its inner display being two-pane both ways, so it was dropped (TASK-69).
  */
-@RunWith(ParameterizedRobolectricTestRunner::class)
+@RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)
-class FoldContinuityTest(private val device: Device) : ScreenshotTest(Variant.EN_LIGHT, device.inner.qualifiers) {
+class FoldContinuityTest : ScreenshotTest(Variant.EN_LIGHT, FOLD8.inner.qualifiers) {
 
     /** A foldable: the inner display it starts on, its cover, and the other sizes it can take. */
-    enum class Device(val inner: FoldableSize, val cover: FoldableSize, val rotated: FoldableSize, val split: FoldableSize) {
-        FOLD8(
-            FoldableSize.FOLD8_INNER_LANDSCAPE, FoldableSize.FOLD8_COVER,
-            FoldableSize.FOLD8_INNER_PORTRAIT, FoldableSize.FOLD8_SPLIT_HALF,
-        ),
-        FOLD8_ULTRA(
-            FoldableSize.FOLD8_ULTRA_INNER_PORTRAIT, FoldableSize.FOLD8_ULTRA_COVER,
-            FoldableSize.FOLD8_ULTRA_INNER_LANDSCAPE, FoldableSize.FOLD8_ULTRA_SPLIT_HALF,
-        ),
-    }
+    class Device(val inner: FoldableSize, val cover: FoldableSize, val rotated: FoldableSize, val split: FoldableSize)
+
+    private val device = FOLD8
 
     /** The window size now; the test starts on the inner display. */
     private var size = device.inner
@@ -317,9 +314,10 @@ class FoldContinuityTest(private val device: Device) : ScreenshotTest(Variant.EN
         private const val ZMANIM_ROWS = 12
         private const val AGENDA_ROWS = 12
 
-        @JvmStatic
-        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun params() = Device.entries.map { arrayOf<Any>(it) }
+        private val FOLD8 = Device(
+            inner = FoldableSize.FOLD8_INNER_LANDSCAPE, cover = FoldableSize.FOLD8_COVER,
+            rotated = FoldableSize.FOLD8_INNER_PORTRAIT, split = FoldableSize.FOLD8_SPLIT_HALF,
+        )
     }
 }
 

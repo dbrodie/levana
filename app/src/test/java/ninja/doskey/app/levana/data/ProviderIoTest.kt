@@ -25,8 +25,8 @@ import org.robolectric.annotation.Config
 
 /**
  * [runCancellable] as seen by its caller: a cancelled caller sees cancellation
- * even when the worker ignores the signal and then fails; a live caller sees
- * the worker's error.
+ * even when the worker ignores the signal and then fails or returns a value;
+ * a live caller sees the worker's error.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)
@@ -91,5 +91,37 @@ class ProviderIoTest {
         val seen = outcome(Dispatchers.Main.immediate, cancelCaller = false)
         assertTrue("saw $seen", seen is SecurityException)
         assertEquals("permission revoked", seen?.message)
+    }
+
+    @Test
+    fun cancelledCallerNeverReceivesALateValue() {
+        val release = CountDownLatch(1)
+        val started = CountDownLatch(1)
+        val outcomes = mutableListOf<String>()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        val job = scope.launch {
+            try {
+                val value = runCancellable(io) {
+                    started.countDown()
+                    release.await(5, TimeUnit.SECONDS) // ignores the signal
+                    "late value"
+                }
+                outcomes += "value:$value"
+            } catch (e: CancellationException) {
+                outcomes += "cancellation"
+                throw e
+            }
+        }
+        assertTrue(started.await(5, TimeUnit.SECONDS))
+        job.cancel()
+        release.countDown()
+        val deadline = System.currentTimeMillis() + 5_000
+        while (!job.isCompleted) {
+            check(System.currentTimeMillis() < deadline) { "caller never completed" }
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(5)
+        }
+        scope.cancel()
+        assertEquals(listOf("cancellation"), outcomes)
     }
 }

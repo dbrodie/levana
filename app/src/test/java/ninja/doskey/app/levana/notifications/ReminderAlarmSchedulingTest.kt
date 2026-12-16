@@ -138,21 +138,18 @@ class ReminderAlarmSchedulingTest {
     }
 
     @Test
-    fun `overdue alarms in the plan are kept while unplanned ones are cancelled`() {
-        runBlocking { scheduler.scheduleAll(ReminderAlarmPlan(window, listOf(newYearCandles, omerEvening, omerMorning), null)) }
-        val overdueEvening = omerEvening.copy(triggerAt = now.minusSeconds(60))
-        runBlocking { scheduler.scheduleAll(ReminderAlarmPlan(window, listOf(newYearCandles), null, overdue = listOf(overdueEvening))) }
+    fun `turning off only one Omer reminder cancels that kind and keeps the other overdue alarm`() {
+        val day = LocalDate.of(2027, 5, 6)
+        workerRun(day, LocalTime.of(5, 0))
 
-        val actions = scheduled().map { shadowOf(it.operation).savedIntent.action }.toSet()
-        assertEquals(
-            setOf(NotificationAlarmScheduler.ACTION_CANDLE_LIGHTING, NotificationAlarmScheduler.ACTION_OMER),
-            actions
-        )
-        // Kept as originally scheduled, not re-registered at the passed time
-        assertEquals(
-            omerEvening.triggerAt.toEpochMilli(),
-            alarmsFor(NotificationAlarmScheduler.ACTION_OMER, omerEvening.date).single().triggerAtTime
-        )
+        // Both of today's are overdue at 23:50; tzait turned off -> evenings go, mornings stay
+        workerRun(day, LocalTime.of(23, 50), omerPrefs.copy(notifyOmerTzait = false))
+        assertTrue(scheduled().none { shadowOf(it.operation).savedIntent.action == NotificationAlarmScheduler.ACTION_OMER })
+        assertEquals(1, alarmsFor(NotificationAlarmScheduler.ACTION_OMER_MORNING, day).size)
+
+        // Morning turned off too -> today's overdue morning is cancelled as well
+        workerRun(day, LocalTime.of(23, 55), omerPrefs.copy(notifyOmerTzait = false, notifyOmerMorning = false))
+        assertTrue(scheduled().none { shadowOf(it.operation).savedIntent.action == NotificationAlarmScheduler.ACTION_OMER_MORNING })
     }
 
     @Test

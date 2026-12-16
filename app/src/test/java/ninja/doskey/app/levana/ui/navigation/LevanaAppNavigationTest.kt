@@ -30,6 +30,7 @@ class LevanaAppNavigationTest : ScreenshotTest(Variant.EN_LIGHT) {
     private val menu get() = hasContentDescription(string(R.string.design_open_menu))
     private val back get() = hasContentDescription(string(R.string.back))
 
+    /** Each drawer item opens its destination; the back arrow shows only off the drawer's routes. */
     @Test
     fun drawerItemsNavigateToEachDestination() {
         launchCalendar()
@@ -37,6 +38,8 @@ class LevanaAppNavigationTest : ScreenshotTest(Variant.EN_LIGHT) {
         openDrawer()
         clickable(string(R.string.design_my_events)).performClick()
         awaitRoute(R.string.design_my_events)
+        await(menu)
+        awaitGone(back)
 
         // The Calendar section: Agenda, then back to Month
         openDrawer()
@@ -52,6 +55,13 @@ class LevanaAppNavigationTest : ScreenshotTest(Variant.EN_LIGHT) {
 
         openDrawer()
         clickable(string(R.string.nav_settings)).performClick()
+        awaitRoute(R.string.nav_settings)
+        await(back)
+        awaitGone(menu)
+        // A route below Settings goes back to Settings, and Settings back to the calendar
+        clickable(string(R.string.settings_halachic_times_title)).performScrollTo().performClick()
+        awaitRoute(R.string.design_halachic_times)
+        compose.onNode(back).performClick()
         awaitRoute(R.string.nav_settings)
         compose.onNode(back).performClick()
         await(hasContentDescription(string(R.string.design_add_event)))
@@ -77,27 +87,6 @@ class LevanaAppNavigationTest : ScreenshotTest(Variant.EN_LIGHT) {
         openDrawer()
         awaitText("London")
         awaitGone(hasText("Jerusalem") and onScreen())
-    }
-
-    @Test
-    fun backArrowShowsOffTheDrawerRoutes() {
-        launchCalendar()
-        openDrawer()
-        clickable(string(R.string.design_my_events)).performClick()
-        awaitRoute(R.string.design_my_events)
-        await(menu)
-        awaitGone(back)
-
-        openDrawer()
-        clickable(string(R.string.nav_settings)).performClick()
-        awaitRoute(R.string.nav_settings)
-        await(back)
-        awaitGone(menu)
-
-        clickable(string(R.string.settings_halachic_times_title)).performScrollTo().performClick()
-        awaitRoute(R.string.design_halachic_times)
-        compose.onNode(back).performClick()
-        awaitRoute(R.string.nav_settings)
     }
 
     @Test

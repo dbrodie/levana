@@ -18,9 +18,10 @@ import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Key screens at each foldable window size (TASK-52.1, TASK-52.2), in English light: the
- * month calendar, the date picker, the event editor, Zmanim, the Agenda and Settings. Above
- * phone width, single-column content is capped and centred (ui/LargeScreenLayout.kt).
+ * Key screens at the foldable window sizes of [BASELINE_SIZES] (TASK-52.1, TASK-52.2), in
+ * English light: the month calendar, the date picker, the event editor, Zmanim, the Agenda and
+ * Settings. Above phone width, single-column content is capped and centred
+ * (ui/LargeScreenLayout.kt). Audit mode renders any [FoldableSize] on demand.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @Config(application = android.app.Application::class)
@@ -76,14 +77,28 @@ class FoldableScreenshotTest(private val size: FoldableSize) : ScreenshotTest(Va
     }
 
     companion object {
+        /**
+         * One size per layout the app takes (TASK-69): a compact cover, the medium inner
+         * portrait, the expanded inner landscape (a short window) and the Ultra's inner
+         * portrait, the narrowest expanded window. The other sizes are within about 20dp of
+         * one of these in the same size class: the Ultra's cover and both split-screen halves
+         * lay out as the Fold8 cover, the Ultra's inner landscape as the Fold8's.
+         */
+        val BASELINE_SIZES = listOf(
+            FoldableSize.FOLD8_COVER,
+            FoldableSize.FOLD8_INNER_PORTRAIT,
+            FoldableSize.FOLD8_INNER_LANDSCAPE,
+            FoldableSize.FOLD8_ULTRA_INNER_PORTRAIT,
+        )
+
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun params() = FoldableSize.entries.map { arrayOf<Any>(it) }
+        fun params() = BASELINE_SIZES.map { arrayOf<Any>(it) }
     }
 }
 
 /**
- * The walkthrough's appearance screen at each foldable size: its illustration grows with the
+ * The walkthrough's appearance screen at each baseline foldable size: its illustration grows with the
  * width, and on the landscape inner display it pushed the title below the fold (TASK-52.2).
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
@@ -102,7 +117,7 @@ class FoldableWalkthroughScreenshotTest(private val size: FoldableSize) : Screen
     companion object {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun params() = FoldableSize.entries.map { arrayOf<Any>(it) }
+        fun params() = FoldableScreenshotTest.BASELINE_SIZES.map { arrayOf<Any>(it) }
     }
 }
 

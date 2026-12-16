@@ -90,9 +90,19 @@ class NotificationKeysTest {
             identity(NotificationKeys.personalEvent(day, 3, "Old title", null)),
             identity(NotificationKeys.personalEvent(day, 3, "Edited title", null))
         )
+        // A changed occurrence label for the same event and date replaces it
+        assertEquals(
+            identity(NotificationKeys.personalEvent(day, 3, "Bar mitzva", OccurrenceLabel.ADAR_I)),
+            identity(NotificationKeys.personalEvent(day, 3, "Bar mitzva", null))
+        )
         assertEquals(
             identity(NotificationKeys.birthday(day, "key-1", "David", delayed)),
             identity(NotificationKeys.birthday(day, "key-1", "David", delayed))
+        )
+        // A renamed contact keeps its lookup key, so its birthday is replaced
+        assertEquals(
+            identity(NotificationKeys.birthday(day, "key-1", "David", null)),
+            identity(NotificationKeys.birthday(day, "key-1", "David Levi", null))
         )
         val pesach = HolidayMapper.mapHoliday(JewishCalendar.PESACH)!!
         assertEquals(

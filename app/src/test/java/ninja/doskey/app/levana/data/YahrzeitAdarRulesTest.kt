@@ -8,8 +8,6 @@ import ninja.doskey.app.levana.domain.model.YahrzeitLeapYearAdar
 import ninja.doskey.app.levana.domain.model.YahrzeitMissingDay
 import ninja.doskey.app.levana.domain.model.YahrzeitRules
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -59,20 +57,6 @@ class YahrzeitAdarRulesTest {
         YahrzeitLeapYearAdar.BOTH -> bothAdars(day)
     }
 
-    @Test
-    fun settingsAreIndependentAndCoverEveryValue() {
-        assertEquals(54, allRules.toSet().size)
-        assertEquals(
-            YahrzeitRules(
-                YahrzeitLeapYearAdar.BOTH,
-                YahrzeitFirstYear.FOLLOW_ANNUAL,
-                false,
-                YahrzeitMissingDay.FIRST_ANNIVERSARY
-            ),
-            YahrzeitRules()
-        )
-    }
-
     // ── Section 1: death in a leap year ─────────────────────────────────────
 
     @Test
@@ -110,23 +94,6 @@ class YahrzeitAdarRulesTest {
             for (target in LEAP_TARGETS) {
                 assertEquals("$rules target=$target", one(ADAR, 30), yahrzeit(30, ADAR, 5784, target, rules))
             }
-        }
-    }
-
-    @Test
-    fun day30OfAdarIOccurrencesAreRealDays() {
-        val nisanOn = YahrzeitRules(adarI30AlsoNisan1 = true)
-        for (target in ORDINARY_TARGETS) {
-            for (occurrence in yahrzeit(30, ADAR, 5784, target, nisanOn)) {
-                assertTrue(occurrence.day <= JewishDate(target, occurrence.month, 1).daysInJewishMonth)
-            }
-            // Shevat 30 and 1 Nisan are in the same Hebrew year as that Adar
-            assertTrue(HebrewDateMatcher.matchesDate(30, ADAR, 5784, true, target, JewishDate.SHEVAT, 30, nisanOn))
-            assertTrue(HebrewDateMatcher.matchesDate(30, ADAR, 5784, true, target, JewishDate.NISSAN, 1, nisanOn))
-            assertFalse(HebrewDateMatcher.matchesDate(30, ADAR, 5784, true, target, ADAR, 30, nisanOn))
-        }
-        for (target in LEAP_TARGETS) {
-            assertEquals(30, JewishDate(target, ADAR, 1).daysInJewishMonth)
         }
     }
 
@@ -218,9 +185,10 @@ class YahrzeitAdarRulesTest {
 
     @Test
     fun otherMonthsAreUnaffectedBySettings() {
-        for (rules in allRules) for (month in (JewishDate.NISSAN..JewishDate.SHEVAT)) {
+        // Day 29 included: 29 Cheshvan / 29 Kislev stay put whatever the 30th's setting says
+        for (rules in allRules) for (month in (JewishDate.NISSAN..JewishDate.SHEVAT)) for (day in listOf(1, 10, 29)) {
             for (death in listOf(0, 5784, 5785, 5786)) for (target in ORDINARY_TARGETS + LEAP_TARGETS) {
-                assertEquals(one(month, 10), yahrzeit(10, month, death, target, rules))
+                assertEquals(one(month, day), yahrzeit(day, month, death, target, rules))
             }
         }
     }

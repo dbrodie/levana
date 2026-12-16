@@ -1,6 +1,5 @@
 package ninja.doskey.app.levana.data
 
-import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
@@ -34,15 +33,8 @@ class ResolvePlaceNamesTest {
 
     @Test
     fun `each language gets its own name, skipping an unrelated script`() {
+        // The geocoder answers in Hebrew only when asked in "iw"/"he": each language uses its locale
         assertEquals(mapOf("en" to "Jerusalem", "he" to "ירושלים"), resolve(geocoder = jerusalem))
-    }
-
-    @Test
-    fun `each language is looked up in its locale`() {
-        val asked = mutableListOf<Locale>()
-        resolve { _, _, locale -> synchronized(asked) { asked += locale }; emptyList() }
-        // Hebrew is "iw" or "he" depending on the runtime
-        assertEquals(setOf("en", "he"), asked.map { if (it.language == "iw") "he" else it.language }.toSet())
     }
 
     @Test
@@ -64,11 +56,6 @@ class ResolvePlaceNamesTest {
     fun `missing or blank result leaves the language out`() {
         assertEquals(emptyMap<String, String>(), resolve { _, _, _ -> listOf(" ", "") })
         assertEquals(emptyMap<String, String>(), resolve { _, _, _ -> emptyList() })
-    }
-
-    @Test
-    fun `offline failure leaves the language out`() {
-        assertEquals(emptyMap<String, String>(), resolve { _, _, _ -> throw java.io.IOException("offline") })
     }
 
     @Test

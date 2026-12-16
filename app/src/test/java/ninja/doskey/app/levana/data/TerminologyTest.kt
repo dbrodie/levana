@@ -24,6 +24,13 @@ class TerminologyTest {
             parseSelectedZmanim(old)
         )
         assertEquals(emptySet<String>(), parseSelectedZmanim(emptySet()))
+        // Nothing stored yet: the default selection
+        assertEquals(setOf("Netz hachama", "Shkia", "Tzeit hakochavim"), parseSelectedZmanim(null))
+        // A current name next to the renamed Sof Zman Tefillah: the GRA opinion is kept
+        assertEquals(
+            setOf("Netz hachama", ZmanimRepository.SOF_ZMAN_TEFILLAH_GRA.english),
+            parseSelectedZmanim(setOf("Netz hachama", "Sof Zman Tefillah"))
+        )
         // Candle lighting and Havdalah moved to the day card (TASK-57.2): saved selections drop them
         assertEquals(setOf("Shkia"), parseSelectedZmanim(setOf("Shkia", "Candle Lighting", "Candle lighting", "Havdalah")))
         ZmanimRepository.RENAMED_ZMAN_KEYS.filterValues { it !in ZmanimRepository.DAY_CARD_TIMES }.forEach { (old, current) ->

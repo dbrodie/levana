@@ -42,16 +42,6 @@ class ZmanimRepositoryTest {
     }
 
     @Test
-    fun `sunset helper uses sea-level sunset`() {
-        val calendar = calendarFor(location, date)
-
-        assertEquals(
-            calendar.seaLevelSunset.toLocalTime(location.timezoneId),
-            ZmanimRepository().getSunsetTime(date, location)
-        )
-    }
-
-    @Test
     fun `zmanim are listed in chronological order in summer and winter`() {
         val newYork = Location(
             latitude = 40.7128,
@@ -84,15 +74,6 @@ class ZmanimRepositoryTest {
                 )
             }
         }
-    }
-
-    @Test
-    fun `a saved selection of the renamed Sof Zman Tefillah keeps the GRA opinion`() {
-        assertEquals(
-            setOf("Netz hachama", ZmanimRepository.SOF_ZMAN_TEFILLAH_GRA.english),
-            parseSelectedZmanim(setOf("Netz hachama", "Sof Zman Tefillah"))
-        )
-        assertEquals(setOf("Netz hachama", "Shkia", "Tzeit hakochavim"), parseSelectedZmanim(null))
     }
 
     private fun calendarFor(location: Location, date: LocalDate): ComplexZmanimCalendar {
