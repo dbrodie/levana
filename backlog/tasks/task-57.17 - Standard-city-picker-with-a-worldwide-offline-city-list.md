@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T09:33:23Z'
+updated_date: '2026-12-16T11:05:52Z'
 labels:
   - design-review
 dependencies: []
@@ -55,12 +55,12 @@ Findings for context (specs/reviews/2026-11-01-figma-design-review.md): L1 (Medi
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Search is accent- and case-insensitive, matches common alternate spellings and Hebrew names, and stays responsive (keystroke time measured on the emulator)
-- [ ] #2 Cities settings make clear whether the current location is confirmed or a fallback, and which city is selected
-- [ ] #3 Existing saved cities survive an upgrade unchanged; verified on an emulator in English and Hebrew
-- [ ] #4 GeoNames is the only city source (cities5000 worldwide plus every populated place in Israel), bundled offline from a checked-in reproducible script; cities.json and per-city Hebrew strings retired; Hebrew from GeoNames plus a small override table; time-zone fallback uses GeoNames; APK size increase recorded; GeoNames attributed
-- [ ] #5 Without location permission the stored fix is ignored and the time-zone city is used everywhere, so the Cities row's name and subtitle agree; the 'granted, no fix yet' state is designed (folds in TASK-57.34)
-- [ ] #6 The city picker follows the standard search-first pattern: search bar, 'Region, Country' results, a no-match message, no 'Use current location' row and no popular list; tap behaviour consistent with selection elsewhere in the app and recorded; the same picker from Cities settings, the drawer and the walkthrough; no map, coordinates, elevation, time zone or custom location in the UI
+- [x] #1 Search is accent- and case-insensitive, matches common alternate spellings and Hebrew names, and stays responsive (keystroke time measured on the emulator)
+- [x] #2 Cities settings make clear whether the current location is confirmed or a fallback, and which city is selected
+- [x] #3 Existing saved cities survive an upgrade unchanged; verified on an emulator in English and Hebrew
+- [x] #4 GeoNames is the only city source (cities5000 worldwide plus every populated place in Israel), bundled offline from a checked-in reproducible script; cities.json and per-city Hebrew strings retired; Hebrew from GeoNames plus a small override table; time-zone fallback uses GeoNames; APK size increase recorded; GeoNames attributed
+- [x] #5 Without location permission the stored fix is ignored and the time-zone city is used everywhere, so the Cities row's name and subtitle agree; the 'granted, no fix yet' state is designed (folds in TASK-57.34)
+- [x] #6 The city picker follows the standard search-first pattern: search bar, 'Region, Country' results, a no-match message, no 'Use current location' row and no popular list; tap behaviour consistent with selection elsewhere in the app and recorded; the same picker from Cities settings, the drawer and the walkthrough; no map, coordinates, elevation, time zone or custom location in the UI
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -96,3 +96,68 @@ Plan (task agent, 2026-12-16). Owner decisions in the description are final; the
 
 **9. Tests.** Python unittest for the generator on a fixed sample (`testdata/`): byte-identical output across runs and against a checked-in expected output, exclusions, Hebrew choice, overrides. Kotlin: normalizer vs the shared fixture; search ranking (accents, case, punctuation, Bnei Brak/Bene Beraq, Hebrew, exact before prefix, population, same-named cities with different regions, no match); Region/Country display in English and Hebrew; asset invariants (every zone id parses, every override applied, Jerusalem's Hebrew); time-zone fallback (same zone, alias rules, nearest offset, never Israel for a foreign device, most populous); no-permission rule; upgrade test: an old saved-locations JSON reads back with identical coordinates/elevation/zone and Hebrew display; picker ViewModel (saved marking, no duplicates). Roborazzi: picker and Cities settings, English light and Hebrew dark. Emulator: English and Hebrew searches (large city, small yishuv, same-named cities, no match), permission revoke/re-grant, walkthrough city page, keystroke timing, APK size before/after.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Implementation notes (task agent, 2026-12-16)
+
+**Tested commit:** 5bca9bf (branch task-57.17-city-picker). `set -a && . ./.env && set +a && ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:verifyRoborazziDebug` then `./gradlew :app:lintDebug` (run separately: lint in the same invocation as the unit tests crashed once in KSP with a file race): both BUILD SUCCESSFUL; 1025 unit tests, 0 failures (8 skipped: the opt-in store screenshots); Roborazzi verify passed. Python: `python3 -I scripts/geonames/test_build_city_data.py` OK (byte-identical output twice, matches testdata/expected; shared normalizer fixture).
+
+**What changed against the plan**
+- Picker: as planned. It only adds cities. An empty query shows a one-line prompt ("Type a city or town, in English or Hebrew"). Tapping a result saves it unselected and closes. A saved result shows "Saved" and closes without a duplicate. PROJECT_SPEC is unchanged (selection stays in the drawer).
+- Cities settings: the selected city carries a "Selected city" overline (labelMedium, primary) rather than a badge, matching the drawer's label. A note under the saved cities reads "Choose the selected city in the menu." The current-location row has three states:
+  - GPS icon + "From your device's location";
+  - no-fix icon + "Looking for your location. Until then, based on your time zone." (granted, no fix yet); Roborazzi `settings_locations_no_fix`, as the state cannot be held on the emulator);
+  - location-off icon + the existing permission texts.
+- No-permission rule (TASK-57.34): PreferencesRepository checks the permission on every read of the current location, so drawer, zmanim, widgets, notifications and Cities agree. No separate "permission changed" trigger was needed: revoking in system settings restarts the process, and granting writes a new fix, which re-emits.
+- Startup: parsing all 371 zone ids for the fallback city made each preferences read take 250–350 ms (up to 639 skipped frames at launch). Fixed: the zone is matched by name first, the parsed zones are loaded lazily, and `CityRepository.warmUp()` runs on a background thread at app start. Preferences reads now take 0–1 ms, and launches show no skipped-frame warnings (base build: 43–73).
+- Search: one concatenated key string per table, scanned once per query. Ranking is: exact < prefix < word prefix, then +2 when the match is on an alternate spelling, then population. Matching on a former or alternate name therefore ranks two steps below a match on a real name (Jerusalem no longer ranks El Rio, whose former name it is, second).
+- Hebrew overrides: also correct clear GeoNames typos (Mevo Beitar, whose preferred GeoNames Hebrew name is "מבוא ניתר"; West Springfield, MA, named "ספרינגפילד"; the old spellings stay searchable), and two apostrophes become gershayim (כפר חב״ד).
+
+**Measurements**
+- APK size (release, unsigned): base d605806 5,744,758 bytes → branch 7,114,630 bytes = +1,369,872 bytes (+1.31 MiB), within the ~2 MB budget. Asset sizes compressed in the APK: places.txt 1.30 MB, hebrew.tsv 48 KB, regions.tsv 42 KB, zones.tsv 11 KB.
+- Keystroke search time (release build on the emulator, CityRepository timing per query, typing and deleting "Jerusalem", "Beitar", "Springfield" key by key): median 22 ms, p90 97 ms, max 287 ms. It runs on Dispatchers.Default via mapLatest, so the main thread is never blocked. The debug build is about 3× slower. The first search after launch also loads the table (≈0.5 s, off the main thread).
+- Data: 71,715 places, 5,678 Hebrew names, 3,743 regions, 371 zones (GeoNames download 2026-12-16, SHA-256 pinned).
+- Formerly curated cities vs GeoNames (`curated-cities-vs-geonames.tsv`): most within 1–3 km. The largest sunrise/sunset shift from longitude is Tokyo, 10 s (4.1 km), then Singapore, 7 s (7.7 km); the largest distance is Bogotá, 11.3 km (2 s). Saved cities keep their stored coordinates, elevation and zone (SavedCitiesUpgradeTest, and the emulator upgrade below).
+- Elevation is not bundled. Every zman the app shows uses sea level (KosherJava `useElevation` off). The only elevation use is the Tisha B'Av start (DRAFT-8). New cities get elevation 0; saved cities and fixes keep theirs, so after this task DRAFT-8's inconsistency only affects legacy saved cities and GPS fixes.
+
+**Upgrade (AC #3), emulator:**
+- Base build d605806, fresh data: saved Bnei Brak, Lakewood and Five Towns with the old picker and selected Bnei Brak (6:34 AM / 4:38 PM).
+- Installed the abb12d9 debug build over it (5bca9bf only adds a screenshot test) with `install -r`. The DataStore file `user_preferences.preferences_pb` was byte-identical before the upgrade, after the first launch, and after switching to Hebrew (`upgrade/prefs-*.pb`). Bnei Brak stayed selected with the same times.
+- Cities in English: "Bnei Brak / Tel Aviv, Israel", "Lakewood / New Jersey, United States", "Five Towns / United States". In Hebrew: בני ברק / תל אביב, ישראל; לייקווד / ניו ג׳רזי, ארצות הברית; Five Towns / ארצות הברית.
+- Evidence: `upgrade/up-04…09`.
+- In the first upgrade run the crash buffer held one line mentioning the app. It was not read before that emulator was stopped; the base build had been launched while the emulator was still finishing first boot. A complete repeat of the same steps on a fresh emulator showed an empty crash buffer at every step.
+
+**Emulator verification** (own headless emulator, API 36.1, device zone Asia/Jerusalem; debug build of 5d199bf, then 5721825 for the Hebrew run). Evidence: `/Users/daniel/.paseo/evidence/task-57.17/`.
+
+English:
+- Searches: Jerusalem (06), the small yishuv "Mevo Betar" finds Mevo Beiter, Jerusalem, Israel (07), Springfield lists MO, MA, IL, OR, OH, VA (08), and a no-match string (09).
+- Saving: a saved result is added unselected (10). Tapping a "Saved" result closes without a duplicate (11, 12).
+- Drawer: lists the time-zone city plus the saved cities; selecting Springfield gives plausible zmanim, sunrise 7:20 AM / sunset 4:57 PM local (13–15).
+- Location granted with a GPS fix in Lakewood, NJ: the Cities row shows "Lakewood / From your device's location"; TASK-44 naming works (17–19).
+- Revoked (`pm revoke`): the drawer, Cities row and zmanim switch to Jerusalem, 6:32 AM / 4:37 PM (20–22). With "don't ask again" set, the row says "in system settings" and opens App info (16, 23, 25).
+- Re-granted: Lakewood is back and selected, and the existing zone-mismatch notice shows (26).
+- About shows a "City data" row: GeoNames, CC BY 4.0 (27).
+- Walkthrough city page: "Add city" opens the same picker, and picking London returns to the walkthrough (28–30).
+
+Hebrew (app locale iw, Gboard Hebrew layout):
+- About shows "נתוני הערים" (31). The drawer shows ספרינגפילד, מבוא ביתר and לונדון (32). Cities shows "מיזורי, ארצות הברית", "מחוז ירושלים, ישראל" and "אנגליה, בריטניה" (33).
+- Searches: ירושלים (34), מבוא ביתר with "שמורה" (35), ספרינגפילד with the state shown (36; taken before the West Springfield fix, so Massachusetts appears twice), and the no-match message for שדגכע (37).
+- Walkthrough city page (38).
+
+No crashes in logcat.
+
+TASK-44: the current-location name still comes from the geocoder (Lakewood). In Hebrew it stays "Lakewood" because the geocoder had no Hebrew name; this is TASK-44's fallback, and a draft proposes naming from GeoNames. TASK-41 (per-widget cities) is not implemented on master; the stored `geonameId` gives it a stable city key when it is built.
+
+**Limitations**
+- Judea and Samaria: GeoNames codes some places PS ("West Bank, Palestine"), and the IL region "Judea and Samaria Area" has no Hebrew name. 2,459 of 3,743 regions have no Hebrew name, so the Hebrew UI shows them in English.
+- A few same-named places read identically (two Springfields in Pennsylvania). West Springfield, MA's wrong GeoNames Hebrew name ("ספרינגפילד") is corrected in the override table.
+- Odd GeoNames English names: Pujiang, City of Taguig, "H̱" romanization.
+- Historic names (Bombay) are not searchable. Five Towns has no GeoNames place and keeps its stored English name.
+- A Hebrew query only finds places that have a Hebrew name; other places are found by Latin-script queries, also in the Hebrew UI.
+
+All of these are written up as proposed drafts in `backlog/handover/TASK-57.17.md`.
+
+**Store listing:** no label. Store screenshot 8 (Cities drawer) looks the same: same layout, names now from GeoNames. No store-text claim mentions the city list or a city count. Nothing under fastlane/ was touched.
+<!-- SECTION:NOTES:END -->
