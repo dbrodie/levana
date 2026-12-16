@@ -67,6 +67,11 @@ class PostMidnightHavdalahTest {
 
     private fun hm(time: LocalTime?) = time?.withSecond(0)?.withNano(0)
 
+    private val log = NotificationDeliveryLog(testDataStore())
+
+    private fun deliver(intent: Intent, prefs: UserPreferences) =
+        runBlocking { deliverIfEnabled(app, intent, prefs, log) }
+
     @Test
     fun `post-midnight havdalah keeps its civil date`() {
         val end = zmanim.getObservanceEnd(friday, stPetersburg, inIsrael = false)!!
@@ -131,7 +136,7 @@ class PostMidnightHavdalahTest {
         assertEquals(LocalDate.of(2026, 7, 18).toEpochDay(),
             intent.getLongExtra(NotificationAlarmScheduler.EXTRA_END_DATE_EPOCH_DAY, 0))
 
-        assertTrue(deliverIfEnabled(app, intent, prefs))
+        assertTrue(deliver(intent, prefs))
         val posted = shadowOf(app.getSystemService(NotificationManager::class.java)).allNotifications.single()
         val body = posted.extras.getCharSequence("android.text").toString()
         assertTrue(body, body.endsWith("Shabbat ends Sunday 12:13 AM"))
@@ -146,7 +151,7 @@ class PostMidnightHavdalahTest {
             putExtra(NotificationAlarmScheduler.EXTRA_END_TIME, "22:50")
             putExtra(NotificationAlarmScheduler.EXTRA_END_DATE_EPOCH_DAY, friday.plusDays(1).toEpochDay())
         }
-        assertTrue(deliverIfEnabled(app, legacy, UserPreferences(notifyCandleLighting = true)))
+        assertTrue(deliver(legacy, UserPreferences(notifyCandleLighting = true)))
         val body = shadowOf(app.getSystemService(NotificationManager::class.java)).allNotifications.single()
             .extras.getCharSequence("android.text").toString()
         assertEquals("Candle lighting at 9:40 PM · Shabbat ends 10:50 PM", body)

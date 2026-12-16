@@ -108,7 +108,6 @@ class VerifyTimeZoneCrossingTest {
             NotificationAlarmScheduler(app) { now.toEpochMilli() }
         ) { deviceClock }
         startKoin { modules(module { single { rebuilder } }) }
-        runBlocking { NotificationDeliveryLog(app).recordCandleLighting(LocalDate.of(2001, 1, 1)) }
     }
 
     @After
@@ -176,11 +175,6 @@ class VerifyTimeZoneCrossingTest {
             "no daily category work enqueued",
             WorkManager.getInstance(app)
                 .getWorkInfosByTag(DailyNotificationWorker::class.java.name).get().isEmpty()
-        )
-        assertEquals(
-            "delivery log untouched",
-            LocalDate.of(2001, 1, 1),
-            runBlocking { NotificationDeliveryLog(app).lastCandleLightingDate() }
         )
     }
 

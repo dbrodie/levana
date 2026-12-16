@@ -45,7 +45,8 @@ Single Android app module; Kotlin and Gradle Kotlin DSL. Minimum API 34, target/
 - Preserve absolute instants for reminder triggers, including DST and post-midnight nightfall. Display dates, source observance dates and trigger instants are distinct.
 - WorkManager refreshes reminder plans and delivers daily holiday, fast and personal-event notices.
 - Inexact AlarmManager alarms deliver candle-lighting and Omer reminders. Reconcile alarms after relevant settings changes, reboot and device clock/timezone changes.
-- Persistent alarm identities and delivery records support cancellation and duplicate suppression.
+- Persistent alarm identities support cancellation. Every reminder notice is posted at most once per `NotificationKey.tag` (kind, date and observance/event/contact): `NotificationPoster` posts only through `NotificationDeliveryLog.deliverOnce`, which records the tag once the user can be shown it (permission, app and channel on). This holds for every path — the alarm, the daily worker's categories and late posts, a second worker run, a settings refresh, a reboot and an alarm planned again after a westward move — so a dismissed notice does not come back and a changed text (new fast times after a move, days-before changed, a language change) is not re-posted. The one exception is the holiday countdown ("in 2 days", "tomorrow", "today"): one notice per holiday and date whose text is posted once per day, recorded as its tag plus the days until the holiday. Records are kept 60 days before the date of the newest recorded notice.
+- The daily worker posts today's morning-mode candle-lighting notice late only while candle lighting is still ahead, the same expiry its alarm carries.
 
 ## Feature Walkthrough
 

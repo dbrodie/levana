@@ -127,7 +127,7 @@ class VerifyOmerNightfallRolloverTest {
         val today = now.atZone(deviceZone).toLocalDate()
         val plan = planReminderAlarms(today, now, deviceZone, loc, prefs, zmanim, calendar)
         runBlocking {
-            applyReminderAlarmPlan(plan, NotificationAlarmScheduler(context) { now.toEpochMilli() }, NotificationDeliveryLog(context)) {}
+            applyReminderAlarmPlan(plan, NotificationAlarmScheduler(context) { now.toEpochMilli() }) {}
         }
     }
 
@@ -341,7 +341,7 @@ class VerifyOmerNightfallRolloverTest {
 
         val alarm = evenings().single { it.date == LocalDate.of(2027, 5, 24) }
         val intent: Intent = shadowOf(alarm.raw.operation).savedIntent
-        deliverIfEnabled(context, intent, omerPrefs)
+        runBlocking { deliverIfEnabled(context, intent, omerPrefs, NotificationDeliveryLog(testDataStore())) }
         val posted = shadowOf(context.getSystemService(NotificationManager::class.java)).allNotifications.single()
         assertTrue(posted.extras.getCharSequence(Notification.EXTRA_TEXT).toString().contains("33"))
         val tag = shadowOf(context.getSystemService(NotificationManager::class.java)).activeNotifications.single().tag

@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T13:25:57Z'
-updated_date: '2026-12-16T19:33:56Z'
+updated_date: '2026-12-16T19:58:22Z'
 labels:
   - state-machine
   - notifications
@@ -51,11 +51,21 @@ Review: specs/reviews/2026-12-16-state-machines.md §4 M2, M3, §5.2.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Every posting path goes through one deliverOnce keyed by the notification tag; the three old encodings and their code are gone
-- [ ] #2 Tests: alarm + late worker post → once; two worker runs on one date → once; reboot after a dismissed notice → not re-posted; candle-lighting westward move → not re-posted; repeated Fasts refresh on the day before a fast → posted once
-- [ ] #3 Gate passes; device check: dismiss a holiday or fast notice, reboot the emulator, it does not come back
-- [ ] #4 The daily worker's catch-up never posts today's candle-lighting notice after candle lighting (DRAFT-20); test covers it
+- [x] #1 Every posting path goes through one deliverOnce keyed by the notification tag; the three old encodings and their code are gone
+- [x] #2 Tests: alarm + late worker post → once; two worker runs on one date → once; reboot after a dismissed notice → not re-posted; candle-lighting westward move → not re-posted; repeated Fasts refresh on the day before a fast → posted once
+- [x] #3 Gate passes; device check: dismiss a holiday or fast notice, reboot the emulator, it does not come back
+- [x] #4 The daily worker's catch-up never posts today's candle-lighting notice after candle lighting (DRAFT-20); test covers it
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Reproduce first (tests failing on current code): two worker runs on one date post a holiday/fast/birthday twice; boot run after a dismissed notice re-posts it; repeated Fasts refresh on the day before a fast posts twice; alarm + late worker post; westward move re-posts candle lighting (VerifyTimeZoneCrossingTest style); worker catch-up after candle lighting posts (DRAFT-20).
+2. NotificationDeliveryLog: replace the Omer set, the personal-event set and last_candle_lighting_epoch_day with one set of NotificationKey.tag (retention by the tag's date) and one deliverOnce(key, post) under one mutex. Old keys are read as tags and removed on the next write (no re-post after upgrade).
+3. NotificationPoster.post goes through deliverOnce, so every posting path (alarm receiver, worker categories, late personal-event and candle-lighting posts) uses it; remove OmerDelivery/PersonalEventDelivery, recordCandleLighting/lastCandleLightingDate and the per-path checks.
+4. planReminderAlarms: today's morning-mode notice is due only while candle lighting is ahead (DRAFT-20).
+5. Policy (at most once per tag, every kind) into specs/ARCHITECTURE_SPEC.md; update tests; gate; device check (dismiss a holiday/fast notice, reboot, not back).
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
@@ -69,4 +79,17 @@ Found during TASK-34 (reminder expiry). TASK-34 drops an *alarm* that fires afte
 Repro (reasoning from code, not run on a device): morning mode, Friday, alarm never delivered (reboot cleared it, or the app was updated), daily worker runs after candle lighting -> notice posted.
 
 Proposal: only treat today's morning-mode notice as due while `candleLightingAt` is still ahead (the same expiry the TASK-34 alarm carries), otherwise drop it. The TASK-34 brief said not to change the daily worker, so it was left alone.
+
+Task agent, 2026-12-16. Tested commit dc2d966e (code); this notes commit follows it.
+
+Reproduced first (failing on the old code, all pass now): CandleLightingDeliveryTest — westward move Jerusalem→New York re-posted candle lighting; the alarm after the worker's late post posted again; the worker's catch-up at 21:00 Friday posted after candle lighting (DRAFT-20). DailyNotificationWorkerTest — second run on one date re-posted holiday, fast and birthday; run after a restart (reopened store) brought a dismissed notice back; repeated Fasts refresh (new fix) re-posted the fast (DRAFT-42); a Personal events refresh re-posted today's contact birthday. "Worker after the alarm" did not reproduce (the worker already checked); kept as a regression test.
+
+Change: NotificationDeliveryLog is one set "delivered" of notification tags (60-day retention by the tag's date) and one deliverOnce under one mutex. NotificationPoster.post goes through it, so every reminder post (alarm receiver, worker categories, late personal-event and candle-lighting posts) is held to once per tag; OmerDelivery, PersonalEventDelivery, deliverOmerOnce, deliverPersonalEventOnce, recordCandleLighting/lastCandleLightingDate are gone. planReminderAlarms returns dueCandleLighting only while candle lighting is ahead. Policy in specs/ARCHITECTURE_SPEC.md. notifications/ main code: +155 / -233.
+
+Migration: last_candle_lighting_epoch_day and delivered_personal_events are read as tags and removed on the next write (no re-post after upgrade). delivered_omer is only removed: this ships outside the Omer, so its entries are all past.
+
+DECISION FOR THE COORDINATOR/OWNER: strict once-per-tag would drop the holiday countdown. Holiday tags are holiday/<holiday date>/<name>, so "Pesach is tomorrow" would suppress "Today is Pesach" the next day (default days-before 1 loses the day-of notice). I kept the countdown: a holiday notice is recorded as tag + days-until, so each day's text posts once (same-day repeats, reboots, refreshes still post nothing). Strict policy = remove the deliveredAs argument in NotificationPoster.postHoliday and its test "a holiday counts down once a day".
+Other behaviour changes from the policy: a fast notice is not re-posted with new times after a real move; a personal event whose days-before is changed after its reminder was delivered for that occurrence is not reminded again; a language change no longer re-posts.
+
+Verification: gate `./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug` BUILD SUCCESSFUL. Device (own emulator Levana_Agent_Template_API_36_1, debug APK of dc2d966e): date override 19 Dec 2026, Fasts on → "Fast day / 10 of Tevet · Begins 5:16 AM · Ends 5:18 PM" posted (tag fast/2026-12-20/10 of Tevet); swiped away; adb reboot; BootReceiver ran DailyNotificationWorker (SUCCESS) and no Levana notification returned; delivery record still holds the tag. Evidence: /Users/daniel/.paseo/evidence/task-87/ (01-09). Limitations: birthday path tested in Robolectric only (no contacts on the emulator); no device check of the westward move (tests only).
 <!-- SECTION:NOTES:END -->

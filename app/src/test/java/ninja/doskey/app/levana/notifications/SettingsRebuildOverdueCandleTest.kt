@@ -65,7 +65,7 @@ class SettingsRebuildOverdueCandleTest {
         NotificationAlarmScheduler(app) { clock.millis() },
         clock
     )
-    private val deliveryLog = NotificationDeliveryLog(app)
+    private val deliveryLog = NotificationDeliveryLog(testDataStore())
     private var posted = 0
 
     private fun at(h: Int, m: Int): Instant =
@@ -84,7 +84,10 @@ class SettingsRebuildOverdueCandleTest {
         rebuilder.rebuild()
     }
 
-    private fun workerRebuild() = runBlocking { rebuilder.rebuild(deliveryLog) { posted++ } }
+    /** The worker's run, counting the late posts the delivery log lets through. */
+    private fun workerRebuild() = runBlocking {
+        rebuilder.rebuild { if (deliveryLog.deliverOnce(NotificationKeys.candleLighting(it.date).tag) { true }) posted++ }
+    }
 
     private fun scheduleAtEight(): ScheduledAlarm {
         settingsRebuild { it }
@@ -118,14 +121,12 @@ class SettingsRebuildOverdueCandleTest {
 
     @Test
     fun dailyCatchUpCancelsTheAlarmAndPostsOnce() = runBlocking {
-        deliveryLog.recordCandleLighting(friday.minusDays(7))
         scheduleAtEight()
 
         clock.instant = at(9, 35)
         workerRebuild()
         assertNull("posted by the worker instead", candleAlarm())
         assertEquals(1, posted)
-        assertEquals(friday, deliveryLog.lastCandleLightingDate())
 
         workerRebuild()
         settingsRebuild { it.copy(notifyOmerMorningTime = 410) }
@@ -182,10 +183,9 @@ class SettingsRebuildOverdueCandleTest {
     fun catchUpAfterTheAlarmWasDeliveredDoesNotPostAgain() = runBlocking {
         shadowOf(app as Application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         NotificationChannels.createAll(app)
-        deliveryLog.recordCandleLighting(friday.minusDays(7))
         val alarm = scheduleAtEight()
 
-        // 09:31: the alarm fires; delivering it posts the notice and records the delivery
+        // 09:31: the alarm fires and posts the notice
         clock.instant = at(9, 31)
         assertTrue(
             deliverAlarm(
@@ -193,7 +193,6 @@ class SettingsRebuildOverdueCandleTest {
                 now = clock.instant(), zone = nyZone
             )
         )
-        assertEquals(friday, deliveryLog.lastCandleLightingDate())
 
         clock.instant = at(10, 0)
         workerRebuild()

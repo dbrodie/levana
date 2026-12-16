@@ -47,12 +47,11 @@ class NotificationAlarmReceiver : BroadcastReceiver(), KoinComponent {
 private const val TAG = "NotificationAlarmReceiver"
 
 /**
- * Delivers an alarm [intent] through [deliverIfEnabled] and records what was posted in
- * [deliveryLog]. An Omer notice already delivered — e.g. before a westward time-zone change
- * planned the same reminder again — is not posted a second time. An alarm firing at [now]
- * after its expiry, read in the device's current [zone], is dropped: it outlived the period
- * it is about (a large forward clock change, or a pending alarm from before an eastward move).
- * Returns whether a notification was posted.
+ * Delivers an alarm [intent]; [deliveryLog] keeps each reminder to one post, so one already
+ * delivered — e.g. before a westward time-zone change planned it again — is not posted twice.
+ * An alarm firing at [now] after its expiry, read in the device's current [zone], is dropped:
+ * it outlived the period it is about (a large forward clock change, or a pending alarm from
+ * before an eastward move). Returns whether a notification was posted.
  */
 internal suspend fun deliverAlarm(
     receiverContext: Context,
@@ -68,39 +67,23 @@ internal suspend fun deliverAlarm(
         Log.i(TAG, "Dropped expired reminder ${intent.data}: expired at $expiresAt $zone, now ${now.atZone(zone)}")
         return false
     }
+    if (intent.action != NotificationAlarmScheduler.ACTION_PERSONAL_EVENT) {
+        return deliverIfEnabled(receiverContext, intent, prefs, deliveryLog)
+    }
+    if (!isAlarmEnabled(intent.action, prefs)) return false
     val date = LocalDate.ofEpochDay(
         intent.getLongExtra(NotificationAlarmScheduler.EXTRA_DATE_EPOCH_DAY, 0L)
     )
-    return when (intent.action) {
-        NotificationAlarmScheduler.ACTION_CANDLE_LIGHTING ->
-            deliverIfEnabled(receiverContext, intent, prefs).also { posted ->
-                if (posted) deliveryLog.recordCandleLighting(date)
-            }
-        NotificationAlarmScheduler.ACTION_OMER, NotificationAlarmScheduler.ACTION_OMER_MORNING -> {
-            val omerDay = intent.getIntExtra(NotificationAlarmScheduler.EXTRA_OMER_DAY, 0)
-            if (omerDay <= 0) return false
-            val evening = intent.action == NotificationAlarmScheduler.ACTION_OMER
-            deliveryLog.deliverOmerOnce(OmerDelivery.of(evening, date, omerDay)) {
-                deliverIfEnabled(receiverContext, intent, prefs)
-            }
-        }
-        NotificationAlarmScheduler.ACTION_PERSONAL_EVENT -> {
-            if (!isAlarmEnabled(intent.action, prefs)) return false
-            val eventId = intent.getLongExtra(NotificationAlarmScheduler.EXTRA_EVENT_ID, -1L)
-            val daysBefore = intent.getIntExtra(NotificationAlarmScheduler.EXTRA_DAYS_BEFORE, -1)
-            // The event as stored now: deleted, switched off or changed means no reminder
-            val event = personalEvents(eventId)
-            val occurrence = standingOccurrence(event, date, daysBefore, prefs.yahrzeitRules)
-            if (event == null || occurrence == null) return false
-            deliveryLog.deliverPersonalEventOnce(PersonalEventDelivery(eventId, date, daysBefore)) {
-                NotificationPoster.postPersonalEvent(
-                    receiverContext.withAppLocale(), date, eventId, event.title, occurrence.label,
-                    daysBefore
-                )
-            }
-        }
-        else -> false
-    }
+    val eventId = intent.getLongExtra(NotificationAlarmScheduler.EXTRA_EVENT_ID, -1L)
+    val daysBefore = intent.getIntExtra(NotificationAlarmScheduler.EXTRA_DAYS_BEFORE, -1)
+    // The event as stored now: deleted, switched off or changed means no reminder
+    val event = personalEvents(eventId)
+    val occurrence = standingOccurrence(event, date, daysBefore, prefs.yahrzeitRules)
+    if (event == null || occurrence == null) return false
+    return NotificationPoster.postPersonalEvent(
+        receiverContext.withAppLocale(), deliveryLog, date, eventId, event.title, occurrence.label,
+        daysBefore
+    )
 }
 
 /** The expiry an alarm [intent] carries, or null for one set by a previous version. */
@@ -114,10 +97,16 @@ private fun alarmExpiry(intent: Intent): LocalDateTime? =
     }
 
 /**
- * Posts the reminder carried by an alarm [intent], unless its category was switched off in
- * [prefs] after the alarm was scheduled. Returns whether a notification was posted.
+ * Posts the candle-lighting or Omer reminder carried by an alarm [intent] through [deliveryLog],
+ * unless its category was switched off in [prefs] after the alarm was scheduled. Returns
+ * whether a notification was posted.
  */
-internal fun deliverIfEnabled(receiverContext: Context, intent: Intent, prefs: UserPreferences): Boolean {
+internal suspend fun deliverIfEnabled(
+    receiverContext: Context,
+    intent: Intent,
+    prefs: UserPreferences,
+    deliveryLog: NotificationDeliveryLog
+): Boolean {
     if (!isAlarmEnabled(intent.action, prefs)) return false
     // Notification text follows Settings → App language, not just the device locale
     val context = receiverContext.withAppLocale()
@@ -155,21 +144,21 @@ internal fun deliverIfEnabled(receiverContext: Context, intent: Intent, prefs: U
                     lastDay = lastDay
                 )
             }
-            NotificationPoster.postCandleLighting(context, date, candleLightingTime, end)
+            NotificationPoster.postCandleLighting(context, deliveryLog, date, candleLightingTime, end)
         }
         NotificationAlarmScheduler.ACTION_OMER -> {
             val omerDay = intent.getIntExtra(
                 NotificationAlarmScheduler.EXTRA_OMER_DAY,
                 0
             )
-            omerDay > 0 && NotificationPoster.postOmer(context, date, omerDay)
+            omerDay > 0 && NotificationPoster.postOmer(context, deliveryLog, date, omerDay)
         }
         NotificationAlarmScheduler.ACTION_OMER_MORNING -> {
             val omerDay = intent.getIntExtra(
                 NotificationAlarmScheduler.EXTRA_OMER_DAY,
                 0
             )
-            omerDay > 0 && NotificationPoster.postOmerMorning(context, date, omerDay)
+            omerDay > 0 && NotificationPoster.postOmerMorning(context, deliveryLog, date, omerDay)
         }
         else -> false
     }

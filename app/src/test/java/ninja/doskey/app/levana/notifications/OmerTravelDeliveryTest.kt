@@ -32,8 +32,8 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 
 /**
- * An Omer notice is posted once per (evening/morning, Omer year, count), across westward
- * time-zone changes, rebuilds and process restarts (levana-1bl). Each test uses its own
+ * An Omer notice is posted once per notification tag (evening/morning and civil date), across
+ * westward time-zone changes, rebuilds and process restarts (levana-1bl, TASK-87). Each test uses its own
  * delivery log file; the app's singleton DataStore outlives one Robolectric test.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -134,10 +134,9 @@ class OmerTravelDeliveryTest {
         notificationManager.createNotificationChannel(
             NotificationChannel(channel.id, channel.name, NotificationManager.IMPORTANCE_NONE)
         )
-        val next = OmerDelivery.of(evening = true, date = may25, omerDay = 34)
         assertFalse(deliver(evening(may25, 34)))
         var postedLater = false
-        runBlocking { log.deliverOmerOnce(next) { postedLater = true; true } }
+        runBlocking { log.deliverOnce(NotificationKeys.omerTzait(may25).tag) { postedLater = true; true } }
         assertTrue(postedLater)
     }
 
@@ -153,10 +152,10 @@ class OmerTravelDeliveryTest {
     @Test
     fun `concurrent deliveries of one notice post it once`() {
         val posts = AtomicInteger()
-        val notice = OmerDelivery.of(evening = true, date = may24, omerDay = 33)
+        val notice = NotificationKeys.omerTzait(may24)
         val results = runBlocking(Dispatchers.Default) {
             (1..32).map {
-                async { log.deliverOmerOnce(notice) { Thread.sleep(5); posts.incrementAndGet(); true } }
+                async { log.deliverOnce(notice.tag) { Thread.sleep(5); posts.incrementAndGet(); true } }
             }.awaitAll()
         }
         assertEquals(1, posts.get())
@@ -164,14 +163,14 @@ class OmerTravelDeliveryTest {
     }
 
     @Test
-    fun `old years are pruned, the previous year is kept`() {
+    fun `notices 60 days older than the one posted are pruned`() {
         val y5786 = morning(LocalDate.of(2026, 5, 5), 33)
-        val y5787 = morning(may25, 33)
+        val sixtyDaysBefore = morning(may25.minusDays(60), 33)
         assertTrue(deliver(y5786))
-        assertTrue(deliver(y5787))
-        assertTrue(deliver(morning(LocalDate.of(2028, 5, 14), 33))) // 5788 prunes 5786
+        assertTrue(deliver(sixtyDaysBefore))
+        assertTrue(deliver(morning(may25, 33))) // prunes 5786, keeps 60 days back
         dismissAll()
-        assertFalse(deliver(y5787))
+        assertFalse(deliver(sixtyDaysBefore))
         assertTrue(deliver(y5786))
     }
 
