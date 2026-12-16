@@ -128,6 +128,8 @@ class DailyNotificationWorkerTest {
 
     @Before
     fun setUp() {
+        // A stored fix is read only with location permission (TASK-57.34)
+        shadowOf(app as android.app.Application).grantPermissions(*ninja.doskey.app.levana.data.LocationService.PERMISSIONS)
         repo = PreferencesRepository(app, CityRepository(app))
         val zmanim = ZmanimRepository()
         // The device clock reads 9:00 on [date], after the event's 8:00 reminder (TASK-10)

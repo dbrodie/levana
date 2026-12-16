@@ -1,0 +1,15 @@
+# English names that replace GeoNames' choice, keyed by GeoNames id: clear errors only (the name
+# of a different place, broken capitalization) and the official name of a big community that
+# GeoNames' spelling keeps its usual spelling from finding. GeoNames' own transliterations (e.g.
+# Qiryat, Ma‘ale) otherwise stay, as for the rest of Israel.
+# Columns: GeoNames id, English name, GeoNames' name in search ("keep" or "drop": drop only
+# another place's name), GeoNames name and why (for reference only).
+284375	Beitar Illit	drop	Battir: the Palestinian village next to it (its own GeoNames id is 284376)
+281206	Tzofim	keep	Zufin: the old site name; Hebrew צופים
+282993	Ma'ale Adumim	keep	Ma‘ale Adummim: "Maale Adumim" did not find it (38,000 people)
+8199378	Modi'in Illit	keep	Modiin Ilit: "Modiin Illit" did not find it (90,000 people)
+11778029	Kfar Eldad	keep	kfar Eldad: capitalization
+11979625	Givat Harel	keep	Givat harel: capitalization
+11979626	Esh Kodesh	keep	Esh kodesh: capitalization
+11979628	Alon Shvut	keep	Alon shvut: capitalization
+11979769	Magen Dan	keep	Magen dan: capitalization

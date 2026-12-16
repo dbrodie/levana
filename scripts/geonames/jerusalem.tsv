@@ -1,0 +1,15 @@
+# Places inside Jerusalem's municipal boundary that GeoNames files outside the Jerusalem
+# District: under the Palestinian territories (PS, "West Bank") or under IL.WE. Levana labels
+# them Israel, Jerusalem District (IL.06, "Jerusalem, Israel" / "מחוז ירושלים, ישראל") with
+# Israel's time zone (owner decision 2026-12-16, TASK-57.17). Palestinian towns outside the
+# municipality (Abu Dis, al-Eizariya, Bethlehem) keep GeoNames' labels.
+# Columns: GeoNames id, GeoNames file and admin1, feature code, GeoNames name (the last three
+# for reference only).
+281289	IL.WE	PPLX	Yafé Nof
+281717	PS.WE	PPL	Şūr Bāhir
+281818	PS.WE	PPL	Shu‘fāţ
+284305	IL.WE	PPL	Beit Ṣafāfā
+284335	PS.WE	PPL	Bayt Ḩanīnā
+6945291	PS.WE	PPLX	Old City
+7303419	PS.WE	PPLX	East Jerusalem
+7890300	PS.WE	PPL	Wadi al-Joz

@@ -104,6 +104,8 @@
     <string name="about_install_source_none">None</string>
     <string name="about_licenses">Open-source licenses</string>
     <string name="about_licenses_summary">Levana is MIT-licensed. View the third-party library licenses</string>
+    <string name="about_city_data">City data</string>
+    <string name="about_city_data_summary">GeoNames (geonames.org), CC BY 4.0</string>
 
     <!-- Yahrzeit options -->
     <string name="settings_yahrzeit_leap_label">Yahrzeit for Adar in a leap year</string>

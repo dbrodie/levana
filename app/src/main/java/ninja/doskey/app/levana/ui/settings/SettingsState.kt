@@ -10,6 +10,8 @@ import java.time.LocalDate
 data class SettingsState(
     val currentLocationName: String = "",
     val currentLocationLatitude: Double = 0.0,
+    /** Whether the current location is the device's location rather than the time-zone city. */
+    val currentLocationIsFix: Boolean = false,
     val savedLocations: List<SavedLocation> = emptyList(),
     val activeLocationId: String? = null,
     val israelMode: IsraelMode = IsraelMode.AUTO,

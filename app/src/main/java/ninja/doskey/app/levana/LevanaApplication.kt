@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import android.content.res.Configuration
 import ninja.doskey.app.levana.crash.CrashReporting
+import ninja.doskey.app.levana.data.CityRepository
 import ninja.doskey.app.levana.di.allModules
 import ninja.doskey.app.levana.icon.DynamicIconManager
 import ninja.doskey.app.levana.notifications.DailyNotificationWorker
@@ -14,8 +15,10 @@ import ninja.doskey.app.levana.widget.WidgetRefreshing
 import ninja.doskey.app.levana.widget.WidgetUpdater
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
+import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
 import org.koin.core.logger.Level
+import kotlin.concurrent.thread
 
 class LevanaApplication : Application() {
     override fun attachBaseContext(base: Context) {
@@ -38,6 +41,8 @@ class LevanaApplication : Application() {
         NotificationRescheduling.start()
         UpdateCheckWorker.enqueueDaily(this)
         WidgetRefreshing.start(this)
+        // The first preferences read names cities; load what it needs off the main thread
+        thread(name = "city-data", isDaemon = true) { GlobalContext.get().get<CityRepository>().warmUp() }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

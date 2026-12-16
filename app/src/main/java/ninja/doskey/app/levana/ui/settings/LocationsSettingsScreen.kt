@@ -1,6 +1,5 @@
 package ninja.doskey.app.levana.ui.settings
 
-import ninja.doskey.app.levana.ui.placeName
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,6 +11,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.GpsFixed
+import androidx.compose.material.icons.filled.GpsNotFixed
+import androidx.compose.material.icons.filled.LocationDisabled
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material3.Icon
@@ -37,6 +38,7 @@ import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.ui.targetedLabel
 import ninja.doskey.app.levana.domain.model.SavedLocation
+import ninja.doskey.app.levana.domain.model.regionAndCountry
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import org.koin.androidx.compose.koinViewModel
@@ -74,6 +76,8 @@ fun LocationsSettingsScreen(
     val selected = state.savedLocations.find { it.id == state.activeLocationId }
     LocationsSettingsContent(
         currentLocationName = state.currentLocationName,
+        currentLocationIsFix = state.currentLocationIsFix,
+        activeLocationId = state.activeLocationId,
         hasLocationPermission = hasLocationPermission,
         permissionBlocked = locationPermission.blocked,
         savedLocations = state.savedLocations,
@@ -92,10 +96,14 @@ fun LocationsSettingsScreen(
 internal const val CURRENT_LOCATION_ID = "current"
 
 /**
- * The Cities settings. [incalculableTimesCityId] is the selected city's id, or
+ * The Cities settings. The current location's row says where it comes from: the device's
+ * location ([currentLocationIsFix]), the time zone while the first fix is awaited, or the time
+ * zone without permission, where tapping asks for it, or opens system settings once the system
+ * stops asking ([permissionBlocked]). The selected city, the active saved city
+ * ([activeLocationId]) or else the current location, carries the "Selected city" overline; it is
+ * chosen in the drawer. [incalculableTimesCityId] is the selected city's id, or
  * [CURRENT_LOCATION_ID], when some of its times can't be calculated on some days; that row
- * carries the note. Without location permission, tapping the current location asks for it, or
- * opens system settings once the system stops asking ([permissionBlocked]).
+ * carries the note.
  */
 @Composable
 internal fun LocationsSettingsContent(
@@ -106,10 +114,21 @@ internal fun LocationsSettingsContent(
     onDelete: (String) -> Unit,
     onAddLocation: () -> Unit,
     modifier: Modifier = Modifier,
+    currentLocationIsFix: Boolean = false,
+    activeLocationId: String? = null,
     incalculableTimesCityId: String? = null,
     permissionBlocked: Boolean = false
 ) {
     val incalculableNote = stringResource(R.string.city_incalculable_times)
+    val selectedId = activeLocationId?.takeIf { id -> savedLocations.any { it.id == id } }
+        ?: CURRENT_LOCATION_ID
+    val selectedOverline: (@Composable () -> Unit) = {
+        Text(
+            stringResource(R.string.design_active_city),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary
+        )
+    }
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -120,31 +139,37 @@ internal fun LocationsSettingsContent(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         SettingsGroup(stringResource(R.string.settings_group_current_location)) {
+        val (statusIcon, status) = when {
+            !hasLocationPermission -> Icons.Filled.LocationDisabled to stringResource(
+                if (permissionBlocked) R.string.location_permission_blocked else R.string.location_permission_needed
+            )
+            currentLocationIsFix -> Icons.Filled.GpsFixed to stringResource(R.string.location_from_device)
+            else -> Icons.Filled.GpsNotFixed to stringResource(R.string.location_no_fix_yet)
+        }
         ListItem(
-            headlineContent = { Text(placeName(currentLocationName)) },
-            supportingContent = listOfNotNull(
-                stringResource(
-                    if (permissionBlocked) R.string.location_permission_blocked else R.string.location_permission_needed
-                ).takeUnless { hasLocationPermission },
-                incalculableNote.takeIf { incalculableTimesCityId == CURRENT_LOCATION_ID }
-            ).takeIf { it.isNotEmpty() }?.let { lines ->
-                { Column { lines.forEach { Text(it) } } }
+            overlineContent = selectedOverline.takeIf { selectedId == CURRENT_LOCATION_ID },
+            headlineContent = { Text(currentLocationName) },
+            supportingContent = {
+                Column {
+                    Text(status)
+                    if (incalculableTimesCityId == CURRENT_LOCATION_ID) Text(incalculableNote)
+                }
             },
-            leadingContent = {
-                Icon(Icons.Filled.GpsFixed, contentDescription = null)
-            },
+            leadingContent = { Icon(statusIcon, contentDescription = null) },
             modifier = if (hasLocationPermission) Modifier
                 else Modifier.clickable(onClick = onRequestPermission)
         )
         }
 
         if (savedLocations.isNotEmpty()) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SettingsGroup(stringResource(R.string.settings_group_saved_locations)) {
             savedLocations.forEach { saved ->
                 ListItem(
-                    headlineContent = { Text(placeName(saved.location.name)) },
+                    overlineContent = selectedOverline.takeIf { selectedId == saved.id },
+                    headlineContent = { Text(saved.location.name) },
                     supportingContent = listOfNotNull(
-                        placeName(saved.location.country).takeIf { it.isNotEmpty() },
+                        saved.location.regionAndCountry.takeIf { it.isNotEmpty() },
                         incalculableNote.takeIf { incalculableTimesCityId == saved.id }
                     ).takeIf { it.isNotEmpty() }?.let { lines ->
                         { Column { lines.forEach { Text(it) } } }
@@ -158,7 +183,7 @@ internal fun LocationsSettingsContent(
                                 Icons.Outlined.Delete,
                                 contentDescription = targetedLabel(
                                     R.string.a11y_delete_saved_location,
-                                    placeName(saved.location.name),
+                                    saved.location.name,
                                     R.string.location_delete
                                 )
                             )
@@ -166,6 +191,14 @@ internal fun LocationsSettingsContent(
                     }
                 )
             }
+            }
+            // The selection itself lives in the drawer (PROJECT_SPEC); this only points there
+            Text(
+                stringResource(R.string.location_selection_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 4.dp)
+            )
             }
         }
 

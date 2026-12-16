@@ -69,7 +69,8 @@ class SavedLocationDeleteLabelTest {
     @Test
     @Config(qualifiers = "iw")
     fun hebrewLabel() {
-        show()
+        // Names arrive in the app language from PreferencesRepository (TASK-57.17)
+        show(listOf(SavedLocation("jlm-id", Location.JERUSALEM.copy(name = "ירושלים")), NEW_YORK))
         compose.onNodeWithContentDescription("מחיקת העיר השמורה ירושלים").assert(isButton()).performClick()
         assertEquals(listOf("jlm-id"), deleted)
     }

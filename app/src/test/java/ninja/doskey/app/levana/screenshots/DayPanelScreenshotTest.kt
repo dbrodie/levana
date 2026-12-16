@@ -84,13 +84,19 @@ class DayPanelScreenshotTest(private val variant: ScreenshotTest.Variant) {
         )
     }
 
+    /** The city's name as PreferencesRepository gives it in the variant's language (TASK-57.17). */
+    private fun DayDetailState.inAppLanguage(): DayDetailState =
+        if (variant == ScreenshotTest.Variant.HE_LIGHT || variant == ScreenshotTest.Variant.HE_DARK) {
+            copy(cityName = "ניו יורק")
+        } else this
+
     private fun capture(name: String, state: DayDetailState) {
         RuntimeEnvironment.setQualifiers(variant.qualifiers)
         val dark = variant == ScreenshotTest.Variant.EN_DARK || variant == ScreenshotTest.Variant.HE_DARK
         scenario = ActivityScenario.launch(ComponentActivity::class.java).onActivity { activity ->
             activity.setContent {
                 LevanaTheme(darkTheme = dark) {
-                    DayDetailContent(state = state, onStepDay = {})
+                    DayDetailContent(state = state.inAppLanguage(), onStepDay = {})
                 }
             }
         }

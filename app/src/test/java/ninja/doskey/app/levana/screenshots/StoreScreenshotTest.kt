@@ -158,7 +158,7 @@ class StoreScreenshotTest(private val shot: Shot) : ScreenshotTest(shot.variant)
                 launchCalendar()
                 openDrawer()
                 compose.onNodeWithContentDescription(string(R.string.design_switch_city)).performClick()
-                awaitText(string(R.string.place_london))
+                awaitText(place("London", "לונדון"))
             }
         }
         val path = "$STORE_DIR/${shot.fileName}"

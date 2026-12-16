@@ -22,6 +22,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
@@ -45,7 +46,11 @@ class CurrentLocationNameTest {
     )
 
     @Before
-    fun setUp() = runBlocking { clearPreferences() }
+    fun setUp() = runBlocking {
+        // A stored fix is read only with location permission (TASK-57.34)
+        shadowOf(app as android.app.Application).grantPermissions(*ninja.doskey.app.levana.data.LocationService.PERMISSIONS)
+        clearPreferences()
+    }
 
     @After
     fun tearDown() = runBlocking {

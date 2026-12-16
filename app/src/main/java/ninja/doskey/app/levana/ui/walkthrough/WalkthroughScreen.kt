@@ -23,17 +23,11 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -342,22 +336,15 @@ private fun WalkthroughBottomBar(
 }
 
 /** The city picker for the zmanim screen's Add city; a chosen city is saved and it closes. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CityPickerLayer(onClose: () -> Unit) {
     BackHandler(onBack = onClose)
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
-            TopAppBar(
-                title = { Text(stringResource(R.string.walkthrough_add_city)) },
-                navigationIcon = {
-                    IconButton(onClick = onClose) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
-                },
-            )
-            CityPickerScreen(onLocationSaved = onClose)
-        }
+        CityPickerScreen(
+            onLocationSaved = onClose,
+            onBack = onClose,
+            modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing),
+        )
     }
 }
 

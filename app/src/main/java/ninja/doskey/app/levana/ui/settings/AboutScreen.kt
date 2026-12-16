@@ -8,6 +8,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -25,6 +26,8 @@ import ninja.doskey.app.levana.ui.contentWidth
 
 private const val THIRD_PARTY_NOTICES_URL =
     "https://github.com/dbrodie/levana/blob/master/THIRD_PARTY_NOTICES.md"
+
+private const val GEONAMES_URL = "https://www.geonames.org/"
 
 @Composable
 fun AboutScreen(
@@ -61,6 +64,14 @@ fun AboutScreen(
             supportingContent = { Text(stringResource(R.string.about_licenses_summary)) },
             leadingContent = { Icon(Icons.Outlined.Description, contentDescription = null) },
             modifier = Modifier.clickable { uriHandler.openUri(THIRD_PARTY_NOTICES_URL) }
+        )
+        HorizontalDivider()
+        // The bundled city names and places come from GeoNames, CC BY 4.0 (TASK-57.17)
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.about_city_data)) },
+            supportingContent = { Text(stringResource(R.string.about_city_data_summary)) },
+            leadingContent = { Icon(Icons.Outlined.Public, contentDescription = null) },
+            modifier = Modifier.clickable { uriHandler.openUri(GEONAMES_URL) }
         )
     }
 }

@@ -55,4 +55,11 @@
     <string name="location_add">הוספת עיר</string>
     <string name="location_delete">מחיקה</string>
     <string name="city_search_placeholder">חיפוש ערים…</string>
+    <string name="city_search_prompt">הקלידו שם של עיר או יישוב, בעברית או באנגלית</string>
+    <string name="city_search_no_match">אין ערים שתואמות ל„%1$s”</string>
+    <string name="city_search_clear">ניקוי החיפוש</string>
+    <string name="city_saved">שמורה</string>
+    <string name="location_from_device">לפי המיקום של המכשיר</string>
+    <string name="location_no_fix_yet">מחפשים את המיקום שלכם. עד אז, לפי אזור הזמן.</string>
+    <string name="location_selection_note">את העיר הנבחרת בוחרים בתפריט.</string>
 </resources>
