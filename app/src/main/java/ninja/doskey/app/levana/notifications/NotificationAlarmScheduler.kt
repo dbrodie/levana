@@ -45,6 +45,11 @@ class NotificationAlarmScheduler internal constructor(
         const val EXTRA_OMER_DAY = "omer_day"
         const val EXTRA_EVENT_ID = "event_id"
         const val EXTRA_DAYS_BEFORE = "days_before"
+        /**
+         * When the reminder expires, as an ISO local date-time on the device's wall clock (see
+         * [ReminderAlarm.expiresAt]). Alarms set by previous versions have none: they never expire.
+         */
+        const val EXTRA_EXPIRES_AT = "expires_at"
 
         private const val REQUEST_CANDLE_LIGHTING = 100000
         private const val REQUEST_OMER = 200000
@@ -89,6 +94,7 @@ class NotificationAlarmScheduler internal constructor(
 
     private fun schedule(alarm: ReminderAlarm) {
         schedule(alarm.id(), alarm.triggerAt) {
+            putExtra(EXTRA_EXPIRES_AT, alarm.expiresAt.toString())
             when (alarm) {
                 is ReminderAlarm.CandleLighting -> {
                     putExtra(EXTRA_CANDLE_LIGHTING_TIME, alarm.candleLightingTime.toString())

@@ -80,7 +80,7 @@ class OmerTravelDeliveryTest {
     private fun morning(date: LocalDate, omerDay: Int) = intent(NotificationAlarmScheduler.ACTION_OMER_MORNING, date, omerDay)
 
     private fun deliver(intent: Intent, settings: UserPreferences = prefs) =
-        runBlocking { deliverAlarm(app, intent, settings, log) }
+        runBlocking { deliverAlarm(app, intent, settings, log, now = now, zone = zone) }
 
     private fun shown() = shadowOf(notificationManager).allNotifications.size
 
@@ -201,6 +201,7 @@ class OmerTravelDeliveryTest {
 
         // Flying to Honolulu: it is 24 May 12:30 there, so 25 May's morning is ahead again
         val honolulu = tokyoMorning.withZoneSameInstant(honoluluZone)
+        zone = honoluluZone
         runBlocking { scheduler.scheduleAll(plan(honolulu)) }
         val replanned = pendingMorning(may25)!!
         assertEquals(ZonedDateTime.of(may25, LocalTime.of(7, 0), honoluluZone).toInstant().toEpochMilli(), replanned.triggerAtMs)
@@ -212,4 +213,5 @@ class OmerTravelDeliveryTest {
     }
 
     private var now: Instant = Instant.EPOCH
+    private var zone: ZoneId = ZoneId.of("UTC")
 }
