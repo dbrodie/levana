@@ -1,11 +1,11 @@
 ---
 id: TASK-63
 title: Run the GitHub update check only for recognised manual installs
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-03T13:27:00Z'
-updated_date: '2026-11-15T14:06:00Z'
+updated_date: '2026-12-16T05:24:32Z'
 labels:
   - fdroid
 dependencies: []
