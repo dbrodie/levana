@@ -28,7 +28,8 @@ class AlarmSettingsTest {
         }
 
         set { it }
-        assertEquals("starting value", 0, rebuilds)
+        assertEquals("starting value (process start)", 1, rebuilds)
+        rebuilds = 0
 
         // Unrelated changes, including the categories posted by the daily worker
         set { it.copy(calendarHebrewMode = true) }
