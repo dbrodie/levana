@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T11:49:01Z'
+updated_date: '2026-12-16T12:05:17Z'
 labels:
   - design-review
 dependencies: []
@@ -103,6 +103,11 @@ Plan (task agent, 2026-12-16). Owner decisions in the description are final; the
 Implementation notes (task agent, 2026-12-16)
 
 **Tested commit:** 5bca9bf (branch task-57.17-city-picker) for everything below except the Judea and Samaria and Jerusalem section, which was tested on 923f087. `set -a && . ./.env && set +a && ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:verifyRoborazziDebug` then `./gradlew :app:lintDebug` (run separately: lint in the same invocation as the unit tests crashed once in KSP with a file race): both BUILD SUCCESSFUL; 1025 unit tests, 0 failures (8 skipped: the opt-in store screenshots); Roborazzi verify passed. Python: `python3 -I scripts/geonames/test_build_city_data.py` OK (byte-identical output twice, matches testdata/expected; shared normalizer fixture).
+
+**Merged tested commit: 035d1fa** (merge of origin/master 58be2b6 into the branch at c4bb088; 81 master commits, including TASK-57.19's colour scheme). `set -a && . ./.env && set +a && ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug` in one invocation: BUILD SUCCESSFUL, 1095 unit tests, 0 failures, 8 skipped; lint passed (no KSP crash this time); Roborazzi verify passed. Generator tests: 16 OK.
+- Conflicts: `.gitignore` took master's (the `__pycache__`/`*.pyc` block); `SettingsScreenshotTest.kt` kept both import sets; this task file kept the branch's notes and checked ACs (master's description/AC edits were already in it).
+- Baselines: not taken from either side; re-recorded with `recordRoborazziDebug` on the merged tree. Against origin/master exactly 20 PNGs differ, all this task's screens in the new colours: modified settings_about, settings_city_picker, settings_locations, settings_locations_empty, settings_locations_no_permission and settings_locations_permission_blocked; added settings_city_picker_no_match, _results, _saved and settings_locations_no_fix (each light and dark). Nothing else differs; none deleted.
+- Contrast (TASK-57.19 rules): the picker, Cities settings and search bar use no alpha-faded text. The picker card and rows are onSurfaceVariant on surfaceContainerLow, subtitles onSurfaceVariant, and the "Selected city" overline primary on the settings card (surfaceContainerLow), like master's settings group headers. ThemeContrastTest gained that pair ("primary on surfaceContainerLow (settings cards)", 4.5:1), and it passes in every scheme.
 
 **What changed against the plan**
 - Picker: as planned. It only adds cities. An empty query shows a one-line prompt ("Type a city or town, in English or Hebrew"). Tapping a result saves it unselected and closes. A saved result shows "Saved" and closes without a duplicate. PROJECT_SPEC is unchanged (selection stays in the drawer).
