@@ -61,8 +61,10 @@ internal fun UserPreferences.alarmSettings() = AlarmSettings(
 )
 
 /**
- * Calls [rebuild] each time a setting that affects reminder alarms changes. The value present
- * when collection starts is skipped; unrelated preference changes are ignored.
+ * Calls [rebuild] once for the value present when collection starts, then each time a setting
+ * that affects reminder alarms changes; unrelated preference changes are ignored. The first
+ * rebuild re-sets the alarms when the process starts, since a force-stop (or an OEM battery
+ * manager) clears them while the registry still lists them.
  */
 internal suspend fun rebuildOnAlarmSettingsChange(
     preferences: Flow<UserPreferences>,
@@ -71,7 +73,6 @@ internal suspend fun rebuildOnAlarmSettingsChange(
     preferences
         .map { it.alarmSettings() }
         .distinctUntilChanged()
-        .drop(1)
         .conflate()
         .collect { rebuild() }
 }
@@ -221,6 +222,7 @@ object NotificationRescheduling : KoinComponent {
 
     fun start(scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)) {
         scope.launch {
+            // Its first rebuild, at process start, re-sets every pending alarm, events included
             rebuildOnAlarmSettingsChange(preferencesRepository.preferences) {
                 logFailure("rebuild reminder alarms") { alarmRebuilder.rebuild() }
             }

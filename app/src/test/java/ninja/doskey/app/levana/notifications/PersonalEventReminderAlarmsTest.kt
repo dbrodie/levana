@@ -11,7 +11,10 @@ import android.os.LocaleList
 import com.kosherjava.zmanim.hebrewcalendar.JewishDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import ninja.doskey.app.levana.data.CalendarRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.data.db.PersonalEvent
@@ -255,5 +258,43 @@ class PersonalEventReminderAlarmsTest {
         assertEquals("בעוד 3 ימים: יארצייט משה בן אברהם", he(3))
         assertEquals("בעוד 11 ימים: יארצייט משה בן אברהם", he(11))
         assertEquals("אירוע אישי", personalEventNotificationText(hebrew, "x", 3).title)
+    }
+
+    /** What identifies a pending alarm, and when it fires. */
+    private fun pending() = scheduled.map {
+        listOf(
+            it.intent().action,
+            it.intent().getLongExtra(NotificationAlarmScheduler.EXTRA_DATE_EPOCH_DAY, -1),
+            it.intent().getLongExtra(NotificationAlarmScheduler.EXTRA_EVENT_ID, -1),
+            it.triggerAtMs
+        )
+    }.sortedBy { it.toString() }
+
+    /** Starts the settings observer as NotificationRescheduling.start() does, until [expected] are set. */
+    private fun startProcess(expected: Int) = runBlocking {
+        val job = launch { rebuildOnAlarmSettingsChange(prefs) { rebuilder().rebuild() } }
+        withTimeout(5_000) { while (scheduled.size < expected) delay(10) }
+        delay(100)
+        job.cancel()
+    }
+
+    @Test
+    fun `process start re-sets the alarms a force-stop cleared, without duplicates or posts`() {
+        runBlocking { rebuilder().rebuild() }
+        val planned = pending()
+        assertTrue("event and candle-lighting alarms", planned.any { it[0] == NotificationAlarmScheduler.ACTION_PERSONAL_EVENT })
+        assertTrue(planned.any { it[0] == NotificationAlarmScheduler.ACTION_CANDLE_LIGHTING })
+
+        // Force-stop: Android drops the package's alarms; the registry still lists them
+        scheduled.toList().forEach { alarmManager.cancel(it.operation!!) }
+        assertTrue(scheduled.isEmpty())
+        assertTrue(runBlocking { ScheduledAlarmRegistry(storage.store).ids() }.size >= planned.size)
+
+        startProcess(planned.size)
+        assertEquals("every planned alarm set again", planned, pending())
+
+        startProcess(planned.size)
+        assertEquals("a second start adds no duplicates", planned, pending())
+        assertTrue("nothing posted", shadowOf(notificationManager).allNotifications.isEmpty())
     }
 }
