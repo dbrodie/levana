@@ -502,7 +502,7 @@ private fun BirthdayCard(
                         birthday.contactName,
                         R.string.common_delete
                     ),
-                    tint = MaterialTheme.colorScheme.error
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -648,7 +648,7 @@ private fun EventCard(
                         event.title,
                         R.string.common_delete
                     ),
-                    tint = MaterialTheme.colorScheme.error
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
