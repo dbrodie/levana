@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-10-21T11:19:32Z'
-updated_date: '2026-12-16T06:14:20Z'
+updated_date: '2026-12-16T06:51:12Z'
 labels:
   - curated-import
   - source-specs
@@ -100,6 +100,8 @@ Limitations / for owner review
 Store listing: shot 7 (event editor behind the date picker now shows the Reminder card's "Reminder time 8:00 AM" row at the bottom; regenerated preview at /Users/daniel/.paseo/evidence/task-10/15-store-shot7-regenerated.png vs 15-store-shot7-current.png; fastlane/ restored, not committed). The store text's "Reminders for … your events" claim is still true; the `reminders` walkthrough feature could mention per-event timing.
 
 2026-12-16 coordinator: merged in 0eba74b (baselines removed by TASK-69 stay removed); clean local gate passed with 222 baselines; CI on master passed (run 49732139770). Branch drafts DRAFT-6/7 re-filed as DRAFT-12/13. Open owner questions, not blocking: 08:00 default reminder time, notification wording uses the title as entered, store screenshot 7 now shows the Reminder time row (regenerate at the next release with approval).
+
+2026-12-16 owner: keep the 08:00 default reminder time and the title-only wording; store screenshot 7 regenerated with the Reminder time row and approved.
 <!-- SECTION:NOTES:END -->
 
 ## Beads history
