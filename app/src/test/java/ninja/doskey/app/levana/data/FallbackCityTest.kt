@@ -30,9 +30,9 @@ class FallbackCityTest {
     @Test
     fun theDevicesZoneThenAZoneWithTheSameRules() {
         val cities = listOf(city("Jerusalem", "Asia/Jerusalem"), city("New York", "America/New_York"))
-        assertEquals("New York", fallbackCity(cities, ZoneId.of("America/New_York"), winter).name)
-        assertEquals("New York", fallbackCity(cities, ZoneId.of("US/Eastern"), winter).name)
-        assertEquals("Jerusalem", fallbackCity(cities, ZoneId.of("Asia/Tel_Aviv"), winter).name)
+        assertEquals("New York", fallbackCity(zonedCities(cities), ZoneId.of("America/New_York"), winter).name)
+        assertEquals("New York", fallbackCity(zonedCities(cities), ZoneId.of("US/Eastern"), winter).name)
+        assertEquals("Jerusalem", fallbackCity(zonedCities(cities), ZoneId.of("Asia/Tel_Aviv"), winter).name)
     }
 
     @Test
@@ -45,12 +45,12 @@ class FallbackCityTest {
             city("Unparseable", "Not/A_Zone"),
         )
         // UTC+2 in winter: Israel is as near as the others, so it loses; then list order
-        assertEquals("Athens", fallbackCity(cities, ZoneId.of("Etc/GMT-2"), winter).name)
+        assertEquals("Athens", fallbackCity(zonedCities(cities), ZoneId.of("Etc/GMT-2"), winter).name)
         // UTC+2:30: Moscow (+3) and the +2 cities are equally near; west of the device wins
-        assertEquals("Athens", fallbackCity(cities, ZoneId.of("+02:30"), winter).name)
+        assertEquals("Athens", fallbackCity(zonedCities(cities), ZoneId.of("+02:30"), winter).name)
         // Only Israel near: it is still the nearest
-        assertEquals("Jerusalem", fallbackCity(listOf(city("Jerusalem", "Asia/Jerusalem"),
-            city("Tokyo", "Asia/Tokyo")), ZoneId.of("Etc/GMT-2"), winter).name)
+        assertEquals("Jerusalem", fallbackCity(zonedCities(listOf(city("Jerusalem", "Asia/Jerusalem"),
+            city("Tokyo", "Asia/Tokyo"))), ZoneId.of("Etc/GMT-2"), winter).name)
         assertEquals(Location.JERUSALEM, fallbackCity(emptyList(), ZoneId.of("Europe/Paris"), winter))
     }
 

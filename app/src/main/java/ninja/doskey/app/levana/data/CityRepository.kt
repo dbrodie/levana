@@ -24,9 +24,18 @@ class CityRepository(private val context: Context) {
 
     private val hebrewNames: Map<Int, String> by lazy { parseHebrewNames(asset(HEBREW)) }
     private val regions: Map<String, RegionName> by lazy { parseRegions(asset(REGIONS)) }
+    /**
+     * Each zone's city (zones.tsv), without its country name: preferences are read often, on
+     * the main thread too, and only the chosen city needs one.
+     */
     private val zoneCities: List<Location> by lazy {
-        parseZoneCities(asset(ZONES)).map { city(it.id, it.name, it.country, it.admin1, it.latitude, it.longitude, it.zone) }
+        parseZoneCities(asset(ZONES)).map {
+            city(it.id, it.name, it.country, it.admin1, it.latitude, it.longitude, it.zone, englishCountry = "")
+        }
     }
+
+    /** [zoneCities] with their zones parsed, needed only for a zone without a city of its own. */
+    private val zonedCities: List<ZonedCity> by lazy { zonedCities(zoneCities) }
 
     private val debuggable = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
     private val tableLock = Mutex()
@@ -57,7 +66,15 @@ class CityRepository(private val context: Context) {
     }
 
     /** The device position without a location fix; see [fallbackCity]. */
-    fun defaultForTimeZone(zone: ZoneId, now: Instant): Location = fallbackCity(zoneCities, zone, now)
+    fun defaultForTimeZone(zone: ZoneId, now: Instant): Location =
+        (zoneCities.firstOrNull { it.timezoneId == zone.id } ?: fallbackCity(zonedCities, zone, now))
+            .let { it.copy(country = it.country.ifEmpty { countryName(it.countryCode, Locale.ENGLISH) }) }
+
+    /** Loads the small files names and the fallback city need, so the first read doesn't wait. */
+    fun warmUp() {
+        regions
+        zoneCities
+    }
 
     /**
      * [location] with its name, country and region in the app language (Hebrew when [hebrew],
@@ -86,13 +103,16 @@ class CityRepository(private val context: Context) {
     )
 
     /** A bundled city as stored: English names, no elevation (every zman uses sea level). */
-    private fun city(id: Int, name: String, country: String, admin1: String, lat: Int, lon: Int, zone: String) =
+    private fun city(
+        id: Int, name: String, country: String, admin1: String, lat: Int, lon: Int, zone: String,
+        englishCountry: String = countryName(country, Locale.ENGLISH),
+    ) =
         Location(
             latitude = lat / 1000.0,
             longitude = lon / 1000.0,
             timezoneId = zone,
             name = name,
-            country = countryName(country, Locale.ENGLISH),
+            country = englishCountry,
             geonameId = id,
             countryCode = country,
             regionCode = if (admin1.isEmpty()) "" else "$country.$admin1",
@@ -127,17 +147,24 @@ private val countryNames = java.util.concurrent.ConcurrentHashMap<Pair<String, L
  * not put a foreign device on Jerusalem's times), then to the city at or west of the device's
  * offset, then to the more populous, so the choice is deterministic.
  */
-internal fun fallbackCity(cities: List<Location>, zone: ZoneId, now: Instant): Location {
-    val zones = cities.mapNotNull { city -> runCatching { city to ZoneId.of(city.timezoneId) }.getOrNull() }
-    zones.firstOrNull { it.first.timezoneId == zone.id }?.let { return it.first }
+internal fun fallbackCity(cities: List<ZonedCity>, zone: ZoneId, now: Instant): Location {
+    // The device's own zone is matched by name, without touching any zone's rules
+    cities.firstOrNull { it.city.timezoneId == zone.id }?.let { return it.city }
     val rules = zone.rules
-    zones.firstOrNull { it.second.rules == rules }?.let { return it.first }
+    cities.firstOrNull { it.zone.rules == rules }?.let { return it.city }
     val offset = rules.getOffset(now).totalSeconds
-    return zones.minWithOrNull(
-        compareBy<Pair<Location, ZoneId>> { Math.abs(it.second.rules.getOffset(now).totalSeconds - offset) }
-            .thenBy { it.first.timezoneId == ISRAEL_ZONE }
-            .thenBy { it.second.rules.getOffset(now).totalSeconds > offset }
-    )?.first ?: Location.JERUSALEM
+    return cities.minWithOrNull(
+        compareBy<ZonedCity> { Math.abs(it.zone.rules.getOffset(now).totalSeconds - offset) }
+            .thenBy { it.city.timezoneId == ISRAEL_ZONE }
+            .thenBy { it.zone.rules.getOffset(now).totalSeconds > offset }
+    )?.city ?: Location.JERUSALEM
 }
+
+/** A fallback candidate with its parsed zone. */
+internal class ZonedCity(val city: Location, val zone: ZoneId)
+
+/** [cities] with their zones parsed; a zone this device doesn't know is left out. */
+internal fun zonedCities(cities: List<Location>): List<ZonedCity> =
+    cities.mapNotNull { city -> runCatching { ZonedCity(city, ZoneId.of(city.timezoneId)) }.getOrNull() }
 
 private const val ISRAEL_ZONE = "Asia/Jerusalem"
