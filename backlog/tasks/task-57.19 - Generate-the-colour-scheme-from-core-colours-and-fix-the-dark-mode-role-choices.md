@@ -3,10 +3,11 @@ id: TASK-57.19
 title: >-
   Generate the colour scheme from core colours and fix the dark-mode role
   choices
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T10:15:00Z'
+updated_date: '2026-12-16T10:16:47Z'
 labels:
   - design-review
   - store-listing
