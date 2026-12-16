@@ -3,9 +3,9 @@ id: TASK-32
 title: 'Notification stepper labels: singular and plural'
 status: In Progress
 assignee:
-  - '@task-32-agent'
+  - '@claude'
 created_date: '2026-10-23T06:33:00Z'
-updated_date: '2026-12-16T09:40:28Z'
+updated_date: '2026-12-16T09:39:55Z'
 labels:
   - i18n
   - settings
