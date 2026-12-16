@@ -120,6 +120,7 @@ import ninja.doskey.app.levana.ui.panes.DayPanel
 import ninja.doskey.app.levana.ui.panes.ListDetailPanes
 import ninja.doskey.app.levana.ui.panes.PaneLayout
 import ninja.doskey.app.levana.ui.panes.rememberPaneLayout
+import ninja.doskey.app.levana.ui.theme.calendarDisplayColor
 
 
 /** Rows from the first loaded day within which the list asks for earlier days, and likewise at the end. */
@@ -743,7 +744,7 @@ private fun cardContent(item: AgendaItem, otherClockCityName: String?): CardCont
             val location = item.event.location.takeIf { it.isNotBlank() }
             CardContent(Icons.Outlined.Event, item.event.title, location, trailing, CardStyle.OUTLINED,
                 describe(stringResource(R.string.calendar_event_system), item.event.title, trailing, location),
-                tint = Color(item.event.calendarColor))
+                tint = calendarDisplayColor(item.event.calendarColor))
         }
     }
 }

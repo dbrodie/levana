@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T11:36:01Z'
+updated_date: '2026-12-16T11:43:49Z'
 labels:
   - design-review
   - store-listing
@@ -170,4 +170,11 @@ Verification (tested on top of commit 3a6276b plus this change, committed togeth
 - Limitations: TalkBack itself was not run. Error announcement relies on semantics error() and the live region, checked in code and the UI dump only. Hebrew letters were typed by tapping the Gboard Hebrew layout; adb input cannot send Unicode.
 
 Store listing: screenshot 7 (event date picker) changes; the pencil now shows in the title row. Rendered copy: /Users/daniel/.paseo/evidence/task-57.13/store_7_event-date-picker_new.png (old: …_old.png). fastlane/ is not committed.
+
+Merge of origin/master (TASK-57.19 colour scheme), 2026-12-16:
+- Code merged cleanly; the 18 picker and foldable-picker baselines conflicted. Neither side was picked: all baselines were re-recorded with :app:recordRoborazziDebug on the merged tree. Only those 18 and the 6 picker_input_* baselines changed; every other baseline re-recorded byte-identical to master. Each re-recorded picker baseline differs from both parents (pencil + new colours). Samples: /Users/daniel/.paseo/evidence/task-57.13/merge/.
+- Colour roles: the typed-input fields use stock M3 OutlinedTextField roles (onSurface text; onSurfaceVariant label, placeholder and hint; error outline, label and supporting text) on the dialog's surfaceContainerHigh, with no alpha-faded text (OK when disabled uses M3's standard disabled alpha). Added a ThemeContrastTest case: error on surfaceContainerHigh and on surface at 4.5:1 in every scheme, light and dark, including holiday themes. It passes.
+- Gate on the merged tree: assembleDebug, testDebugUnitTest, lintDebug and verifyRoborazziDebug all passed. 1074 tests, 0 failures, 8 skipped. Lint ran without the internal crash; my only warning is the existing Hebrew 'many' UnusedQuantity.
+- Figma 175:10848: all 2047 UI fills and strokes are bound to existing production colour variables (none removed), so the frames already show the new palette. No edit was needed.
+- Tested commit: the merge commit on task-57.13-date-picker-years (hash in the report; recorded below after commit).
 <!-- SECTION:NOTES:END -->

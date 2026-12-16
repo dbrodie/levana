@@ -28,7 +28,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -41,6 +40,7 @@ import ninja.doskey.app.levana.ui.ContentWidthBox
 import ninja.doskey.app.levana.ui.PermissionBlockedNote
 import ninja.doskey.app.levana.ui.PermissionButton
 import ninja.doskey.app.levana.ui.rememberPermissionRequester
+import ninja.doskey.app.levana.ui.theme.calendarDisplayColor
 
 @Composable
 fun CalendarSelectionScreen(
@@ -182,7 +182,7 @@ private fun CalendarRow(calendar: DeviceCalendar, isSelected: Boolean, onToggle:
                     modifier = Modifier
                         .size(12.dp)
                         .clip(CircleShape)
-                        .background(Color(calendar.color))
+                        .background(calendarDisplayColor(calendar.color))
                 )
             }
         )

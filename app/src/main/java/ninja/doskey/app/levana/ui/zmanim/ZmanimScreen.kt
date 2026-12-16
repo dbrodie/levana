@@ -84,7 +84,7 @@ private fun ZmanGroup(category: ZmanCategory, zmanim: List<ZmanTime>, time: (Loc
         }
     )
     val hebrewUi = LocalConfiguration.current.locales[0].language in setOf("he", "iw")
-    Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant), elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)) {
+    Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
             Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(vertical = 10.dp))
             zmanim.forEachIndexed { index, zman ->

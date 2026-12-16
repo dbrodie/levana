@@ -129,7 +129,7 @@ fun ContactBirthdayScreen(
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme
-                        .surfaceVariant
+                        .surfaceContainerHigh
                 )
             ) {
                 Row(

@@ -1,0 +1,9 @@
+{
+  "name": "levana-colour-scheme",
+  "private": true,
+  "description": "Generates Levana's static colour schemes (ui/theme/Theme.kt). Run ../generate-colour-scheme.sh.",
+  "dependencies": {
+    "@material/material-color-utilities": "0.4.0",
+    "esbuild": "0.28.2"
+  }
+}

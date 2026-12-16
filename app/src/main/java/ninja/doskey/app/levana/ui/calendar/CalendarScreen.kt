@@ -63,7 +63,6 @@ import ninja.doskey.app.levana.ui.datepicker.LeadingCalendar
 import ninja.doskey.app.levana.domain.model.HebrewDay
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.domain.model.HebrewYearMonth
-import ninja.doskey.app.levana.domain.model.HolidayCategory
 import ninja.doskey.app.levana.ui.daydetail.DayDetailIntent
 import ninja.doskey.app.levana.ui.daydetail.DayDetailViewModel
 import java.time.DayOfWeek
@@ -518,7 +517,7 @@ private fun DayCell(
     val dateDescription = day.gregorianDate.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.FULL).withLocale(locale))
     val backgroundColor = when {
         isSelected -> MaterialTheme.colorScheme.primaryContainer
-        day.gregorianDate.dayOfWeek == DayOfWeek.SATURDAY -> MaterialTheme.colorScheme.surfaceContainerLow
+        day.gregorianDate.dayOfWeek == DayOfWeek.SATURDAY -> MaterialTheme.colorScheme.surfaceContainerHigh
         else -> Color.Transparent
     }
 
@@ -528,7 +527,8 @@ private fun DayCell(
     }
 
     val secondaryTextColor = when {
-        else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.76f)
+        isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
     Box(
@@ -590,29 +590,27 @@ private fun DayCell(
                 }
             }
             val bars = buildList {
-                day.holidayCategory?.let { add(((if (isHebrew) day.holidayLabelHebrew else day.holidayLabel) ?: stringResource(R.string.holidays)) to holidayCategoryColor(it)) }
+                day.holidayCategory?.let { add(((if (isHebrew) day.holidayLabelHebrew else day.holidayLabel) ?: stringResource(R.string.holidays)) to holidayChipTone(it)) }
                 (if (isHebrew) day.parshaLabelHebrew else day.parshaLabel)
                     ?.let { if (day.isShabbatMevarchim) stringResource(R.string.calendar_parsha_mevarchim, it) else it }
-                    ?.let { label -> if (size < 2) add(label to MaterialTheme.colorScheme.primary) }
-                if (day.hasPersonalEvent) add(stringResource(R.string.calendar_event_personal) to MaterialTheme.colorScheme.tertiary)
-                if (day.systemEventColors.isNotEmpty()) add(stringResource(R.string.calendar_event_system) to MaterialTheme.colorScheme.onSurfaceVariant)
-                if (day.hasCandles && size < 2) add(stringResource(R.string.calendar_event_candles) to MaterialTheme.colorScheme.primary)
+                    ?.let { label -> if (size < 2) add(label to ChipTone.PRIMARY) }
+                if (day.hasPersonalEvent) add(stringResource(R.string.calendar_event_personal) to ChipTone.TERTIARY)
+                if (day.systemEventColors.isNotEmpty()) add(stringResource(R.string.calendar_event_system) to ChipTone.NEUTRAL)
+                if (day.hasCandles && size < 2) add(stringResource(R.string.calendar_event_candles) to ChipTone.PRIMARY)
             }.take(2)
-            bars.forEach { (label, color) ->
+            bars.forEach { (label, tone) ->
+                val colors = tone.chipColors(MaterialTheme.colorScheme)
                 Text(
                     text = label,
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(4.dp)).background(color.copy(alpha = .18f)).padding(horizontal = 3.dp, vertical = 1.dp).semantics { contentDescription = label },
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(4.dp)).background(colors.container).padding(horizontal = 3.dp, vertical = 1.dp).semantics { contentDescription = label },
                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 11.sp),
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    color = color
+                    color = colors.content
                 )
             }
         }
     }
 }
 
-@Composable
-private fun holidayCategoryColor(category: HolidayCategory): Color =
-    holidayCategoryColor(category, MaterialTheme.colorScheme)
