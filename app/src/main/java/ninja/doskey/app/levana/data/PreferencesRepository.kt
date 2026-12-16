@@ -149,9 +149,8 @@ class PreferencesRepository(
         }
         // A fix keeps only its place: it is always in the device's current zone, whatever zone
         // it was stored with, so a zone change re-zones it without waiting for a new fix
-        val fix = prefs[Keys.CURRENT_LOCATION]?.takeIf { hasLocationPermission() }?.let {
-            runCatching { json.decodeFromString<Location>(it) }.getOrNull()
-        }?.let { it.copy(timezoneId = DeviceContext.realZone().id, name = currentLocationName(it)) }
+        val fix = decodeFix(prefs)?.takeIf { hasLocationPermission() }
+            ?.let { it.copy(timezoneId = DeviceContext.realZone().id, name = currentLocationName(it)) }
         val currentLocation = fix ?: cityRepository.localize(
             cityRepository.defaultForTimeZone(DeviceContext.realZone(), DeviceContext.realClock().instant()),
             hebrew, locale
@@ -242,6 +241,9 @@ class PreferencesRepository(
         }
     }
 
+    private fun decodeFix(prefs: Preferences): Location? =
+        prefs[Keys.CURRENT_LOCATION]?.let { runCatching { json.decodeFromString<Location>(it) }.getOrNull() }
+
     private fun decodeSavedLocations(prefs: Preferences): List<SavedLocation> =
         prefs[Keys.SAVED_LOCATIONS]?.let {
             runCatching { json.decodeFromString<List<SavedLocation>>(it) }.getOrDefault(emptyList())
@@ -277,9 +279,16 @@ class PreferencesRepository(
         }
     }
 
+    /** Stores a fix, unless it is within 500 m of the stored one with the same names (jitter). */
     suspend fun updateCurrentLocation(location: Location) {
         context.dataStore.edit { prefs ->
-            prefs[Keys.CURRENT_LOCATION] = json.encodeToString(location)
+            val stored = decodeFix(prefs)
+            val meters = FloatArray(1)
+            stored?.run { android.location.Location.distanceBetween(latitude, longitude, location.latitude, location.longitude, meters) }
+            // Writing nothing leaves DataStore silent: no fast-notice, alarm or widget refresh follows
+            if (stored == null || meters[0] >= 500 || stored.name != location.name || stored.localizedNames != location.localizedNames) {
+                prefs[Keys.CURRENT_LOCATION] = json.encodeToString(location)
+            }
         }
     }
 

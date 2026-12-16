@@ -22,7 +22,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ninja.doskey.app.levana.data.LocationService
 import ninja.doskey.app.levana.ui.findActivity
-import ninja.doskey.app.levana.data.PreferencesRepository
 import ninja.doskey.app.levana.device.DeviceContext
 import ninja.doskey.app.levana.icon.DateRollover
 import ninja.doskey.app.levana.icon.DynamicIconManager
@@ -41,7 +40,6 @@ internal fun LevanaStartupEffects(
     openZmanim: Boolean,
     askForLocation: Boolean = true,
 ) {
-    val preferencesRepository: PreferencesRepository = koinInject()
     val locationService: LocationService = koinInject()
     val deviceContext: DeviceContext = koinInject()
 
@@ -68,10 +66,7 @@ internal fun LevanaStartupEffects(
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_RESUME -> if (shell.shouldRefreshLocation(SystemClock.elapsedRealtime())) {
-                    scope.launch {
-                        locationService.getCurrentLocationOrNull()
-                            ?.let { preferencesRepository.updateCurrentLocation(it) }
-                    }
+                    scope.launch { locationService.refresh() }
                 }
                 Lifecycle.Event.ON_STOP -> shell.onStop(context.findActivity()?.isChangingConfigurations == true)
                 else -> Unit

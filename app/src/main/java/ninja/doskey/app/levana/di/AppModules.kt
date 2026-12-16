@@ -75,7 +75,7 @@ val dataModule = module {
             systemTimeChanges = get(SYSTEM_TIME_CHANGES)
         )
     }
-    single { LocationService(get()) }
+    single { LocationService(get(), get()) }
     single { ZmanimRepository() }
     single {
         val preferences = get<PreferencesRepository>()

@@ -15,6 +15,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 
 class LocationService(
     private val context: Context,
+    private val preferences: PreferencesRepository,
     private val geocoder: ReverseGeocoder = AndroidReverseGeocoder(context),
     private val fixer: LocationFixer = LocationFixer(PlatformLocationSource(context))
 ) {
@@ -22,25 +23,25 @@ class LocationService(
     fun hasPermission(): Boolean = hasLocationPermission(context)
 
     /**
-     * A recent or fresh fix, or null when permission is missing, no provider gives one, or it
-     * takes over 15s (see [LocationFixer]). The fix is named in each app language off the main
-     * thread (see [resolvePlaceNames]); a language without a name is shown under the localized
-     * fallback name when read.
+     * The one location refresh (shell, Locations settings, walkthrough): stores a recent or fresh
+     * fix, named in each app language (see [resolvePlaceNames]), unless permission is missing, no
+     * fix comes within 15s (see [LocationFixer]) or it is the same place (see [PreferencesRepository.updateCurrentLocation]).
      */
-    suspend fun getCurrentLocationOrNull(): Location? {
-        if (!hasPermission()) return null
-        val fix = fixer.fixOrNull() ?: return null
+    suspend fun refresh() {
+        if (!hasPermission()) return
+        val fix = fixer.fixOrNull() ?: return
         val names = resolvePlaceNames(geocoder, fix.latitude, fix.longitude)
-        return Location(
-            latitude = fix.latitude,
-            longitude = fix.longitude,
-            elevation = fix.altitude,
-            // A fix is in the device zone (TASK-5 case 10); it is re-zoned on every read (TASK-46)
-            timezoneId = DeviceContext.realZone().id,
-            // Replaced by the app language's name on every read (TASK-44)
-            name = names[PlaceNameLanguage.ENGLISH.key].orEmpty(),
-            country = "",
-            localizedNames = names
+        preferences.updateCurrentLocation(
+            Location(
+                latitude = fix.latitude,
+                longitude = fix.longitude,
+                elevation = fix.altitude,
+                // A fix is in the device zone (TASK-5 case 10); it is re-zoned on every read (TASK-46)
+                timezoneId = DeviceContext.realZone().id,
+                // Replaced by the app language's name on every read (TASK-44)
+                name = names[PlaceNameLanguage.ENGLISH.key].orEmpty(),
+                localizedNames = names
+            )
         )
     }
 

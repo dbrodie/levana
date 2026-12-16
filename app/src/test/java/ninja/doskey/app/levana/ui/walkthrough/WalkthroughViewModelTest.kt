@@ -48,7 +48,7 @@ class WalkthroughViewModelTest {
     fun tearDown() = AppDataStores.clearPreferences(app)
 
     private fun viewModel(showOnLaunch: Boolean = true, registry: List<FeatureScreen> = WalkthroughRegistry.screens) =
-        WalkthroughViewModel(preferences, LocationService(app), WalkthroughGate(showOnLaunch), device, registry)
+        WalkthroughViewModel(preferences, LocationService(app, preferences), WalkthroughGate(showOnLaunch), device, registry)
 
     private fun WalkthroughViewModel.started(deepLink: Boolean = false): WalkthroughState {
         onIntent(WalkthroughIntent.Start(deepLink))

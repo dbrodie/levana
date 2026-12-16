@@ -59,12 +59,7 @@ fun LocationsSettingsScreen(
     fun onPermissionChecked(granted: Boolean) {
         val newlyGranted = granted && !hasLocationPermission
         hasLocationPermission = granted
-        if (newlyGranted) {
-            scope.launch {
-                locationService.getCurrentLocationOrNull()
-                    ?.let { preferencesRepository.updateCurrentLocation(it) }
-            }
-        }
+        if (newlyGranted) scope.launch { locationService.refresh() }
     }
     val locationPermission = rememberPermissionRequester(*LocationService.PERMISSIONS) { granted ->
         onPermissionChecked(granted)
