@@ -155,6 +155,33 @@ roborazzi {
     outputDir.set(file("src/test/screenshots"))
 }
 
+// A committed baseline that no test captures is never verified and goes stale (TASK-98). After a
+// full verify run, Roborazzi's results summary names every image the tests produced; any other
+// PNG in the baselines directory fails the build. A run filtered with --tests captures only part
+// of the images, so the check is skipped there.
+val checkScreenshotBaselines by tasks.registering {
+    description = "Fails when src/test/screenshots holds a baseline that no screenshot test produces."
+    val baselines = file("src/test/screenshots")
+    val summary = layout.buildDirectory.file("test-results/roborazzi/debug/results-summary.json")
+    val filtered = gradle.startParameter.taskRequests.any { request -> "--tests" in request.args }
+    onlyIf("not a run filtered with --tests") { !filtered }
+    doLast {
+        val summaryFile = summary.get().asFile
+        check(summaryFile.exists()) { "No Roborazzi results summary at $summaryFile; run :app:verifyRoborazziDebug" }
+        @Suppress("UNCHECKED_CAST")
+        val results = (groovy.json.JsonSlurper().parse(summaryFile) as Map<String, Any>)["results"] as List<Map<String, Any>>
+        val produced = results.map { File(it["golden_file_path"] as String).name }.toSet()
+        val orphans = baselines.listFiles { f -> f.extension == "png" }.orEmpty().map { it.name }.filter { it !in produced }.sorted()
+        check(orphans.isEmpty()) {
+            "Baselines in $baselines that no screenshot test produces (delete them, or restore the test):\n" +
+                orphans.joinToString("\n") { "  $it" } +
+                "\nRoborazzi copies build/intermediates/roborazzi back into the baselines, so delete the same files there too."
+        }
+    }
+}
+
+tasks.matching { it.name == "verifyRoborazziDebug" }.configureEach { finalizedBy(checkScreenshotBaselines) }
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
