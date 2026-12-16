@@ -1,11 +1,11 @@
 ---
 id: TASK-57.32
 title: Saving a Hebrew birthday fails silently or shows a raw exception
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-02T14:27:00Z'
-updated_date: '2026-12-16T08:00:10Z'
+updated_date: '2026-12-16T08:08:40Z'
 labels:
   - design-review
 dependencies: []
@@ -69,4 +69,6 @@ Limitations: the save-path PermissionMissing cannot be reached on a device witho
 Handover: backlog/handover/TASK-57.32.md (one draft: raw e.message in Events remove/import/export).
 
 2026-12-16 coordinator: handover draft filed as DRAFT-14 (Events screen raw exception text on remove/import/export).
+
+2026-12-16 coordinator: merged in 647f705; local gate passed; CI on master passed (run 49749288114).
 <!-- SECTION:NOTES:END -->
