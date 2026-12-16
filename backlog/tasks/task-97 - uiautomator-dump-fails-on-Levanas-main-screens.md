@@ -1,11 +1,11 @@
 ---
 id: TASK-97
 title: uiautomator dump fails on Levana's main screens
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T12:14:58Z'
-updated_date: '2026-12-16T21:33:44Z'
+updated_date: '2026-12-16T21:41:49Z'
 labels:
   - tooling
 dependencies: []
@@ -55,4 +55,6 @@ Change: no app code. The android-debug skill's UI section now covers both error 
 AC #1: cause recorded as probable (environment), not reproduced, so left for the coordinator or owner to judge. AC #3: not applicable.
 
 Evidence: /Users/daniel/.paseo/evidence/task-97/ (README.md, XML dumps, screenshots, rate and stress logs).
+
+CI run 49910440835 passed on master (0c7193949c76e99b8c14d65a462ab731a9bae9b9).
 <!-- SECTION:NOTES:END -->
