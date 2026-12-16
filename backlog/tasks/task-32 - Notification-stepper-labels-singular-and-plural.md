@@ -1,10 +1,11 @@
 ---
 id: TASK-32
 title: 'Notification stepper labels: singular and plural'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-10-23T06:33:00Z'
-updated_date: '2026-12-16T09:35:58Z'
+updated_date: '2026-12-16T09:39:55Z'
 labels:
   - i18n
   - settings
