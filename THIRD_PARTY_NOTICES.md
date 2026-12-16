@@ -38,7 +38,7 @@ labels, matched by Wikidata's GeoNames ID property and dedicated to the public d
 
 | Licence | Libraries |
 |---|---|
-| [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) | 165 |
+| [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) | 171 |
 | [BSD-3-Clause](https://opensource.org/license/bsd-3-clause) | 1 |
 | [LGPL-2.1](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html) | 1 |
 | [MIT](https://opensource.org/license/mit) | 1 |
@@ -77,6 +77,8 @@ labels, matched by Wikidata's GeoNames ID property and dedicated to the public d
 | [Compose Material Ripple](https://developer.android.com/jetpack/androidx/releases/compose-material#1.7.6) | `androidx.compose.material:material-ripple-android` | 1.7.6 | Apache-2.0 |
 | [Compose Material3 Components](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.3.1) | `androidx.compose.material3:material3` | 1.3.1 | Apache-2.0 |
 | [Compose Material3 Components](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.3.1) | `androidx.compose.material3:material3-android` | 1.3.1 | Apache-2.0 |
+| [Material Adaptive](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.0.0) | `androidx.compose.material3.adaptive:adaptive` | 1.0.0 | Apache-2.0 |
+| [Material Adaptive](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.0.0) | `androidx.compose.material3.adaptive:adaptive-android` | 1.0.0 | Apache-2.0 |
 | [Compose Runtime](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.7.6) | `androidx.compose.runtime:runtime` | 1.7.6 | Apache-2.0 |
 | [Compose Runtime](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.7.6) | `androidx.compose.runtime:runtime-android` | 1.7.6 | Apache-2.0 |
 | [Compose Saveable](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.7.6) | `androidx.compose.runtime:runtime-saveable` | 1.7.6 | Apache-2.0 |
@@ -166,6 +168,10 @@ labels, matched by Wikidata's GeoNames ID property and dedicated to the public d
 | [Android Support AnimatedVectorDrawable](https://developer.android.com/jetpack/androidx) | `androidx.vectordrawable:vectordrawable-animated` | 1.1.0 | Apache-2.0 |
 | [VersionedParcelable](http://developer.android.com/tools/extras/support-library.html) | `androidx.versionedparcelable:versionedparcelable` | 1.1.1 | Apache-2.0 |
 | [Android Support Library View Pager](http://developer.android.com/tools/extras/support-library.html) | `androidx.viewpager:viewpager` | 1.0.0 | Apache-2.0 |
+| [WindowManager](https://developer.android.com/jetpack/androidx/releases/window#1.3.0) | `androidx.window:window` | 1.3.0 | Apache-2.0 |
+| [WindowManager Core](https://developer.android.com/jetpack/androidx/releases/window#1.3.0) | `androidx.window:window-core` | 1.3.0 | Apache-2.0 |
+| [WindowManager Core](https://developer.android.com/jetpack/androidx/releases/window#1.3.0) | `androidx.window:window-core-android` | 1.3.0 | Apache-2.0 |
+| [Jetpack WindowManager library Core Extensions](https://developer.android.com/jetpack/androidx/releases/window-extensions-core#1.0.0) | `androidx.window.extensions.core:core` | 1.0.0 | Apache-2.0 |
 | [WorkManager Runtime](https://developer.android.com/jetpack/androidx/releases/work#2.10.0) | `androidx.work:work-runtime` | 2.10.0 | Apache-2.0 |
 | [WorkManager Kotlin Extensions](https://developer.android.com/jetpack/androidx/releases/work#2.10.0) | `androidx.work:work-runtime-ktx` | 2.10.0 | Apache-2.0 |
 | [ACRA](https://acra.ch) | `ch.acra:acra-core` | 5.13.1 | Apache-2.0 |
