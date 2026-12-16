@@ -10,3 +10,37 @@
 2636826	drop		Stone	Stone-cum-Ebony, a Kent hamlet, with the population of Stone near Dartford (2636804) copied
 4592485	drop		Red Hill	A locality 30 km from the Red Hill CDP (4592487) in the same county, with its population copied
 5406421	drop		Vincent	Vincent near Palmdale, 48 km from the Vincent CDP (7262464) in the same county, with its population copied
+# TASK-84: same places under names the automatic merge does not find alike, and checks
+293492	drop		Shimron	Simuniyya, the ancient Shimron, depopulated in 1948, 1 km from Tel Shimron: no community of that name (Hebrew Wikipedia)
+281659	merge	8199392	Talmon C	GeoNames' old sub-entry of Talmon, 1.9 km from it (Talmon B is Neria, english_overrides.tsv)
+4297999	merge	4297983	Lexington-Fayette	The consolidated city-county of Lexington, Kentucky, 6.9 km from the city's entry
+510225	merge	510291	Petrodvorets	Peterhof's Soviet name (1944-1997), 5.7 km from its entry; both פטרהוף in Wikidata
+3046445	merge	7284840	Pesterzsébet	Budapest's district XX, 1.2 km from its entry Budapest XX. kerület; both פשטארז׳בט
+7284831	merge	3043470	Budapest IV. kerület	Újpest, Budapest's district IV, 0.8 km from its entry; both אויפשט
+12277016	merge	11524864	Qadima	Kadima, the moshava of Kadima-Zoran, 0.5 km from it (Hebrew Wikipedia קדימה (מושבה): part of Kadima-Zoran since 2003)
+293898	merge	11524864	Kadima	The same Kadima, 0.6 km from Kadima-Zoran
+11979666	merge	8265524	Kaabia - Tabbash - Hajara	The same local council as Ka'abiyya-Tabbash-Hajajra, 0.4 km away
+12156671	merge	11979655	Yanuh-Jat	The same local council as Yanuah Jat, 1.2 km away
+293236	merge	11979655	Yanuh-Jatt	The same local council as Yanuah Jat, 1.4 km away
+294454	merge	11979665	Kisra-Sumay	The same local council as Kisra - Sume'a, 1.0 km away
+8629734	merge	9199624	Chorazim	Korazim, 0.3 km away
+385077	merge	8346527	Na'ot Semadar	Ne'ot Semadar (GeoNames' Hebrew is its former name Shizafon), 0.4 km away
+12493420	merge	293581	Kibbutz Shaar Hagolan	Sha'ar HaGolan, 0.2 km away
+284552	merge	11951464	Avne Hafez	Avnei Hefetz, 0.8 km away
+282272	merge	11778035	Rachelim	Rehelim, 2.3 km away
+11979774	merge	11778035	Rahelim	Rehelim, 0.1 km away
+283853	merge	8199390	Giv'on Hadassa B	GeoNames' sub-entry of Giv'on HaHadasha, 2.1 km away
+283854	merge	8199390	Giv'on	Giv'on HaHadasha, 0.5 km away
+284274	merge	8199387	Bet Horon B	GeoNames' sub-entry of Beit Horon, 1.5 km away
+283985	merge	283986	Elqana D	GeoNames' sub-entry of Elqana, 1.1 km away
+284407	merge	284408	Barqan B	GeoNames' sub-entry of Barkan, 1.5 km away
+282352	merge	282353	Qedumim Illit	A neighbourhood of Kedumim, 0.9 km away
+11979773	merge	282354	Keidar South	A neighbourhood of Kedar, 1.2 km away
+282538	merge	282163	Netafim	Kiryat Netafim, 1.2 km away
+284902	merge	282609	Argaman	Moshav Argaman: this point is 2.2 km from it, Nahal Argaman's 0.2 km (Hebrew Wikipedia ארגמן (מושב)); named Argaman in english_overrides.tsv
+2643734	merge	2643736	Londonderry County Borough	The city of Londonderry/Derry, 0.1 km from its entry: keeps the city's name (the automatic merge would keep the borough, 3,500 more people)
+282512	merge	11778028	Noqedim	Nokdim, 1.2 km away: keeps the entry with the usual spelling (english_overrides.tsv; a tie would keep the lower id)
+285144	merge	285145	Adorah	Adora, 0.4 km away: keeps the usual spelling and the Hebrew name
+281329	merge	8556391	Wered Yeriho	Vered Yeriho, 1.0 km away: keeps the usual spelling and the Hebrew name
+10016186	merge	11979756	Mitspe Ilan	Mitzpe Ilan, 0.1 km away: keeps the usual spelling
+13731588	keep		'Ammidar	An Amidar housing estate 4.1 km from another ('Amidar 8427427), in a different town: both עמידר

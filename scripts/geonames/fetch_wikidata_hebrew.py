@@ -56,10 +56,13 @@ def ids_without_hebrew(source_dir: Path) -> list[int]:
     places = b.load_places(source_dir, b.load_judea_samaria(), b.load_ids(b.JERUSALEM))
     regions = b.load_regions(source_dir)
     b.load_alternates(source_dir, places, {gid: key for key, (_, gid) in regions.items()})
+    b.add_places(places, b.load_additions())
     overrides = b.load_overrides(b.OVERRIDES)
     english, _ = b.load_english_overrides()
-    b.merge_places(places, english, b.load_place_overrides())
-    return sorted(m.id for p in places.values() if not b.hebrew_name(p, overrides) for m in [p] + p.merged)
+    # The merge also compares Wikidata names (TASK-84): those of the current snapshot
+    b.merge_places(places, english, b.load_place_overrides(), overrides, b.load_wikidata_hebrew())
+    return sorted(m.id for p in places.values() if not b.hebrew_name(p, overrides)
+                  for m in [p] + p.merged if m.id < b.ADDITION_ID_BASE)
 
 
 def county_ids_without_hebrew(source_dir: Path) -> list[int]:
