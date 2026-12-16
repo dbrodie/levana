@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T09:23:14Z'
+updated_date: '2026-12-16T09:24:14Z'
 labels:
   - design-review
 dependencies: []
@@ -41,3 +41,31 @@ No Figma page: update the text in existing Figma frames that show these prompts 
 - [ ] #1 The four in-app permission prompts say what access is used for and that nothing leaves the device, consistent with the walkthrough, in English and Hebrew (plural you)
 - [ ] #2 Existing Figma frames' text and affected screenshot baselines are updated; no new design
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Wording only; no code, layout or permanently-denied handling (TASK-57.29) changes. Reuse the walkthrough's phrases ("only reads … never changes", "on the contact itself, in a field of its own", "Nothing leaves your device"). Hebrew uses plural you (שלכם) like TASK-57.29's strings.
+
+1. calendar_selection_permission_title (System calendars; Agenda > Choose calendars)
+   - EN: "Bring in your plans" → "Show your calendar events". HE: "הוספת התוכניות שלך" → "הצגת האירועים מהיומנים שלכם".
+   - Why: plain title naming what the access gives, instead of a slogan; HE singular → plural.
+2. calendar_selection_permission_description
+   - EN: "Levana needs permission to read your calendars to display your events on the Hebrew calendar." → "Levana only reads your calendars to show their events alongside Hebrew dates. It never changes them, and nothing leaves your device."
+   - HE: "לבנה צריכה הרשאה לקרוא את היומנים שלך כדי להציג את האירועים שלך בלוח השנה העברי." → "לבנה רק קוראת את היומנים שלכם כדי להציג את האירועים לצד התאריכים העבריים. היא אף פעם לא משנה אותם, ושום דבר לא יוצא מהמכשיר."
+   - Why: says what access is used for, read-only, and nothing leaves the device (walkthrough_permission_calendar).
+3. events_contacts_permission_title (My events > Birthdays; Add birthday card)
+   - EN: "Contacts permission required" → "Hebrew birthdays on your contacts". HE: "נדרשת הרשאת גישה לאנשי הקשר" → "ימי הולדת עבריים באנשי הקשר שלכם".
+   - Why: names the purpose rather than the requirement; works as title for both screens.
+4. events_contacts_permission_description
+   - EN: "Grant permission to manage Hebrew birthdays on your contacts" → "Levana saves each Hebrew birthday on the contact itself, in a field of its own. Nothing leaves your device."
+   - HE: "יש לאשר הרשאה כדי לנהל ימי הולדת עבריים באנשי הקשר שלך" → "לבנה שומרת כל יום הולדת עברי באיש הקשר עצמו, בשדה משלו. שום דבר לא יוצא מהמכשיר."
+   - Why: same explanation as walkthrough_permission_contacts; the button already says Grant permission.
+5. birthday_contacts_permission_description (Add birthday, TASK-57.32)
+   - EN: "Levana needs access to your contacts to check and save this Hebrew birthday." → "Levana needs your contacts to check and save this Hebrew birthday. It's saved on the contact itself, in a field of its own. Nothing leaves your device."
+   - HE: "לבנה צריכה גישה לאנשי הקשר כדי לבדוק ולשמור את יום ההולדת העברי הזה." → "לבנה צריכה גישה לאנשי הקשר שלכם כדי לבדוק ולשמור את יום ההולדת העברי הזה. הוא נשמר באיש הקשר עצמו, בשדה משלו. שום דבר לא יוצא מהמכשיר."
+   - Why: keeps the specific purpose, adds where it is stored and the reassurance.
+6. agenda_calendar_permission: unchanged ("See your phone's calendar events here too" / "אפשר להציג כאן גם את אירועי היומן בטלפון"). It is a short invitation banner that leads to the Choose calendars screen, which now carries the explanation; it has no singular-you Hebrew.
+
+Then: update text in the Figma frames that show these prompts (text only); re-record only the Roborazzi baselines whose text changes; build/test/lint/verifyRoborazzi; emulator check EN + HE of System calendars, Agenda calendars, My events > Birthdays and Add birthday without permission; evidence in /Users/daniel/.paseo/evidence/task-57.18/.
+<!-- SECTION:PLAN:END -->
