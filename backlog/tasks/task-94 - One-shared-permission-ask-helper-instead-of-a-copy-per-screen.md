@@ -1,11 +1,11 @@
 ---
 id: TASK-94
 title: One shared permission-ask helper instead of a copy per screen
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T13:25:58Z'
-updated_date: '2026-12-16T21:20:40Z'
+updated_date: '2026-12-16T21:29:18Z'
 labels:
   - state-machine
   - ui
@@ -76,4 +76,6 @@ Emulator (Levana_Agent_Template_API_36_1, API 36.1, own headless session; eviden
 - Settings Cities: deny twice -> 'Tap to allow location access in system settings'; tap opens app details; allow -> Back: fix used, row shows 'From your device's location' (locations_*.png; the time-zone mismatch dialog is the app's existing warning: emulator in California, zone Jerusalem).
 - Event editor reminder: off, then on with two denials -> blocked dialog -> Open settings -> allow -> Back: reminder on (event_reminder_*.png).
 No crash in logcat. Limitation: permission grants made through the Settings UI by adb taps; rotation while in system settings not tried on device.
+
+CI run 49908249493 passed on master (c582109e722d0f221d44dfa0d7eca831b6f55b16).
 <!-- SECTION:NOTES:END -->
