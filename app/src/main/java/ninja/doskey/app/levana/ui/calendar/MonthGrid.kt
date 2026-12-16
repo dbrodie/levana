@@ -24,3 +24,27 @@ fun holidayCategoryColor(category: HolidayCategory, scheme: ColorScheme): Color 
     HolidayCategory.MINOR -> scheme.tertiary
     HolidayCategory.MODERN_ISRAELI -> scheme.primary
 }
+
+/** A chip's fill and the text drawn on it: an M3 container and its on-container colour. */
+data class ChipColors(val container: Color, val content: Color)
+
+/** The colour family of a month-grid chip; see [chipColors]. */
+enum class ChipTone { PRIMARY, SECONDARY, TERTIARY, ERROR, NEUTRAL }
+
+/** [ChipTone]'s container pair in [scheme]; each reads at least 4.5:1 on any day-cell background. */
+fun ChipTone.chipColors(scheme: ColorScheme): ChipColors = when (this) {
+    ChipTone.PRIMARY -> ChipColors(scheme.primaryContainer, scheme.onPrimaryContainer)
+    ChipTone.SECONDARY -> ChipColors(scheme.secondaryContainer, scheme.onSecondaryContainer)
+    ChipTone.TERTIARY -> ChipColors(scheme.tertiaryContainer, scheme.onTertiaryContainer)
+    ChipTone.ERROR -> ChipColors(scheme.errorContainer, scheme.onErrorContainer)
+    ChipTone.NEUTRAL -> ChipColors(scheme.surfaceContainerHighest, scheme.onSurfaceVariant)
+}
+
+/** The chip tone of a holiday category, matching [holidayCategoryColor]. */
+fun holidayChipTone(category: HolidayCategory): ChipTone = when (category) {
+    HolidayCategory.TORAH -> ChipTone.PRIMARY
+    HolidayCategory.RABBINIC -> ChipTone.SECONDARY
+    HolidayCategory.FAST -> ChipTone.ERROR
+    HolidayCategory.MINOR -> ChipTone.TERTIARY
+    HolidayCategory.MODERN_ISRAELI -> ChipTone.PRIMARY
+}

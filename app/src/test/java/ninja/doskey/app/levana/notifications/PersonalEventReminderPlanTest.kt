@@ -52,7 +52,7 @@ class PersonalEventReminderPlanTest {
     @Test
     fun `an existing event keeps its reminder on the day at 8 00`() {
         val alarm = plan(anniversaryDate.minusDays(3), anniversary).events().single()
-        assertEquals(ReminderAlarm.PersonalEvent(anniversaryDate, at(anniversaryDate, 8), 1, 0), alarm)
+        assertEquals(ReminderAlarm.PersonalEvent(anniversaryDate, at(anniversaryDate, 8), 1, 0, anniversaryDate.plusDays(1).atStartOfDay()), alarm)
     }
 
     @Test

@@ -21,6 +21,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -40,17 +41,20 @@ class ReminderAlarmSchedulingTest {
         LocalDate.of(2027, 1, 1),
         Instant.parse("2027-01-01T13:00:00Z"),
         LocalTime.of(16, 20),
-        ObservanceEnd(LocalDate.of(2027, 1, 2), LocalTime.of(17, 25), includesYomTov = false)
+        ObservanceEnd(LocalDate.of(2027, 1, 2), LocalTime.of(17, 25), includesYomTov = false),
+        expiresAt = LocalDateTime.of(2027, 1, 1, 16, 20)
     )
     private val omerEvening = ReminderAlarm.OmerEvening(
         LocalDate.of(2026, 12, 31),
         Instant.parse("2026-12-31T22:00:00Z"),
-        omerDay = 5
+        omerDay = 5,
+        expiresAt = LocalDateTime.of(2027, 1, 1, 7, 0)
     )
     private val omerMorning = ReminderAlarm.OmerMorning(
         LocalDate.of(2026, 12, 29),
         Instant.parse("2026-12-29T12:00:00Z"),
-        omerDay = 4
+        omerDay = 4,
+        expiresAt = LocalDateTime.of(2026, 12, 29, 17, 0)
     )
 
     private fun scheduled() = shadowOf(alarmManager).scheduledAlarms

@@ -19,18 +19,27 @@
     <string name="events_export_json">Export as JSON</string>
     <string name="events_export_csv">Export as CSV</string>
     <string name="events_import">Import events</string>
-    <string name="events_exported">Exported %1$d event(s)</string>
+    <plurals name="events_exported">
+        <item quantity="one">Exported %1$d event</item>
+        <item quantity="other">Exported %1$d events</item>
+    </plurals>
     <string name="events_export_failed">Export failed: %1$s</string>
     <string name="events_import_failed_read">Import failed: could not read file</string>
     <string name="events_import_failed">Import failed: %1$s</string>
     <string name="events_import_failed_title">Import failed</string>
     <string name="events_import_complete_title">Import complete</string>
-    <string name="events_imported">Imported %1$d event(s)</string>
-    <string name="events_import_skipped">, skipped %1$d duplicate(s)</string>
+    <plurals name="events_imported">
+        <item quantity="one">Imported %1$d event</item>
+        <item quantity="other">Imported %1$d events</item>
+    </plurals>
+    <plurals name="events_import_skipped">
+        <item quantity="one">, skipped %1$d duplicate</item>
+        <item quantity="other">, skipped %1$d duplicates</item>
+    </plurals>
     <string name="events_import_too_large">Import failed: the file is larger than %1$d KB</string>
     <string name="events_remove_birthday_failed">Could not remove birthday: %1$s</string>
-    <string name="events_contacts_permission_title">Contacts permission required</string>
-    <string name="events_contacts_permission_description">Grant permission to manage Hebrew birthdays on your contacts</string>
+    <string name="events_contacts_permission_title">Hebrew birthdays on your contacts</string>
+    <string name="events_contacts_permission_description">Levana saves each Hebrew birthday on the contact itself, in a field of its own. Nothing leaves your device.</string>
     <string name="events_no_birthdays">No birthdays yet</string>
     <string name="events_no_birthdays_hint">Tap + to add a Hebrew birthday to a contact</string>
     <string name="events_remove_birthday_title">Remove birthday</string>
@@ -44,14 +53,14 @@
 
     <!-- Birthday editor -->
     <string name="birthday_pick_contact">Pick contact</string>
-    <string name="birthday_contacts_permission_description">Levana needs access to your contacts to check and save this Hebrew birthday.</string>
+    <string name="birthday_contacts_permission_description">Levana needs your contacts to check and save this Hebrew birthday. It\'s saved on the contact itself, in a field of its own. Nothing leaves your device.</string>
     <string name="birthday_contact_gone">This contact no longer exists. Pick another contact.</string>
     <string name="birthday_contacts_error">Could not access your contacts. Please try again.</string>
 
     <!-- System calendars -->
     <string name="calendar_selection_none">No calendars found on this device</string>
-    <string name="calendar_selection_permission_title">Bring in your plans</string>
-    <string name="calendar_selection_permission_description">Levana needs permission to read your calendars to display your events on the Hebrew calendar.</string>
+    <string name="calendar_selection_permission_title">Show your calendar events</string>
+    <string name="calendar_selection_permission_description">Levana only reads your calendars to show their events alongside Hebrew dates. It never changes them, and nothing leaves your device.</string>
     <string name="calendar_selection_prompt">Select calendars to display in Levana</string>
 
     <!-- Manual location -->
@@ -76,10 +85,12 @@
     <string name="settings_decrease">Decrease</string>
     <string name="settings_increase">Increase</string>
     <string name="settings_hours_before">Hours before</string>
-    <string name="settings_hours_before_sunset">%1$d hours before sunset</string>
+    <plurals name="settings_hours_before_sunset">
+        <item quantity="one">%1$d hour before sunset</item>
+        <item quantity="other">%1$d hours before sunset</item>
+    </plurals>
     <string name="settings_notify_holidays">Holidays</string>
     <string name="settings_days_before">Days before</string>
-    <string name="settings_days_before_value">%1$d days before</string>
     <string name="settings_notify_fasts">Fasts</string>
     <string name="settings_notify_personal_events">Personal events</string>
     <string name="settings_notify_omer">Sefirat haomer</string>

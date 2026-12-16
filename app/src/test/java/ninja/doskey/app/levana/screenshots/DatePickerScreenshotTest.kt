@@ -6,13 +6,18 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
 import com.kosherjava.zmanim.hebrewcalendar.JewishDate
 import kotlinx.coroutines.runBlocking
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.data.db.PersonalEvent
+import ninja.doskey.app.levana.ui.datepicker.DATE_TAG
+import ninja.doskey.app.levana.ui.datepicker.YEAR_TAG
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
@@ -54,6 +59,26 @@ class DatePickerScreenshotTest(variant: Variant) : ScreenshotTest(variant) {
     fun outOfRangeStoredDate() {
         editEventOn(12, JewishDate.NISSAN, 5500)
         capture("picker_out_of_range")
+    }
+
+    /**
+     * Typed input (TASK-57.13): a far Hebrew date in its fields, an out-of-range year with its
+     * error and OK unavailable, then the Gregorian-led date field.
+     */
+    @Test
+    fun typedInput() {
+        editEventOn(20, JewishDate.CHESHVAN, 5745)
+        compose.onNodeWithContentDescription(string(R.string.date_picker_switch_to_input)).performClick()
+        await(hasTestTag(YEAR_TAG))
+        capture("picker_input_hebrew_led")
+
+        compose.onNodeWithTag(YEAR_TAG).performTextReplacement("5450")
+        await(hasText(string(R.string.date_picker_error_year_range, 5600, 6000)))
+        capture("picker_input_error")
+
+        clickable(string(R.string.calendar_mode_gregorian)).performClick()
+        await(hasTestTag(DATE_TAG))
+        capture("picker_input_gregorian_led")
     }
 
     /** Go to date follows the calendar's own mode, Gregorian here. */

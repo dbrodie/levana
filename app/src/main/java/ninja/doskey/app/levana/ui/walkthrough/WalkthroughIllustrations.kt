@@ -90,6 +90,7 @@ import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.ui.theme.DarkColorScheme
 import ninja.doskey.app.levana.ui.theme.HolidayTheme
 import ninja.doskey.app.levana.ui.theme.LightColorScheme
+import ninja.doskey.app.levana.ui.theme.calendarDisplayColor
 
 // Live mini-UIs for the walkthrough's illustration cards. They use the app's theme and fixed
 // sample data (the day sheet's own cards where they show it) around Friday 30 October 2026 (19 Cheshvan 5787, erev Shabbat Vayera), so they
@@ -556,17 +557,20 @@ private fun NotificationCard(title: String, text: String, time: String) {
 
 // ── 6 Your calendars together: chosen phone calendars beside the Jewish day ───────────────
 
-private val WORK_COLOR = Color(0xFF3F7F5F)
-private val FAMILY_COLOR = Color(0xFFB0573C)
+// Sample phone-calendar colours, drawn as real calendar colours are (calendarDisplayColor)
+private const val WORK_COLOR = 0xFF3F7F5F.toInt()
+private const val FAMILY_COLOR = 0xFFB0573C.toInt()
 
 @Composable
 internal fun CalendarsIllustration() {
     val locale = locale()
     val colors = MaterialTheme.colorScheme
+    val work = calendarDisplayColor(WORK_COLOR)
+    val family = calendarDisplayColor(FAMILY_COLOR)
     Decorative {
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(colors.surfaceContainerLowest).padding(vertical = 6.dp)) {
-            CalendarChoice(stringResource(R.string.walkthrough_sample_calendar_family), FAMILY_COLOR, checked = true)
-            CalendarChoice(stringResource(R.string.walkthrough_sample_calendar_work), WORK_COLOR, checked = true)
+            CalendarChoice(stringResource(R.string.walkthrough_sample_calendar_family), family, checked = true)
+            CalendarChoice(stringResource(R.string.walkthrough_sample_calendar_work), work, checked = true)
             CalendarChoice(stringResource(R.string.walkthrough_sample_calendar_birthdays), colors.outline, checked = false)
         }
         Spacer(Modifier.height(12.dp))
@@ -582,8 +586,8 @@ internal fun CalendarsIllustration() {
             }
             Spacer(Modifier.height(8.dp))
             AgendaRow(colors.primary, stringResource(R.string.candle_lighting), sampleTime(SAMPLE_CANDLES))
-            AgendaRow(WORK_COLOR, stringResource(R.string.walkthrough_sample_event_meeting), sampleTime(10, 0))
-            AgendaRow(FAMILY_COLOR, stringResource(R.string.walkthrough_sample_event_dinner), sampleTime(19, 0))
+            AgendaRow(work, stringResource(R.string.walkthrough_sample_event_meeting), sampleTime(10, 0))
+            AgendaRow(family, stringResource(R.string.walkthrough_sample_event_dinner), sampleTime(19, 0))
         }
         Spacer(Modifier.height(12.dp))
         Row(

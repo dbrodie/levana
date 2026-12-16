@@ -1,13 +1,16 @@
 ---
-id: DRAFT-14
+id: TASK-79
 title: Removing a birthday and event import/export show raw exception text
-status: Draft
+status: To Do
 assignee: []
 created_date: '2026-12-16T08:00:10Z'
+updated_date: '2026-12-16T11:44:54Z'
 labels:
   - bug
   - design-review
 dependencies: []
+priority: low
+type: bug
 ---
 
 ## Description
@@ -17,3 +20,9 @@ Found during TASK-57.32 (which fixed the same pattern on the Add birthday screen
 
 Proposal: reuse `ContactsAccessException` (data/ContactBirthdayRepository.kt, added in TASK-57.32) for removeBirthday (PermissionMissing → permission path, ContactNotFound → "no longer exists"), and give export/import failures localized generic messages without exception text. Not reproduced on a device; found by code reading.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Removing a birthday after contacts permission was revoked leads to the permission path (TASK-57.29) and a deleted contact shows 'no longer exists', reusing ContactsAccessException from TASK-57.32; removeBirthday no longer reports success for a missing contact
+- [ ] #2 Export and import failures show localized generic messages; no raw exception text reaches the user anywhere on the Events screen; covered by view-model tests
+<!-- AC:END -->

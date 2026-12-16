@@ -1,14 +1,17 @@
 package ninja.doskey.app.levana.screenshots
 
+import android.Manifest
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.data.PreferencesRepository
 import ninja.doskey.app.levana.domain.model.ThemeMode
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /** Settings states that need their own preferences or permissions before launch. */
@@ -31,6 +34,10 @@ abstract class SettingsStateScreenshotTest(variant: Variant) : ScreenshotTest(va
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @Config(application = android.app.Application::class, qualifiers = ScreenshotTest.DEVICE)
 class SettingsHoursBeforeScreenshotTest(variant: Variant) : SettingsStateScreenshotTest(variant) {
+
+    /** Notifications allowed, so the reminder rows show without the notifications-off notice (TASK-57.30). */
+    @Before
+    fun allowNotifications() = shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
 
     override suspend fun seedPreferences(preferences: PreferencesRepository) {
         super.seedPreferences(preferences)

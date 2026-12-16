@@ -6,4 +6,23 @@
     <string name="date_picker_choose_year">בחירת שנה</string>
     <string name="date_picker_choose_day">בחירת יום</string>
     <string name="date_picker_change_date">שינוי תאריך</string>
+    <string name="date_picker_title_input">הזנת תאריך</string>
+    <string name="date_picker_switch_to_input">הקלדת תאריך</string>
+    <string name="date_picker_switch_to_calendar">בחירה בלוח השנה</string>
+    <string name="date_picker_input_day">יום</string>
+    <string name="date_picker_input_month">חודש</string>
+    <string name="date_picker_input_year">שנה</string>
+    <string name="date_picker_input_date">תאריך</string>
+    <string name="date_picker_input_hebrew_hint">שנה: תשמ״ה או 5745</string>
+    <string name="date_picker_error_year_format">יש להזין שנה כמו תשמ״ה או 5745</string>
+    <string name="date_picker_error_day_format">יש להזין יום כמו כ׳ או 20</string>
+    <string name="date_picker_error_year_range">יש להזין שנה בין %1$d ל־%2$d</string>
+    <plurals name="date_picker_error_day_not_in_month">
+        <item quantity="one">ב%1$s %2$s יש יום %3$d</item>
+        <item quantity="two">ב%1$s %2$s יש %3$d ימים</item>
+        <item quantity="many">ב%1$s %2$s יש %3$d ימים</item>
+        <item quantity="other">ב%1$s %2$s יש %3$d ימים</item>
+    </plurals>
+    <string name="date_picker_error_incomplete">יש להזין בתבנית %1$s</string>
+    <string name="date_picker_error_invalid_date">התאריך אינו תקין</string>
 </resources>

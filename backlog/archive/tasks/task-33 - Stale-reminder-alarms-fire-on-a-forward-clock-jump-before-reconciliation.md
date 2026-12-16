@@ -3,8 +3,8 @@ id: TASK-33
 title: Stale reminder alarms fire on a forward clock jump before reconciliation
 status: To Do
 assignee: []
-created_date: "2026-10-23T07:25:38Z"
-updated_date: "2026-10-23T07:25:38Z"
+created_date: '2026-10-23T07:25:38Z'
+updated_date: '2026-12-16T09:27:08Z'
 labels: []
 dependencies: []
 references:
@@ -24,6 +24,12 @@ Found while verifying levana-clp on emulator-5554 (session /tmp/levana-emu-h3rx7
 <!-- AC:BEGIN -->
 - [ ] #1 After a forward manual clock or date jump, reminder alarms for evenings that are long past are not posted; Doze-delayed alarms for the current or previous evening still deliver.
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-16: merged into TASK-34 (owner), solved there by a receiver-side expiry check; archived here.
+<!-- SECTION:NOTES:END -->
 
 ## Beads history
 

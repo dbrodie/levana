@@ -66,6 +66,8 @@ private fun PersonalEvent.reminderAlarms(
             triggerAt = ZonedDateTime.of(date.minusDays(daysBefore), time, device.zone).toInstant(),
             eventId = id,
             daysBefore = daysBefore.toInt(),
+            // The end of the event's own day, whatever day the reminder fires on
+            expiresAt = date.plusDays(1).atStartOfDay(),
             label = occurrence.label
         )
     }

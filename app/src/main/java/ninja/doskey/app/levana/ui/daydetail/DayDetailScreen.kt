@@ -55,7 +55,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -88,6 +87,7 @@ import ninja.doskey.app.levana.domain.model.Molad
 import ninja.doskey.app.levana.domain.model.SystemCalendarEvent
 import ninja.doskey.app.levana.domain.model.displayName
 import ninja.doskey.app.levana.ui.openDeviceCalendarEvent
+import ninja.doskey.app.levana.ui.theme.calendarDisplayColor
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -602,9 +602,7 @@ private fun PersonalEventsSection(events: List<CalendarEvent>) {
                                     text = stringResource(R.string.design_birthday),
                                     style = MaterialTheme.typography
                                         .labelSmall,
-                                    color = MaterialTheme.colorScheme
-                                        .onTertiaryContainer
-                                        .copy(alpha = 0.7f)
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -633,9 +631,7 @@ private fun PersonalEventsSection(events: List<CalendarEvent>) {
                                         text = stringResource(R.string.sheet_yahrzeit),
                                         style = MaterialTheme.typography
                                             .labelSmall,
-                                        color = MaterialTheme.colorScheme
-                                            .onTertiaryContainer
-                                            .copy(alpha = 0.7f)
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                                 if (event.event.notes.isNotBlank()) {
@@ -643,9 +639,7 @@ private fun PersonalEventsSection(events: List<CalendarEvent>) {
                                         text = event.event.notes,
                                         style = MaterialTheme.typography
                                             .bodySmall,
-                                        color = MaterialTheme.colorScheme
-                                            .onTertiaryContainer
-                                            .copy(alpha = 0.7f)
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
@@ -689,7 +683,7 @@ private fun SystemEventsSection(events: List<SystemCalendarEvent>) {
                         modifier = Modifier
                             .size(10.dp)
                             .clip(CircleShape)
-                            .background(Color(event.calendarColor))
+                            .background(calendarDisplayColor(event.calendarColor))
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {

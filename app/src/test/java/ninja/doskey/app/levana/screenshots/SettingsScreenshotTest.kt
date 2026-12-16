@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.screenshots
 
+import android.Manifest
 import java.util.Locale
 import ninja.doskey.app.levana.domain.model.regionAndCountry
 import ninja.doskey.app.levana.data.CityRepository
@@ -11,15 +12,21 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.data.PreferencesRepository
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /** Settings and its sub-screens and dialogs, reached through the drawer as a user would. */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @Config(application = android.app.Application::class, qualifiers = ScreenshotTest.DEVICE)
 class SettingsScreenshotTest(variant: Variant) : ScreenshotTest(variant) {
+
+    /** Notifications allowed, so the reminder rows show without the notifications-off notice (TASK-57.30). */
+    @Before
+    fun allowNotifications() = shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
 
     override suspend fun seedPreferences(preferences: PreferencesRepository) {
         super.seedPreferences(preferences)

@@ -9,6 +9,7 @@ import ninja.doskey.app.levana.domain.model.OccurrenceLabel
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -19,49 +20,66 @@ import java.time.ZonedDateTime
  */
 internal const val REMINDER_LOOKAHEAD_DAYS = 7
 
-/** An AlarmManager reminder for the civil [date], firing at the absolute [triggerAt]. */
+/**
+ * An AlarmManager reminder for the civil [date], firing at the absolute [triggerAt].
+ *
+ * [expiresAt] is the end of the period the reminder is about, on the device's wall clock: an
+ * alarm delivered after it is dropped instead of posted (see [isExpired]). It is a wall-clock
+ * time, not an instant, so that it is read in the zone the device is in when the alarm fires:
+ * an alarm set before an eastward move fires at its old-zone trigger, which can be after the
+ * period has already ended where the device is now.
+ */
 internal sealed interface ReminderAlarm {
     val date: LocalDate
     val triggerAt: Instant
+    val expiresAt: LocalDateTime
 
     /**
      * Candle lighting on the evening of [date], at [candleLightingAt], which may be after the
      * following civil midnight; [candleLightingTime] is its wall time in the device zone.
+     * Expires at candle lighting itself.
      */
     data class CandleLighting(
         override val date: LocalDate,
         override val triggerAt: Instant,
         val candleLightingTime: LocalTime,
         val end: ObservanceEnd?,
+        override val expiresAt: LocalDateTime,
         val candleLightingAt: Instant = triggerAt
     ) : ReminderAlarm
 
     /**
      * Fires at the nightfall of the evening of [date], which may be after the following civil
-     * midnight; [omerDay] is the count of the Hebrew day starting then.
+     * midnight; [omerDay] is the count of the Hebrew day starting then. Expires at the next
+     * morning's sunrise: the notice is about that night's count.
      */
     data class OmerEvening(
         override val date: LocalDate,
         override val triggerAt: Instant,
-        val omerDay: Int
+        val omerDay: Int,
+        override val expiresAt: LocalDateTime
     ) : ReminderAlarm
 
+    /** [omerDay] is the count of [date]; expires at its nightfall, when the next count starts. */
     data class OmerMorning(
         override val date: LocalDate,
         override val triggerAt: Instant,
-        val omerDay: Int
+        val omerDay: Int,
+        override val expiresAt: LocalDateTime
     ) : ReminderAlarm
 
     /**
      * The reminder of personal event [eventId] for its occurrence on [date], firing
      * [daysBefore] days earlier at the event's reminder time. [label] is the occurrence's
-     * label (e.g. Adar I); it is shown, not part of the alarm's identity.
+     * label (e.g. Adar I); it is shown, not part of the alarm's identity. Expires at the end
+     * of the event's day.
      */
     data class PersonalEvent(
         override val date: LocalDate,
         override val triggerAt: Instant,
         val eventId: Long,
         val daysBefore: Int,
+        override val expiresAt: LocalDateTime,
         val label: OccurrenceLabel? = null
     ) : ReminderAlarm
 }
@@ -123,7 +141,10 @@ internal fun planReminderAlarms(
         planOmerReminders(previousEvening, notifyTzait = true, notifyMorning = false, calendarRepository) {
             zmanimRepository.getTzaitInstant(previousEvening, location)
         }.evening?.let {
-            val alarm = ReminderAlarm.OmerEvening(previousEvening, it.tzaitAt, it.omerDay)
+            val alarm = ReminderAlarm.OmerEvening(
+                previousEvening, it.tzaitAt, it.omerDay,
+                omerEveningExpiry(previousEvening, deviceZone, location, zmanimRepository)
+            )
             if (alarm.triggerAt.isAfter(now)) alarms += alarm else overdue += alarm
         }
     }
@@ -155,13 +176,20 @@ internal fun planReminderAlarms(
             ) { zmanimRepository.getTzaitInstant(date, location) }
 
             plan.evening?.let { evening ->
-                val alarm = ReminderAlarm.OmerEvening(date, evening.tzaitAt, evening.omerDay)
+                val alarm = ReminderAlarm.OmerEvening(
+                    date, evening.tzaitAt, evening.omerDay,
+                    omerEveningExpiry(date, deviceZone, location, zmanimRepository)
+                )
                 if (alarm.triggerAt.isAfter(now)) alarms += alarm else overdue += alarm
             }
             plan.morningOmerDay?.let { omerDay ->
                 val morningTime = minutesToTime(prefs.notifyOmerMorningTime)
                 val triggerAt = ZonedDateTime.of(date, morningTime, deviceZone).toInstant()
-                val alarm = ReminderAlarm.OmerMorning(date, triggerAt, omerDay)
+                // Its count ends at nightfall, when the evening notice announces the next one
+                val expiresAt = zmanimRepository.getTzaitInstant(date, location)
+                    ?.atZone(deviceZone)?.toLocalDateTime()
+                    ?: date.plusDays(1).atStartOfDay()
+                val alarm = ReminderAlarm.OmerMorning(date, triggerAt, omerDay, expiresAt)
                 if (triggerAt.isAfter(now)) alarms += alarm else overdue += alarm
             }
         }
@@ -204,21 +232,51 @@ private fun candleLightingAlarm(
         trigger.toInstant(),
         candleLightingAt.atZone(deviceZone).toLocalTime(),
         end,
-        candleLightingAt
+        expiresAt = candleLightingAt.atZone(deviceZone).toLocalDateTime(),
+        candleLightingAt = candleLightingAt
     )
 }
+
+/**
+ * When the evening Omer notice of [date] expires: sunrise of the next day, after which the
+ * night's count is past; noon of that day where the sun does not rise.
+ */
+private fun omerEveningExpiry(
+    date: LocalDate,
+    deviceZone: ZoneId,
+    location: Location,
+    zmanimRepository: ZmanimRepository
+): LocalDateTime {
+    val nextDay = date.plusDays(1)
+    return zmanimRepository.getSunriseInstant(nextDay, location)
+        ?.atZone(deviceZone)?.toLocalDateTime()
+        ?: nextDay.atTime(LocalTime.NOON)
+}
+
+/**
+ * Whether this alarm fires after its period ended, i.e. at [now] with the device in [zone].
+ * [expiresAt] is read in [zone], the zone at delivery, not the one it was planned in.
+ */
+internal fun isExpired(expiresAt: LocalDateTime, now: Instant, zone: ZoneId): Boolean =
+    now.isAfter(expiresAt.atZone(zone).toInstant())
 
 /** This plan on the real clock: triggers on [device]'s override date mapped to the real day. */
 internal fun ReminderAlarmPlan.onSystemClock(device: DeviceNow): ReminderAlarmPlan {
     if (device.devDayShift == 0L) return this
+    // The expiry is a wall-clock time: the same time of day, devDayShift days earlier
+    val shift = device.devDayShift
     fun ReminderAlarm.mapped(): ReminderAlarm = when (this) {
         is ReminderAlarm.CandleLighting -> copy(
             triggerAt = device.toSystemInstant(triggerAt),
-            candleLightingAt = device.toSystemInstant(candleLightingAt)
+            candleLightingAt = device.toSystemInstant(candleLightingAt),
+            expiresAt = expiresAt.minusDays(shift)
         )
-        is ReminderAlarm.OmerEvening -> copy(triggerAt = device.toSystemInstant(triggerAt))
-        is ReminderAlarm.OmerMorning -> copy(triggerAt = device.toSystemInstant(triggerAt))
-        is ReminderAlarm.PersonalEvent -> copy(triggerAt = device.toSystemInstant(triggerAt))
+        is ReminderAlarm.OmerEvening ->
+            copy(triggerAt = device.toSystemInstant(triggerAt), expiresAt = expiresAt.minusDays(shift))
+        is ReminderAlarm.OmerMorning ->
+            copy(triggerAt = device.toSystemInstant(triggerAt), expiresAt = expiresAt.minusDays(shift))
+        is ReminderAlarm.PersonalEvent ->
+            copy(triggerAt = device.toSystemInstant(triggerAt), expiresAt = expiresAt.minusDays(shift))
     }
     return copy(
         alarms = alarms.map { it.mapped() },

@@ -23,5 +23,6 @@ release.keystore
 # Machine-local paths; copied into new worktrees via .worktreeinclude
 .env
 
-# Python bytecode (scripts/)
+# Python bytecode from agent skill scripts (after the .agents/ negations so it wins)
 __pycache__/
+*.pyc

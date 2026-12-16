@@ -30,7 +30,9 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ArrowDropUp
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Celebration
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Flag
@@ -61,6 +63,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -70,8 +73,11 @@ import androidx.compose.ui.layout.Layout
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.domain.model.HebrewDay
 import ninja.doskey.app.levana.domain.model.HolidayCategory
+import ninja.doskey.app.levana.ui.calendar.CalendarHeaderFormatter
 import ninja.doskey.app.levana.ui.calendar.CalendarModeSelector
+import ninja.doskey.app.levana.ui.calendar.chipColors
 import ninja.doskey.app.levana.ui.calendar.holidayCategoryColor
+import ninja.doskey.app.levana.ui.calendar.holidayChipTone
 import ninja.doskey.app.levana.ui.calendar.monthGridWeeks
 import org.koin.androidx.compose.koinViewModel
 import java.time.DayOfWeek
@@ -146,34 +152,59 @@ private fun DatePickerContent(
     Column(Modifier.verticalScroll(rememberScrollState())) {
         TitleBesideOrAbove(
             modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 20.dp, top = 20.dp),
+            // The toggle's icon is centred in a 48dp touch target, leaving 12dp blank before it
+            overlap = (48.dp - 24.dp) / 2,
             title = {
                 Text(
-                    stringResource(R.string.date_picker_title),
+                    stringResource(if (state.input != null) R.string.date_picker_title_input else R.string.date_picker_title),
                     style = MaterialTheme.typography.labelLarge,
                     color = scheme.onSurfaceVariant
                 )
             },
             trailing = {
-                CalendarModeSelector(
-                    hebrewSelected = hebrewLed,
-                    onSelectMode = { hebrew ->
-                        onIntent(DatePickerIntent.SetLeading(if (hebrew) LeadingCalendar.HEBREW else LeadingCalendar.GREGORIAN))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // M3's mode toggle (TASK-57.13): pencil to type a date, calendar to go back
+                    IconButton(
+                        onClick = {
+                            onIntent(
+                                DatePickerIntent.ToggleInputMode(
+                                    GregorianInputFormat.forLocale(locale),
+                                    hebrewLetters = CalendarHeaderFormatter.isHebrew(locale)
+                                )
+                            )
+                        }
+                    ) {
+                        if (state.input == null) {
+                            Icon(Icons.Filled.Edit, stringResource(R.string.date_picker_switch_to_input))
+                        } else {
+                            Icon(Icons.Outlined.CalendarToday, stringResource(R.string.date_picker_switch_to_calendar))
+                        }
                     }
-                )
+                    CalendarModeSelector(
+                        hebrewSelected = hebrewLed,
+                        onSelectMode = { hebrew ->
+                            onIntent(DatePickerIntent.SetLeading(if (hebrew) LeadingCalendar.HEBREW else LeadingCalendar.GREGORIAN))
+                        }
+                    )
+                }
             }
         )
 
-        MonthHeader(state, locale, onIntent)
-        HorizontalDivider(color = scheme.outlineVariant)
-        Spacer(Modifier.height(8.dp))
+        if (state.input != null) {
+            DateInputFields(state, state.input, locale, onIntent, onConfirm)
+        } else {
+            MonthHeader(state, locale, onIntent)
+            HorizontalDivider(color = scheme.outlineVariant)
+            Spacer(Modifier.height(8.dp))
 
-        Box(Modifier.fillMaxWidth().height(BODY_HEIGHT)) {
-            // Fixed-size cells, whose numbers overlap beyond a modest font scale
-            CappedFontScale {
-                if (state.yearListOpen) {
-                    YearGrid(state) { onIntent(DatePickerIntent.PickYear(it)) }
-                } else {
-                    DayGrid(state, locale) { onIntent(DatePickerIntent.SelectDay(it)) }
+            Box(Modifier.fillMaxWidth().height(BODY_HEIGHT)) {
+                // Fixed-size cells, whose numbers overlap beyond a modest font scale
+                CappedFontScale {
+                    if (state.yearListOpen) {
+                        YearGrid(state) { onIntent(DatePickerIntent.PickYear(it)) }
+                    } else {
+                        DayGrid(state, locale) { onIntent(DatePickerIntent.SelectDay(it)) }
+                    }
                 }
             }
         }
@@ -202,7 +233,7 @@ private fun DatePickerContent(
             }
             extraAction?.let { action -> TextButton(onClick = action.onClick) { Text(action.label) } }
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
-            TextButton(onClick = onConfirm) { Text(stringResource(R.string.common_ok)) }
+            TextButton(onClick = onConfirm, enabled = DatePickerReducer.canConfirm(state)) { Text(stringResource(R.string.common_ok)) }
         }
     }
 }
@@ -213,17 +244,24 @@ private fun DatePickerContent(
  * goes above [trailing] instead of wrapping a letter or two per line.
  */
 @Composable
-private fun TitleBesideOrAbove(title: @Composable () -> Unit, trailing: @Composable () -> Unit, modifier: Modifier = Modifier) {
+private fun TitleBesideOrAbove(
+    title: @Composable () -> Unit,
+    trailing: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    overlap: Dp = 0.dp
+) {
     Layout(contents = listOf(title, trailing), modifier = modifier) { (titleMeasurables, trailingMeasurables), constraints ->
         val titleMeasurable = titleMeasurables.single()
         val width = constraints.maxWidth
         val end = trailingMeasurables.single().measure(constraints.copy(minWidth = 0, minHeight = 0))
-        if (titleMeasurable.maxIntrinsicWidth(constraints.maxHeight) + end.width <= width) {
-            val start = titleMeasurable.measure(constraints.copy(minWidth = width - end.width, maxWidth = width - end.width, minHeight = 0))
+        // The title may run into the trailing content's blank leading [overlap]
+        val room = (width - end.width + overlap.roundToPx()).coerceAtMost(width)
+        if (titleMeasurable.maxIntrinsicWidth(constraints.maxHeight) <= room) {
+            val start = titleMeasurable.measure(constraints.copy(minWidth = room, maxWidth = room, minHeight = 0))
             val height = maxOf(start.height, end.height).coerceIn(constraints.minHeight, constraints.maxHeight)
             layout(width, height) {
                 start.placeRelative(0, Alignment.CenterVertically.align(start.height, height))
-                end.placeRelative(start.width, Alignment.CenterVertically.align(end.height, height))
+                end.placeRelative(width - end.width, Alignment.CenterVertically.align(end.height, height))
             }
         } else {
             val start = titleMeasurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
@@ -464,17 +502,17 @@ private fun YearGrid(state: DatePickerState, onPick: (Int) -> Unit) {
 private fun HolidayChip(day: HebrewDay, locale: Locale) {
     val category = day.holidayCategory ?: return
     val name = DatePickerFormatter.holidayName(day, locale) ?: return
-    val color = holidayCategoryColor(category, MaterialTheme.colorScheme)
+    val colors = holidayChipTone(category).chipColors(MaterialTheme.colorScheme)
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(6.dp))
-            .background(color.copy(alpha = 0.16f))
+            .background(colors.container)
             .padding(horizontal = 8.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp)
     ) {
-        Icon(categoryIcon(category), contentDescription = null, tint = color, modifier = Modifier.size(14.dp))
-        Text(name, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = color)
+        Icon(categoryIcon(category), contentDescription = null, tint = colors.content, modifier = Modifier.size(14.dp))
+        Text(name, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = colors.content)
     }
 }
 

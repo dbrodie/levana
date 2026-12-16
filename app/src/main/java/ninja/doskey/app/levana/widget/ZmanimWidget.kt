@@ -76,9 +76,9 @@ class ZmanimWidget : GlanceAppWidget(), KoinComponent {
             val dark = remember(snapshot.holidayTheme, prefs.materialYou, refreshes) {
                 levanaColorScheme(context, darkTheme = true, snapshot.holidayTheme, prefs.materialYou)
             }
-            // Passed times fade out of the scheme's text color; onSurfaceVariant is too close to it
+            // Passed times in the secondary text color, as in the app's day sheet
             val pastColor = remember(light, dark) {
-                ColorProvider(day = light.onSurface.copy(alpha = PAST_ALPHA), night = dark.onSurface.copy(alpha = PAST_ALPHA))
+                ColorProvider(day = light.onSurfaceVariant, night = dark.onSurfaceVariant)
             }
             GlanceTheme(colors = remember(light, dark) { ColorProviders(light = light, dark = dark) }) {
                 ZmanimContent(snapshot, pastColor)
@@ -226,7 +226,6 @@ private fun ZmanRow(
     }
 }
 
-private const val PAST_ALPHA = 0.5f
 
 private val NO_BACKGROUND = ColorProvider(Color.Transparent)
 

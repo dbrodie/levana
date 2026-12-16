@@ -19,18 +19,33 @@
     <string name="events_export_json">ייצוא כ-JSON</string>
     <string name="events_export_csv">ייצוא כ-CSV</string>
     <string name="events_import">ייבוא אירועים</string>
-    <string name="events_exported">יוצאו %1$d אירועים</string>
+    <plurals name="events_exported">
+        <item quantity="one">יוצא אירוע אחד</item>
+        <item quantity="two">יוצאו שני אירועים</item>
+        <item quantity="many">יוצאו %1$d אירועים</item>
+        <item quantity="other">יוצאו %1$d אירועים</item>
+    </plurals>
     <string name="events_export_failed">הייצוא נכשל: %1$s</string>
     <string name="events_import_failed_read">הייבוא נכשל: לא ניתן לקרוא את הקובץ</string>
     <string name="events_import_failed">הייבוא נכשל: %1$s</string>
     <string name="events_import_failed_title">הייבוא נכשל</string>
     <string name="events_import_complete_title">הייבוא הושלם</string>
-    <string name="events_imported">יובאו %1$d אירועים</string>
-    <string name="events_import_skipped">, דולגו %1$d כפילויות</string>
+    <plurals name="events_imported">
+        <item quantity="one">יובא אירוע אחד</item>
+        <item quantity="two">יובאו שני אירועים</item>
+        <item quantity="many">יובאו %1$d אירועים</item>
+        <item quantity="other">יובאו %1$d אירועים</item>
+    </plurals>
+    <plurals name="events_import_skipped">
+        <item quantity="one">, דולגה כפילות אחת</item>
+        <item quantity="two">, דולגו שתי כפילויות</item>
+        <item quantity="many">, דולגו %1$d כפילויות</item>
+        <item quantity="other">, דולגו %1$d כפילויות</item>
+    </plurals>
     <string name="events_import_too_large">הייבוא נכשל: הקובץ גדול מ-%1$d KB</string>
     <string name="events_remove_birthday_failed">לא ניתן להסיר את יום ההולדת: %1$s</string>
-    <string name="events_contacts_permission_title">נדרשת הרשאת גישה לאנשי הקשר</string>
-    <string name="events_contacts_permission_description">יש לאשר הרשאה כדי לנהל ימי הולדת עבריים באנשי הקשר שלך</string>
+    <string name="events_contacts_permission_title">ימי הולדת עבריים באנשי הקשר שלכם</string>
+    <string name="events_contacts_permission_description">לבנה שומרת כל יום הולדת עברי באיש הקשר עצמו, בשדה משלו. שום דבר לא יוצא מהמכשיר.</string>
     <string name="events_no_birthdays">אין עדיין ימי הולדת</string>
     <string name="events_no_birthdays_hint">יש להקיש על + כדי להוסיף יום הולדת עברי לאיש קשר</string>
     <string name="events_remove_birthday_title">הסרת יום הולדת</string>
@@ -44,14 +59,14 @@
 
     <!-- Birthday editor -->
     <string name="birthday_pick_contact">בחירת איש קשר</string>
-    <string name="birthday_contacts_permission_description">לבנה צריכה גישה לאנשי הקשר כדי לבדוק ולשמור את יום ההולדת העברי הזה.</string>
+    <string name="birthday_contacts_permission_description">לבנה צריכה גישה לאנשי הקשר שלכם כדי לבדוק ולשמור את יום ההולדת העברי הזה. הוא נשמר באיש הקשר עצמו, בשדה משלו. שום דבר לא יוצא מהמכשיר.</string>
     <string name="birthday_contact_gone">איש הקשר הזה כבר לא קיים. בחרו איש קשר אחר.</string>
     <string name="birthday_contacts_error">לא ניתן לגשת לאנשי הקשר. נסו שוב.</string>
 
     <!-- System calendars -->
     <string name="calendar_selection_none">לא נמצאו יומנים במכשיר</string>
-    <string name="calendar_selection_permission_title">הוספת התוכניות שלך</string>
-    <string name="calendar_selection_permission_description">לבנה צריכה הרשאה לקרוא את היומנים שלך כדי להציג את האירועים שלך בלוח השנה העברי.</string>
+    <string name="calendar_selection_permission_title">הצגת האירועים מהיומנים שלכם</string>
+    <string name="calendar_selection_permission_description">לבנה רק קוראת את היומנים שלכם כדי להציג את האירועים לצד התאריכים העבריים. היא אף פעם לא משנה אותם, ושום דבר לא יוצא מהמכשיר.</string>
     <string name="calendar_selection_prompt">בחירת יומנים להצגה בלבנה</string>
 
     <!-- Manual location -->
@@ -76,10 +91,14 @@
     <string name="settings_decrease">הפחתה</string>
     <string name="settings_increase">הגדלה</string>
     <string name="settings_hours_before">שעות לפני</string>
-    <string name="settings_hours_before_sunset">%1$d שעות לפני השקיעה</string>
+    <plurals name="settings_hours_before_sunset">
+        <item quantity="one">שעה אחת לפני השקיעה</item>
+        <item quantity="two">שעתיים לפני השקיעה</item>
+        <item quantity="many">%1$d שעות לפני השקיעה</item>
+        <item quantity="other">%1$d שעות לפני השקיעה</item>
+    </plurals>
     <string name="settings_notify_holidays">חגים</string>
     <string name="settings_days_before">ימים לפני</string>
-    <string name="settings_days_before_value">%1$d ימים לפני</string>
     <string name="settings_notify_fasts">צומות</string>
     <string name="settings_notify_personal_events">אירועים אישיים</string>
     <string name="settings_notify_omer">ספירת העומר</string>

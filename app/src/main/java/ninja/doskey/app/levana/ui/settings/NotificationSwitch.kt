@@ -31,3 +31,19 @@ fun notificationPermissionResultIntent(pendingName: String?, granted: Boolean): 
     val switch = NotificationSwitch.entries.firstOrNull { it.name == pendingName } ?: return null
     return switch.intent(true)
 }
+
+/**
+ * Whether Settings → Notifications warns that Levana's notifications are off (TASK-57.30):
+ * a reminder is on but nothing can be posted, because [permissionGranted] is false
+ * (POST_NOTIFICATIONS) or the app's notifications are blocked ([notificationsEnabled] false).
+ * The Omer's sub-switches only remind while the Omer switch is on.
+ */
+fun showNotificationsOffNotice(
+    state: SettingsState,
+    permissionGranted: Boolean,
+    notificationsEnabled: Boolean
+): Boolean {
+    val anyReminderOn = state.notifyCandleLighting || state.notifyHolidays || state.notifyFasts ||
+        state.notifyPersonalEvents || state.notifyOmer
+    return anyReminderOn && !(permissionGranted && notificationsEnabled)
+}

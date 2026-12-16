@@ -1,7 +1,10 @@
 package ninja.doskey.app.levana.ui.settings
 
 import android.Manifest
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
@@ -12,6 +15,9 @@ import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Stars
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.Text
@@ -19,15 +25,19 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import ninja.doskey.app.levana.R
+import ninja.doskey.app.levana.ui.openAppSettings
 import ninja.doskey.app.levana.ui.rememberPermissionRequester
 import kotlinx.coroutines.launch
 
@@ -52,17 +62,29 @@ internal fun NotificationsSection(
         Manifest.permission.POST_NOTIFICATIONS
     ) == android.content.pm.PackageManager.PERMISSION_GRANTED
 
+    fun notificationsEnabled() = NotificationManagerCompat.from(context).areNotificationsEnabled()
+
+    // Whether Levana can post at all, for the notice; rechecked on resume and after a request
+    var permissionGranted by remember { mutableStateOf(isGranted()) }
+    var appNotificationsEnabled by remember { mutableStateOf(notificationsEnabled()) }
+    fun recheckCanPost() {
+        permissionGranted = isGranted()
+        appNotificationsEnabled = notificationsEnabled()
+    }
+
     val permission = rememberPermissionRequester(
         Manifest.permission.POST_NOTIFICATIONS,
         notifications = true,
         onBlocked = { blockedSwitchName = pendingSwitchName }
     ) { granted ->
+        recheckCanPost()
         notificationPermissionResultIntent(pendingSwitchName, granted)?.let(onIntent)
         pendingSwitchName = null
     }
 
     // Back from system settings: turn on the switch if notifications are now allowed
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        recheckCanPost()
         if (inSystemSettings) {
             notificationPermissionResultIntent(blockedSwitchName, isGranted())?.let(onIntent)
             blockedSwitchName = null
@@ -98,6 +120,10 @@ internal fun NotificationsSection(
                 }
             }
         )
+    }
+
+    if (showNotificationsOffNotice(state, permissionGranted, appNotificationsEnabled)) {
+        NotificationsOffNotice(onOpenSettings = { context.openAppSettings(notifications = true) })
     }
 
     // Candle Lighting
@@ -143,7 +169,7 @@ internal fun NotificationsSection(
         if (state.candleLightingNotifyMode == "hours_before") {
             SettingsStepperRow(
                 title = stringResource(R.string.settings_hours_before),
-                valueText = stringResource(R.string.settings_hours_before_sunset, state.candleLightingHoursBefore),
+                valueText = hoursBeforeSunsetLabel(context, state.candleLightingHoursBefore),
                 value = state.candleLightingHoursBefore,
                 range = 1..6,
                 step = 1,
@@ -167,7 +193,7 @@ internal fun NotificationsSection(
     if (state.notifyHolidays) {
         SettingsStepperRow(
             title = stringResource(R.string.settings_days_before),
-            valueText = stringResource(R.string.settings_days_before_value, state.holidayNotifyDaysBefore),
+            valueText = holidayDaysBeforeLabel(context, state.holidayNotifyDaysBefore),
             value = state.holidayNotifyDaysBefore,
             range = 0..14,
             step = 1,
@@ -234,6 +260,45 @@ internal fun NotificationsSection(
                 increaseAction = stringResource(R.string.settings_later),
                 onValueChange = { onIntent(SettingsIntent.SetNotifyOmerMorningTime(it)) }
             )
+        }
+    }
+}
+
+/**
+ * At the top of the section while a reminder is on but Levana can't post notifications
+ * (TASK-57.30): the same words as the blocked-permission dialog, and a way to system settings.
+ */
+@Composable
+private fun NotificationsOffNotice(onOpenSettings: () -> Unit) {
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer,
+            contentColor = MaterialTheme.colorScheme.onErrorContainer
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.notifications_blocked_title),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.padding(end = 8.dp)
+            )
+            Text(
+                text = stringResource(R.string.notifications_blocked_text),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(end = 8.dp)
+            )
+            TextButton(onClick = onOpenSettings, modifier = Modifier.align(Alignment.End)) {
+                Text(
+                    text = stringResource(R.string.common_open_settings),
+                    color = MaterialTheme.colorScheme.onErrorContainer
+                )
+            }
         }
     }
 }

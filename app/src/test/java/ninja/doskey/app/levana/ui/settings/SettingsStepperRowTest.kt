@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.ui.settings
 
+import android.Manifest
 import android.app.Application
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
@@ -40,10 +41,12 @@ import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import ninja.doskey.app.levana.R
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -52,6 +55,13 @@ class SettingsStepperRowTest {
 
     @get:Rule
     val compose = createComposeRule()
+
+    /** Notifications allowed, so the section starts with its rows, not the notifications-off notice. */
+    @Before
+    fun allowNotifications() {
+        shadowOf(ApplicationProvider.getApplicationContext<Application>())
+            .grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+    }
 
     private val values = mutableListOf<Int>()
     private val intents = mutableListOf<SettingsIntent>()
@@ -259,10 +269,30 @@ class SettingsStepperRowTest {
     @Test
     fun sectionExposesFormattedValueAsState() {
         setSection(SettingsState(notifyHolidays = true, holidayNotifyDaysBefore = 3))
-        val valueText = str(R.string.settings_days_before_value, 3)
+        val valueText = "3 days before"
         button(R.string.settings_increase, R.string.settings_days_before).assert(hasStateDescription(valueText))
         compose.onNodeWithText(str(R.string.settings_days_before))
             .assert(hasTexts(str(R.string.settings_days_before), valueText))
+    }
+
+    @Test
+    fun holidayStateReadsOnTheDayAtZero() {
+        setSection(SettingsState(notifyHolidays = true, holidayNotifyDaysBefore = 0))
+        button(R.string.settings_increase, R.string.settings_days_before)
+            .assert(hasStateDescription("On the day"))
+    }
+
+    @Test
+    fun hoursBeforeStateIsSingularAtOne() {
+        setSection(
+            SettingsState(
+                notifyCandleLighting = true,
+                candleLightingNotifyMode = "hours_before",
+                candleLightingHoursBefore = 1
+            )
+        )
+        button(R.string.settings_increase, R.string.settings_hours_before)
+            .assert(hasStateDescription("1 hour before sunset"))
     }
 
     private fun hasStateDescription(text: String) =
