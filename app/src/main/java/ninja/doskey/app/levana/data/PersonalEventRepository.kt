@@ -65,6 +65,25 @@ class PersonalEventRepository(
         }.groupBy({ it.first }, { it.second })
     }
 
+    /**
+     * Each event's next observed day on or after [from] (My events' order and its jump to the
+     * calendar), with the yahrzeit rules the agenda and reminders use. An event no year can
+     * observe is left out.
+     */
+    suspend fun nextOccurrences(events: List<PersonalEvent>, from: LocalDate): Map<Long, LocalDate> {
+        val rules = yahrzeitRules.rules()
+        return events.mapNotNull { event ->
+            HebrewDateMatcher.nextOccurrence(
+                event.hebrewDay,
+                event.hebrewMonth,
+                event.hebrewYear,
+                event.useYahrzeitRules,
+                from,
+                rules
+            )?.let { event.id to it }
+        }.toMap()
+    }
+
     suspend fun getEventDaysForHebrewMonth(hebrewYear: Int, hebrewMonth: Int): Set<Int> {
         val rules = yahrzeitRules.rules()
         return dao.getAllOnce().flatMap { event ->

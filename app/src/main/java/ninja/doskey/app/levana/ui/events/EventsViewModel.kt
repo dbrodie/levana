@@ -8,17 +8,25 @@ import ninja.doskey.app.levana.data.EventFileRepository
 import ninja.doskey.app.levana.data.EventSerializer
 import ninja.doskey.app.levana.data.PersonalEventRepository
 import ninja.doskey.app.levana.data.db.PersonalEvent
+import ninja.doskey.app.levana.device.DeviceContext
+import ninja.doskey.app.levana.domain.model.ContactBirthday
+import java.text.Collator
+import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class EventsViewModel(
     private val personalEventRepository: PersonalEventRepository,
     private val contactBirthdayRepository: ContactBirthdayRepository,
-    private val eventFileRepository: EventFileRepository
+    private val eventFileRepository: EventFileRepository,
+    private val deviceContext: DeviceContext
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(EventsState())
@@ -28,14 +36,24 @@ class EventsViewModel(
     // never bring back a birthday that was just removed
     private var birthdaysJob: Job? = null
 
+    // Both lists are kept as loaded and published sorted by their next occurrence from the
+    // device's today; only the latest sort of each may publish
+    private var events: List<PersonalEvent>? = null
+    private var birthdays: List<ContactBirthday>? = null
+    private var eventsSortJob: Job? = null
+    private var birthdaysSortJob: Job? = null
+
     init {
         observeEvents()
         loadBirthdays()
+        observeToday()
     }
 
     fun onIntent(intent: EventsIntent) {
         when (intent) {
             is EventsIntent.LoadEvents -> {
+                // A resume may be on a new day or follow a change to the yahrzeit rules
+                sortEvents()
                 loadBirthdays()
             }
             is EventsIntent.DeleteCustomEvent -> deleteEvent(intent.event)
@@ -56,10 +74,55 @@ class EventsViewModel(
 
     private fun observeEvents() {
         viewModelScope.launch {
-            personalEventRepository.getAll().collect { events ->
-                _state.value = _state.value.copy(
-                    customEvents = events,
+            personalEventRepository.getAll().collect { loaded ->
+                events = loaded
+                sortEvents()
+            }
+        }
+    }
+
+    /** A new day while the screen is open (midnight, a clock or time-zone change) re-sorts. */
+    private fun observeToday() {
+        viewModelScope.launch {
+            deviceContext.todayUpdates.collect {
+                sortEvents()
+                sortBirthdays()
+            }
+        }
+    }
+
+    private fun sortEvents() {
+        val loaded = events ?: return
+        eventsSortJob?.cancel()
+        eventsSortJob = viewModelScope.launch {
+            val today = deviceContext.today()
+            val next = withContext(Dispatchers.Default) {
+                personalEventRepository.nextOccurrences(loaded, today)
+            }
+            _state.update {
+                it.copy(
+                    customEvents = sortedByNextOccurrence(loaded, next, { it.id }, { it.title }),
+                    nextEventDates = next,
                     isLoading = false
+                )
+            }
+        }
+    }
+
+    private fun sortBirthdays() {
+        val loaded = birthdays ?: return
+        birthdaysSortJob?.cancel()
+        birthdaysSortJob = viewModelScope.launch {
+            val today = deviceContext.today()
+            val next = withContext(Dispatchers.Default) {
+                contactBirthdayRepository.nextOccurrences(loaded, today)
+            }
+            _state.update {
+                it.copy(
+                    birthdays = sortedByNextOccurrence(
+                        loaded, next, { it.contactLookupKey }, { it.contactName }
+                    ),
+                    nextBirthdayDates = next
                 )
             }
         }
@@ -73,11 +136,8 @@ class EventsViewModel(
             if (hasPermission) {
                 // Known at once: Add opens the editor without waiting for the contacts query
                 _state.value = _state.value.copy(hasContactsPermission = true)
-                val birthdays = contactBirthdayRepository.getAll()
-                _state.value = _state.value.copy(
-                    birthdays = birthdays,
-                    hasContactsPermission = true
-                )
+                birthdays = contactBirthdayRepository.getAll()
+                sortBirthdays()
             } else {
                 _state.value = _state.value.copy(
                     hasContactsPermission = false
@@ -181,6 +241,24 @@ class EventsViewModel(
             )
         )
     }
+}
+
+/**
+ * [items] by their next occurrence in [next], soonest first; ties by [title] in the device
+ * language's order, then by [key] so the order is stable. An item without one goes last.
+ */
+internal fun <T, K> sortedByNextOccurrence(
+    items: List<T>,
+    next: Map<K, LocalDate>,
+    key: (T) -> K,
+    title: (T) -> String
+): List<T> {
+    val collator = Collator.getInstance()
+    return items.sortedWith(
+        compareBy<T> { next[key(it)] ?: LocalDate.MAX }
+            .thenComparator { a, b -> collator.compare(title(a), title(b)) }
+            .thenBy { key(it).toString() }
+    )
 }
 
 internal data class EventImportPlan(

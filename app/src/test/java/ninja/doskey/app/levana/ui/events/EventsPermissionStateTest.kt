@@ -11,6 +11,8 @@ import ninja.doskey.app.levana.data.EventFileRepository
 import ninja.doskey.app.levana.data.PersonalEventRepository
 import ninja.doskey.app.levana.data.db.PersonalEvent
 import ninja.doskey.app.levana.data.db.PersonalEventDao
+import ninja.doskey.app.levana.device.DeviceContext
+import ninja.doskey.app.levana.domain.model.UserPreferences
 import ninja.doskey.app.levana.domain.model.ContactBirthday
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -46,7 +48,10 @@ class EventsPermissionStateTest {
         val birthdays = object : ContactBirthdayRepository(app) {
             override suspend fun getAll(): List<ContactBirthday> = neverReturns.await()
         }
-        val vm = EventsViewModel(PersonalEventRepository(NoEvents), birthdays, EventFileRepository(app))
+        val vm = EventsViewModel(
+            PersonalEventRepository(NoEvents), birthdays, EventFileRepository(app),
+            DeviceContext(flowOf(UserPreferences()))
+        )
         shadowOf(Looper.getMainLooper()).idle()
         assertTrue(vm.state.value.hasContactsPermission)
     }

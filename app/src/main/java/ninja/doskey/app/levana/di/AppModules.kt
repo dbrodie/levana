@@ -120,7 +120,7 @@ val viewModelModule = module {
     viewModel { CityPickerViewModel(get(), get()) }
     viewModel { ZmanimViewModel(get(), get(), get()) }
     viewModel { SettingsViewModel(get(), get(), androidContext()) }
-    viewModel { EventsViewModel(get(), get(), get()) }
+    viewModel { EventsViewModel(get(), get(), get(), get()) }
     viewModel {
         AddEditEventViewModel(
             get(), get(), get(),

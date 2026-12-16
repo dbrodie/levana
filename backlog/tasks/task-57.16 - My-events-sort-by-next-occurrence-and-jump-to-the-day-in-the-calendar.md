@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T08:08:25Z'
+updated_date: '2026-12-16T08:12:48Z'
 labels:
   - design-review
 dependencies: []
@@ -39,3 +39,14 @@ Finding from specs/reviews/2026-11-01-figma-design-review.md for context: E3 (Me
 - [ ] #2 From each event and birthday the user can open the Month calendar on its next occurrence with that day selected; placement chosen in Figma and consistent across both tabs
 - [ ] #3 Verified on an emulator in English and Hebrew, including a yahrzeit with Adar rules and an event whose date is due today
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Figma task page 'TASK-57.16 — My events sort and jump' (node 161:11939): row component with a trailing neutral 'Show in calendar' icon button (CalendarMonth outlined) before Delete; Events/Birthdays lists light/dark/Hebrew; jump-result references (phone Month + sheet, foldable Month + day panel); reasoning note.
+2. Shared occurrence: HebrewDateMatcher.nextOccurrence(...) = first of occurrencesBetween(from, from+2y) (no new calendar math); PersonalEventRepository.nextOccurrences(events, from) applies the yahrzeit rules; ContactBirthdayRepository.nextOccurrences(birthdays, from).
+3. EventsViewModel: takes DeviceContext; keeps raw events/birthdays, publishes them sorted by (next occurrence, title/name) with a date map for the jump; re-sorts on todayUpdates and on resume (LoadEvents re-reads today and the yahrzeit rules).
+4. EventsScreen: rows get the button (onShowInCalendar(date)); EventsScreen gets onShowDay; LevanaNavHost reuses the Agenda's CALENDAR_SHOW_DAY path (pop to Month, select the day, sheet / day panel shows it).
+5. Tests: VM ordering (today first, Adar yahrzeit in a leap year, 30 Cheshvan, ties, day change), repository nextOccurrence, navigation test from My events to Month; Roborazzi for the changed rows (EN light, HE dark).
+6. Verify on emulator phone + foldable inner profile, EN + HE; evidence under /Users/daniel/.paseo/evidence/task-57.16/.
+<!-- SECTION:PLAN:END -->

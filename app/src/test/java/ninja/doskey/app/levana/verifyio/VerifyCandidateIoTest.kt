@@ -22,6 +22,8 @@ import ninja.doskey.app.levana.data.EventSerializer
 import ninja.doskey.app.levana.data.PersonalEventRepository
 import ninja.doskey.app.levana.data.SystemCalendarRepository
 import ninja.doskey.app.levana.data.db.PersonalEvent
+import ninja.doskey.app.levana.device.DeviceContext
+import ninja.doskey.app.levana.domain.model.UserPreferences
 import ninja.doskey.app.levana.data.loadContactPhoto
 import ninja.doskey.app.levana.ui.calendarselection.CalendarSelectionViewModel
 import ninja.doskey.app.levana.data.CityRepository
@@ -69,7 +71,8 @@ class VerifyCandidateIoTest {
     }
 
     private fun eventsVm() = EventsViewModel(
-        PersonalEventRepository(dao), ContactBirthdayRepository(app()), EventFileRepository(app())
+        PersonalEventRepository(dao), ContactBirthdayRepository(app()), EventFileRepository(app()),
+        DeviceContext(kotlinx.coroutines.flow.flowOf(UserPreferences()))
     )
 
     /** Threads on which a view model's state changed (collector resumes on the emitter's thread). */

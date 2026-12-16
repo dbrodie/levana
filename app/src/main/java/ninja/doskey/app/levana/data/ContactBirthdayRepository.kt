@@ -137,6 +137,21 @@ open class ContactBirthdayRepository(
         }
     }
 
+    /**
+     * Each birthday's next observed day on or after [from], by contact lookup key (My events'
+     * order and its jump to the calendar). A birthday no year can observe is left out.
+     */
+    fun nextOccurrences(birthdays: List<ContactBirthday>, from: LocalDate): Map<String, LocalDate> =
+        birthdays.mapNotNull { bday ->
+            HebrewDateMatcher.nextOccurrence(
+                bday.hebrewDay,
+                bday.hebrewMonth,
+                bday.hebrewYear,
+                useYahrzeitRules = false,
+                from
+            )?.let { bday.contactLookupKey to it }
+        }.toMap()
+
     suspend fun getBirthdayDaysForHebrewMonth(year: Int, month: Int): Set<Int> {
         val birthdays = getAll()
         return withContext(ioDispatcher) {

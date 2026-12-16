@@ -22,6 +22,8 @@ import ninja.doskey.app.levana.data.PersonalEventRepository
 import ninja.doskey.app.levana.data.db.PersonalEvent
 import ninja.doskey.app.levana.data.db.PersonalEventDao
 import ninja.doskey.app.levana.domain.model.ContactBirthday
+import ninja.doskey.app.levana.device.DeviceContext
+import ninja.doskey.app.levana.domain.model.UserPreferences
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
@@ -94,7 +96,10 @@ class EventsFileIoTest {
     private fun viewModel(
         dao: FakeDao,
         birthdays: ContactBirthdayRepository = ContactBirthdayRepository(app)
-    ) = EventsViewModel(PersonalEventRepository(dao), birthdays, EventFileRepository(app))
+    ) = EventsViewModel(
+        PersonalEventRepository(dao), birthdays, EventFileRepository(app),
+        DeviceContext(flowOf(UserPreferences()))
+    )
 
     private fun awaitOnMain(condition: () -> Boolean) {
         val deadline = System.currentTimeMillis() + 5_000

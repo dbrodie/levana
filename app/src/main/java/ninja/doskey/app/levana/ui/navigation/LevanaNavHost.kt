@@ -86,11 +86,7 @@ internal fun LevanaNavHost(
                     onEditEvent = { eventId -> navController.navigate(AddEditEventRoute(eventId = eventId)) },
                     onEditBirthday = { lookupKey -> navController.navigate(ContactBirthdayRoute(contactLookupKey = lookupKey)) },
                     onShowZmanim = { date -> navController.navigate(ZmanimRoute(date.toEpochDay())) },
-                    onShowDay = { date ->
-                        // Month is the start destination, so it is always below the agenda
-                        navController.getBackStackEntry<CalendarRoute>().savedStateHandle[CALENDAR_SHOW_DAY] = date.toEpochDay()
-                        navController.popBackStack<CalendarRoute>(inclusive = false)
-                    },
+                    onShowDay = navController::showDayInMonth,
                     onChooseCalendars = { navController.navigate(CalendarSelectionRoute) },
                 )
             )
@@ -167,7 +163,8 @@ internal fun LevanaNavHost(
                     )
                 },
                 onRegisterTopBarActions = onRegisterTopBarActions,
-                onUnregisterTopBarActions = onUnregisterTopBarActions
+                onUnregisterTopBarActions = onUnregisterTopBarActions,
+                onShowDay = navController::showDayInMonth
             )
         }
 
@@ -199,4 +196,14 @@ internal fun LevanaNavHost(
             )
         }
     }
+}
+
+/**
+ * Back to the Month screen with [date] selected, its month shown and the day sheet (or the day
+ * panel at ≥840dp) on it: the agenda's holidays and My events' "Show in calendar".
+ */
+private fun NavHostController.showDayInMonth(date: LocalDate) {
+    // Month is the start destination, so it is always below the calling screen
+    getBackStackEntry<CalendarRoute>().savedStateHandle[CALENDAR_SHOW_DAY] = date.toEpochDay()
+    popBackStack<CalendarRoute>(inclusive = false)
 }
