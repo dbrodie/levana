@@ -4,7 +4,7 @@ title: Align the in-app permission prompts with the walkthrough's wording
 status: To Do
 assignee: []
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T09:22:27Z'
+updated_date: '2026-12-16T09:22:34Z'
 labels:
   - design-review
 dependencies: []
@@ -12,7 +12,7 @@ references:
   - specs/reviews/2026-11-01-figma-design-review.md
 parent_task_id: TASK-57
 priority: low
-type: spike
+type: chore
 ordinal: 88000
 ---
 
