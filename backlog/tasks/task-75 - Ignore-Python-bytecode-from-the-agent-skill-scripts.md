@@ -1,11 +1,11 @@
 ---
 id: TASK-75
 title: Ignore Python bytecode from the agent skill scripts
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T08:31:29Z'
-updated_date: '2026-12-16T10:19:50Z'
+updated_date: '2026-12-16T10:20:06Z'
 labels:
   - chore
 dependencies: []
@@ -34,4 +34,6 @@ Add a Python bytecode section (__pycache__/, *.pyc) to .gitignore after the .age
 
 <!-- SECTION:NOTES:BEGIN -->
 Verified on the branch: ran emulator_session.py --help (no emulator), then imported emulator_session and foldable_avds to force .agents/skills/android-debug/scripts/__pycache__/*.cpython-315.pyc. git status --short showed only .gitignore and this task file; git check-ignore -v matches .gitignore:27 __pycache__/. Rules sit after the !/.agents/skills/** negation so they take precedence. No Gradle build (gitignore-only).
+
+2026-12-16 coordinator: merged; .gitignore-only change (verified by the agent with git check-ignore), so the Gradle gate does not apply; pushed.
 <!-- SECTION:NOTES:END -->
