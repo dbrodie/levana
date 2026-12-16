@@ -3,10 +3,10 @@ id: TASK-73
 title: >-
   System calendars and Birthdays permission prompts left-align the body under a
   centred title
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-16T09:38:29Z'
-updated_date: '2026-12-16T10:13:17Z'
+updated_date: '2026-12-16T10:29:26Z'
 labels:
   - ui
   - design-review
@@ -45,4 +45,6 @@ Baselines re-recorded (8 changed, all others identical): settings_system_calenda
 Figma: body text nodes 29:2543 (frame 29:2524) and 23:834 (frame 23:794) set to CENTER alignment; nothing else changed.
 Verification on the working tree on top of b97467f (code change committed in the same commit as these notes): assembleDebug testDebugUnitTest lintDebug verifyRoborazziDebug passed (exit 0). Emulator (own instance emulator-5580, API 36): System calendars and My events > Birthdays prompts centred in English light and Hebrew dark. Evidence: /Users/daniel/.paseo/evidence/task-73/{en_system_calendars,en_my_events_birthdays,he_system_calendars,he_my_events_birthdays}.png
 Limitation: the Agenda's Choose calendars route uses the same PermissionRequest composable and was not opened separately on the device.
+
+2026-12-16 coordinator: merged in aa350f5; local gate passed. CI run 49773551125 (6d0fc90) failed on a lint/KSP byRounds race unrelated to this change (DRAFT-21); run 49774443719 (1c51a0a, which includes this merge) passed.
 <!-- SECTION:NOTES:END -->
