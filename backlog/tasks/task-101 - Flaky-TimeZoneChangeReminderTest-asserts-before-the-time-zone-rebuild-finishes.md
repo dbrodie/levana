@@ -3,11 +3,11 @@ id: TASK-101
 title: >-
   Flaky TimeZoneChangeReminderTest: asserts before the time-zone rebuild
   finishes
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T05:49:16Z'
-updated_date: '2026-12-16T22:08:40Z'
+updated_date: '2026-12-16T22:51:25Z'
 labels:
   - tests
   - flaky
@@ -57,4 +57,6 @@ Verification (evidence in /Users/daniel/.paseo/evidence/task-101/):
 - gate.log: :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug --rerun-tasks under the same CPU load: BUILD SUCCESSFUL; 1168 tests, 0 failures, 0 errors, 8 skipped.
 - Limitation: Gradle locks the project, so the class reruns ran under synthetic CPU load rather than alongside a concurrent full-suite run in this worktree. The full suite (which includes these classes) passed once under load.
 - No device-visible change, so no android-debug run. No handover findings.
+
+CI run 49917665415 passed on master (ad80e75f77b8eab6f4bd0b26909cc65d90d16398).
 <!-- SECTION:NOTES:END -->
