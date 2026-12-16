@@ -188,9 +188,9 @@ class NotificationIdentityVerificationTest {
         assertEquals(future.dayOfYear, next.dayOfYear)
         val planned = listOf(future, next).flatMap { d ->
             listOf(
-                ReminderAlarm.CandleLighting(d, at(d, 10, 0), LocalTime.of(18, 0), null),
-                ReminderAlarm.OmerEvening(d, at(d, 19, 45), 3),
-                ReminderAlarm.OmerMorning(d, at(d, 7, 0), 2)
+                ReminderAlarm.CandleLighting(d, at(d, 10, 0), LocalTime.of(18, 0), null, d.atTime(18, 0)),
+                ReminderAlarm.OmerEvening(d, at(d, 19, 45), 3, d.plusDays(1).atTime(6, 0)),
+                ReminderAlarm.OmerMorning(d, at(d, 7, 0), 2, d.atTime(19, 45))
             )
         }
         scheduleAll(listOf(future, next), *planned.toTypedArray())
@@ -218,7 +218,7 @@ class NotificationIdentityVerificationTest {
         legacy(NotificationAlarmScheduler.ACTION_CANDLE_LIGHTING, 100000 + future.dayOfYear + 1)
         assertEquals(3, alarms.size)
 
-        scheduleAll(listOf(future), ReminderAlarm.OmerEvening(future, at(future, 19, 45), 3))
+        scheduleAll(listOf(future), ReminderAlarm.OmerEvening(future, at(future, 19, 45), 3, future.plusDays(1).atTime(6, 0)))
 
         // Legacy same-date Omer alarm gone; next-day Omer and candle legacy alarms kept; new one added
         assertEquals(3, alarms.size)
@@ -237,8 +237,8 @@ class NotificationIdentityVerificationTest {
     fun `fired alarm posts the reminder for its own date`() {
         scheduleAll(
             listOf(future),
-            ReminderAlarm.OmerMorning(future, at(future, 7, 0), 5),
-            ReminderAlarm.OmerEvening(future, at(future, 19, 45), 6)
+            ReminderAlarm.OmerMorning(future, at(future, 7, 0), 5, future.atTime(19, 45)),
+            ReminderAlarm.OmerEvening(future, at(future, 19, 45), 6, future.plusDays(1).atTime(6, 0))
         )
         val prefs = UserPreferences(notifyOmer = true, notifyOmerMorning = true)
         for (intent in savedIntents()) deliverIfEnabled(app, intent, prefs)

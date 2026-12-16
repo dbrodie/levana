@@ -227,6 +227,10 @@ class ZmanimRepository {
     fun getTzaitInstant(date: LocalDate, location: Location): Instant? =
         createCalendar(date, location).nightfall?.toInstant()
 
+    /** Sea-level sunrise of [date] as an absolute instant; null where the sun does not rise. */
+    fun getSunriseInstant(date: LocalDate, location: Location): Instant? =
+        createCalendar(date, location).seaLevelSunrise?.toInstant()
+
     fun getFastTimes(date: LocalDate, location: Location): Pair<LocalTime?, LocalTime?>? {
         val jc = createJewishCalendar(date)
         val yomTovIndex = jc.yomTovIndex

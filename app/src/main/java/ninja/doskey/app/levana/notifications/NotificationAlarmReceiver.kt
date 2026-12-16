@@ -3,13 +3,19 @@ package ninja.doskey.app.levana.notifications
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import ninja.doskey.app.levana.data.PersonalEventRepository
 import ninja.doskey.app.levana.data.PreferencesRepository
 import ninja.doskey.app.levana.data.db.PersonalEvent
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import ninja.doskey.app.levana.domain.model.ObservanceEnd
+import ninja.doskey.app.levana.device.DeviceContext
+import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.ZoneId
+import java.time.format.DateTimeParseException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -38,19 +44,30 @@ class NotificationAlarmReceiver : BroadcastReceiver(), KoinComponent {
     }
 }
 
+private const val TAG = "NotificationAlarmReceiver"
+
 /**
  * Delivers an alarm [intent] through [deliverIfEnabled] and records what was posted in
  * [deliveryLog]. An Omer notice already delivered — e.g. before a westward time-zone change
- * planned the same reminder again — is not posted a second time. Returns whether a
- * notification was posted.
+ * planned the same reminder again — is not posted a second time. An alarm firing at [now]
+ * after its expiry, read in the device's current [zone], is dropped: it outlived the period
+ * it is about (a large forward clock change, or a pending alarm from before an eastward move).
+ * Returns whether a notification was posted.
  */
 internal suspend fun deliverAlarm(
     receiverContext: Context,
     intent: Intent,
     prefs: UserPreferences,
     deliveryLog: NotificationDeliveryLog,
-    personalEvents: suspend (Long) -> PersonalEvent? = { null }
+    personalEvents: suspend (Long) -> PersonalEvent? = { null },
+    now: Instant = DeviceContext.realClock().instant(),
+    zone: ZoneId = DeviceContext.realZone()
 ): Boolean {
+    val expiresAt = alarmExpiry(intent)
+    if (expiresAt != null && isExpired(expiresAt, now, zone)) {
+        Log.i(TAG, "Dropped expired reminder ${intent.data}: expired at $expiresAt $zone, now ${now.atZone(zone)}")
+        return false
+    }
     val date = LocalDate.ofEpochDay(
         intent.getLongExtra(NotificationAlarmScheduler.EXTRA_DATE_EPOCH_DAY, 0L)
     )
@@ -85,6 +102,16 @@ internal suspend fun deliverAlarm(
         else -> false
     }
 }
+
+/** The expiry an alarm [intent] carries, or null for one set by a previous version. */
+private fun alarmExpiry(intent: Intent): LocalDateTime? =
+    intent.getStringExtra(NotificationAlarmScheduler.EXTRA_EXPIRES_AT)?.let {
+        try {
+            LocalDateTime.parse(it)
+        } catch (e: DateTimeParseException) {
+            null
+        }
+    }
 
 /**
  * Posts the reminder carried by an alarm [intent], unless its category was switched off in

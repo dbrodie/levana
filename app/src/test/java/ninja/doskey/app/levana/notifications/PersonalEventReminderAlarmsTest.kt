@@ -201,7 +201,13 @@ class PersonalEventReminderAlarmsTest {
     }
 
     private fun deliver(intent: Intent, settings: UserPreferences = prefs.value, log: NotificationDeliveryLog) =
-        runBlocking { deliverAlarm(app, intent, settings, log) { id -> events.firstOrNull { it.id == id } } }
+        runBlocking {
+            deliverAlarm(
+                app, intent, settings, log,
+                personalEvents = { id -> events.firstOrNull { it.id == id } },
+                now = instant, zone = zone
+            )
+        }
 
     private fun posted(): Notification? = shadowOf(notificationManager).allNotifications
         .singleOrNull { it.channelId == NotificationChannels.PERSONAL_EVENTS }

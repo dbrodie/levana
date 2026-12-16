@@ -187,7 +187,12 @@ class SettingsRebuildOverdueCandleTest {
 
         // 09:31: the alarm fires; delivering it posts the notice and records the delivery
         clock.instant = at(9, 31)
-        assertTrue(deliverAlarm(app, shadowOf(alarm.operation).savedIntent, prefs.value, deliveryLog))
+        assertTrue(
+            deliverAlarm(
+                app, shadowOf(alarm.operation).savedIntent, prefs.value, deliveryLog,
+                now = clock.instant(), zone = nyZone
+            )
+        )
         assertEquals(friday, deliveryLog.lastCandleLightingDate())
 
         clock.instant = at(10, 0)
