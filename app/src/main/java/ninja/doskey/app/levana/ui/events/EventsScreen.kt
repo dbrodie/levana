@@ -194,7 +194,7 @@ fun EventsScreen(
         snackbarHostState.showSnackbar(
             when (msg) {
                 is EventsMessage.Exported ->
-                    context.getString(R.string.events_exported, msg.count)
+                    exportedText(context, msg.count)
                 is EventsMessage.ExportFailed ->
                     context.getString(R.string.events_export_failed, msg.detail)
                 EventsMessage.ImportReadFailed ->
@@ -220,12 +220,7 @@ fun EventsScreen(
                     if (result.error != null) {
                         result.error
                     } else {
-                        stringResource(R.string.events_imported, result.imported) +
-                            if (result.skipped > 0) {
-                                stringResource(R.string.events_import_skipped, result.skipped)
-                            } else {
-                                ""
-                            }
+                        importedText(context, result.imported, result.skipped)
                     }
                 )
             },

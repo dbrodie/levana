@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T09:53:14Z'
-updated_date: '2026-12-16T10:18:49Z'
+updated_date: '2026-12-16T10:20:05Z'
 labels:
   - i18n
   - events
@@ -32,3 +32,12 @@ Proposal: turn them into plurals resources (English one/other; Hebrew one/two/ma
 <!-- AC:BEGIN -->
 - [ ] #1 The exported, imported and skipped-duplicates counts use plurals resources (English one/other, Hebrew one/two/many/other) and read correctly for 1, 2 and more; lint reports no PluralsCandidate
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Replace events_exported, events_imported and events_import_skipped with plurals (English one/other; Hebrew one/two/many/other with verb agreement: יוצא/יובא אירוע אחד, דולגה כפילות אחת; יוצאו/יובאו שני אירועים, דולגו שתי כפילויות).
+2. Add EventsResultText.kt helpers (exportedText, importedText) taking a Context, like SettingsStepperLabels; EventsScreen snackbar and import dialog use them. Composition stays "Imported N events" + optional ", skipped M duplicates".
+3. Robolectric tests for 0, 1, 2, 5 in English and Hebrew (0 is reachable: exporting an empty list, importing only duplicates).
+4. Build, unit tests, lint (no PluralsCandidate), verifyRoborazziDebug; emulator check in English and Hebrew.
+<!-- SECTION:PLAN:END -->

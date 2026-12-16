@@ -19,14 +19,29 @@
     <string name="events_export_json">ייצוא כ-JSON</string>
     <string name="events_export_csv">ייצוא כ-CSV</string>
     <string name="events_import">ייבוא אירועים</string>
-    <string name="events_exported">יוצאו %1$d אירועים</string>
+    <plurals name="events_exported">
+        <item quantity="one">יוצא אירוע אחד</item>
+        <item quantity="two">יוצאו שני אירועים</item>
+        <item quantity="many">יוצאו %1$d אירועים</item>
+        <item quantity="other">יוצאו %1$d אירועים</item>
+    </plurals>
     <string name="events_export_failed">הייצוא נכשל: %1$s</string>
     <string name="events_import_failed_read">הייבוא נכשל: לא ניתן לקרוא את הקובץ</string>
     <string name="events_import_failed">הייבוא נכשל: %1$s</string>
     <string name="events_import_failed_title">הייבוא נכשל</string>
     <string name="events_import_complete_title">הייבוא הושלם</string>
-    <string name="events_imported">יובאו %1$d אירועים</string>
-    <string name="events_import_skipped">, דולגו %1$d כפילויות</string>
+    <plurals name="events_imported">
+        <item quantity="one">יובא אירוע אחד</item>
+        <item quantity="two">יובאו שני אירועים</item>
+        <item quantity="many">יובאו %1$d אירועים</item>
+        <item quantity="other">יובאו %1$d אירועים</item>
+    </plurals>
+    <plurals name="events_import_skipped">
+        <item quantity="one">, דולגה כפילות אחת</item>
+        <item quantity="two">, דולגו שתי כפילויות</item>
+        <item quantity="many">, דולגו %1$d כפילויות</item>
+        <item quantity="other">, דולגו %1$d כפילויות</item>
+    </plurals>
     <string name="events_import_too_large">הייבוא נכשל: הקובץ גדול מ-%1$d KB</string>
     <string name="events_remove_birthday_failed">לא ניתן להסיר את יום ההולדת: %1$s</string>
     <string name="events_contacts_permission_title">ימי הולדת עבריים באנשי הקשר שלכם</string>
