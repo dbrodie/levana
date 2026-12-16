@@ -110,6 +110,8 @@ _GERESH, _GERSHAYIM = chr(0x05F3), chr(0x05F4)
 def clean_hebrew(text: str) -> str:
     """A display Hebrew name: no niqqud or direction marks; geresh and gershayim, not quotes."""
     text = text.replace("'", _GERESH).replace(chr(0x2019), _GERESH).replace('"', _GERSHAYIM)
+    # Two apostrophes stand for gershayim (e.g. Kfar Chabad written with ''), not two gereshes
+    text = text.replace(_GERESH + _GERESH, _GERSHAYIM)
     text = "".join(ch for ch in text if ch not in _NIQQUD and ch not in _DIRECTION_MARKS)
     return " ".join(text.split())
 

@@ -121,6 +121,17 @@ class BuildCityDataTest(unittest.TestCase):
             self.assertFalse(build_city_data.has_niqqud(name), name)
             self.assertNotIn("'", name)
 
+    def test_hebrew_punctuation(self):
+        geresh, gershayim = chr(0x5f3), chr(0x5f4)
+        kaf, pe, resh, het, bet, dalet = (chr(c) for c in (0x5db, 0x5e4, 0x5e8, 0x5d7, 0x5d1, 0x5d3))
+        kfar = kaf + pe + resh
+        self.assertEqual(kfar + " " + het + bet + gershayim + dalet,
+                         build_city_data.clean_hebrew(kfar + " " + het + bet + "''" + dalet))
+        self.assertEqual(kfar + " " + het + bet + gershayim + dalet,
+                         build_city_data.clean_hebrew(kfar + " " + het + bet + geresh + geresh + dalet))
+        self.assertEqual(het + bet + gershayim + dalet, build_city_data.clean_hebrew(het + bet + '"' + dalet))
+        self.assertEqual(geresh + het, build_city_data.clean_hebrew("'" + het))
+
     def test_coordinates_zones_and_regions(self):
         jerusalem = self.places[281184]
         self.assertEqual((31769, 35216), (jerusalem["lat"], jerusalem["lon"]))
