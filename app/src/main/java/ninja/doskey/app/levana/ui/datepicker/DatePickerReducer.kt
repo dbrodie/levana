@@ -39,13 +39,13 @@ object DatePickerReducer {
         // The newly leading calendar shows the month holding the selection
         is DatePickerIntent.SetLeading -> showSelection(state.copy(leading = intent.leading)).let { shown ->
             // Typed input stays open and is rewritten in the newly leading calendar
-            shown.input?.let { shown.copy(input = seed(shown, it.format, it.hebrewLetters)) } ?: shown
+            state.input?.let { shown.copy(mode = PickerMode.Input(seed(shown, it.format, it.hebrewLetters))) } ?: shown
         }
         is DatePickerIntent.ToggleInputMode ->
             if (state.input != null) {
-                showSelection(state.copy(input = null))
+                showSelection(state)
             } else {
-                state.copy(yearListOpen = false, input = seed(state, intent.format, intent.hebrewLetters))
+                state.copy(mode = PickerMode.Input(seed(state, intent.format, intent.hebrewLetters)))
             }
         is DatePickerIntent.EditDay -> edited(state) { it.copy(day = intent.text) }
         is DatePickerIntent.EditMonth -> edited(state) { it.copy(jewishMonth = intent.jewishMonth) }
@@ -53,12 +53,17 @@ object DatePickerReducer {
         is DatePickerIntent.EditDigits ->
             edited(state) { it.copy(digits = intent.digits.filter { c -> c in '0'..'9' }.take(GregorianInputFormat.LENGTH)) }
         is DatePickerIntent.CommitInput ->
-            state.input?.let { state.copy(input = it.copy(showError = it.error != null)) } ?: state
+            state.input?.let { state.copy(mode = PickerMode.Input(it.copy(showError = it.error != null))) } ?: state
         is DatePickerIntent.PreviousMonth -> stepped(state, forward = false) ?: state
         is DatePickerIntent.NextMonth -> stepped(state, forward = true) ?: state
         is DatePickerIntent.SelectDay ->
             if (isSelectable(state, intent.date)) state.copy(selection = intent.date) else state
-        is DatePickerIntent.ToggleYearList -> state.copy(yearListOpen = !state.yearListOpen)
+        // The year button is not shown during typed input; a stray toggle keeps typed input
+        is DatePickerIntent.ToggleYearList -> when (state.mode) {
+            PickerMode.Grid -> state.copy(mode = PickerMode.YearList)
+            PickerMode.YearList -> state.copy(mode = PickerMode.Grid)
+            is PickerMode.Input -> state
+        }
         is DatePickerIntent.PickYear -> pickYear(state, intent.year)
     }
 
@@ -111,7 +116,7 @@ object DatePickerReducer {
         }
         val showError = error != null && (input.showError || DateInputParser.looksComplete(fields, error))
         val typed = fields.copy(date = date, error = error, showError = showError)
-        return state.copy(input = typed, selection = date ?: state.selection)
+        return state.copy(mode = PickerMode.Input(typed), selection = date ?: state.selection)
     }
 
     fun canGoPrevious(state: DatePickerState): Boolean = stepped(state, forward = false) != null
@@ -157,7 +162,7 @@ object DatePickerReducer {
     private fun showSelection(state: DatePickerState): DatePickerState = state.copy(
         hebrewMonth = HebrewYearMonth.from(state.selection),
         gregorianMonth = YearMonth.from(state.selection),
-        yearListOpen = false
+        mode = PickerMode.Grid
     )
 
     /**

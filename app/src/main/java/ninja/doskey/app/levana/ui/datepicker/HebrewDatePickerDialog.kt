@@ -190,8 +190,9 @@ private fun DatePickerContent(
             }
         )
 
-        if (state.input != null) {
-            DateInputFields(state, state.input, locale, onIntent, onConfirm)
+        val input = state.input
+        if (input != null) {
+            DateInputFields(state, input, locale, onIntent, onConfirm)
         } else {
             MonthHeader(state, locale, onIntent)
             HorizontalDivider(color = scheme.outlineVariant)

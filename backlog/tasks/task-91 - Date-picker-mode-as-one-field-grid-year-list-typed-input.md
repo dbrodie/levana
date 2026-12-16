@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T13:25:58Z'
-updated_date: '2026-12-16T19:22:39Z'
+updated_date: '2026-12-16T19:35:20Z'
 labels:
   - state-machine
   - ui
@@ -28,13 +28,29 @@ Review: specs/reviews/2026-12-16-state-machines.md §3 X1.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The picker state has one mode field; ToggleYearList in typed input is a no-op
-- [ ] #2 Existing reducer tests pass; date picker screenshots unchanged; gate passes
+- [x] #1 The picker state has one mode field; ToggleYearList in typed input is a no-op
+- [x] #2 Existing reducer tests pass; date picker screenshots unchanged; gate passes
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. DatePickerState: replace yearListOpen + input with mode: PickerMode (sealed: Grid, YearList, Input(DateInputState)); keep input / yearListOpen as read-only derived getters so the dialog and existing tests read unchanged.
+2. DatePickerReducer: map transitions one-to-one onto mode; ToggleYearList flips Grid<->YearList and is ignored in Input.
+3. DatePickerReducerTest: add ToggleYearList-in-input no-op test; existing tests unchanged.
+4. Gate incl. verifyRoborazziDebug (screenshots byte-identical); emulator check of grid, year list, typed input.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 Owner, 2026-12-16 (state-machine review follow-up): focus on simplicity and bug fixing. Do not add new state machines, types or layers beyond what this scope names; prefer deleting and merging code. Reproduce a hypothesised bug before fixing it; if it does not reproduce, say so and stop that part. Scope below supersedes the Proposal above.
 Scope as in the Proposal: replace yearListOpen + input with one mode; no visible change.
+
+Agent, 2026-12-16 — tested commit abb2f7c7.
+- Change: DatePickerState.yearListOpen + input replaced by mode: PickerMode (Grid, YearList, Input(DateInputState)), declared beside the state. yearListOpen and input stay as read-only derived getters, so the dialog and the existing tests read unchanged (the dialog got one local val for a smart cast). Reducer transitions map one-to-one; ToggleYearList returns the state unchanged in Input.
+- Tests: new DatePickerReducerTest.theYearListToggleIsIgnoredDuringTypedInput; all existing reducer/view-model tests unchanged and passing (DatePickerReducerTest 28/28).
+- Gate: ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug — BUILD SUCCESSFUL; verifyRoborazziDebug passed and no screenshot file changed (date picker screenshots byte-identical). Log: /Users/daniel/.paseo/evidence/task-91/gate.log
+- Emulator (Levana_Agent_Template_API_36_1, headless, debug build of abb2f7c7): Go to date → grid (01); month header → year list (02); pick 2030 → grid on Dec 2030 (03); Type a date → typed input, no year button (04); typed 03/15/1985 → selection Fri 15 Mar 1985 (05); switch to Hebrew → input stays, rewritten as 22 Adar 5745 (06); Choose on calendar → grid on Adar 5745 with the typed selection (07). No app exceptions in logcat (only an unrelated GoogleTTS native crash). Evidence: /Users/daniel/.paseo/evidence/task-91/
+- Limitation: ToggleYearList during typed input cannot be triggered from the UI (no year button there); covered by the unit test only.
 <!-- SECTION:NOTES:END -->
