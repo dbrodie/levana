@@ -6,10 +6,12 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-16T09:38:29Z'
+updated_date: '2026-12-16T09:43:45Z'
 labels:
   - ui
   - design-review
 dependencies: []
+priority: low
 ---
 
 ## Description
@@ -19,3 +21,9 @@ Found during TASK-57.18 (pre-existing, not changed there). In PermissionRequest 
 
 Proposal: decide in Figma whether the body should be centred (TextAlign.Center) and apply it to both prompts.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 The permission prompt bodies on System calendars (incl. the Agenda's Choose calendars) and My events > Birthdays are centred like their titles, in English and Hebrew
+- [ ] #2 Affected screenshot baselines and the matching Figma frames are updated
+<!-- AC:END -->

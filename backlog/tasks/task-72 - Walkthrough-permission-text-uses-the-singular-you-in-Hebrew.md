@@ -4,11 +4,13 @@ title: Walkthrough permission text uses the singular 'you' in Hebrew
 status: To Do
 assignee: []
 created_date: '2026-12-16T09:38:29Z'
+updated_date: '2026-12-16T09:43:45Z'
 labels:
   - i18n
   - walkthrough
   - design-review
 dependencies: []
+priority: low
 ---
 
 ## Description
@@ -21,3 +23,9 @@ Found during TASK-57.18. The in-app permission prompts now use the plural 'you' 
 
 Proposal: change שלך → שלכם in both, re-record the affected walkthrough Hebrew baselines and update the Onboarding Hebrew frames' text. walkthrough_strings.xml has 8 lines with שלך in total (no other values-iw file has any), so the fix is really a sweep of the walkthrough's Hebrew to the plural.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Every Hebrew walkthrough string addresses the user in the plural (שלכם etc.), consistent with the in-app prompts; no other wording changes
+- [ ] #2 Affected Hebrew walkthrough screenshot baselines and the Onboarding Hebrew Figma text are updated
+<!-- AC:END -->
