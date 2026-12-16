@@ -1,9 +1,11 @@
 ---
-id: DRAFT-47
+id: TASK-85
 title: Device position with the fix's age and a single location refresher
-status: Draft
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T13:25:57Z'
+updated_date: '2026-12-16T19:13:29Z'
 labels:
   - state-machine
   - location
@@ -40,3 +42,19 @@ Tests to add:
 
 Review: specs/reviews/2026-12-16-state-machines.md §4 M7, §5.1, §5.3.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 The device position is an explicit type with the fix's time and zone (fix vs zone-city fallback) instead of currentLocation + currentLocationIsFix; existing stored values migrate without losing the user's fix
+- [ ] #2 One LocationRefresher owns 'refresh if due' and 'refresh now'; the shell, Locations settings and the walkthrough all go through it; a new fix is stored only if it moved more than about 500 m or its names changed
+- [ ] #3 A fix taken in another time zone than the device's current one is not used for times or reminders; the zone city is used until a new fix arrives; a failed fix keeps the old one with its age
+- [ ] #4 After location permission is granted again, the old fix is not shown as current until a new fix arrives (DRAFT-35)
+- [ ] #5 Tests: failed fix keeps the old one; same-place fix writes nothing; zone change falls back; re-grant unconfirmed; the three callers use the refresher; gate passes; emulator check of travel (zone change) and re-grant
+<!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Owner, 2026-12-16: promoted from DRAFT-47 ('do it'). DRAFT-35 (re-grant shows the old fix) folded in and archived. Owner guidance for this work: no perfectionism.
+Staleness rule (coordinator default, owner may change at review): a stored fix is used only while the device is still in the time zone the fix was taken in. When the device zone changes (travel) the position falls back to the zone city until a new fix arrives; no age-based expiry otherwise (the age is stored and available, e.g. for the UI). After a re-grant, the stored fix is unconfirmed until a new fix arrives (DRAFT-35). Out of scope: DRAFT-42's refresh keys beyond what 'store only on a material move' already fixes.
+<!-- SECTION:NOTES:END -->
