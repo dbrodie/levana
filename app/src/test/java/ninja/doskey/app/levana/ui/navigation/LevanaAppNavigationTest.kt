@@ -106,6 +106,41 @@ class LevanaAppNavigationTest : ScreenshotTest(Variant.EN_LIGHT) {
         await(menu)
     }
 
+    /** A deep link is followed once: a rotation or fold after moving on keeps the current screen. */
+    @Test
+    fun deepLinkIsNotReplayedOnRecreation() {
+        openSettingsFromDeepLink()
+        recreate()
+        awaitText(string(R.string.nav_settings))
+        await(hasText(string(R.string.settings_developer_settings)))
+        await(back)
+    }
+
+    /** Nor when the process was killed in the background and the app reopened (TASK-93). */
+    @Test
+    fun deepLinkIsNotReplayedAfterProcessDeath() {
+        openSettingsFromDeepLink()
+        restoreAfterProcessDeath()
+        awaitText(string(R.string.nav_settings))
+        await(hasText(string(R.string.settings_developer_settings)))
+        await(back)
+    }
+
+    private fun openSettingsFromDeepLink() {
+        launch(
+            hasText(string(R.string.nav_zmanim)),
+            Intent(app, MainActivity::class.java)
+                .putExtra(NotificationPoster.EXTRA_DATE_EPOCH_DAY, TODAY.plusDays(3).toEpochDay())
+                .putExtra(MainActivity.EXTRA_OPEN_ZMANIM, true)
+        )
+        compose.onNode(back).performClick()
+        await(hasContentDescription(string(R.string.design_add_event)))
+        openDrawer()
+        clickable(string(R.string.nav_settings)).performClick()
+        awaitRoute(R.string.nav_settings)
+        await(hasText(string(R.string.settings_developer_settings)))
+    }
+
     private fun awaitDrawerClosed() = awaitGone(hasText(string(R.string.design_manage_cities)) and onScreen())
 
     /** The drawer has closed and the top bar shows [title]. */

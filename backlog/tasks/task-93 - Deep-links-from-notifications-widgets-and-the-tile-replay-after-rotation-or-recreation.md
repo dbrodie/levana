@@ -3,10 +3,11 @@ id: TASK-93
 title: >-
   Deep links from notifications, widgets and the tile replay after rotation or
   recreation
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T13:25:57Z'
-updated_date: '2026-12-16T19:22:33Z'
+updated_date: '2026-12-16T20:06:26Z'
 labels:
   - state-machine
   - bug
@@ -33,6 +34,14 @@ Review: specs/reviews/2026-12-16-state-machines.md §4 M14, §5.4.
 - [ ] #1 Reproduced (or shown not to happen, with evidence)
 - [ ] #2 If reproduced: after opening from a deep link, navigating away and rotating or recreating the activity keeps the current screen; the first open still lands on the linked day; Robolectric test; gate passes
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Reproduce: Robolectric test (LevanaAppNavigationTest) opens with a notification deep link, navigates to Settings, recreates the activity (and simulates process death), asserts Settings is still shown; emulator before-evidence (widget/notification-style intent via adb am start, Settings, rotate).
+2. Fix (smallest): in LevanaStartupEffects guard the deep-link navigation with a rememberSaveable 'handled' flag, like the calendar's initialDateShown and the existing askedForLocation; survives recreation and process death. Walkthrough (activity-scoped started) and CalendarScreen initialDate keep their own guards, so MainActivity's extras stay as they are (clearing them would let the walkthrough show after process death).
+3. Tests green incl. deepLinkedZmanimGoesBackToTheCalendar; gate + verifyRoborazziDebug; emulator after-evidence.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
