@@ -3,11 +3,11 @@ id: TASK-57.19
 title: >-
   Generate the colour scheme from core colours and fix the dark-mode role
   choices
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T11:17:40Z'
+updated_date: '2026-12-16T11:25:17Z'
 labels:
   - design-review
   - store-listing
@@ -273,4 +273,6 @@ Criteria #1 and #3 ticked (Figma Day cell Saturday variant now surfaceContainerH
 - Gate on 688d60e: `set -a && . ./.env && set +a && ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug` → BUILD SUCCESSFUL, lint did not crash (log: `/Users/daniel/.paseo/evidence/task-57.19/impl/merge-gate.log`). ThemeContrastTest 6/6 and CalendarColorTest 3/3 passed. Nothing under `fastlane/` changed.
 
 2026-12-16 coordinator: handover drafts filed as DRAFT-21 DRAFT-22 DRAFT-23 DRAFT-24 DRAFT-25 DRAFT-26 .
+
+2026-12-16 coordinator: merged; local gate passed; CI on master passed (run 49784501104).
 <!-- SECTION:NOTES:END -->
