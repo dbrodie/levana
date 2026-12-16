@@ -1,9 +1,9 @@
 ---
-id: DRAFT-20
+id: TASK-73
 title: >-
   System calendars and Birthdays permission prompts left-align the body under a
   centred title
-status: Draft
+status: To Do
 assignee: []
 created_date: '2026-12-16T09:38:29Z'
 labels:

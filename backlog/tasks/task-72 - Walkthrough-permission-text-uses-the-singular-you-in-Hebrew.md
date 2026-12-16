@@ -1,7 +1,7 @@
 ---
-id: DRAFT-19
+id: TASK-72
 title: Walkthrough permission text uses the singular 'you' in Hebrew
-status: Draft
+status: To Do
 assignee: []
 created_date: '2026-12-16T09:38:29Z'
 labels:
