@@ -137,6 +137,27 @@ Inspect the hierarchy with:
 
 Save UI XML under `$SESSION/artifacts/window.xml` when retaining evidence.
 
+If the dump prints `ERROR: null root node returned by UiTestAutomationBridge` or
+`ERROR: could not get idle state`, Levana is not the cause (TASK-97: Levana draws no
+frames while idle, and dumps work on the calendar, drawer, Settings and permission
+dialogs). The usual causes are a slow emulator or a window change during the dump.
+The agent AVD has 1 vCPU and 2 GB RAM, so host load slows it down a lot. Retry a few
+times, then check which window has focus:
+
+```bash
+for i in 1 2 3 4 5; do
+  /Users/daniel/Library/Android/sdk/platform-tools/adb -s "$SERIAL" shell uiautomator dump /sdcard/levana-window.xml 2>&1 | grep -q "dumped to" && break
+  sleep 3
+done
+/Users/daniel/Library/Android/sdk/platform-tools/adb -s "$SERIAL" shell dumpsys window | grep mCurrentFocus
+```
+
+Google Play services sometimes opens a sign-in screen
+(`com.google.android.gms/...MinuteMaidActivity`) over the app. Press Back to close it.
+If the dump still fails, compare with system Settings
+(`adb -s "$SERIAL" shell am start -a android.settings.SETTINGS`). Also check the guest's
+`uptime` and the host's load. Use screenshots until the load drops.
+
 Capture a screenshot to the session artifact directory when rendering or layout matters:
 
 ```bash
