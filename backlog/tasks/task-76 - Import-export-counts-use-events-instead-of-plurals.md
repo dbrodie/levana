@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T09:53:14Z'
-updated_date: '2026-12-16T10:18:49Z'
+updated_date: '2026-12-16T10:30:17Z'
 labels:
   - i18n
   - events
@@ -30,5 +30,28 @@ Proposal: turn them into plurals resources (English one/other; Hebrew one/two/ma
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The exported, imported and skipped-duplicates counts use plurals resources (English one/other, Hebrew one/two/many/other) and read correctly for 1, 2 and more; lint reports no PluralsCandidate
+- [x] #1 The exported, imported and skipped-duplicates counts use plurals resources (English one/other, Hebrew one/two/many/other) and read correctly for 1, 2 and more; lint reports no PluralsCandidate
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Replace events_exported, events_imported and events_import_skipped with plurals (English one/other; Hebrew one/two/many/other with verb agreement: יוצא/יובא אירוע אחד, דולגה כפילות אחת; יוצאו/יובאו שני אירועים, דולגו שתי כפילויות).
+2. Add EventsResultText.kt helpers (exportedText, importedText) taking a Context, like SettingsStepperLabels; EventsScreen snackbar and import dialog use them. Composition stays "Imported N events" + optional ", skipped M duplicates".
+3. Robolectric tests for 0, 1, 2, 5 in English and Hebrew (0 is reachable: exporting an empty list, importing only duplicates).
+4. Build, unit tests, lint (no PluralsCandidate), verifyRoborazziDebug; emulator check in English and Hebrew.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Tested commit 4215d2a (code); notes committed on top.
+
+Results: `./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug` exit 0. New EventsResultTextTest (6 tests: 0, 1, 2, 5 and Hebrew 20, English and Hebrew, with and without skipped) passes. Lint: 0 PluralsCandidate (0 errors, 86 warnings). The new Hebrew plurals add three UnusedQuantity "many" warnings, the same as the existing one/two/many/other plurals from TASK-10/TASK-32. No screenshot baseline shows these strings; none re-recorded, verifyRoborazziDebug passes.
+
+Wording: English "Exported 1 event / N events", "Imported 1 event / N events", ", skipped 1 duplicate / N duplicates". Hebrew "יוצא אירוע אחד / יוצאו שני אירועים / יוצאו N אירועים", "יובא אירוע אחד / יובאו שני אירועים / יובאו N אירועים", ", דולגה כפילות אחת / , דולגו שתי כפילויות / , דולגו N כפילויות" (verb now agrees in number and gender). Composition unchanged: imported part + optional skipped part, via EventsResultText.kt helpers. Zero uses "other" (e.g. "Imported 0 events, skipped 5 duplicates", "יובאו 0 אירועים, דולגו 5 כפילויות").
+
+Emulator (Levana_Agent_Template_API_36_1, headless, per-app locale iw for Hebrew): English import 1 -> "Imported 1 event"; 2 new + 1 dup -> "Imported 2 events, skipped 1 duplicate"; 2 new + 3 dup -> "Imported 2 events, skipped 3 duplicates"; export -> "Exported 5 events". Hebrew: "יובא אירוע אחד", "יובאו שני אירועים, דולגה כפילות אחת", "יובאו שני אירועים, דולגו 3 כפילויות", "יובאו 0 אירועים, דולגו 5 כפילויות", export "יוצאו 5 אירועים".
+
+Evidence: /Users/daniel/.paseo/evidence/task-76/ (en-*.png/xml, he-*.png/xml, test CSVs, gradle.log).
+<!-- SECTION:NOTES:END -->
