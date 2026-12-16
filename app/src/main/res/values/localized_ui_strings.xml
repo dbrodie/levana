@@ -29,8 +29,8 @@
     <string name="events_import_skipped">, skipped %1$d duplicate(s)</string>
     <string name="events_import_too_large">Import failed: the file is larger than %1$d KB</string>
     <string name="events_remove_birthday_failed">Could not remove birthday: %1$s</string>
-    <string name="events_contacts_permission_title">Contacts permission required</string>
-    <string name="events_contacts_permission_description">Grant permission to manage Hebrew birthdays on your contacts</string>
+    <string name="events_contacts_permission_title">Hebrew birthdays on your contacts</string>
+    <string name="events_contacts_permission_description">Levana saves each Hebrew birthday on the contact itself, in a field of its own. Nothing leaves your device.</string>
     <string name="events_no_birthdays">No birthdays yet</string>
     <string name="events_no_birthdays_hint">Tap + to add a Hebrew birthday to a contact</string>
     <string name="events_remove_birthday_title">Remove birthday</string>
@@ -44,14 +44,14 @@
 
     <!-- Birthday editor -->
     <string name="birthday_pick_contact">Pick contact</string>
-    <string name="birthday_contacts_permission_description">Levana needs access to your contacts to check and save this Hebrew birthday.</string>
+    <string name="birthday_contacts_permission_description">Levana needs your contacts to check and save this Hebrew birthday. It\'s saved on the contact itself, in a field of its own. Nothing leaves your device.</string>
     <string name="birthday_contact_gone">This contact no longer exists. Pick another contact.</string>
     <string name="birthday_contacts_error">Could not access your contacts. Please try again.</string>
 
     <!-- System calendars -->
     <string name="calendar_selection_none">No calendars found on this device</string>
-    <string name="calendar_selection_permission_title">Bring in your plans</string>
-    <string name="calendar_selection_permission_description">Levana needs permission to read your calendars to display your events on the Hebrew calendar.</string>
+    <string name="calendar_selection_permission_title">Show your calendar events</string>
+    <string name="calendar_selection_permission_description">Levana only reads your calendars to show their events alongside Hebrew dates. It never changes them, and nothing leaves your device.</string>
     <string name="calendar_selection_prompt">Select calendars to display in Levana</string>
 
     <!-- Manual location -->

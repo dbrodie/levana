@@ -1,0 +1,21 @@
+---
+id: DRAFT-20
+title: >-
+  System calendars and Birthdays permission prompts left-align the body under a
+  centred title
+status: Draft
+assignee: []
+created_date: '2026-12-16T09:38:29Z'
+labels:
+  - ui
+  - design-review
+dependencies: []
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Found during TASK-57.18 (pre-existing, not changed there). In PermissionRequest (CalendarSelectionScreen.kt) and the My events > Birthdays prompt (EventsScreen.kt) the column centres the title and button horizontally, but the multi-line body Text has no textAlign, so it reads start-aligned under a centred title. TASK-57.18's longer, three-line bodies make it more visible. Evidence: /Users/daniel/.paseo/evidence/task-57.18/en_settings_system_calendars.png, he_my_events_birthdays.png; baselines settings_system_calendars_*.png, app_events_birthdays_*.png. Figma frames 29:2524 and 23:794 show the same.
+
+Proposal: decide in Figma whether the body should be centred (TextAlign.Center) and apply it to both prompts.
+<!-- SECTION:DESCRIPTION:END -->
