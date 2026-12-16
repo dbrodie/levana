@@ -1,10 +1,11 @@
 ---
 id: TASK-97
 title: uiautomator dump fails on Levana's main screens
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T12:14:58Z'
-updated_date: '2026-12-16T19:29:13Z'
+updated_date: '2026-12-16T21:29:29Z'
 labels:
   - tooling
 dependencies: []
