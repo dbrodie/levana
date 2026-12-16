@@ -3,10 +3,11 @@ id: TASK-74
 title: >-
   CI: cache Robolectric's runtime jars so Maven Central rate limits can't fail
   CI or block a release
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T09:45:14Z'
-updated_date: '2026-12-16T09:47:18Z'
+updated_date: '2026-12-16T09:52:52Z'
 labels:
   - ci
   - test
