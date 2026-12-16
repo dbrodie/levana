@@ -354,6 +354,14 @@ class DatePickerReducerTest {
     }
 
     @Test
+    fun theYearListToggleIsIgnoredDuringTypedInput() {
+        val typed = DatePickerReducer.initial(oct29, HEBREW).after(toggle)
+        val toggled = typed.after(ToggleYearList)
+        assertEquals(typed, toggled)
+        assertFalse(toggled.yearListOpen)
+    }
+
+    @Test
     fun theGridFlowIsUntouchedByTypedInputRules() {
         val state = DatePickerReducer.initial(oct29, HEBREW)
         assertNull(state.input)
