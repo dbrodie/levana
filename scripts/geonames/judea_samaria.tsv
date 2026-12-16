@@ -1,0 +1,245 @@
+# Israeli communities in Judea and Samaria that GeoNames does not file under Israel's
+# "Judea and Samaria Area" (IL.WE): it files most under the Palestinian territories (PS, admin1
+# WE "West Bank") and some under another Israeli district or none. Levana labels every place
+# marked WE here, like every IL.WE place, "Judea and Samaria, Israel" ("יהודה ושומרון, ישראל"),
+# and bundles it with the rest of Israel (every populated place, not only 5,000+).
+# Every PS place GeoNames codes STLMT ("Israeli settlement") must be listed, as WE or "-" (not an
+# Israeli community in Judea and Samaria: left as GeoNames has it); the script stops otherwise,
+# so a refreshed download cannot add or drop one unnoticed. Other places are listed only when
+# they are Israeli communities GeoNames codes differently. How the list was made: README.md.
+# Columns: GeoNames id, WE or -, GeoNames file and admin1, feature code, GeoNames name, note
+# (the last four for reference only).
+281206	WE	PS	STLMT	Zufin	
+281211	WE	PS	STLMT	Zoref B	
+281212	WE	PS	STLMT	Zohar	
+281285	WE	PS	STLMT	Alei Zahav	
+281286	WE	PS	STLMT	Yiẕhar	
+281287	WE	PS	STLMT	Yitav	
+281291	WE	PS	STLMT	Yattir	
+281303	WE	PS	STLMT	Yaqqir	
+281316	WE	PS	STLMT	Yafit	
+281319	WE	PS	STLMT	Ya‘arit	
+281329	WE	PS	STLMT	Wered Yeriẖo	
+281582	WE	PS	STLMT	Tomer	
+281583	WE	PS	STLMT	Tomer	
+281614	WE	PS	STLMT	Tel Hayim	
+281615	WE	PS	STLMT	Telem	
+281659	WE	PS	STLMT	Talmon C	
+281660	WE	PS	STLMT	Talmon B	
+281661	WE	PS	STLMT	Talmon	
+281711	WE	PS	STLMT	Suseya	
+281821	-	PS	STLMT	Shu‘afat	Jerusalem neighbourhood near Shuafat
+281827	WE	PS	STLMT	Shima	
+281872	WE	PS	STLMT	Shave Shomeron	
+281905	WE	PS	STLMT	Shaqed	
+281947	WE	PS	STLMT	Shadmot Mehola	
+281955	WE	PS	STLMT	Sha‘are Tiqwa	
+282027	WE	PS	STLMT	Sal‘it	
+282153	WE	PS	STLMT	Rotem	
+282154	WE	PS	STLMT	Rosh Ẕurim	
+282157	WE	PS	STLMT	Rimmonim	
+282163	WE	IL	PPL	Kiryat Netafim	Kiryat Netafim
+282164	WE	PS	STLMT	Rehan	
+282233	-	PS	STLMT	Ramot Allon	Jerusalem neighbourhood (Ramot Allon)
+282272	WE	PS	STLMT	Rachelim	
+282338	WE	PS	STLMT	Qiryat Sefer	
+282339	WE	PS	STLMT	Qiryatayim Anim	
+282340	WE	PS	PPLL	Qiryat Arba‘	Kiryat Arba
+282352	WE	PS	STLMT	Qedumim ‘Illit	
+282353	WE	PS	STLMT	Qedumim	
+282354	WE	PS	STLMT	Qedar	
+282431	WE	PS	STLMT	Qarne Shomeron	
+282455	WE	IL.02	STLMT	Qalya	Kalya
+282456	WE	IL.00	PPL	Qalya	Kalya
+282480	-	PS	STLMT	Pisgat Amir	Jerusalem neighbourhood (Pisgat Amir, Pisgat Ze'ev)
+282481	WE	PS	STLMT	Peẕa’el	
+282482	WE	PS	STLMT	Pesagot	
+282483	WE	PS	STLMT	Pelas	
+282485	WE	PS	STLMT	Pedu’el	
+282486	WE	IL.06	STLMT	‘Otni’el	Otniel
+282487	WE	PS	STLMT	Oranit	
+282488	WE	PS	STLMT	’Omarim	
+282489	WE	PS	STLMT	Ofra	
+282490	WE	PS	STLMT	’Ofarim	
+282512	WE	PS	STLMT	Noqedim	
+282513	WE	IL.06	STLMT	No‘omi	Na'ama
+282514	WE	PS	STLMT	Nofim	
+282519	WE	PS	STLMT	Niriyya	
+282520	WE	IL.06	STLMT	Niran	Niran
+282530	WE	PS	STLMT	Nili	
+282534	-	PS	STLMT	Newe Ya‘aqov	Jerusalem neighbourhood (Neve Ya'akov; IL has it as 294047)
+282535	WE	PS	STLMT	Newe Oranim	
+282536	WE	PS	STLMT	Neve Daniel	
+282537	WE	PS	STLMT	Netiv HaGedud	
+282538	WE	PS	STLMT	Netafim	
+282582	WE	IL.06	STLMT	Har Adar	Har Adar
+282588	WE	PS	STLMT	Naẖl Mivsam	
+282595	WE	PS	STLMT	Bat A'in	
+282596	WE	PS	STLMT	Naẖal Yaqin	
+282597	WE	IL.06	STLMT	Naẖal Teqoa‘	Tekoa
+282598	WE	PS	STLMT	Naẖal Ro‘i	
+282599	WE	PS	STLMT	Naẖal Negohot	
+282601	WE	PS	STLMT	Naẖal Mekhora	
+282602	WE	PS	PPL	Naẖal Kalya	Kalya
+282603	WE	PS	STLMT	Naẖal ‘Irit	
+282604	WE	PS	STLMT	Naẖali’el	
+282605	WE	PS	STLMT	Naẖal H̱emdat	
+282607	WE	PS	STLMT	Naẖal Geva‘ot	
+282608	WE	PS	STLMT	Naẖal Elisha‘	
+282609	WE	PS	PPL	Naẖal Argaman	Argaman
+282613	-	PS	STLMT	Nabulus Yeshiva	a yeshiva at Joseph's Tomb, not a community
+282627	WE	PS	STLMT	Na‘ale	
+282685	WE	IL.02	STLMT	Mul Nevo	Mul Nevo (Kalya area)
+282727	WE	IL.06	STLMT	Miẕpé Yeriẖo	Mitzpe Yeriho
+282728	WE	PS	STLMT	Miẕpé Shalem	
+282729	WE	PS	STLMT	Mizpe Rahel	
+282730	WE	IL.02	PPL	Mizpe Deragot	Metzokei Dragot
+282741	-	PS	STLMT	Mishor Adummim	an industrial zone (Mishor Adumim), no residents
+282760	WE	PS	STLMT	Migdal Oz	
+282761	WE	PS	STLMT	Migdallim	
+282769	WE	PS	STLMT	Mezad B	
+282770	WE	PS	STLMT	Mezad	
+282771	WE	PS	STLMT	Mevo Shillo	
+282772	WE	PS	STLMT	Mevo H̱oron	
+282773	WE	PS	STLMT	Mevo Dotan	
+282774	WE	PS	STLMT	Menora	
+282775	WE	PS	STLMT	Meẖola	
+282779	WE	PS	STLMT	Mazor Atiqa	
+282804	WE	PS	STLMT	Mattityahu	
+282806	WE	PS	STLMT	Matkhan Tappuah	
+282820	WE	PS	STLMT	Massu’a	
+282830	WE	IL.03	PPL	Maskiyyot	Maskiot
+282895	WE	PS	STLMT	Ma‘on	
+282898	WE	PS	STLMT	Manoah	
+282908	-	PS	STLMT	Mamilla	Jerusalem neighbourhood (Mamilla, West Jerusalem), not Judea and Samaria
+282988	WE	PS	STLMT	Ma‘ale Mikhmas	
+282989	WE	PS	STLMT	Ma‘ale Levona	
+282990	WE	PS	STLMT	Ma‘ale H̱ever	
+282991	WE	PS	STLMT	Ma‘ale Efrayim	
+282992	WE	PS	STLMT	Ma‘ale ‘Amos	
+282993	WE	PS	STLMT	Ma‘ale Adummim	
+283046	WE	PS	STLMT	Kokhav Ya‘aqov	
+283047	WE	IL.06	STLMT	Kokhav HaShaẖar	Kokhav HaShahar
+283310	WE	PS	STLMT	Kefar Tappuah	
+283312	WE	PS	STLMT	Kefar Na‘aran	
+283313	WE	PS	STLMT	Kefar ‘Eẕyon	
+283314	WE	PS	STLMT	Kefar Adummim	
+283324	WE	PS	STLMT	Karme Ẕur	
+283325	WE	PS	STLMT	Karmel	
+283460	-	PS	STLMT	Jiftlik	unidentified; Arabic name of the Palestinian village Al Jiftlik (7898046) nearby
+283590	-	PS	STLMT	Ir David	Jerusalem neighbourhood (City of David)
+283610	WE	PS	STLMT	‘Immanu‘el	
+283674	WE	PS	STLMT	H̱oron Gimmel	
+283675	WE	PS	STLMT	H̱omesh	
+283681	WE	PS	STLMT	H̱innanit	
+283686	WE	PS	STLMT	H̱ermesh	
+283743	WE	PS	STLMT	Har Gillo	
+283756	WE	PS	STLMT	Har Adar	
+283766	WE	PS	STLMT	H̱amra	
+283805	WE	PS	STLMT	H̱allamish	
+283824	WE	PS	STLMT	H̱aggy	
+283836	WE	PS	STLMT	Hadar Betar	
+283852	WE	PS	STLMT	Giv‘on HaHadasha	
+283853	WE	PS	STLMT	Giv‘on Hadassa B	
+283854	WE	PS	STLMT	Giv‘on	
+283855	WE	PS	STLMT	Giv‘at Ze’ev	
+283856	-	PS	STLMT	Giv‘at Shappira	Jerusalem neighbourhood (Givat Shapira, French Hill)
+283857	-	PS	STLMT	Giv‘at H̱oma	Jerusalem neighbourhood (Har Homa)
+283858	WE	PS	STLMT	Giv‘at Harsina	
+283859	-	PS	STLMT	Giv‘at HaMivtar	Jerusalem neighbourhood (Givat HaMivtar)
+283860	WE	PS	STLMT	Giv‘at HaMerkaziz	
+283861	WE	PS	STLMT	Gittit	
+283863	WE	PS	STLMT	Gilgal	
+283978	WE	PS	STLMT	‘Ez Efrayim	
+283983	WE	PS	STLMT	‘Enav	
+283985	WE	PS	STLMT	Elqana D	
+283986	WE	PS	STLMT	Elqana	
+283987	WE	PS	STLMT	Elon More	
+283988	WE	PS	STLMT	‘Eli	
+283989	WE	IL.06	STLMT	El‘azar	Elazar
+283991	WE	PS	STLMT	Efrata	
+284033	WE	PS	STLMT	Dolev	
+284177	-	PS	STLMT	Canada Park	a park (Canada Park), no residents
+284232	WE	PS	STLMT	Brosh	
+284273	WE	PS	STLMT	Bet Yattir	
+284274	WE	PS	STLMT	Bet H̱oron B	
+284275	WE	PS	STLMT	Bet H̱oron	
+284276	WE	IL.02	STLMT	Bet Ha‘Arava	Beit HaArava
+284277	WE	PS	STLMT	Bet El B	
+284278	WE	PS	STLMT	Bet El	
+284279	WE	PS	STLMT	Bet Arye	
+284280	WE	PS	STLMT	Berakha	
+284281	WE	PS	STLMT	Beqa‘ot	
+284282	WE	PS	STLMT	Benot Orot Yisra’el	
+284375	WE	PS	STLMT	Battir	
+284407	WE	PS	STLMT	Barqan B	
+284408	WE	PS	STLMT	Barqan	
+284552	WE	PS	STLMT	Avne Hafez	
+284571	WE	PS	STLMT	‘Ateret	
+284902	WE	PS	STLMT	Argaman	
+285026	WE	PS	STLMT	‘Almon	
+285027	WE	PS	STLMT	Almog	
+285050	WE	PS	STLMT	Allon Shevut	
+285051	WE	PS	STLMT	Allon	
+285101	WE	PS	STLMT	Alfei Menasheh	
+285144	WE	PS	STLMT	Adorah	
+285145	WE	PS	STLMT	Adora	
+285146	WE	PS	STLMT	Adnim	
+285157	WE	PS	STLMT	Adam	
+6693680	WE	IL.06	PPL	Maale Adumim	Ma'ale Adumim
+7535657	WE	PS	PPLA2	Karney Shomron	Karnei Shomron
+8199378	WE	IL.06	PPL	Modiin Ilit	Modi'in Illit
+8199384	WE	IL	PPL	Kfar NaOranim	Kfar HaOranim
+8199386	WE	PS	PPL	Givat Zeev	Giv'at Ze'ev
+8199387	WE	IL	PPL	Beit Horon	Beit Horon
+8199388	WE	IL	PPL	Nili	Nili
+8199389	WE	IL	PPL	Na'ale	Na'ale
+8199390	WE	IL	PPL	Giv'on HaHadasha	Giv'on HaHadasha
+8199391	WE	IL	PPL	Nahliel	Nahliel
+8199393	WE	IL	PPL	Dolev	Dolev
+8199420	WE	PS	PPL	Oranit	Oranit
+8199422	WE	IL	PPL	Revava	Revava
+8374323	WE	IL	PPL	Shani	Shani
+8556391	WE	PS	PPL	Vered Yeriho	Vered Yeriho
+8556392	WE	IL.06	PPL	Nofei Prat	Nofei Prat
+11778028	WE	PS	STLMT	Nokdim	
+11778029	WE	PS	STLMT	kfar Eldad	
+11778030	WE	PS	STLMT	Maale Rehav'am	
+11778031	WE	IL.06	STLMT	Mezadot Yehuda	Metzadot Yehuda
+11778032	WE	PS	PPL	Itamar	Itamar
+11778034	WE	PS	STLMT	Nofe Nehemia	
+11778035	WE	PS	STLMT	Rehelim	
+11778036	WE	PS	STLMT	Shvut Rahel	
+11778037	WE	PS	STLMT	Givat Ha'Roe	
+11778041	WE	PS	STLMT	Asa'el	
+11951464	WE	PS	STLMT	Avnei Hefetz	
+11979622	WE	PS	STLMT	Ahia	
+11979623	WE	PS	STLMT	Kida	
+11979624	WE	PS	STLMT	Adei Ad	
+11979625	WE	PS	STLMT	Givat harel	
+11979626	WE	PS	STLMT	Esh kodesh	
+11979628	WE	PS	STLMT	Alon shvut	
+11979645	WE	PS	STLMT	Bruchin	
+11979646	WE	PS	STLMT	Geva Binyamin	
+11979652	WE	PS	STLMT	Shaked	
+11979653	WE	PS	STLMT	Tal Menashe	
+11979658	WE	PS	PPL	Avnat	Avnat
+11979660	WE	PS	STLMT	Havot Yair	
+11979662	WE	PS	STLMT	Yeshuv Hadaat	
+11979754	WE	PS	STLMT	Eshkolot	
+11979757	WE	PS	STLMT	Leshem	
+11979767	WE	IL.01	STLMT	Sansana	Sansana
+11979768	WE	PS	STLMT	Amihai	
+11979769	WE	PS	STLMT	Magen dan	
+11979770	WE	PS	STLMT	Otniel	
+11979773	WE	PS	STLMT	Keidar South	
+11979774	WE	PS	STLMT	Rahelim	
+12156437	WE	PS	PPL	Beit El	Beit El
+12156577	WE	PS	PPL	Ganei Modi'in	Ganei Modi'in
+12253483	WE	PS	STLMT	Kerem Reim	
+12494107	WE	PS	PPL	Elon Moreh	Elon Moreh
+12572241	WE	PS	STLMT	Migron	
+12902537	-	PS	STLMT	French Hill	Jerusalem neighbourhood (French Hill)
+13665213	WE	PS	STLMT	Efrat-Zayit	
+13665214	WE	PS	STLMT	Efrat-Tamar	
+13665215	WE	PS	STLMT	Efrat-Dagan	

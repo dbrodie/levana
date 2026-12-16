@@ -20,7 +20,7 @@ abstract class SettingsStateScreenshotTest(variant: Variant) : ScreenshotTest(va
     protected fun openLocations() {
         openSettings()
         clickable(string(R.string.settings_location_label)).performClick()
-        awaitText(string(R.string.place_new_york))
+        awaitText(place("New York", "ניו יורק"))
     }
 
     companion object {
@@ -82,6 +82,25 @@ class LocationsNoPermissionScreenshotTest(variant: Variant) : SettingsStateScree
         openLocations()
         awaitText(string(R.string.location_permission_needed))
         capture("settings_locations_no_permission")
+    }
+}
+
+/**
+ * Location permission granted but no fix yet: the time-zone city stands in, and the row says so
+ * (TASK-57.17).
+ */
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@Config(application = android.app.Application::class, qualifiers = ScreenshotTest.DEVICE)
+class LocationsNoFixYetScreenshotTest(variant: Variant) : SettingsStateScreenshotTest(variant) {
+
+    override suspend fun seedPreferences(preferences: PreferencesRepository) = Unit
+
+    @Test
+    fun locationsGrantedWithoutFix() {
+        openSettings()
+        clickable(string(R.string.settings_location_label)).performClick()
+        awaitText(string(R.string.location_no_fix_yet))
+        capture("settings_locations_no_fix")
     }
 }
 

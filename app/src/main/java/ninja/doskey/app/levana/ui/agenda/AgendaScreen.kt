@@ -1,6 +1,7 @@
 package ninja.doskey.app.levana.ui.agenda
 
-import ninja.doskey.app.levana.ui.placeName
+import ninja.doskey.app.levana.ui.SearchTopBar
+import ninja.doskey.app.levana.ui.CenteredMessage
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
@@ -26,13 +27,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Cake
@@ -50,8 +48,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -69,8 +65,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -86,7 +80,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -414,35 +407,14 @@ private fun AgendaHeader(
 
 @Composable
 private fun SearchHeader(query: String, onIntent: (AgendaIntent) -> Unit) {
-    val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focusRequester.requestFocus() }
-    Row(
-        modifier = Modifier.fillMaxWidth().height(64.dp).background(MaterialTheme.colorScheme.surface).padding(horizontal = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        IconButton(onClick = { onIntent(AgendaIntent.CloseSearch) }) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.agenda_search_close))
-        }
-        TextField(
-            value = query,
-            onValueChange = { onIntent(AgendaIntent.SetSearchQuery(it)) },
-            modifier = Modifier.weight(1f).focusRequester(focusRequester),
-            placeholder = { Text(stringResource(R.string.agenda_search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            colors = TextFieldDefaults.colors(
-                focusedContainerColor = Color.Transparent,
-                unfocusedContainerColor = Color.Transparent,
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-            ),
-        )
-        if (query.isNotEmpty()) {
-            IconButton(onClick = { onIntent(AgendaIntent.SetSearchQuery("")) }) {
-                Icon(Icons.Filled.Close, stringResource(R.string.agenda_search_clear))
-            }
-        }
-    }
+    SearchTopBar(
+        query = query,
+        onQueryChange = { onIntent(AgendaIntent.SetSearchQuery(it)) },
+        placeholder = stringResource(R.string.agenda_search_hint),
+        onClose = { onIntent(AgendaIntent.CloseSearch) },
+        closeDescription = stringResource(R.string.agenda_search_close),
+        clearDescription = stringResource(R.string.agenda_search_clear),
+    )
 }
 
 @Composable
@@ -682,7 +654,7 @@ private fun cardContent(item: AgendaItem, otherClockCityName: String?): CardCont
     val time = currentClockTimeFormat()
     fun timeOrMissing(t: LocalTime?) = t?.let(time) ?: MISSING_TIME
     // Candle lighting and havdalah are the selected city's; label its clock when it differs
-    val cityClock = otherClockCityName?.let { stringResource(R.string.zmanim_city_clock, placeName(it)) }
+    val cityClock = otherClockCityName?.let { stringResource(R.string.zmanim_city_clock, it) }
     fun describe(vararg parts: String?) = parts.filterNot { it.isNullOrBlank() }.joinToString(", ")
     return when (item) {
         is AgendaItem.HolidayItem -> {
@@ -757,9 +729,4 @@ private fun LoadingRow() {
 }
 
 @Composable
-private fun EmptyMessage(text: String) {
-    Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
-        Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center)
-    }
-}
+private fun EmptyMessage(text: String) = CenteredMessage(text)

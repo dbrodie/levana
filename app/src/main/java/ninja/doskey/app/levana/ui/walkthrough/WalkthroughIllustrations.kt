@@ -85,7 +85,6 @@ import ninja.doskey.app.levana.ui.daydetail.ZmanRow
 import ninja.doskey.app.levana.ui.daydetail.ZmanRowStatus
 import ninja.doskey.app.levana.ui.daydetail.parashaLine
 import ninja.doskey.app.levana.ui.currentClockTimeFormat
-import ninja.doskey.app.levana.ui.placeName
 import java.util.Locale
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.ui.theme.DarkColorScheme
@@ -399,7 +398,7 @@ private fun SampleSheetHeader(date: LocalDate) {
                 textAlign = TextAlign.Center,
             )
             Text(
-                hebrewDate(date, locale.isHebrew()) + " · " + placeName("Jerusalem"),
+                hebrewDate(date, locale.isHebrew()) + " · " + stringResource(R.string.walkthrough_sample_city),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onSurfaceVariant,
                 textAlign = TextAlign.Center,

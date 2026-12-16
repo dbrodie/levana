@@ -1,6 +1,12 @@
 package ninja.doskey.app.levana.screenshots
 
 import android.Manifest
+import java.util.Locale
+import ninja.doskey.app.levana.domain.model.regionAndCountry
+import ninja.doskey.app.levana.data.CityRepository
+import kotlinx.coroutines.runBlocking
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -103,11 +109,28 @@ class SettingsScreenshotTest(variant: Variant) : ScreenshotTest(variant) {
     fun locationsAndCityPicker() {
         openSettings()
         clickable(string(R.string.settings_location_label)).performClick()
-        awaitText(string(R.string.place_new_york))
+        awaitText(place("New York", "ניו יורק"))
         capture("settings_locations")
         clickable(string(R.string.location_add)).performClick()
-        compose.waitForIdle()
+        awaitText(string(R.string.city_search_prompt))
         capture("settings_city_picker")
+
+        // Same-named places, told apart by "Region, Country"; London is already saved
+        val hebrew = hebrewVariant
+        val first = runBlocking {
+            koin.get<CityRepository>().search("Springfield", hebrew, Locale.forLanguageTag(if (hebrew) "iw" else "en"))
+        }.first().display
+        compose.onNode(hasSetTextAction()).performTextReplacement("Springfield")
+        awaitText(first.regionAndCountry)
+        capture("settings_city_picker_results")
+
+        compose.onNode(hasSetTextAction()).performTextReplacement("London")
+        awaitText(string(R.string.city_saved))
+        capture("settings_city_picker_saved")
+
+        compose.onNode(hasSetTextAction()).performTextReplacement("Xqzvw")
+        awaitText(string(R.string.city_search_no_match, "Xqzvw"))
+        capture("settings_city_picker_no_match")
     }
 
     @Test

@@ -1,0 +1,20 @@
+# Hebrew names that replace GeoNames' choice, keyed by GeoNames id. The only hand-maintained
+# city data: canonical spellings of cities the app featured before TASK-57.17 where GeoNames
+# differs or has none (specs/SPELLINGS.md), clear typos in GeoNames' Hebrew names, and missing
+# names of Israeli places a user is likely to pick (Beit El; Jerusalem neighbourhoods).
+# Columns: GeoNames id, Hebrew name, English name (for reference only).
+293397	תל אביב	Tel Aviv
+5368361	לוס אנג׳לס	Los Angeles
+4140963	וושינגטון די סי	Washington D.C.
+5308655	פיניקס	Phoenix
+5102443	פסאיק	Passaic
+5105262	טינק	Teaneck
+2660646	ז׳נבה	Geneva
+3871336	סנטיאגו	Santiago
+294244	מבוא ביתר	Mevo Beitar
+4955089	ווסט ספרינגפילד	West Springfield
+12156437	בית אל	Beit El
+281818	שועפאט	Shu'fat
+284335	בית חנינא	Beit Hanina
+281717	צור באהר	Sur Bahir
+7890300	ואדי ג׳וז	Wadi al-Joz

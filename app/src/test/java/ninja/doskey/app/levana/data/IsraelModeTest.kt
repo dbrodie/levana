@@ -66,13 +66,14 @@ class IsraelModeTest {
     // Without a location fix the position is a bundled stand-in city; it must be a sensible
     // one and must never make the device Israeli
     @Test
-    fun zonesWithoutABundledCityGetTheClosestOffsetAndStayDiaspora() {
+    fun foreignZonesGetTheirOwnCityAndStayDiaspora() {
         val cities = CityRepository(app)
         val now = java.time.Instant.parse("2026-10-29T12:00:00Z")
         fun fallback(zone: String) = cities.defaultForTimeZone(ZoneId.of(zone), now)
-        assertEquals("London", fallback("Europe/Dublin").name)
-        assertEquals("Hong Kong", fallback("Australia/Perth").name)
-        assertEquals("Moscow", fallback("Asia/Dubai").name)
+        // Every zone GeoNames has a city in gets its own (TASK-57.17)
+        assertEquals("Dublin", fallback("Europe/Dublin").name)
+        assertEquals("Perth", fallback("Australia/Perth").name)
+        assertEquals("Dubai", fallback("Asia/Dubai").name)
         // A zone shared with Jerusalem's offset prefers a city outside Israel
         assertFalse(fallback("Africa/Cairo").timezoneId == "Asia/Jerusalem")
         // Aliases of a bundled zone use that zone's city

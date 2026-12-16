@@ -19,8 +19,7 @@ class LocationService(
     private val fixer: LocationFixer = LocationFixer(PlatformLocationSource(context))
 ) {
 
-    fun hasPermission(): Boolean =
-        PERMISSIONS.any { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
+    fun hasPermission(): Boolean = hasLocationPermission(context)
 
     /**
      * A recent or fresh fix, or null when permission is missing, no provider gives one, or it
@@ -52,6 +51,10 @@ class LocationService(
         )
     }
 }
+
+/** Whether fine or coarse location permission is granted. */
+fun hasLocationPermission(context: Context): Boolean =
+    LocationService.PERMISSIONS.any { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
 
 /** [LocationSource] over the platform [LocationManager]. */
 @SuppressLint("MissingPermission")

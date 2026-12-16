@@ -1,6 +1,7 @@
 package ninja.doskey.app.levana.domain.model
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 
 @Serializable
 data class Location(
@@ -8,13 +9,26 @@ data class Location(
     val longitude: Double,
     val elevation: Double = 0.0,
     val timezoneId: String,
+    /**
+     * The place's name. Stored in English for a bundled city; read through
+     * [ninja.doskey.app.levana.data.PreferencesRepository], it is the app language's name.
+     */
     val name: String,
+    /** The country's name; like [name], stored in English and read in the app language. */
     val country: String = "",
     /**
      * A current-location fix's looked-up names by app language ("en", "he"), empty for a
      * city. [name] is read through these, see [ninja.doskey.app.levana.data.currentLocationName].
      */
-    val localizedNames: Map<String, String> = emptyMap()
+    val localizedNames: Map<String, String> = emptyMap(),
+    /** The GeoNames id of a bundled city (TASK-57.17); null for a fix and older saved cities. */
+    val geonameId: Int? = null,
+    /** ISO 3166 country code of a bundled city; empty for a fix and older saved cities. */
+    val countryCode: String = "",
+    /** GeoNames admin1 key (`US.NJ`) of a bundled city; empty when unknown. */
+    val regionCode: String = "",
+    /** The region's name in the app language, filled when read; never stored. */
+    @Transient val region: String = "",
 ) {
     companion object {
         val JERUSALEM = Location(
@@ -27,3 +41,7 @@ data class Location(
         )
     }
 }
+
+/** "Region, Country" for a city's second line; either part may be missing. */
+val Location.regionAndCountry: String
+    get() = listOf(region, country).filter { it.isNotEmpty() }.joinToString(", ")

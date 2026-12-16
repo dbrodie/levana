@@ -175,7 +175,7 @@ abstract class ScreenshotTest(
         preferences.updateCurrentLocation(NEW_YORK)
         preferences.addSavedLocation(Location.JERUSALEM)
         preferences.addSavedLocation(LONDON)
-        val jerusalem = preferences.preferences.first().savedLocations.first { it.location.name == "Jerusalem" }
+        val jerusalem = preferences.preferences.first().savedLocations.first { it.location.timezoneId == Location.JERUSALEM.timezoneId }
         preferences.setActiveLocation(jerusalem.id)
     }
 
@@ -286,6 +286,12 @@ abstract class ScreenshotTest(
     }
 
     protected fun string(@StringRes id: Int, vararg args: Any): String = app.getString(id, *args)
+
+    /** Whether the variant's app language is Hebrew. */
+    protected val hebrewVariant: Boolean get() = variant == Variant.HE_LIGHT || variant == Variant.HE_DARK
+
+    /** A city's name as the variant's language shows it (GeoNames' names, TASK-57.17). */
+    protected fun place(english: String, hebrew: String): String = if (hebrewVariant) hebrew else english
 
     /** Waits until a node matching [matcher] is shown (async loads finish), then until idle. */
     protected fun await(matcher: SemanticsMatcher) = awaitUntil("a node that ${matcher.description}") {
@@ -419,7 +425,9 @@ abstract class ScreenshotTest(
 
         val NEW_YORK = Location(
             latitude = 40.7128, longitude = -74.0060, elevation = 10.0,
-            timezoneId = "America/New_York", name = "New York", country = "United States"
+            timezoneId = "America/New_York", name = "New York", country = "United States",
+            // A fix names itself in both languages (TASK-44)
+            localizedNames = mapOf("en" to "New York", "he" to "ניו יורק")
         )
         val LONDON = Location(
             latitude = 51.5074, longitude = -0.1278, elevation = 11.0,

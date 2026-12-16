@@ -25,7 +25,7 @@ data class DayDetailState(
     val tonight: TonightModel? = null,
     /** The day shown is the device's today. */
     val isToday: Boolean = false,
-    /** The selected city whose times are shown (canonical name, see [ninja.doskey.app.levana.ui.placeName]). */
+    /** The selected city whose times are shown (in the app language). */
     val cityName: String = "",
     /** The calendar-mode setting: the Hebrew date leads the header. */
     val hebrewLeading: Boolean = false,

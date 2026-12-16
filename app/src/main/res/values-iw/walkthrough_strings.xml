@@ -2,6 +2,7 @@
 <resources>
     <!-- Feature walkthrough (TASK-43) -->
     <string name="walkthrough_skip">דילוג</string>
+    <string name="walkthrough_sample_city">ירושלים</string>
     <string name="walkthrough_back">הקודם</string>
     <string name="walkthrough_next">הבא</string>
     <string name="walkthrough_get_started">מתחילים</string>

@@ -54,6 +54,8 @@ class ThemeContrastTest {
                 check(name, "onSurfaceVariant on $surface", s.onSurfaceVariant, bg, 4.5)
             }
             check(name, "primary on surface", s.primary, s.surface, 4.5)
+            // Settings group headers and the Cities "Selected city" overline sit on settings cards
+            check(name, "primary on surfaceContainerLow (settings cards)", s.primary, s.surfaceContainerLow, 4.5)
             check(name, "primary (today) on surfaceContainerHigh (Shabbat)", s.primary, s.surfaceContainerHigh, 4.5)
         }
         assertNoFailures()
