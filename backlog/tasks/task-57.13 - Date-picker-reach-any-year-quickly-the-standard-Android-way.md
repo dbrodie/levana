@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T11:43:49Z'
+updated_date: '2026-12-16T11:43:59Z'
 labels:
   - design-review
   - store-listing
@@ -177,4 +177,6 @@ Merge of origin/master (TASK-57.19 colour scheme), 2026-12-16:
 - Gate on the merged tree: assembleDebug, testDebugUnitTest, lintDebug and verifyRoborazziDebug all passed. 1074 tests, 0 failures, 8 skipped. Lint ran without the internal crash; my only warning is the existing Hebrew 'many' UnusedQuantity.
 - Figma 175:10848: all 2047 UI fills and strokes are bound to existing production colour variables (none removed), so the frames already show the new palette. No edit was needed.
 - Tested commit: the merge commit on task-57.13-date-picker-years (hash in the report; recorded below after commit).
+
+Merged tested commit: 7e0161e (merge of origin/master into task-57.13-date-picker-years). The gate passed on this tree before commit; the only later change is this notes line.
 <!-- SECTION:NOTES:END -->
