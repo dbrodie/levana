@@ -3,10 +3,11 @@ id: TASK-90
 title: >-
   Boot, time-change and midnight receivers share one refresh function; drop the
   dead DATE_CHANGED filter
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T13:25:57Z'
-updated_date: '2026-12-16T19:22:32Z'
+updated_date: '2026-12-16T20:17:28Z'
 labels:
   - state-machine
   - notifications

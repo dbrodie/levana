@@ -3,10 +3,11 @@ id: TASK-88
 title: >-
   Candle-lighting reminder mode as an enum; zman toggles edit the stored set
   atomically
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T13:25:58Z'
-updated_date: '2026-12-16T19:22:32Z'
+updated_date: '2026-12-16T20:17:27Z'
 labels:
   - state-machine
   - notifications

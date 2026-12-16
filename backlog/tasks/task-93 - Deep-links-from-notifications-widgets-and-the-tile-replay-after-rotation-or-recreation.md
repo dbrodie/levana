@@ -3,10 +3,11 @@ id: TASK-93
 title: >-
   Deep links from notifications, widgets and the tile replay after rotation or
   recreation
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T13:25:57Z'
-updated_date: '2026-12-16T19:22:33Z'
+updated_date: '2026-12-16T20:17:29Z'
 labels:
   - state-machine
   - bug
