@@ -1,15 +1,19 @@
 package ninja.doskey.app.levana.notifications
 
+import android.Manifest
 import android.app.AlarmManager
 import android.app.Application
+import android.app.NotificationManager
 import android.content.Context
 import ninja.doskey.app.levana.data.CalendarRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -26,7 +30,10 @@ import java.time.ZonedDateTime
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 
-/** Today's overdue morning candle-lighting alarm across the real [NotificationAlarmRebuilder.rebuild]. */
+/**
+ * Today's overdue (passed but undelivered) candle-lighting alarm across settings rebuilds, the
+ * daily catch-up and the alarm's own delivery, through the real [NotificationAlarmRebuilder.rebuild].
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)
 class SettingsRebuildOverdueCandleTest {
@@ -125,4 +132,71 @@ class SettingsRebuildOverdueCandleTest {
         assertEquals("posted only once", 1, posted)
         assertNull(candleAlarm())
     }
+
+    @Test
+    fun settingsRebuildKeepsAnOverdueHoursBeforeAlarm() {
+        settingsRebuild { it.copy(candleLightingNotifyMode = "hours_before", candleLightingHoursBefore = 2) }
+        val alarm = candleAlarm()!!
+        val candle = LocalTime.parse(candleLightingTime(alarm)!!)
+
+        // Just after the trigger, Android has not delivered it yet; an unrelated setting changes
+        clock.instant = ZonedDateTime.of(friday, candle.minusHours(2).plusMinutes(3), nyZone).toInstant()
+        settingsRebuild { it.copy(notifyOmerMorningTime = 400) }
+
+        val kept = candleAlarm()
+        assertNotNull("kept for delayed delivery", kept)
+        assertEquals(alarm.triggerAtMs, kept!!.triggerAtMs)
+        assertEquals("a settings rebuild never posts", 0, posted)
+    }
+
+    @Test
+    fun movingTheMorningTimeLaterReschedulesTodaysAlarm() {
+        scheduleAtEight()
+
+        clock.instant = at(9, 35)
+        settingsRebuild { it.copy(candleLightingMorningTime = 11 * 60) }
+
+        assertEquals(at(11, 0).toEpochMilli(), candleAlarm()!!.triggerAtMs)
+    }
+
+    /**
+     * Documents behaviour: switching from hours-before to morning mode after the morning time.
+     * The reminder's identity (candle lighting, this date) is still wanted as today's due
+     * notice, so the pending hours-before alarm is kept and fires once (see TASK-34).
+     */
+    @Test
+    fun switchingToMorningModeAfterItsTimeKeepsThePendingHoursBeforeAlarm() {
+        prefs.value = prefs.value.copy(candleLightingNotifyMode = "hours_before", candleLightingHoursBefore = 2)
+        workerRebuild()
+        val before = candleAlarm()!!
+
+        clock.instant = at(10, 0)
+        settingsRebuild { it.copy(candleLightingNotifyMode = "morning") } // 09:30 has passed
+
+        val after = candleAlarm()
+        assertNotNull(after)
+        assertEquals(candleLightingTime(before), candleLightingTime(after!!))
+    }
+
+    @Test
+    fun catchUpAfterTheAlarmWasDeliveredDoesNotPostAgain() = runBlocking {
+        shadowOf(app as Application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        NotificationChannels.createAll(app)
+        deliveryLog.recordCandleLighting(friday.minusDays(7))
+        val alarm = scheduleAtEight()
+
+        // 09:31: the alarm fires; delivering it posts the notice and records the delivery
+        clock.instant = at(9, 31)
+        assertTrue(deliverAlarm(app, shadowOf(alarm.operation).savedIntent, prefs.value, deliveryLog))
+        assertEquals(friday, deliveryLog.lastCandleLightingDate())
+
+        clock.instant = at(10, 0)
+        workerRebuild()
+        assertEquals("not posted again by the worker", 0, posted)
+        assertNull("the worker cancels the passed alarm instead", candleAlarm())
+        assertEquals(1, shadowOf(app.getSystemService(NotificationManager::class.java)).allNotifications.size)
+    }
+
+    private fun candleLightingTime(alarm: ScheduledAlarm): String? =
+        shadowOf(alarm.operation).savedIntent.getStringExtra(NotificationAlarmScheduler.EXTRA_CANDLE_LIGHTING_TIME)
 }

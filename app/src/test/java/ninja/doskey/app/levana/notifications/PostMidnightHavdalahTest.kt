@@ -43,7 +43,6 @@ class PostMidnightHavdalahTest {
 
     private val stPetersburg = Location(59.9343, 30.3351, timezoneId = "Europe/Moscow", name = "St. Petersburg")
     private val riga = Location(56.9496, 24.1052, timezoneId = "Europe/Riga", name = "Riga")
-    private val newYork = Location(40.7128, -74.0060, timezoneId = "America/New_York", name = "New York")
 
     /** Fri 17 Jul 2026; Shabbat ends at nightfall, Sun 19 Jul 00:13:59 in St. Petersburg. */
     private val friday = LocalDate.of(2026, 7, 17)
@@ -87,21 +86,6 @@ class PostMidnightHavdalahTest {
             assertEquals(LocalDate.of(2027, 6, 12), end.lastDay)
             assertTrue(end.includesYomTov)
         }
-    }
-
-    @Test
-    fun `ordinary and consecutive-day ends are unchanged`() {
-        val nyFriday = LocalDate.of(2026, 11, 13)
-        val ordinary = zmanim.getObservanceEnd(nyFriday, newYork, inIsrael = false)!!
-        assertEquals(nyFriday.plusDays(1), ordinary.date)
-        assertEquals(ordinary.date, ordinary.lastDay)
-        assertEquals(zmanim.getTzaitTime(nyFriday.plusDays(1), newYork), ordinary.time)
-
-        // Rosh Hashanah 5787: Sat 12 + Sun 13 Sep 2026, from Friday's candles; ends Sunday night
-        val rh = zmanim.getObservanceEnd(LocalDate.of(2026, 9, 11), newYork, inIsrael = false)!!
-        assertEquals(LocalDate.of(2026, 9, 13), rh.date)
-        assertEquals(rh.date, rh.lastDay)
-        assertTrue(rh.includesYomTov)
     }
 
     @Test

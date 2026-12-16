@@ -33,8 +33,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertSame
-import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -49,21 +47,17 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.util.GregorianCalendar
 import java.util.UUID
-import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.Executor
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 /**
- * Saved preferences (real DataStore) drive the production change detection, which runs the real
- * [DailyNotificationWorker] for the categories it reports.
+ * The real [DailyNotificationWorker] reads the saved preferences (real DataStore) and posts only
+ * the categories that are on and were asked for. Which settings changes refresh which category
+ * is in [DailyCategorySettingsTest].
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)
@@ -72,8 +66,6 @@ class DailyNotificationWorkerTest {
     private val app: Context get() = RuntimeEnvironment.getApplication()
     private val calendar = CalendarRepository()
     private lateinit var repo: PreferencesRepository
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private val refreshes = CopyOnWriteArrayList<Set<DailyCategory>>()
 
     private val newYork = Location(40.7128, -74.0060, 0.0, "America/New_York", "New York")
     private val london = Location(51.5074, -0.1278, 0.0, "Europe/London", "London")
@@ -134,18 +126,6 @@ class DailyNotificationWorkerTest {
         DailyNotificationWorker(app, params).doWork()
     }
 
-    private fun awaitCondition(what: String, check: () -> Boolean) {
-        val deadline = System.currentTimeMillis() + 5_000
-        while (System.currentTimeMillis() < deadline) {
-            if (check()) return
-            Thread.sleep(20)
-        }
-        fail("Timed out waiting for: $what; refreshes=$refreshes")
-    }
-
-    /** Long enough for a refresh to have run had one been triggered. */
-    private fun settle() = Thread.sleep(500)
-
     @Before
     fun setUp() {
         repo = PreferencesRepository(app, CityRepository(app))
@@ -187,85 +167,7 @@ class DailyNotificationWorkerTest {
 
     @After
     fun tearDown() {
-        scope.cancel()
         stopKoin()
-    }
-
-    private fun observe() {
-        scope.launch {
-            refreshOnDailySettingsChange(repo.preferences, refresh = { categories ->
-                runWorker(categories)
-                refreshes += categories
-            })
-        }
-        settle()
-    }
-
-    @Test
-    fun savedSettingChangesRepostOnlyTheAffectedCategory() {
-        observe()
-        assertEquals(emptyList<Notification>(), shadowOf(notificationManager).allNotifications)
-
-        save { saveNotifyHolidays(true) }
-        awaitCondition("holiday posted") { notification(holidayId) != null }
-        assertEquals(listOf(setOf(HOLIDAYS)), refreshes)
-        assertNull("fasts are still off", notification(fastId))
-        assertNull("personal events are still off", notification(personalId))
-        val holiday = notification(holidayId)
-
-        save { saveNotifyFasts(true) }
-        awaitCondition("fast posted") { notification(fastId) != null }
-        save { saveNotifyPersonalEvents(true) }
-        awaitCondition("personal event posted") { notification(personalId) != null }
-        assertSame("holiday not re-posted", holiday, notification(holidayId))
-        val fast = notification(fastId)
-        val personal = notification(personalId)
-
-        // Unrelated settings post nothing
-        save {
-            saveShowDeveloperSettings(false)
-            saveDynamicHolidayTheme(false)
-            saveCalendarHebrewMode(true)
-            saveSelectedZmanim(setOf("Netz hachama"))
-            saveNotifyCandleLighting(true)
-            saveNotifyCandleLighting(false)
-        }
-        settle()
-        assertEquals(3, refreshes.size)
-        assertSame(holiday, notification(holidayId))
-        assertSame(fast, notification(fastId))
-        assertSame(personal, notification(personalId))
-
-        save { saveHolidayNotifyDaysBefore(3) }
-        awaitCondition("holidays refreshed") { notification(holidayId) !== holiday }
-        assertEquals(setOf(HOLIDAYS), refreshes.last())
-        assertSame(fast, notification(fastId))
-        assertSame(personal, notification(personalId))
-        val holiday2 = notification(holidayId)
-
-        // TASK-5: fast times follow the device position; selecting a city changes nothing
-        save { addSavedLocation(london) }
-        settle()
-        assertSame(fast, notification(fastId))
-        save { updateCurrentLocation(london) }
-        awaitCondition("fasts follow the device position") { notification(fastId) !== fast }
-        assertEquals(setOf(FASTS), refreshes.last())
-        assertSame(holiday2, notification(holidayId))
-        assertSame(personal, notification(personalId))
-        val fast2 = notification(fastId)
-
-        save { saveIsraelMode(IsraelMode.ISRAEL) }
-        awaitCondition("Israel refreshes holidays and fasts") {
-            notification(holidayId) !== holiday2 && notification(fastId) !== fast2
-        }
-        assertEquals(setOf(HOLIDAYS, FASTS), refreshes.last())
-        assertSame(personal, notification(personalId))
-
-        // Switching a category off posts nothing
-        val count = refreshes.size
-        save { saveNotifyPersonalEvents(false) }
-        settle()
-        assertEquals(count, refreshes.size)
     }
 
     // TASK-5 case 7: the fast notice uses the device date and the device position's times

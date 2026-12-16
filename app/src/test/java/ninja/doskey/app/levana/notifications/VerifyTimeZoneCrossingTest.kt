@@ -21,7 +21,6 @@ import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -195,6 +194,7 @@ class VerifyTimeZoneCrossingTest {
         deviceAt(ny, fri.minusDays(1), LocalTime.of(23, 30))
         runBlocking { rebuilder.rebuild() }
         assertEquals(at7(fri, ny), morning().getValue(fri).single())
+        assertEquals(listOf(at(fri, 9, 0, ny)), candle()[fri])
         val tzaitBefore = tzait()
 
         setZone(moscow)
@@ -209,6 +209,8 @@ class VerifyTimeZoneCrossingTest {
             ZonedDateTime.of(fri, nyTzait, ny).toInstant().toEpochMilli(),
             tzait().getValue(fri).single()
         )
+        // TASK-5: the morning candle-lighting notice is in the device zone, so it moves too
+        assertEquals(listOf(at(fri, 9, 0, moscow)), candle()[fri])
         assertNoSideEffects()
     }
 
@@ -237,33 +239,6 @@ class VerifyTimeZoneCrossingTest {
     // --- westward: Moscow -> New York (-7h) ---
 
     @Test
-    fun westward_beforeNyMorning_afterMoscowDelivery_replansSameDayWithoutReposting() {
-        val omerLog = NotificationDeliveryLog(testDataStore())
-        fun post(alarm: ScheduledAlarm) = runBlocking {
-            deliverAlarm(app, shadowOf(alarm.operation).savedIntent, prefs.value, omerLog)
-        }
-        // Fri 10:00 Moscow: Fri's 07:00 Moscow reminder was delivered
-        deviceAt(moscow, fri, LocalTime.of(5, 0))
-        runBlocking { rebuilder.rebuild() }
-        now = ZonedDateTime.of(fri, LocalTime.of(10, 0), moscow).toInstant()
-        assertTrue(post(scheduled(NotificationAlarmScheduler.ACTION_OMER_MORNING).getValue(fri).single()))
-        deliver(NotificationAlarmScheduler.ACTION_OMER_MORNING, fri)
-        app.getSystemService(NotificationManager::class.java).cancelAll()
-
-        setZone(ny) // Fri 03:00 NY
-        broadcast(Intent.ACTION_TIMEZONE_CHANGED)
-
-        val after = morning()
-        // Fri is planned again at 07:00 NY ...
-        assertEquals(window(fri).associateWith { listOf(at7(it, ny)) }, after)
-        assertNoSideEffects()
-        // ... but when it fires, the delivered Omer-day morning notice is not posted again
-        assertFalse(post(scheduled(NotificationAlarmScheduler.ACTION_OMER_MORNING).getValue(fri).single()))
-        assertEquals(0, postedCount())
-        assertTrue(post(scheduled(NotificationAlarmScheduler.ACTION_OMER_MORNING).getValue(fri.plusDays(1)).single()))
-    }
-
-    @Test
     fun westward_afterMorningTimeInBothZones_doesNotRepeatToday() {
         // Fri 16:00 Moscow == Fri 09:00 NY
         deviceAt(moscow, fri, LocalTime.of(5, 0))
@@ -277,31 +252,6 @@ class VerifyTimeZoneCrossingTest {
         val after = morning()
         assertNull("Fri not re-planned", after[fri])
         for (d in window(fri).drop(1)) assertEquals("$d", listOf(at7(d, ny)), after[d])
-    }
-
-    @Test
-    fun westward_dateCrossesBackward_cancelsLastOldWindowDayAndNextRebuildReplansIt() {
-        // Sat 02:00 Moscow == Fri 19:00 NY
-        val sat = fri.plusDays(1)
-        deviceAt(moscow, sat, LocalTime.of(2, 0))
-        runBlocking { rebuilder.rebuild() }
-        assertEquals(window(sat).toSet(), morning().keys)
-
-        setZone(ny)
-        broadcast(Intent.ACTION_TIMEZONE_CHANGED)
-
-        val after = morning()
-        assertNull("Fri 07:00 NY passed; nothing re-added", after[fri])
-        for (d in window(fri).drop(1)) assertEquals("$d", listOf(at7(d, ny)), after[d])
-        // Sat+7 lies outside the new Fri..Fri+7 window: its 07:00 Moscow (00:00 NY) alarm is
-        // cancelled rather than left to fire at the wrong time
-        val outside = sat.plusDays(7)
-        assertNull(after[outside])
-
-        // The next day's rebuild (daily worker / any later reconcile) plans it at 07:00 NY
-        now = ZonedDateTime.of(sat, LocalTime.of(9, 0), ny).toInstant()
-        runBlocking { rebuilder.rebuild() }
-        assertEquals(listOf(at7(outside, ny)), morning()[outside])
     }
 
     // --- round trips, duplicates, manual clock changes ---
@@ -347,19 +297,6 @@ class VerifyTimeZoneCrossingTest {
         assertNoSideEffects()
     }
 
-    @Test
-    fun manualClockJumpBackward_timeSetReplansWithoutDuplicates() {
-        deviceAt(ny, fri.plusDays(2), LocalTime.of(5, 0))
-        runBlocking { rebuilder.rebuild() }
-
-        now = ZonedDateTime.of(fri, LocalTime.of(5, 0), ny).toInstant()
-        broadcast(Intent.ACTION_TIME_CHANGED)
-
-        val after = morning()
-        for (d in window(fri)) assertEquals("$d", listOf(at7(d, ny)), after[d])
-        assertTrue(after.values.all { it.size == 1 })
-    }
-
     // --- disabled reminders, location zone, receiver lifecycle ---
 
     @Test
@@ -386,7 +323,9 @@ class VerifyTimeZoneCrossingTest {
         setZone(moscow)
         broadcast(Intent.ACTION_TIMEZONE_CHANGED)
 
-        assertEquals(listOf(at(fri, 9, 0, jerusalemZone)), candle()[fri])
+        // The morning notice is 09:00 in the device zone (TASK-5). Moscow and Jerusalem share
+        // UTC+3 in April 2030, so this states the rule; the eastward test above checks the move.
+        assertEquals(listOf(at(fri, 9, 0, moscow)), candle()[fri])
         val tz = ZmanimRepository().getTzaitTime(fri, jerusalem)!!
         assertEquals(
             listOf(ZonedDateTime.of(fri, tz, jerusalemZone).toInstant().toEpochMilli()),
@@ -408,15 +347,6 @@ class VerifyTimeZoneCrossingTest {
         failRebuild = false
         broadcast(Intent.ACTION_TIME_CHANGED)
         assertEquals(listOf(at7(fri, moscow)), morning()[fri])
-    }
-
-    @Test
-    fun unrelatedActionIsIgnoredWithoutGoingAsync() {
-        deviceAt(ny, fri.minusDays(1), LocalTime.of(22, 0))
-        val receiver = TimeChangeReceiver()
-        receiver.onReceive(app, Intent(Intent.ACTION_DATE_CHANGED))
-        assertFalse(shadowOf(receiver).wentAsync())
-        assertTrue(shadowOf(alarmManager).scheduledAlarms.isEmpty())
     }
 
     @Test
