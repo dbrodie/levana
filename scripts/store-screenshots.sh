@@ -11,7 +11,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 if [ -f .env ]; then set -a; . ./.env; set +a; fi
 
-./gradlew :app:recordRoborazziDebug :app:testDebugUnitTest --rerun \
+# Own daemon per checkout, as in AGENTS.md (TASK-96)
+./gradlew -Dorg.gradle.daemon.registry.base="$PWD/.gradle/daemon" :app:recordRoborazziDebug :app:testDebugUnitTest --rerun \
   --tests '*.screenshots.StoreScreenshotTest' -Plevana.store.shots="${1:-all}"
 
 git status --short fastlane/metadata/android/en-US/images/phoneScreenshots/
