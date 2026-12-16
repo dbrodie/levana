@@ -23,12 +23,9 @@ class LocationService(
     fun hasPermission(): Boolean = hasLocationPermission(context)
 
     /**
-     * Stores a recent or fresh fix as the current location: the one refresh for the shell, the
-     * Locations settings and the walkthrough. Nothing is stored without permission, when no
-     * provider gives a fix within 15s (see [LocationFixer]), or when the fix is the same place
-     * (see [PreferencesRepository.updateCurrentLocation]). The fix is named in each app language
-     * off the main thread (see [resolvePlaceNames]); a language without a name is shown under
-     * the localized fallback name when read.
+     * The one location refresh (shell, Locations settings, walkthrough): stores a recent or fresh
+     * fix, named in each app language (see [resolvePlaceNames]), unless permission is missing, no
+     * fix comes within 15s (see [LocationFixer]) or it is the same place (see [PreferencesRepository.updateCurrentLocation]).
      */
     suspend fun refresh() {
         if (!hasPermission()) return
@@ -43,7 +40,6 @@ class LocationService(
                 timezoneId = DeviceContext.realZone().id,
                 // Replaced by the app language's name on every read (TASK-44)
                 name = names[PlaceNameLanguage.ENGLISH.key].orEmpty(),
-                country = "",
                 localizedNames = names
             )
         )
