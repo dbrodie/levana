@@ -6,6 +6,7 @@ title: >-
 status: Draft
 assignee: []
 created_date: '2026-12-16T12:03:21Z'
+updated_date: '2026-12-16T12:14:37Z'
 labels:
   - ci
   - tooling
@@ -44,3 +45,9 @@ Proposal (owner to choose):
 
 Upstream: the registry cache key and the non-locking classloader are lint behaviour. No upstream fix was identified for this; worth re-checking on the AGP 9 upgrade.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-16 owner decision: option (b), a separate Gradle daemon per worktree (e.g. a per-worktree GRADLE_USER_HOME or daemon setting via .env / .worktreeinclude), so one agent's clean or archive can't break another's build. Never use ./gradlew --stop.
+<!-- SECTION:NOTES:END -->

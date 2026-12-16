@@ -1,10 +1,11 @@
 ---
 id: TASK-79
 title: Removing a birthday and event import/export show raw exception text
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T08:00:10Z'
-updated_date: '2026-12-16T11:44:54Z'
+updated_date: '2026-12-16T12:14:37Z'
 labels:
   - bug
   - design-review
