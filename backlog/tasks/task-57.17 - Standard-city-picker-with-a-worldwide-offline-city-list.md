@@ -4,7 +4,7 @@ title: Standard city picker with a worldwide offline city list
 status: To Do
 assignee: []
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T08:11:39Z'
+updated_date: '2026-12-16T08:11:46Z'
 labels:
   - design-review
 dependencies: []
@@ -50,10 +50,9 @@ Findings for context (specs/reviews/2026-11-01-figma-design-review.md): L1 (Medi
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Fallback vs confirmed location is clear
-- [ ] #2 The city picker follows the standard search-first pattern: search bar, 'Use current location', saved and popular cities on an empty query, 'Region, Country' results, a no-match message; no map, coordinates, elevation, time zone or custom location in the UI
-- [ ] #3 The bundled list covers GeoNames cities5000 offline, from a checked-in reproducible script, with curated cities preferred and Hebrew names where available; APK size increase recorded; GeoNames attributed
-- [ ] #4 Search is accent- and case-insensitive, matches common alternate spellings and Hebrew names, and stays responsive (keystroke time measured on the emulator)
-- [ ] #5 Cities settings make clear whether the current location is confirmed or a fallback, and which city is selected
-- [ ] #6 Existing saved cities survive an upgrade unchanged; verified on an emulator in English and Hebrew
+- [ ] #1 The city picker follows the standard search-first pattern: search bar, 'Use current location', saved and popular cities on an empty query, 'Region, Country' results, a no-match message; no map, coordinates, elevation, time zone or custom location in the UI
+- [ ] #2 The bundled list covers GeoNames cities5000 offline, from a checked-in reproducible script, with curated cities preferred and Hebrew names where available; APK size increase recorded; GeoNames attributed
+- [ ] #3 Search is accent- and case-insensitive, matches common alternate spellings and Hebrew names, and stays responsive (keystroke time measured on the emulator)
+- [ ] #4 Cities settings make clear whether the current location is confirmed or a fallback, and which city is selected
+- [ ] #5 Existing saved cities survive an upgrade unchanged; verified on an emulator in English and Hebrew
 <!-- AC:END -->
