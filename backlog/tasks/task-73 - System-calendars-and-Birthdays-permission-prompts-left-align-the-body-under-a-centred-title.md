@@ -3,10 +3,11 @@ id: TASK-73
 title: >-
   System calendars and Birthdays permission prompts left-align the body under a
   centred title
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T09:38:29Z'
-updated_date: '2026-12-16T09:43:45Z'
+updated_date: '2026-12-16T10:02:06Z'
 labels:
   - ui
   - design-review
