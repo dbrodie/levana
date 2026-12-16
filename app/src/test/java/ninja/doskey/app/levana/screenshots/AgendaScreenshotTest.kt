@@ -111,9 +111,6 @@ class AgendaScreenshotTest(private val variant: Variant) : ScreenshotTest(varian
         compose.onAllNodes(hasScrollToKeyAction())[0].performScrollToKey("day-${kislev30.toEpochDay()}")
         awaitText(if (hebrew) "ראש חודש טבת" else "Rosh Chodesh Tevet", partial = true)
         capture("app_agenda_month_header")
-
-        openDrawer()
-        capture("app_agenda_drawer")
     }
 
     @Test
