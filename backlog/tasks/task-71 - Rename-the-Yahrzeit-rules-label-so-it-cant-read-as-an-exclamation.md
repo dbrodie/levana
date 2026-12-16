@@ -1,11 +1,11 @@
 ---
 id: TASK-71
 title: Rename the 'Yahrzeit rules' label so it can't read as an exclamation
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T08:33:28Z'
-updated_date: '2026-12-16T08:49:37Z'
+updated_date: '2026-12-16T08:58:39Z'
 labels:
   - design-review
   - i18n
@@ -83,4 +83,6 @@ Verification, tested commit 9d9f88a:
 
 Store listing: screenshot 7 (event date picker over the editor) changes slightly — the switch text is hidden by the dialog, but the longer description shifts the Reminder time row and Save button behind it; the walkthrough 'Remember every date' body text changed. No fastlane files changed.
 Limitations: none beyond the Hebrew walkthrough page not opened on the emulator.
+
+2026-12-16 coordinator: merged in 25b01e7; local gate passed; CI on master passed (run 49757616416). Store screenshot 7 shifts slightly; regenerate with owner approval.
 <!-- SECTION:NOTES:END -->
