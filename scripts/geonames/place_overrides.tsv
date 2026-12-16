@@ -1,0 +1,12 @@
+# Hand fixes for places GeoNames has twice or wrongly that the automatic merge (same English
+# name and region within MERGE_KM, see README.md) does not catch. Keep it small: only clear
+# errors. Columns: GeoNames id, action, id merged into (merge only), name for reference, reason.
+#   merge  the place is merged into the given one; its id becomes an alias (aliases.tsv), so a
+#          city saved with it finds that entry, and its names stay searchable
+#   drop   the place is left out; no alias (it was another place, so a city saved with it keeps
+#          its own stored name and coordinates)
+#   keep   the place is never merged into another (others may still merge into it)
+8469559	merge	295277	Tse'elim	A neighbourhood of Eilat, 187 km from the kibbutz Tse'elim and named alike; Eilat's times
+2636826	drop		Stone	Stone-cum-Ebony, a Kent hamlet, with the population of Stone near Dartford (2636804) copied
+4592485	drop		Red Hill	A locality 30 km from the Red Hill CDP (4592487) in the same county, with its population copied
+5406421	drop		Vincent	Vincent near Palmdale, 48 km from the Vincent CDP (7262464) in the same county, with its population copied

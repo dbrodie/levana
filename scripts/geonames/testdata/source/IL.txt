@@ -12,3 +12,8 @@
 282727	Miẕpé Yeriẖo	Mizpe Yeriho		31.81672	35.39405	P	STLMT	IL		06				2453		178	Asia/Jerusalem	2020-04-27
 294545	Kfar H̱abad	KfarHabad		31.98951	34.85005	P	PPL	IL		02				6598		57	Asia/Jerusalem	2026-10-22
 295620	Ashkelon	Ashkelon		31.66926	34.57149	P	PPL	IL		01				166864		42	Asia/Jerusalem	2026-11-05
+282455	Qalya	Qalya		31.75	35.46667	P	STLMT	IL		02				0		-355	Asia/Jerusalem	2016-09-24
+282456	Qalya	Qalya		31.74925	35.46595	P	PPL	IL		00				0		-355	Asia/Jerusalem	2018-12-04
+293106	Tse’elim	Tse'elim		31.20303	34.53473	P	PPL	IL		01				0		147	Asia/Jerusalem	2022-05-22
+295277	Eilat	Eilat		29.55805	34.94821	P	PPL	IL		01				56004		63	Asia/Jerusalem	2026-11-05
+8469559	Tse’elim	Tse'elim		29.5604	34.93621	P	PPLX	IL		01				0		133	Asia/Jerusalem	2022-04-18

@@ -26,6 +26,8 @@ class CityRepository(private val context: Context) {
     private val hebrewNames: Map<Int, String> by lazy { parseHebrewNames(asset(HEBREW)) }
     private val regions: Map<String, RegionName> by lazy { parseRegions(asset(REGIONS)) }
     private val counties: Map<Int, RegionName> by lazy { parseCounties(asset(COUNTIES)) }
+    /** Ids of places merged into another (TASK-82) → the id of the place that stayed. */
+    private val aliases: Map<Int, Int> by lazy { parseAliases(asset(ALIASES)) }
     /**
      * Each zone's city (zones.tsv), without its country name: preferences are read often, on
      * the main thread too, and only the chosen city needs one.
@@ -87,14 +89,16 @@ class CityRepository(private val context: Context) {
      * [location] with its name, country and region in the app language (Hebrew when [hebrew],
      * countries in [locale]); its stored identity, coordinates and zone are kept. A fix (it has
      * [Location.localizedNames]) is returned as is. A city saved before GeoNames (no id) gets its
-     * id and region from [LegacyCities], so it reads like a city saved today.
+     * id and region from [LegacyCities], so it reads like a city saved today. A city saved with
+     * the id of a place since merged into another (aliases.tsv, TASK-82) gets that place's id, so
+     * it has its Hebrew name and the picker shows that place as saved.
      */
     fun localize(location: Location, hebrew: Boolean, locale: Locale): Location {
         if (location.localizedNames.isNotEmpty()) return location
         val legacy = if (location.geonameId == null && location.countryCode.isEmpty()) {
             LegacyCities.CITIES[location.name]
         } else null
-        val id = location.geonameId ?: legacy?.geonameId
+        val id = (location.geonameId ?: legacy?.geonameId)?.let { aliases[it] ?: it }
         val regionCode = location.regionCode.ifEmpty { legacy?.regionCode.orEmpty() }
         val countryCode = location.countryCode.ifEmpty { LegacyCities.COUNTRY_CODES[location.country].orEmpty() }
         val name = if (hebrew) id?.let(hebrewNames::get) ?: location.name else location.name
@@ -135,6 +139,7 @@ class CityRepository(private val context: Context) {
         const val REGIONS = "geonames/regions.tsv"
         const val ZONES = "geonames/zones.tsv"
         const val COUNTIES = "geonames/counties.tsv"
+        const val ALIASES = "geonames/aliases.tsv"
     }
 }
 

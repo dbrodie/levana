@@ -19,11 +19,18 @@ The bundled city list (`app/src/main/assets/geonames/`) is derived from
 [GeoNames](https://www.geonames.org/) data, licensed under the
 [Creative Commons Attribution 4.0 License](https://creativecommons.org/licenses/by/4.0/).
 Levana selects places, names and regions from it, re-encodes them, corrects a few names,
-labels Israeli communities in Judea and Samaria and places in Jerusalem as Israel and gives
-every Israeli place Israel's time zone; the changes are made by
-`scripts/geonames/build_city_data.py` and listed in the tables beside it
+merges places GeoNames lists twice, labels Israeli communities in Judea and Samaria and
+places in Jerusalem as Israel and gives every Israeli place Israel's time zone; the changes
+are made by `scripts/geonames/build_city_data.py` and listed in the tables beside it
 (`hebrew_overrides.tsv`, `english_overrides.tsv`, `region_overrides.tsv`,
-`judea_samaria.tsv`, `jerusalem.tsv`).
+`judea_samaria.tsv`, `jerusalem.tsv`, `place_overrides.tsv`).
+
+## Wikidata Hebrew names (CC0)
+
+Hebrew names of places GeoNames has none for are [Wikidata](https://www.wikidata.org/)
+labels, matched by Wikidata's GeoNames ID property and dedicated to the public domain under
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+(`scripts/geonames/wikidata_hebrew.tsv`).
 
 ## Licence summary
 

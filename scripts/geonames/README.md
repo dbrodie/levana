@@ -1,125 +1,356 @@
-# Bundled city data (GeoNames)
+# Bundled city data (GeoNames, Wikidata)
 
-The city picker, the Cities settings and the time-zone fallback city use
-`app/src/main/assets/geonames/`, built by `build_city_data.py` from a pinned GeoNames
-download. GeoNames (<https://www.geonames.org/>) is the only city source; its data is
-licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and attributed in
-About and in `THIRD_PARTY_NOTICES.md`.
+The city picker, the Cities settings and the time-zone fallback city use the files in
+`app/src/main/assets/geonames/`. This folder holds everything needed to recreate them from
+scratch: the generator, its hand-maintained inputs, a pinned Wikidata snapshot and the tests.
+
+- Places, English names, regions, counties, coordinates, zones: **GeoNames**
+  (<https://www.geonames.org/>), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  It is the only list of places.
+- Hebrew names GeoNames has none for: **Wikidata** (<https://www.wikidata.org/>),
+  [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 
 The asset is committed. **The app build never downloads or generates anything** (F-Droid
-builds the tagged source and must get the same APK, see `docs/fdroid/`). The script only runs
-when someone refreshes the data, and the same input files always give byte-identical output.
+builds the tagged source and must get the same APK, see `docs/fdroid/`). The generator runs
+only when someone refreshes the data, and the same inputs always give byte-identical output.
 
-## What is bundled
+Contents: [Quick start](#quick-start) · [Prerequisites](#prerequisites) ·
+[Inputs](#inputs) · [Pipeline](#pipeline) · [Outputs](#outputs) · [Refreshing](#refreshing) ·
+[Tests](#tests) · [Checking a result](#checking-a-result) · [Licences](#licences-and-attribution)
 
-- Every place in `cities5000` (5,000+ people, worldwide) and every populated place (feature
-  class P) in Israel's file `IL`, so small yishuvim are included, and every Israeli community
-  in Judea and Samaria that GeoNames files under the Palestinian territories (file `PS`), listed
-  in `judea_samaria.tsv` (see below). Abandoned, destroyed and historical places (PPLQ, PPLW,
-  PPLH, PPLCH) are left out.
-- Israeli communities in Judea and Samaria are labelled Israel, region IL.WE "Judea and
-  Samaria" / "יהודה ושומרון", whether GeoNames files them under IL.WE, another Israeli
-  district or PS ("West Bank").
-- Places inside Jerusalem's municipal boundary that GeoNames files under PS or IL.WE (East
-  Jerusalem, the Old City, Shu'fat, Beit Hanina, Sur Bahir, Wadi al-Joz, Yafé Nof, Beit
-  Safafa; `jerusalem.tsv`) are labelled Israel, Jerusalem District (IL.06). Other PS places
+## Quick start
+
+Rebuild the committed asset from the pinned download (no network needed once the files are
+there):
+
+```bash
+mkdir -p ~/.cache/levana-geonames/2026-12-16      # any new, empty directory outside the repo
+cd ~/.cache/levana-geonames/2026-12-16
+# Download the six files listed in sources.sha256 (see "Inputs"); GeoNames keeps no old
+# versions, so a fresh download only matches the pins on the day they were taken
+cd -                                              # back to the repository root
+python3 -I scripts/geonames/build_city_data.py ~/.cache/levana-geonames/2026-12-16
+git status app/src/main/assets/geonames           # no change: byte-identical
+```
+
+The build checks every downloaded file against `sources.sha256` and stops on a mismatch. A
+fresh download (different hashes) is a refresh: see [Refreshing](#refreshing).
+
+## Prerequisites
+
+- Python 3.9+ (standard library only; macOS's and any Linux distribution's are fine).
+- `shasum` (macOS) or `sha256sum` (Linux) to pin a download.
+- About 2 GB of free disk for the download (`alternateNamesV2.zip` is the big one).
+- Network access only to download GeoNames and to refresh the Wikidata snapshot. Neither the
+  build nor the app needs it.
+- To run the app's tests: the Android build environment described in `AGENTS.md`.
+
+Run the scripts with `python3 -I` (isolated mode: nothing from the current or download
+directory is imported) and keep the download outside the repository.
+
+## Inputs
+
+### GeoNames download (pinned by `sources.sha256`)
+
+From <https://download.geonames.org/export/dump/>; `sources.sha256` holds the SHA-256 of each:
+
+| File | What is used |
+|---|---|
+| `cities5000.zip` | Every place with 5,000+ people, worldwide. |
+| `IL.zip` | Every GeoNames feature in Israel: all its populated places are bundled. |
+| `PS.zip` | The Palestinian territories: the Israeli communities in Judea and Samaria listed in `judea_samaria.tsv` and the Jerusalem places in `jerusalem.tsv` are bundled from it, and every place coded `STLMT` must be listed. |
+| `admin1CodesASCII.txt` | Region (admin1) names and their GeoNames ids. |
+| `admin2Codes.txt` | County (admin2) names and ids (TASK-81). |
+| `alternateNamesV2.zip` | Alternate names: English, Hebrew and untagged (transliteration) names of places, regions and counties. |
+
+Current download: **2026-12-16** (`admin2Codes.txt` was added to the same download directory
+on 2026-12-16 for TASK-81).
+
+### Hand-maintained tables
+
+All are UTF-8 TSV with `#` comment lines. The build stops if an id is not a bundled place (or
+a region is not in `admin1CodesASCII.txt`), so a refresh cannot silently lose a fix.
+
+| File | Columns | Purpose |
+|---|---|---|
+| `judea_samaria.tsv` | id, `WE` or `-`, GeoNames file, feature code, name, note | Which places are Israeli communities in Judea and Samaria (see [below](#how-judea_samariatsv-was-made-and-its-limits)). |
+| `jerusalem.tsv` | id, GeoNames file, feature code, name | Bundled places inside Jerusalem's municipal boundary that GeoNames files outside IL.06 (East Jerusalem, the Old City, Shu'fat, Beit Hanina, Sur Bahir, Wadi al-Joz, Yafé Nof, Beit Safafa; owner decision 2026-12-16). An id may not be in both lists. |
+| `english_overrides.tsv` | id, English name, `keep`/`drop`, note | Clearly wrong English names: another place's name (GeoNames calls Beitar Illit "Battir", the Palestinian village next to it; `drop` takes that name out of search), an old or incomplete name (Nof HaGalil, Tene Omarim), broken capitalization, an administrative title (*City of Taguig*), the official name of a big community whose usual spelling did not find GeoNames' (Ma'ale Adumim, Modi'in Illit), and names that tell two different communities apart (Ben Shemen Youth Village, Moshav Merhavya). With `keep`, GeoNames' own name stays searchable. An override may name a place that is then merged into another (it decides what the merge compares). |
+| `hebrew_overrides.tsv` | id, Hebrew name, English name for reference | The canonical spellings (`specs/SPELLINGS.md`) of cities the app featured before TASK-57.17 where GeoNames differs or has none, clear typos in GeoNames' Hebrew names (GeoNames' own name stays searchable) and a few missing names. It must name the place that stays, not a merged one. |
+| `region_overrides.tsv` | `country.admin1`, English name or empty for GeoNames', Hebrew name | Names every Israeli region, so no Israeli place shows a region in another script in the Hebrew UI, and IL.WE reads "Judea and Samaria" / "יהודה ושומרון". |
+| `place_overrides.tsv` | id, `merge`/`drop`/`keep`, id merged into (merge only), name, reason | Hand fixes the automatic merge doesn't make (TASK-82): `merge` a place into another however far apart (its id becomes an alias), `drop` a place GeoNames has wrongly (no alias), `keep` a place out of the automatic merge. Every line needs a reason. See [Merging near-duplicates](#6-merge-near-duplicates). |
+
+### Wikidata snapshot (`wikidata_hebrew.tsv`)
+
+Columns: GeoNames id, Wikidata item, Hebrew label, sorted by id and item; `#` lines record when
+and how it was fetched. It holds Wikidata's Hebrew label (`rdfs:label`, language `he`) of every
+item whose GeoNames ID (property P1566) is a bundled place, or a place merged into one, that
+has no Hebrew name from GeoNames or `hebrew_overrides.tsv`. The labels are stored as Wikidata
+has them; the build decides which to use. It is a pinned snapshot: the build reads only this
+file, never the network. `fetch_wikidata_hebrew.py` writes it (see
+[Refreshing Wikidata](#refreshing-wikidata)); the query it runs, for each batch of 1,000 ids:
+
+```sparql
+SELECT ?gn ?item ?label WHERE {
+  VALUES ?gn { "293106" "2636804" ... }
+  ?item wdt:P1566 ?gn ; rdfs:label ?label .
+  FILTER(LANG(?label) = "he")
+}
+```
+
+The current snapshot (2026-12-16) asked for 66,078 ids and holds 9,794 labels for 9,775 of
+them.
+
+## Pipeline
+
+`build_city_data.py <download-dir> [--out <dir>]` runs these steps in order (about 10 s):
+
+### 1. Verify the download
+
+Each file's SHA-256 must match `sources.sha256`.
+
+### 2. Select places
+
+Every feature of class P (populated place) in `cities5000` and `IL`, and the `PS` places listed
+`WE` in `judea_samaria.tsv` or in `jerusalem.tsv`. Abandoned, destroyed and historical places
+(PPLQ, PPLW, PPLH, PPLCH) are left out. A place in two files is taken once. Coverage is a
+deliberate owner decision (2026-12-16): raising the 5,000 floor would drop communities such as
+New Square, Cedarhurst, Highland Park NJ, Beachwood OH, Edgware and Caulfield.
+
+### 3. Israel, Judea and Samaria, Jerusalem
+
+- Israeli communities in Judea and Samaria (`judea_samaria.tsv`) are labelled Israel, region
+  IL.WE "Judea and Samaria" / "יהודה ושומרון", whether GeoNames files them under IL.WE,
+  another Israeli district or PS ("West Bank"). The build stops if a `PS` place coded `STLMT`
+  is not listed (`WE` or `-`).
+- Places in `jerusalem.tsv` are labelled Israel, Jerusalem District (IL.06). Other PS places
   (Palestinian towns, including those next to Jerusalem such as Abu Dis, al-Eizariya and
   Bethlehem) keep GeoNames' labels.
-- Every Israeli place gets Israel's time zone, `Asia/Jerusalem`: GeoNames gives a few the zone
-  of a neighbour (`Asia/Hebron`, `Asia/Damascus`), whose daylight-saving dates differ.
-- For each: GeoNames id, English name (`english_overrides.tsv`, else GeoNames' preferred
-  English name if it has one, otherwise its name), country code, admin1 code, latitude and longitude to 0.001° (at most
-  111 m: under half a second of sunrise or sunset), time zone, population and search keys.
-- Israeli places' English names (TASK-80): GeoNames spells most of them in a scholarly
-  romanization (*Kfar H̱abad*, *Miẕpé Yeriẖo*, *Qiryat Arba‘*). Without a preferred English
-  name, an English alternate that is the same name in a more usual spelling is used (equal
-  under `fold()` and with no more romanization marks: *Kfar Chabad*, but not *Teverya* for
-  Tiberias or *Ashqelon* for Ashkelon); then every diacritic is dropped and quote marks are
-  dropped at the edge of a word and written `'` inside one (*Mizpe Yeriho*, *Qiryat Arba*,
-  *Giv'at Ze'ev*). GeoNames' own spelling stays a search key. Elsewhere names keep GeoNames'
-  spelling (accents, Vietnamese tone marks, Arabic transliteration, real apostrophes).
-- Search keys: the ASCII name, English alternate names, up to six Latin-script variants
+- A relabelled place loses its GeoNames county, which belongs to the region it was filed
+  under.
+- Every Israeli place gets `Asia/Jerusalem`: GeoNames gives a few a neighbour's zone
+  (`Asia/Hebron`, `Asia/Damascus`), whose daylight-saving dates differ.
+
+### 4. Names
+
+Read from `alternateNamesV2.txt`, for places, regions and counties:
+
+- **English name**: `english_overrides.tsv`, else GeoNames' preferred English name, else its
+  name. Elsewhere than Israel names keep GeoNames' spelling (accents, Vietnamese tone marks,
+  Arabic transliteration, real apostrophes).
+- **Israeli English names** (TASK-80): GeoNames spells most in a scholarly romanization
+  (*Kfar H̱abad*, *Miẕpé Yeriẖo*, *Qiryat Arba‘*). Without a preferred English name, an English
+  alternate that is the same name in a more usual spelling is used (equal under `fold()` and
+  with no more romanization marks: *Kfar Chabad*, but not *Teverya* for Tiberias or *Ashqelon*
+  for Ashkelon); then every diacritic is dropped and quote marks are dropped at the edge of a
+  word and written `'` inside one (*Mizpe Yeriho*, *Qiryat Arba*, *Giv'at Ze'ev*). GeoNames'
+  own spelling stays a search key.
+- **Hebrew name** (GeoNames): the preferred `he` name, else another `he` name (in Israel also
+  untagged Hebrew-script names, which elsewhere may be Yiddish), ranked plain before short,
+  colloquial or historic and without niqqud first; among equals the spelling GeoNames lists
+  most often. Cleaned: no niqqud or direction marks, geresh/gershayim instead of quote marks
+  (two apostrophes count as gershayim). Steps 6 and 7 add further sources.
+- **Search keys**: the ASCII name, English alternate names, up to six Latin-script variants
   without a language (transliterations such as *Bene Beraq*) and the Hebrew names, normalized
-  as in `normalize()` (= `CityNormalizer.kt`).
-- Usual spellings of Israeli places (TASK-80): the app also folds the Latin keys of Israeli
-  places and the query with `fold()` (= `CityNormalizer.fold`): q, c → k; w → v; kh (so ch) → h;
-  tz, ts → z; th → t; ei → e; initial yi → i, other y → i; doubled letters single; a final h
-  after a vowel and an e between two consonants dropped. *Kochav Yaakov* and *Kokhav Ya‘aqov*
-  both become `kohav yakov`, *Kfar*/*Kefar* `kfar`, *Tzfat*/*Ẕefat* `zfat`. A match that needs
-  folding ranks like an alternate spelling, and only Israeli places are folded: folding every
-  place changed the first result of common searches elsewhere (*Ne* → Nanjing, *Chi* →
-  Hyderabad). The asset is not folded; the app builds the folded keys when it loads it.
-- Hebrew names: GeoNames' preferred `he` name, else another `he` name (in Israel also untagged
-  Hebrew-script names), without niqqud, with geresh/gershayim instead of quote marks (two apostrophes count as gershayim); then
-  `hebrew_overrides.tsv`. Places without one show their English name in the Hebrew UI too.
-- Counties (TASK-81): results show "Region, Country" to tell same-named places apart. Where
-  two places in one region share a name (in English, or in Hebrew: the Hebrew name, else the
-  English one) and GeoNames puts them in different counties (admin2), their counties are
-  bundled, and the app adds the county to the results that would otherwise read alike
-  (*Brentwood / Los Angeles County, California, United States*); every other row stays as it
-  is. The English county is GeoNames' admin2 name (Israeli ones without romanization marks,
-  like place names); the Hebrew one is GeoNames' `he` name of the county, else the app shows
-  the English one. A place relabelled to another region (Judea and Samaria, Jerusalem) has no
-  county: GeoNames' belongs to the region it filed it under. Some same-named places share
-  their county too (the two Springfields in Delaware County, Pennsylvania, a CDP and the
-  township around it, 1.4 km apart); they still read alike.
-- **No elevation.** Every zman the app shows uses sea-level sunrise and sunset (KosherJava's
-  `useElevation` is off), so a city's elevation has no effect except the Tisha B'Av start,
-  which DRAFT-8 reports as an inconsistency. New cities get elevation 0; saved cities and GPS
-  fixes keep theirs.
+  as in `normalize()` (= `CityNormalizer.kt`): lower case, no accents, niqqud or apostrophes,
+  other punctuation a single space.
+- **Folding** (TASK-80): the app also folds the Latin keys of Israeli places and the query with
+  `fold()` (= `CityNormalizer.fold`): q, c → k; w → v; kh (so ch) → h; tz, ts → z; th → t;
+  ei → e; initial yi → i, other y → i; doubled letters single; a final h after a vowel and an
+  e between two consonants dropped. *Kochav Yaakov* and *Kokhav Ya‘aqov* both become
+  `kohav yakov`. Only Israeli places are folded (folding every place changed the first result
+  of common searches elsewhere: *Ne* → Nanjing). The asset is not folded; the app folds the
+  keys when it loads it.
 
-## Files
+### 5. Coordinates
 
-All UTF-8 with `\n` line ends.
+Latitude and longitude are kept to 0.001° (at most 111 m, under half a second of sunrise or
+sunset). **No elevation**: every zman the app shows uses sea-level sunrise and sunset
+(KosherJava's `useElevation` is off), so new cities get elevation 0; saved cities and GPS fixes
+keep theirs (DRAFT-8 notes the Tisha B'Av start as the one exception).
+
+### 6. Merge near-duplicates
+
+TASK-82. GeoNames has some places twice: a census-designated place and the township around it
+(the Pennsylvania Springfields, 1.4 km apart), an Israeli settlement as both `STLMT` and `PPL`
+(Talmon, Dolev, Oranit, Har Adar…), a city and its administrative seat. They would show as two
+identical rows.
+
+1. **Hand fixes** from `place_overrides.tsv`: `drop` removes the place; `merge` merges it into
+   the given place.
+2. **Automatic merge**: places with the same English name (step 4, after overrides), country
+   and admin1 that lie within `MERGE_KM` (6 km) of each other are one place. Going from the most
+   populous (tie: the lower id), each place joins the first place already kept within 6 km, or
+   is kept. Places marked `keep` are never merged into another.
+
+The place that stays keeps its own names, coordinates, zone and population; the merged places'
+names become extra search keys, and their Hebrew name is used if the kept place has none. Each
+merged id becomes an **alias** of the kept one (`aliases.tsv`), so a city saved with it still
+finds its entry (the app reads the kept place's Hebrew name and marks it saved in the picker).
+A dropped place has no alias: it was a different place, and a city saved with it keeps its own
+stored name and coordinates.
+
+Why 6 km: in the 2026-12-16 download, 31 same-name groups lie within 6 km and each is one place
+entered twice (the farthest are Sammamish WA 5.2 km, La Ceiba 5.5 km and Ma'ale Adumim's
+second entry 5.6 km); the next group is 9 km apart, two different Holon neighbourhoods. Two
+pairs within range are distinct communities and are told apart by name instead
+(`english_overrides.tsv`: Ben Shemen youth village / moshav, Merhavya moshav / kibbutz). The
+far-apart groups (same name and region, more than 6 km apart: 416 in that download) were
+reviewed by hand, looking first at pairs in the same county or with exactly the same population
+(GeoNames sometimes copies a town's population to a far-away namesake); the clear errors are in
+`place_overrides.tsv`, and the rest are real, separate places. The 2026-12-16 result: 30 places merged (aliases),
+3 dropped.
+
+### 7. Hebrew names from Wikidata
+
+TASK-82. A place with no Hebrew name from `hebrew_overrides.tsv` or GeoNames (its own, then its
+merged places') gets Wikidata's Hebrew label from `wikidata_hebrew.tsv` (its own id, then its
+merged places'). Where Wikidata has several items for one id, the lowest-numbered item with a
+usable label wins. A label is used as follows (`wikidata_label()`):
+
+- Disambiguation in the style of Hebrew Wikipedia titles is removed: a trailing parenthesis
+  (*קירובסק (מחוז מורמנסק)* → *קירובסק*), anything after a comma (*ברדה, אזרבייג'ן* → *ברדה*) and
+  the city before a slash (*שיקגו/פילזן* → *פילזן*, a neighbourhood).
+- It is cleaned like GeoNames' Hebrew names (niqqud, quote marks).
+- A label that is not then made of Hebrew letters only is refused (Latin labels, Tifinagh,
+  *בודפשט מחוז XIII*).
+
+2026-12-16: 9,764 places got a Hebrew name from Wikidata (10 labels refused), taking the
+bundled Hebrew names from 5,796 to 15,560. A sample of 40 and all 16 Israeli additions were
+checked by hand. The Hebrew name is also a search key, so these places are now found by their
+Hebrew name.
+
+### 8. Counties
+
+TASK-81. Results show "Region, Country" to tell same-named places apart. Where two places in
+one region share a name (in English, or in Hebrew: the Hebrew name, else the English one) and
+GeoNames puts them in different counties (admin2), their counties are bundled, and the app adds
+the county to the results that would otherwise read alike (*Brentwood / Los Angeles County,
+California, United States*); every other row stays as it is. The English county is GeoNames'
+admin2 name (Israeli ones without romanization marks, like place names); the Hebrew one is
+GeoNames' `he` name of the county, else the app shows the English one. Computed after the
+merge and the Wikidata names (a Hebrew name can make two places alike in Hebrew).
+
+### 9. Zone fallback cities
+
+For each time zone, the most populous place that is not a city section (PPLX): the device's
+city before a location fix.
+
+### 10. Write the files
+
+See [Outputs](#outputs). The build prints the counts, e.g.
+`71862 places (30 merged into another), 15560 Hebrew names (9764 from Wikidata), 3743 regions,
+371 zones, 603 counties`.
+
+## Outputs
+
+`app/src/main/assets/geonames/`, all UTF-8 with `\n` line ends:
 
 | File | Content |
 |---|---|
-| `places.txt` | Column-wise. Line 1: `levana-places-1<TAB><count>`. Lines 2–10: one column each, values separated by tabs, places ordered by country, admin1, id: id (difference from the previous id), English name, country code, admin1 code, latitude, longitude (thousandths of a degree, difference from the previous place), time zone, population, extra search keys (`\|`-separated; the normalized English and Hebrew names are left out, the app derives them). Column-wise and delta-encoded, it compresses to about 1.3 MB in the APK. |
-| `hebrew.tsv` | GeoNames id, Hebrew name; sorted by id. |
-| `regions.tsv` | `country.admin1`, English name, Hebrew name (may be empty); `region_overrides.tsv` replaces GeoNames' names for Israel. |
-| `counties.tsv` | GeoNames id, English county, Hebrew county (may be empty); sorted by id. Only places a same-named place in their region needs telling apart from (see above). |
-| `zones.tsv` | Time zone, id, English name, country, admin1, latitude, longitude (thousandths), population: the most populous place of each zone that is not a city section (PPLX). The device's fallback city before a location fix; small, so it is read without loading `places.txt`. |
+| `places.txt` | Column-wise. Line 1: `levana-places-1<TAB><count>`. Lines 2–10: one column each, values separated by tabs, places ordered by country, admin1, id: id (difference from the previous id), English name, country code, admin1 code, latitude, longitude (thousandths of a degree, difference from the previous place), time zone, population, extra search keys (`\|`-separated; the normalized English and Hebrew names are left out, the app derives them). Column-wise and delta-encoded, it compresses to about 1.3 MB in the APK. Read by `CityTable.parse`. |
+| `hebrew.tsv` | GeoNames id, Hebrew name; sorted by id. Places without one show their English name in the Hebrew UI too. |
+| `regions.tsv` | `country.admin1`, English name, Hebrew name (may be empty). |
+| `counties.tsv` | GeoNames id, English county, Hebrew county (may be empty); sorted by id. Only places a same-named place in their region needs telling apart from. |
+| `zones.tsv` | Time zone, id, English name, country, admin1, latitude, longitude (thousandths), population: one fallback city per zone, most populous first. Small, so it is read without loading `places.txt`. |
+| `aliases.tsv` | Merged id, id of the place that stayed; sorted by merged id. `CityRepository.localize` resolves a saved city's id through it. |
 
-## Hand-maintained tables
+A saved city stores its own name, coordinates, zone, GeoNames id, country and region codes
+(`Location`), so the asset only supplies its names in the app language; changing or merging a
+place never moves a saved city.
 
-The only hand-maintained data; the script stops if an id is not a bundled place (or a region
-not in `admin1CodesASCII.txt`).
+## Refreshing
 
-- `hebrew_overrides.tsv` (GeoNames id, Hebrew name, English name for reference) keeps the
-  canonical spellings (`specs/SPELLINGS.md`) of cities the app featured before TASK-57.17 where
-  GeoNames differs or has none, corrects clear typos in GeoNames' Hebrew names (GeoNames' own
-  name stays searchable) and adds a few missing ones.
-- `english_overrides.tsv` (GeoNames id, English name, `keep`/`drop`, note) corrects clearly
-  wrong English names: another place's name (GeoNames calls Beitar Illit "Battir", the
-  Palestinian village next to it; `drop` takes it out of search), an old or incomplete name
-  (Nof HaGalil, Tene Omarim), broken capitalization, an administrative title as GeoNames'
-  preferred English name (*City of Taguig*), and the official name of a big community whose
-  usual spelling did not find GeoNames' (Ma'ale Adumim, Modi'in Illit). GeoNames' own names
-  stay searchable (`keep`). Israeli names are otherwise GeoNames' spelling without
-  romanization marks (*Qiryat*, *Ma'ale*), see above.
-- `region_overrides.tsv` (`country.admin1`, English name or empty for GeoNames', Hebrew name)
-  names every Israeli region, so no Israeli place shows a region in another script in the
-  Hebrew UI, and IL.WE reads "Judea and Samaria" / "יהודה ושומרון".
-- `judea_samaria.tsv` (GeoNames id, `WE` or `-`, then GeoNames file, feature code, name and a
-  note for reference): which places are Israeli communities in Judea and Samaria.
-- `jerusalem.tsv` (GeoNames id, then GeoNames file, feature code and name for reference): the
-  bundled places inside Jerusalem's municipal boundary that GeoNames files outside IL.06
-  (owner decision 2026-12-16). It lists the 8 such places among those bundled anyway (PS
-  places of 5,000+ people and IL places); PS neighbourhoods with no population are not
-  bundled. An id may not be in both lists.
+### Refreshing GeoNames
 
-### How `judea_samaria.tsv` was made, and its limits
+1. Download into a new, empty directory outside the repository: `cities5000.zip`, `IL.zip`,
+   `PS.zip`, `admin1CodesASCII.txt`, `admin2Codes.txt` and `alternateNamesV2.zip` from
+   <https://download.geonames.org/export/dump/>. GeoNames updates them daily and keeps no old
+   versions, so keep the directory (e.g. `~/.cache/levana-geonames/<date>`) for as long as the
+   pins are current.
+2. Pin it: `(cd <dir> && shasum -a 256 cities5000.zip IL.zip PS.zip admin1CodesASCII.txt alternateNamesV2.zip admin2Codes.txt) > scripts/geonames/sources.sha256`,
+   and update the download date in this README.
+3. Build: `python3 -I scripts/geonames/build_city_data.py <dir>`. It stops when a table no
+   longer fits the download:
+   - `judea_samaria.tsv`: decide (`WE` or `-`) for new `PS` places coded `STLMT`, and repeat
+     steps 2 and 3 of [its method](#how-judea_samariatsv-was-made-and-its-limits).
+   - An override naming an id that is gone, or that is now merged into another place: move or
+     remove the line.
+   - `wikidata_hebrew.tsv` naming ids that are no longer bundled: refresh it (next section).
+4. Refresh the Wikidata snapshot (next section): places without a Hebrew name change with the
+   download.
+5. Review the merge: compare `aliases.tsv` with the previous one, and look for new far-apart
+   same-name groups that are clearly errors (`place_overrides.tsv`). Keep the table small.
+6. Run the [tests](#tests), [check the result](#checking-a-result) and commit the asset,
+   `sources.sha256`, the snapshot and any table changes together.
+
+### Refreshing Wikidata
+
+On its own (to pick up new Wikidata labels) or after a GeoNames refresh:
+
+```bash
+python3 -I scripts/geonames/fetch_wikidata_hebrew.py <download-dir>   # ~7 min, 67 queries
+python3 -I scripts/geonames/build_city_data.py <download-dir>
+git diff --stat scripts/geonames/wikidata_hebrew.tsv app/src/main/assets/geonames/hebrew.tsv
+```
+
+The fetch works out the ids exactly as the build does (bundled places, after the merge, with
+no Hebrew name from GeoNames or the overrides, and the ids merged into them) and queries the
+public endpoint <https://query.wikidata.org/sparql> in batches of 1,000, with a generic
+User-Agent, a pause between batches and retries. Review a sample of the new names in
+`hebrew.tsv` (Hebrew script, no disambiguation left, the right place) before committing.
+Wrong Wikidata labels are fixed in `hebrew_overrides.tsv` (or on Wikidata, then refresh).
+
+## Tests
+
+```bash
+cd scripts/geonames && python3 -m unittest test_build_city_data   # or: python3 -I scripts/geonames/test_build_city_data.py
+```
+
+`test_build_city_data.py` builds a fixed sample of real GeoNames rows (`testdata/source`, the
+unused alternatenames column emptied) with its own small tables (`testdata/*.tsv`, including a
+test Wikidata snapshot whose items are made up) twice, and compares the output with
+`testdata/expected` byte for byte. Other tests cover each rule: selection, names, folding,
+Judea and Samaria and Jerusalem, counties, the merge and its overrides, aliases and the
+Wikidata labels. After an intended change in the output, run it with `UPDATE_EXPECTED=1` and
+review the diff. `testdata/normalize_cases.tsv` and `testdata/fold_cases.tsv` are shared with
+the Kotlin `CityNormalizerTest`, so both sides normalize and fold the same way.
+
+The app's unit tests check the real asset (`set -a && . ./.env && set +a && ./gradlew
+:app:testDebugUnitTest`): `CityRepositoryTest` (search ranking, known cities, overrides applied,
+Judea and Samaria, counties, merged duplicates, aliases, Wikidata names, zones parse),
+`CityTableTest`, `CityNormalizerTest` and `CityPickerViewModelTest` (a city saved with a merged
+id shows as saved).
+
+## Checking a result
+
+- **Reproducible**: build twice (or rebuild after committing); `git status` shows no change in
+  `app/src/main/assets/geonames/`.
+- **Counts**: compare the printed line with the one above; a large change needs a reason.
+- **Size**: `ls -l app/src/main/assets/geonames/` and the APK
+  (`./gradlew :app:assembleRelease`, then `ls -l app/build/outputs/apk/release/`). `places.txt`
+  compresses to about 1.3 MB; TASK-82 added about 0.1 MB to the APK (Hebrew names).
+- **Sample searches** in the app (English and Hebrew UI): Springfield (Missouri first; one row
+  for Pennsylvania), Brentwood (two California rows with their counties), Talmon and Har Adar
+  (one row each, Judea and Samaria, Israel), Kochav Yaakov, Kiryat Arba, Beitar Illit, Old City
+  (Jerusalem District), Bethlehem (West Bank), New Square, Edgware, and a Hebrew search for a
+  name from Wikidata (e.g. הרצליה פיתוח).
+- **Diff review**: `git diff --word-diff app/src/main/assets/geonames/hebrew.tsv` and
+  `aliases.tsv` are small enough to read.
+
+## How `judea_samaria.tsv` was made, and its limits
 
 No GeoNames field separates Israeli communities from Palestinian towns cleanly, so the list
 is explicit and reviewed by hand (2026-12-16 download):
 
 1. Every populated place in `PS` with feature code `STLMT` ("Israeli settlement", 193 places)
    is listed. 179 are marked `WE`, including GeoNames' duplicate and old entries of the same
-   community (e.g. *Talmon C*, *Bet El B*), as duplicates are kept for the rest of Israel too.
-   14 are marked `-`: Jerusalem neighbourhoods GeoNames also codes `STLMT` (Mamilla in West
-   Jerusalem, French Hill, Har Homa, Neve Ya'akov…; the Israeli file has its own entries for
-   the Jerusalem neighbourhoods), a park, a yeshiva, an industrial zone and *Jiftlik*, which
-   could not be identified (the Arabic name of the Palestinian village next to it).
+   community (e.g. *Talmon C*, *Bet El B*; those within 6 km of the main entry and named alike
+   are merged into it, step 6). 14 are marked `-`: Jerusalem neighbourhoods GeoNames also codes
+   `STLMT` (Mamilla in West Jerusalem, French Hill, Har Homa, Neve Ya'akov…; the Israeli file has
+   its own entries for the Jerusalem neighbourhoods), a park, a yeshiva, an industrial zone and
+   *Jiftlik*, which could not be identified (the Arabic name of the Palestinian village next
+   to it).
 2. `PS` places with other feature codes were searched for Israeli communities: those with a
    Hebrew name (Palestinian towns have Hebrew names too, so each was checked) and Israeli
    names (*Kfar*, *Giv'at*, *Ma'ale*, *Neve*, *Beit*…). 12 are added as `WE`: Kiryat Arba
@@ -132,32 +363,18 @@ is explicit and reviewed by hand (2026-12-16 download):
    Kokhav HaShahar, Har Adar, Dolev…) are added as `WE`. Places inside the Green Line or in
    Jerusalem stay as GeoNames has them.
 
-The script stops when a `PS` place coded `STLMT` is missing from the list, so a refreshed
+The build stops when a `PS` place coded `STLMT` is missing from the list, so a refreshed
 download cannot add one unnoticed. It does not notice new Israeli communities GeoNames codes
 otherwise (steps 2 and 3 need repeating by hand), and IL.WE places are labelled "Judea and
 Samaria" as GeoNames has them (except the two Jerusalem neighbourhoods in `jerusalem.tsv`),
 including Shilat, in the former no man's land.
 
-## Refreshing the data
+## Licences and attribution
 
-1. Download into a new, empty directory outside the repository:
-   `cities5000.zip`, `IL.zip`, `PS.zip`, `admin1CodesASCII.txt`, `admin2Codes.txt` and `alternateNamesV2.zip` from
-   <https://download.geonames.org/export/dump/> (GeoNames updates them daily and keeps no
-   old versions, so the hashes below pin one download).
-2. Update `sources.sha256`: `(cd <dir> && shasum -a 256 cities5000.zip IL.zip PS.zip admin1CodesASCII.txt alternateNamesV2.zip admin2Codes.txt) > scripts/geonames/sources.sha256`, and the download date below.
-3. Build: `python3 -I scripts/geonames/build_city_data.py <dir>` (about 15 s). If it stops on
-   `judea_samaria.tsv`, decide the new `STLMT` places, and repeat steps 2 and 3 of its method.
-4. Test: `python3 -I scripts/geonames/test_build_city_data.py`, then the app's unit tests
-   (`CityRepositoryTest` checks the asset: zones parse, overrides applied, known cities).
-5. Check the APK size and commit the asset, `sources.sha256` and any override changes together.
-
-Current download: **2026-12-16** (71,895 places, 5,799 Hebrew names, 371 zones, 596 counties;
-`admin2Codes.txt` was added to the same download directory on 2026-12-16 for TASK-81).
-
-## Tests
-
-`test_build_city_data.py` builds a fixed sample of real GeoNames rows (`testdata/source`) twice
-and compares the output with `testdata/expected` byte for byte. After an intended change in
-the output, run it with `UPDATE_EXPECTED=1` and review the diff.
-`testdata/normalize_cases.tsv` and `testdata/fold_cases.tsv` are shared with the Kotlin
-`CityNormalizerTest`, so both sides normalize and fold the same way.
+- **GeoNames**: CC BY 4.0. Attributed in the app (About → city data, linking to GeoNames) and
+  in `THIRD_PARTY_NOTICES.md` (generated by `scripts/generate_third_party_notices.py`; edit the
+  text there), which also lists the changes Levana makes and the tables that make them. Keep
+  both when changing the data.
+- **Wikidata**: CC0 1.0 (public domain dedication); no attribution required. It is credited in
+  `THIRD_PARTY_NOTICES.md` anyway. The snapshot holds only the labels of places Levana bundles.
+- The scripts, tables and tests in this folder are part of Levana (MIT).

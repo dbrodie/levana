@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T14:55:38Z'
-updated_date: '2026-12-16T14:58:42Z'
+updated_date: '2026-12-16T15:01:44Z'
 labels:
   - city-picker
   - data
@@ -36,3 +36,13 @@ Scope:
 - [ ] #4 scripts/geonames/README.md lets someone recreate the asset from scratch and refresh GeoNames or Wikidata, covering every input, step, output, test and licence
 - [ ] #5 Generator and Kotlin tests cover the merge, the id aliases and the Wikidata fallback; the asset rebuilds byte-identically from the committed inputs; asset and APK size change recorded
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Generator: after names load, merge places with the same English display name, country and admin1 within 6 km ('about 5 km': the 31 groups under 6 km are all one place; the next is 9 km, two different Holon neighbourhoods). Greedy by (-population, id): each place joins the first kept place within range. Kept place keeps its own names/population; merged places add their search keys and supply a Hebrew name only if the kept one has none. New asset aliases.tsv (dropped id, kept id).
+2. New scripts/geonames/place_overrides.tsv (id, merge <id> | drop | keep, reason): Tse'elim 8469559 (Eilat neighbourhood) merged into Eilat; copied-population ghosts dropped (Stone 2636826 Kent, Red Hill SC 4592485, Vincent CA 5406421); 'keep' exempts a place from the automatic merge. English renames for distinct same-named communities (Ben Shemen youth village, Moshav Merhavya) go in english_overrides.tsv.
+3. Wikidata Hebrew: fetch_wikidata_hebrew.py queries WDQS in batches for bundled ids lacking a Hebrew name (P1566 -> he label), writes wikidata_hebrew.tsv (geonames id, QID, label; sorted; pinned). Build uses it after GeoNames/overrides, rejecting non-Hebrew-script labels and labels with disambiguation (parentheses, commas). Count recorded.
+4. App: CityRepository loads aliases.tsv; localize() resolves a dropped id to the kept id (Hebrew name, saved-check in picker). Kotlin tests for alias + Wikidata name.
+5. README rewritten as the full rebuild guide; Python tests + fixture rows for merge, overrides, Wikidata; rebuild twice, byte-identical; record asset/APK sizes; gate + emulator check.
+<!-- SECTION:PLAN:END -->
