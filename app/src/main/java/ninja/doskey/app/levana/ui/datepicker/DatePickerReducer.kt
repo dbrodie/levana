@@ -2,6 +2,7 @@ package ninja.doskey.app.levana.ui.datepicker
 
 import com.kosherjava.zmanim.hebrewcalendar.JewishDate
 import ninja.doskey.app.levana.data.HebrewDateMatcher
+import ninja.doskey.app.levana.domain.model.HebrewDateText
 import ninja.doskey.app.levana.domain.model.HebrewYearMonth
 import ninja.doskey.app.levana.domain.model.SupportedHebrewYears
 import java.time.LocalDate
@@ -36,7 +37,23 @@ object DatePickerReducer {
     fun reduce(state: DatePickerState, intent: DatePickerIntent): DatePickerState = when (intent) {
         is DatePickerIntent.Open -> initial(intent.initialDate, intent.leading, state.today, intent.session)
         // The newly leading calendar shows the month holding the selection
-        is DatePickerIntent.SetLeading -> showSelection(state.copy(leading = intent.leading))
+        is DatePickerIntent.SetLeading -> showSelection(state.copy(leading = intent.leading)).let { shown ->
+            // Typed input stays open and is rewritten in the newly leading calendar
+            shown.input?.let { shown.copy(input = seed(shown, it.format, it.hebrewLetters)) } ?: shown
+        }
+        is DatePickerIntent.ToggleInputMode ->
+            if (state.input != null) {
+                showSelection(state.copy(input = null))
+            } else {
+                state.copy(yearListOpen = false, input = seed(state, intent.format, intent.hebrewLetters))
+            }
+        is DatePickerIntent.EditDay -> edited(state) { it.copy(day = intent.text) }
+        is DatePickerIntent.EditMonth -> edited(state) { it.copy(jewishMonth = intent.jewishMonth) }
+        is DatePickerIntent.EditYear -> edited(state) { it.copy(year = intent.text) }
+        is DatePickerIntent.EditDigits ->
+            edited(state) { it.copy(digits = intent.digits.filter { c -> c in '0'..'9' }.take(GregorianInputFormat.LENGTH)) }
+        is DatePickerIntent.CommitInput ->
+            state.input?.let { state.copy(input = it.copy(showError = it.error != null)) } ?: state
         is DatePickerIntent.PreviousMonth -> stepped(state, forward = false) ?: state
         is DatePickerIntent.NextMonth -> stepped(state, forward = true) ?: state
         is DatePickerIntent.SelectDay ->
@@ -50,6 +67,52 @@ object DatePickerReducer {
 
     fun isSelectable(state: DatePickerState, date: LocalDate): Boolean =
         isAllowedHebrewYear(state, HebrewDateMatcher.hebrewYearOf(date))
+
+    /** Whether OK can commit: always on the grid; with typed input only once it makes a date. */
+    fun canConfirm(state: DatePickerState): Boolean = state.input?.let { it.date != null && it.error == null } ?: true
+
+    /** The months the Hebrew-led month field offers: those of the typed year, or of the selection's year. */
+    fun inputMonths(state: DatePickerState): List<Int> {
+        val typed = state.input?.year?.let(HebrewNumeral::parseYear)?.takeIf { HebrewDateMatcher.isKnownYear(it) }
+        return DateInputParser.monthsOf(typed ?: HebrewDateMatcher.hebrewYearOf(state.selection))
+    }
+
+    /** The typed input for [state]'s selection, in the leading calendar's fields. */
+    private fun seed(state: DatePickerState, format: GregorianInputFormat, hebrewLetters: Boolean): DateInputState {
+        val jd = JewishDate(state.selection)
+        val base = DateInputState(format = format, hebrewLetters = hebrewLetters, date = state.selection)
+        return when (state.leading) {
+            LeadingCalendar.HEBREW -> base.copy(
+                day = if (hebrewLetters) HebrewDateText.hebrewNumber(jd.jewishDayOfMonth) else jd.jewishDayOfMonth.toString(),
+                jewishMonth = jd.jewishMonth,
+                year = if (hebrewLetters) HebrewDateText.hebrewYear(jd.jewishYear) else jd.jewishYear.toString()
+            )
+            LeadingCalendar.GREGORIAN -> base.copy(digits = format.digitsOf(state.selection))
+        }
+    }
+
+    /**
+     * [state] after a typed edit: the fields are re-read, a valid date becomes the selection
+     * (the footer follows it), and a problem is shown once its field looks finished or was
+     * already showing. An invalid entry keeps the last valid selection.
+     */
+    private fun edited(state: DatePickerState, change: (DateInputState) -> DateInputState): DatePickerState {
+        val input = state.input ?: return state
+        // The month field only offers the typed year's months: Adar II becomes Adar in an ordinary year
+        val fields = change(input).let { fields ->
+            val year = HebrewNumeral.parseYear(fields.year)?.takeIf { HebrewDateMatcher.isKnownYear(it) }
+            if (year == null) fields else fields.copy(jewishMonth = HebrewDateMatcher.monthForYear(fields.jewishMonth, year))
+        }
+        val (date, error) = when (state.leading) {
+            LeadingCalendar.HEBREW ->
+                DateInputParser.hebrew(fields.day, fields.jewishMonth, fields.year) { isAllowedHebrewYear(state, it) }
+            LeadingCalendar.GREGORIAN ->
+                DateInputParser.gregorian(fields.digits, fields.format) { isSelectable(state, it) }
+        }
+        val showError = error != null && (input.showError || DateInputParser.looksComplete(fields, error))
+        val typed = fields.copy(date = date, error = error, showError = showError)
+        return state.copy(input = typed, selection = date ?: state.selection)
+    }
 
     fun canGoPrevious(state: DatePickerState): Boolean = stepped(state, forward = false) != null
 

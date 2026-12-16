@@ -70,6 +70,16 @@ class ThemeContrastTest {
     }
 
     @Test
+    fun `error text reads on the date picker dialog and other surfaces`() {
+        // Typed date input (TASK-57.13) shows its validation errors in `error` on the dialog's surfaceContainerHigh.
+        for ((name, s) in allSchemes) {
+            check(name, "error on surfaceContainerHigh (date picker dialog)", s.error, s.surfaceContainerHigh, 4.5)
+            check(name, "error on surface", s.error, s.surface, 4.5)
+        }
+        assertNoFailures()
+    }
+
+    @Test
     fun `every chip's text reads on its fill`() {
         for ((name, s) in allSchemes) for (tone in ChipTone.entries) {
             val colors = tone.chipColors(s)

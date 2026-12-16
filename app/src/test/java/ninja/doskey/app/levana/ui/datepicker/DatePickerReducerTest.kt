@@ -255,4 +255,109 @@ class DatePickerReducerTest {
         assertEquals(2026, state.after(PickYear(2026)).selection.year)
         assertEquals(stored.withYear(2026), state.after(PickYear(2026)).selection)
     }
+
+    // TASK-57.13: typed input (M3's input mode)
+
+    private val toggle = DatePickerIntent.ToggleInputMode(GregorianInputFormat.DEFAULT, hebrewLetters = false)
+
+    @Test
+    fun theToggleSeedsTypedFieldsFromTheSelectionAndBackShowsItsMonth() {
+        val grid = DatePickerReducer.initial(oct29, HEBREW).after(ToggleYearList)
+        val typed = grid.after(toggle)
+        val input = typed.input!!
+        assertFalse(typed.yearListOpen)
+        assertEquals("18", input.day)
+        assertEquals(JewishDate.CHESHVAN, input.jewishMonth)
+        assertEquals("5787", input.year)
+        assertEquals(oct29, input.date)
+        assertTrue(DatePickerReducer.canConfirm(typed))
+
+        // In Hebrew UI the fields start in letters
+        val letters = grid.after(DatePickerIntent.ToggleInputMode(hebrewLetters = true)).input!!
+        assertEquals("י״ח", letters.day)
+        assertEquals("תשפ״ז", letters.year)
+
+        // Typing a far date selects it; going back shows its month in the grid
+        val far = typed.after(DatePickerIntent.EditYear("תשמ״ה"), DatePickerIntent.EditDay("20"))
+        val farDate = hebrew(20, JewishDate.CHESHVAN, 5745)
+        assertEquals(farDate, far.selection)
+        val back = far.after(toggle)
+        assertNull(back.input)
+        assertEquals(farDate, back.selection)
+        assertEquals(Triple(5745, JewishDate.CHESHVAN, HebrewMonth.CHESHVAN), back.shownHebrew())
+        assertEquals(YearMonth.from(farDate), back.gregorianMonth)
+    }
+
+    @Test
+    fun aGregorianTypedDateSelectsAndValidates() {
+        val typed = DatePickerReducer.initial(oct29, GREGORIAN).after(toggle)
+        assertEquals("29102026", typed.input!!.digits)
+        val date = typed.after(DatePickerIntent.EditDigits("15/11/1985"))
+        assertEquals(LocalDate.of(1985, 11, 15), date.selection)
+        assertTrue(DatePickerReducer.canConfirm(date))
+
+        // Out of range: no selection change, OK unavailable, problem shown at once (all digits typed)
+        val outside = date.after(DatePickerIntent.EditDigits("15112250"))
+        assertEquals(LocalDate.of(1985, 11, 15), outside.selection)
+        assertFalse(DatePickerReducer.canConfirm(outside))
+        assertEquals(DateInputError.YearOutOfRange(InputField.DATE, 1840, 2239), outside.input!!.error)
+        assertTrue(outside.input!!.showError)
+
+        // Incomplete: OK unavailable, the problem waits for Done
+        val partial = date.after(DatePickerIntent.EditDigits("1511"))
+        assertFalse(DatePickerReducer.canConfirm(partial))
+        assertFalse(partial.input!!.showError)
+        assertTrue(partial.after(DatePickerIntent.CommitInput).input!!.showError)
+    }
+
+    @Test
+    fun typedProblemsKeepTheLastValidSelection() {
+        val typed = DatePickerReducer.initial(oct29, HEBREW).after(toggle)
+        val outOfRange = typed.after(DatePickerIntent.EditYear("5450"))
+        assertEquals(oct29, outOfRange.selection)
+        assertFalse(DatePickerReducer.canConfirm(outOfRange))
+        assertTrue(outOfRange.input!!.showError)
+        // A shown problem follows edits and clears once fixed
+        val stillWrong = outOfRange.after(DatePickerIntent.EditYear("54"))
+        assertTrue(stillWrong.input!!.showError)
+        val fixed = stillWrong.after(DatePickerIntent.EditYear("5745"))
+        assertFalse(fixed.input!!.showError)
+        assertTrue(DatePickerReducer.canConfirm(fixed))
+
+        val badDay = typed.after(DatePickerIntent.EditDay("31"))
+        val cheshvan5787 = JewishDate(5787, JewishDate.CHESHVAN, 1).daysInJewishMonth
+        assertEquals(DateInputError.DayNotInMonth(JewishDate.CHESHVAN, 5787, cheshvan5787), badDay.input!!.error)
+        assertEquals(oct29, badDay.selection)
+        assertFalse(DatePickerReducer.canConfirm(badDay))
+    }
+
+    @Test
+    fun theTypedYearDecidesTheMonthsOffered() {
+        // Adar II 5784 (leap), then an ordinary year: the month becomes Adar
+        val typed = DatePickerReducer.initial(hebrew(14, JewishDate.ADAR_II, 5784), HEBREW).after(toggle)
+        assertEquals(JewishDate.ADAR_II, typed.input!!.jewishMonth)
+        assertTrue(JewishDate.ADAR_II in DatePickerReducer.inputMonths(typed))
+        val ordinary = typed.after(DatePickerIntent.EditYear("5785"))
+        assertEquals(JewishDate.ADAR, ordinary.input!!.jewishMonth)
+        assertFalse(JewishDate.ADAR_II in DatePickerReducer.inputMonths(ordinary))
+        assertEquals(hebrew(14, JewishDate.ADAR, 5785), ordinary.selection)
+        val picked = ordinary.after(DatePickerIntent.EditMonth(JewishDate.NISSAN))
+        assertEquals(hebrew(14, JewishDate.NISSAN, 5785), picked.selection)
+    }
+
+    @Test
+    fun switchingTheLeadingCalendarRewritesTheTypedFields() {
+        val typed = DatePickerReducer.initial(oct29, HEBREW).after(toggle, DatePickerIntent.EditYear("5745"))
+        val gregorian = typed.after(SetLeading(GREGORIAN))
+        assertEquals(GregorianInputFormat.DEFAULT.digitsOf(typed.selection), gregorian.input!!.digits)
+        assertEquals(typed.selection, gregorian.selection)
+    }
+
+    @Test
+    fun theGridFlowIsUntouchedByTypedInputRules() {
+        val state = DatePickerReducer.initial(oct29, HEBREW)
+        assertNull(state.input)
+        assertTrue(DatePickerReducer.canConfirm(state))
+        assertEquals(state, state.after(DatePickerIntent.EditYear("5745"), DatePickerIntent.CommitInput))
+    }
 }
