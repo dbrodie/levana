@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T12:05:17Z'
+updated_date: '2026-12-16T12:05:59Z'
 labels:
   - design-review
 dependencies: []
@@ -104,7 +104,7 @@ Implementation notes (task agent, 2026-12-16)
 
 **Tested commit:** 5bca9bf (branch task-57.17-city-picker) for everything below except the Judea and Samaria and Jerusalem section, which was tested on 923f087. `set -a && . ./.env && set +a && ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:verifyRoborazziDebug` then `./gradlew :app:lintDebug` (run separately: lint in the same invocation as the unit tests crashed once in KSP with a file race): both BUILD SUCCESSFUL; 1025 unit tests, 0 failures (8 skipped: the opt-in store screenshots); Roborazzi verify passed. Python: `python3 -I scripts/geonames/test_build_city_data.py` OK (byte-identical output twice, matches testdata/expected; shared normalizer fixture).
 
-**Merged tested commit: 035d1fa** (merge of origin/master 58be2b6 into the branch at c4bb088; 81 master commits, including TASK-57.19's colour scheme). `set -a && . ./.env && set +a && ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug` in one invocation: BUILD SUCCESSFUL, 1095 unit tests, 0 failures, 8 skipped; lint passed (no KSP crash this time); Roborazzi verify passed. Generator tests: 16 OK.
+**Merged tested commit: ae66295** (origin/master 8ba1cc3 merged in two steps: 035d1fa merged 58be2b6, 81 master commits including TASK-57.19's colour scheme, into the branch at c4bb088; ae66295 added TASK-77's lint ordering in app/build.gradle.kts, which landed meanwhile). On ae66295 the full gate below passed again (BUILD SUCCESSFUL; lint re-ran clean, unit tests and Roborazzi verify were up to date with the same inputs, 1095 tests, 0 failures, 8 skipped). Generator tests: 16 OK. On 035d1fa: `set -a && . ./.env && set +a && ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug` in one invocation: BUILD SUCCESSFUL, 1095 unit tests, 0 failures, 8 skipped; lint passed (no KSP crash this time); Roborazzi verify passed. Generator tests: 16 OK.
 - Conflicts: `.gitignore` took master's (the `__pycache__`/`*.pyc` block); `SettingsScreenshotTest.kt` kept both import sets; this task file kept the branch's notes and checked ACs (master's description/AC edits were already in it).
 - Baselines: not taken from either side; re-recorded with `recordRoborazziDebug` on the merged tree. Against origin/master exactly 20 PNGs differ, all this task's screens in the new colours: modified settings_about, settings_city_picker, settings_locations, settings_locations_empty, settings_locations_no_permission and settings_locations_permission_blocked; added settings_city_picker_no_match, _results, _saved and settings_locations_no_fix (each light and dark). Nothing else differs; none deleted.
 - Contrast (TASK-57.19 rules): the picker, Cities settings and search bar use no alpha-faded text. The picker card and rows are onSurfaceVariant on surfaceContainerLow, subtitles onSurfaceVariant, and the "Selected city" overline primary on the settings card (surfaceContainerLow), like master's settings group headers. ThemeContrastTest gained that pair ("primary on surfaceContainerLow (settings cards)", 4.5:1), and it passes in every scheme.
