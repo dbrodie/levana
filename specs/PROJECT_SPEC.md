@@ -33,7 +33,7 @@ The device decides everything; the selected city is a display lens only.
 ## Events and Integrations
 
 - Local Hebrew-date personal events, including birthdays and yahrzeits, with annual recurrence.
-- Explicit yahrzeit rules for leap-year Adar, the first anniversary, 30 Adar I and missing 30 Cheshvan/Kislev dates.
+- Events marked as a yahrzeit follow configurable yahrzeit options for leap-year Adar, the first anniversary, 30 Adar I and missing 30 Cheshvan/Kislev dates.
 - Hebrew birthdays can be read and edited in Android Contacts using a custom field, with permission.
 - Selected Android calendars appear alongside local events through read-only access, with permission.
 - JSON/CSV import and export of local personal events; this is not a full app backup.

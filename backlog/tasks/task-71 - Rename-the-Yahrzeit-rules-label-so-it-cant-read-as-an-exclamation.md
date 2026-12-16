@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T08:33:28Z'
-updated_date: '2026-12-16T08:34:31Z'
+updated_date: '2026-12-16T08:35:37Z'
 labels:
   - design-review
   - i18n
@@ -40,3 +40,22 @@ Also update: the Figma frames that show these labels (event editor, My events, S
 - [ ] #2 The editor switch describes the whole behaviour (leap-year Adar and missing 30th days), not Adar only
 - [ ] #3 specs/TERMINOLOGY.md records the chosen terms; Figma frames and affected screenshot baselines are updated
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Behaviour checked (HebrewDateMatcher.occurrences/yahrzeitOccurrences, SettingsScreen 'Yahrzeit settings' group): with the switch on, a date in Adar of an ordinary year follows the leap-year Adar and first-yahrzeit settings in a leap year; 30 Adar I follows 'Also mark 1 Nisan' in ordinary years; 30 Cheshvan/Kislev follows the missing-day setting; a date recorded in Adar I or Adar II stays in that Adar. Settings 'Yahrzeit settings' is a group header on the main Settings screen (no separate screen). So the editor text must cover leap-year Adar and 30th days a month lacks, not Adar only.
+
+Proposed final wording (EN / HE):
+1. events_yahrzeit_rules (My events row): 'Yahrzeit' / 'יארצייט'
+2. event_yahrzeit_rules (editor switch): 'This is a yahrzeit' / 'זהו יארצייט'
+3. event_yahrzeit_rules_description: 'Leap-year Adar dates and 30th days the month lacks that year follow Settings → Yahrzeits. Adar I and II remain separate.' / 'תאריכי אדר בשנה מעוברת ויום ל׳ שחסר בחודש באותה שנה נקבעים לפי הגדרות ← יארצייט. אדר א׳ ואדר ב׳ נשארים נפרדים.'
+4. settings_group_yahrzeit: 'Yahrzeits' / 'יארצייט'
+5. walkthrough_events_body: '…return each year on their Hebrew date, with leap years and yahrzeit dates handled the way you choose. …' / '…חוזרים מדי שנה בתאריך העברי, ושנים מעוברות ותאריכי יארצייט מחושבים לפי מה שבוחרים. …'
+
+Alternatives considered:
+- Switch 'Mark as yahrzeit' / 'סימון כיארצייט': an action verb on a switch reads like a button; 'This is a yahrzeit' states what the user is choosing, which suits a switch.
+- Row label 'Yahrzeit dates' / Settings group 'Yahrzeit dates' ('תאריכי יארצייט'): more explicit, but longer; the row label is a small type tag next to the date, so the bare term is clearest. 'Yahrzeits' for the group matches the other Settings group names (nouns, e.g. Notifications/Appearance) and the TERMINOLOGY term.
+
+Steps: update values/ and values-iw/ strings; YahrzeitRules.kt KDoc path; TERMINOLOGY.md rows; PROJECT_SPEC line 36 ('Explicit yahrzeit rules' → 'Yahrzeit options' wording); Figma text in event editor, My events, Settings frames (EN + HE, light/dark); re-record only changed Roborazzi baselines; build/test/lint/verifyRoborazzi; emulator check EN + HE; store screenshot 7 check.
+<!-- SECTION:PLAN:END -->

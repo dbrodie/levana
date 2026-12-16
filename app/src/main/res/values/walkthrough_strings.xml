@@ -24,7 +24,7 @@
     <string name="walkthrough_agenda_title">Everything ahead, in one list</string>
     <string name="walkthrough_agenda_body">The Agenda lists holidays, Shabbat times, birthdays, yahrzeits and your events day by day. Open it from the menu, search a year back and ahead, or jump to any date.</string>
     <string name="walkthrough_events_title">Remember every date</string>
-    <string name="walkthrough_events_body">Birthdays, yahrzeits and anniversaries return each year on their Hebrew date, with the right leap-year and yahrzeit rules. Hebrew birthdays can be saved on your contacts.</string>
+    <string name="walkthrough_events_body">Birthdays, yahrzeits and anniversaries return each year on their Hebrew date, with leap years and yahrzeit dates handled the way you choose. Hebrew birthdays can be saved on your contacts.</string>
     <string name="walkthrough_reminders_title">Never miss candle lighting</string>
     <string name="walkthrough_reminders_body">Reminders for candle lighting, holidays, fasts, your events and the Omer.</string>
     <string name="walkthrough_calendars_title">Your calendars together</string>

@@ -40,7 +40,7 @@
     <string name="events_no_custom_hint">Tap + to add a custom event</string>
     <string name="events_delete_title">Delete event</string>
     <string name="events_delete_message">Delete \"%1$s\"?</string>
-    <string name="events_yahrzeit_rules">Yahrzeit rules</string>
+    <string name="events_yahrzeit_rules">Yahrzeit</string>
 
     <!-- Birthday editor -->
     <string name="birthday_pick_contact">Pick contact</string>
@@ -94,7 +94,7 @@
     <string name="about_licenses">Open-source licenses</string>
     <string name="about_licenses_summary">Levana is MIT-licensed. View the third-party library licenses</string>
 
-    <!-- Yahrzeit Adar rules -->
+    <!-- Yahrzeit options -->
     <string name="settings_yahrzeit_leap_label">Yahrzeit for Adar in a leap year</string>
     <string name="settings_yahrzeit_leap_description">When the death was in Adar of an ordinary year, observe the yahrzeit in a leap year in:</string>
     <string name="settings_yahrzeit_leap_adar_i">Adar I</string>

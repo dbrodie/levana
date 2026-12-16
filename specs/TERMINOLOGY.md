@@ -29,6 +29,8 @@ Use sentence case for headings, actions and labels, preserving proper names (Sha
 | Midnight | Chatzot halaylah | חצות הלילה |
 | Torah portion category / named reading / plural | Torah reading / Parashat Vayera / Torah readings | פרשה / פרשת וירא / פרשות |
 | Death anniversary | Yahrzeit | יארצייט |
+| Event editor switch for a yahrzeit / My events row tag | This is a yahrzeit / Yahrzeit | זהו יארצייט / יארצייט |
+| Settings group for yahrzeit date options (never “rules”) | Yahrzeits | יארצייט |
 | City management / saved list / action | Cities / Saved cities / Add city | ערים / ערים שמורות / הוספת עיר |
 | Display choice | Selected city | העיר הנבחרת |
 | Device position | Current location | המיקום הנוכחי |
@@ -36,7 +38,7 @@ Use sentence case for headings, actions and labels, preserving proper names (Sha
 
 “Location” is reserved for physical position, permission and coordinates; “city” is a saved/display choice. Bundled city and country names are localized at presentation time, including saved cities, search results, zone labels and widgets. Searching either English or Hebrew names works. Persisted identity and coordinates do not change when the UI language changes. Geocoder/user names remain as supplied.
 
-Retain יארצייט: it is an established, precise term for the app's Orthodox audience in Israel and the Diaspora; יום השנה alone also means other anniversaries, and יום זיכרון risks confusion with Yom HaZikaron. The review's X7 is not adopted. X8 is explicitly rejected: keep the existing Adar-rule toggle and its behavior. R4 (new calendar layout), time-format behavior and bidi fixes remain with their dedicated tasks; terminology changes do not force a 24-hour clock.
+Retain יארצייט: it is an established, precise term for the app's Orthodox audience in Israel and the Diaspora; יום השנה alone also means other anniversaries, and יום זיכרון risks confusion with Yom HaZikaron. The review's X7 is not adopted. X8 is explicitly rejected: keep the existing Adar-rule toggle and its behavior. TASK-71 renamed that toggle’s wording: user-facing text never calls it “rules” (in English “Yahrzeit rules” can read as an exclamation); it states what the user chooses (“This is a yahrzeit”), and its description names both leap-year Adar and a 30th the month lacks. R4 (new calendar layout), time-format behavior and bidi fixes remain with their dedicated tasks; terminology changes do not force a 24-hour clock.
 
 ## Dates and numbers
 
