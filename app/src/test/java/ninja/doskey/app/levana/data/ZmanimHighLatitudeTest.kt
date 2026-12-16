@@ -63,7 +63,7 @@ class ZmanimHighLatitudeTest {
         val candles = requireNotNull(info.candleLightingTime)
         assertTrue(info.showCandleLighting)
         assertEquals(22, candles.hour)
-        assertEquals(repo.getSunsetTime(stPeteFriday, stPetersburg)!!.minusMinutes(18).withSecond(0).withNano(0),
+        assertEquals(repo.getZmanim(stPeteFriday, stPetersburg).time(ZmanimRepository.SUNSET)!!.minusMinutes(18).withSecond(0).withNano(0),
             candles.withSecond(0).withNano(0))
     }
 
@@ -95,7 +95,7 @@ class ZmanimHighLatitudeTest {
     fun `polar night has neither candle lighting nor a midday havdalah`() {
         // The sun still crosses 8.5° below the horizon around midday; that isn't havdalah
         assertNotNull(raw(longyearbyen, polarShabbat).tzais)
-        assertNull(repo.getSunsetTime(polarFriday, longyearbyen))
+        assertNull(repo.getZmanim(polarFriday, longyearbyen).time(ZmanimRepository.SUNSET))
 
         val friday = repo.getShabbatInfo(polarFriday, longyearbyen)
         assertNull(friday.candleLightingTime)

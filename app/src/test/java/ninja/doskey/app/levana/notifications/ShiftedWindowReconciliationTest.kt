@@ -222,11 +222,15 @@ class ShiftedWindowReconciliationTest {
 
     @Test
     fun `upgrade finds alarms the previous scheduler left outside the window`() {
-        // A previous version scheduled these with the same identities but kept no registry
+        // A previous version scheduled these with the same identities but kept no registry:
+        // set them through a throwaway registry, so the app's registry knows nothing of them
         val legacy = scheduler(ScheduledAlarmRegistry(TestDataStore().store))
         instant = ZonedDateTime.of(may(3), LocalTime.NOON, tokyoZone).toInstant()
-        legacy.scheduleOmerMorningReminder(may(10), LocalTime.of(7, 0), omerDay = 19)
-        legacy.scheduleOmerMorningReminder(may(30), LocalTime.of(7, 0), omerDay = 39)
+        val mornings = listOf(may(10) to 19, may(30) to 39).map { (date, day) ->
+            val at = ZonedDateTime.of(date, LocalTime.of(7, 0), tokyoZone)
+            ReminderAlarm.OmerMorning(date, at.toInstant(), day, at.toLocalDateTime().plusHours(12))
+        }
+        runBlocking { legacy.scheduleAll(ReminderAlarmPlan(mornings.map { it.date }, mornings, null)) }
 
         rebuild(ZonedDateTime.of(may(3), LocalTime.NOON, tokyoZone).withZoneSameInstant(honoluluZone), honolulu)
 

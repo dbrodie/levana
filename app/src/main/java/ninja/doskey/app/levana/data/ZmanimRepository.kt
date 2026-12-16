@@ -210,11 +210,6 @@ class ZmanimRepository {
         }
     }
 
-    fun getSunsetTime(date: LocalDate, location: Location): LocalTime? {
-        val czc = createCalendar(date, location)
-        return toLocalTime(czc.seaLevelSunset, location)
-    }
-
     fun getTzaitTime(date: LocalDate, location: Location): LocalTime? {
         val czc = createCalendar(date, location)
         return toLocalTime(czc.nightfall, location)
