@@ -1,4 +1,5 @@
-# The automated checks: build, unit tests and lint, the same tasks as the local gate in AGENTS.md.
+# The automated checks: build, unit tests and lint, the same tasks as the local gate in AGENTS.md,
+# plus a check that THIRD_PARTY_NOTICES.md matches its generator.
 # Runs on every push to master, by hand from the Actions tab, and from release.yml on the tagged
 # commit, where a failure stops the release before anything is signed or published.
 #
@@ -86,6 +87,18 @@ jobs:
         with:
           path: ~/.m2/repository/org/robolectric
           key: ${{ steps.robolectric-key.outputs.key }}
+
+      # THIRD_PARTY_NOTICES.md must match the release dependency graph (TASK-85). The generator
+      # runs only `:app:dependencies` (no build) and reads POMs from the Gradle cache or Maven.
+      # Runs even when the build failed, so a stale file is reported in the same run.
+      - name: Check third-party notices are up to date
+        if: ${{ !cancelled() }}
+        run: |
+          python3 -I scripts/generate_third_party_notices.py
+          if ! git diff --exit-code -- THIRD_PARTY_NOTICES.md; then
+            echo "::error file=THIRD_PARTY_NOTICES.md::THIRD_PARTY_NOTICES.md is out of date with the release dependencies: run python3 -I scripts/generate_third_party_notices.py and commit the result"
+            exit 1
+          fi
 
       - name: Upload test and lint reports
         if: failure()
