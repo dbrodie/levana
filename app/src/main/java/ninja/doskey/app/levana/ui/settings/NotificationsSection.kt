@@ -15,7 +15,6 @@ import androidx.compose.material.icons.outlined.NoFood
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Stars
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -27,7 +26,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +36,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import ninja.doskey.app.levana.R
+import ninja.doskey.app.levana.ui.NotificationsBlockedDialog
 import ninja.doskey.app.levana.ui.openAppSettings
 import ninja.doskey.app.levana.ui.rememberPermissionRequester
 import kotlinx.coroutines.launch
@@ -49,14 +48,6 @@ internal fun NotificationsSection(
     onShowModeDialog: () -> Unit
 ) {
     val context = LocalContext.current
-
-    // The switch the user tried to turn on while the permission dialog is showing.
-    // Saved by name so it survives configuration changes (e.g. rotation).
-    var pendingSwitchName by rememberSaveable { mutableStateOf<String?>(null) }
-    // Once the system stops asking: the switch the user tried to turn on, while the dialog
-    // pointing to system settings shows, and then while they are there.
-    var blockedSwitchName by rememberSaveable { mutableStateOf<String?>(null) }
-    var inSystemSettings by rememberSaveable { mutableStateOf(false) }
 
     fun isGranted() = androidx.core.content.ContextCompat.checkSelfPermission(
         context,
@@ -73,55 +64,18 @@ internal fun NotificationsSection(
         appNotificationsEnabled = notificationsEnabled()
     }
 
+    // A switch turned on waits here for the permission, by its name
     val permission = rememberPermissionRequester(
         Manifest.permission.POST_NOTIFICATIONS,
         notifications = true,
-        onBlocked = { blockedSwitchName = pendingSwitchName }
-    ) { granted ->
-        recheckCanPost()
-        notificationPermissionResultIntent(pendingSwitchName, granted)?.let(onIntent)
-        pendingSwitchName = null
-    }
+        onGranted = { name -> notificationPermissionResultIntent(name, granted = true)?.let(onIntent) }
+    ) { recheckCanPost() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { recheckCanPost() }
 
-    // Back from system settings: turn on the switch if notifications are now allowed
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        recheckCanPost()
-        if (inSystemSettings) {
-            notificationPermissionResultIntent(blockedSwitchName, isGranted())?.let(onIntent)
-            blockedSwitchName = null
-            inSystemSettings = false
-        }
-    }
+    fun setNotificationSwitch(switch: NotificationSwitch, enabled: Boolean) =
+        if (enabled) permission.turnOn(switch.name) else onIntent(switch.intent(false))
 
-    fun setNotificationSwitch(switch: NotificationSwitch, enabled: Boolean) {
-        if (!enabled || isGranted()) {
-            onIntent(switch.intent(enabled))
-        } else if (permission.blocked) {
-            blockedSwitchName = switch.name
-        } else {
-            pendingSwitchName = switch.name
-            permission.request()
-        }
-    }
-
-    if (blockedSwitchName != null && !inSystemSettings) {
-        AlertDialog(
-            onDismissRequest = { blockedSwitchName = null },
-            title = { Text(stringResource(R.string.notifications_blocked_title)) },
-            text = { Text(stringResource(R.string.notifications_blocked_text)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    inSystemSettings = true
-                    permission.openSettings()
-                }) { Text(stringResource(R.string.common_open_settings)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { blockedSwitchName = null }) {
-                    Text(stringResource(R.string.common_cancel))
-                }
-            }
-        )
-    }
+    NotificationsBlockedDialog(permission)
 
     if (showNotificationsOffNotice(state, permissionGranted, appNotificationsEnabled)) {
         NotificationsOffNotice(onOpenSettings = { context.openAppSettings(notifications = true) })

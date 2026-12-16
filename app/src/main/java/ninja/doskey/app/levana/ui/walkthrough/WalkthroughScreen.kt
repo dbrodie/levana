@@ -2,8 +2,6 @@ package ninja.doskey.app.levana.ui.walkthrough
 
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,13 +29,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,8 +52,7 @@ import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.ui.location.CityPickerScreen
 import ninja.doskey.app.levana.ui.contentWidth
 import ninja.doskey.app.levana.ui.CappedFontScale
-import ninja.doskey.app.levana.ui.isPermanentlyDenied
-import ninja.doskey.app.levana.ui.openAppSettings
+import ninja.doskey.app.levana.ui.rememberPermissionRequester
 import kotlin.math.roundToInt
 
 /**
@@ -68,18 +61,13 @@ import kotlin.math.roundToInt
  */
 @Composable
 fun WalkthroughScreen(state: WalkthroughState, onIntent: (WalkthroughIntent) -> Unit) {
-    val context = LocalContext.current
-    var pendingPermission by rememberSaveable { mutableStateOf<WalkthroughPermission?>(null) }
-    // Permissions the system no longer asks for; their Allow button opens system settings
-    var blockedPermissions by rememberSaveable { mutableStateOf(emptySet<WalkthroughPermission>()) }
-    val permissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { results ->
-        pendingPermission?.let {
-            if (context.isPermanentlyDenied(results)) blockedPermissions = blockedPermissions + it
-            onIntent(WalkthroughIntent.PermissionResult(it, it.isGranted(results)))
-        }
-        pendingPermission = null
+    // Once the system stops asking for one, its Allow button opens system settings
+    val requesters = WalkthroughPermission.entries.associateWith { permission ->
+        rememberPermissionRequester(
+            *permission.permissions,
+            notifications = permission == WalkthroughPermission.NOTIFICATIONS,
+            isGranted = permission::isGranted,
+        ) { granted -> onIntent(WalkthroughIntent.PermissionResult(permission, granted)) }
     }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { onIntent(WalkthroughIntent.RefreshPermissions) }
 
@@ -97,15 +85,8 @@ fun WalkthroughScreen(state: WalkthroughState, onIntent: (WalkthroughIntent) -> 
     WalkthroughContent(
         state = state,
         onIntent = onIntent,
-        onRequestPermission = { permission ->
-            if (permission in blockedPermissions) {
-                context.openAppSettings(notifications = permission == WalkthroughPermission.NOTIFICATIONS)
-            } else {
-                pendingPermission = permission
-                permissionLauncher.launch(permission.permissions)
-            }
-        },
-        blockedPermissions = blockedPermissions,
+        onRequestPermission = { requesters.getValue(it).request() },
+        blockedPermissions = requesters.filterValues { it.blocked }.keys,
         reducedMotion = rememberReducedMotion(),
     )
 }

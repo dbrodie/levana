@@ -1,7 +1,6 @@
 package ninja.doskey.app.levana.ui.events
 
 import android.Manifest
-import android.content.pm.PackageManager
 import android.text.format.DateFormat
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -29,10 +28,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimeInput
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -41,11 +36,9 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.data.db.PersonalEvent
+import ninja.doskey.app.levana.ui.NotificationsBlockedDialog
 import ninja.doskey.app.levana.ui.currentClockTimeFormat
 import ninja.doskey.app.levana.ui.rememberPermissionRequester
 import ninja.doskey.app.levana.ui.settings.SettingsStepperRow
@@ -59,35 +52,14 @@ import java.time.LocalTime
  */
 @Composable
 internal fun EventReminderSection(state: AddEditEventState, onIntent: (AddEditEventIntent) -> Unit) {
-    val context = LocalContext.current
-    fun isGranted() = ContextCompat.checkSelfPermission(
-        context,
-        Manifest.permission.POST_NOTIFICATIONS
-    ) == PackageManager.PERMISSION_GRANTED
-
-    // Once the system stops asking: the dialog pointing to system settings, then the stay there
-    var showBlocked by rememberSaveable { mutableStateOf(false) }
-    var inSystemSettings by rememberSaveable { mutableStateOf(false) }
     val permission = rememberPermissionRequester(
         Manifest.permission.POST_NOTIFICATIONS,
         notifications = true,
-        onBlocked = { showBlocked = true }
-    ) { granted -> if (granted) onIntent(AddEditEventIntent.SetReminderEnabled(true)) }
+        onGranted = { onIntent(AddEditEventIntent.SetReminderEnabled(true)) }
+    )
 
-    // Back from system settings: turn the reminder on if notifications are now allowed
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        if (inSystemSettings) {
-            if (isGranted()) onIntent(AddEditEventIntent.SetReminderEnabled(true))
-            showBlocked = false
-            inSystemSettings = false
-        }
-    }
-
-    fun setEnabled(enabled: Boolean) = when {
-        !enabled || isGranted() -> onIntent(AddEditEventIntent.SetReminderEnabled(enabled))
-        permission.blocked -> showBlocked = true
-        else -> permission.request()
-    }
+    fun setEnabled(enabled: Boolean) =
+        if (enabled) permission.turnOn() else onIntent(AddEditEventIntent.SetReminderEnabled(false))
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -150,24 +122,7 @@ internal fun EventReminderSection(state: AddEditEventState, onIntent: (AddEditEv
         }
     }
 
-    if (showBlocked && !inSystemSettings) {
-        AlertDialog(
-            onDismissRequest = { showBlocked = false },
-            title = { Text(stringResource(R.string.notifications_blocked_title)) },
-            text = { Text(stringResource(R.string.notifications_blocked_text)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    inSystemSettings = true
-                    permission.openSettings()
-                }) { Text(stringResource(R.string.common_open_settings)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showBlocked = false }) {
-                    Text(stringResource(R.string.common_cancel))
-                }
-            }
-        )
-    }
+    NotificationsBlockedDialog(permission)
 
     if (state.showTimePicker) {
         ReminderTimeDialog(
