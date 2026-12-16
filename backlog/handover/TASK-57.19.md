@@ -33,8 +33,8 @@ Proposal: add a non-colour cue for past rows (e.g. a smaller/regular weight time
 ## Draft: Agenda tinted holiday cards still use a 16% alpha fill
 labels: design-review, ui
 
-Found in TASK-57.19's alpha sweep. `AgendaScreen.kt:635` builds the TINTED card fill as `tint.copy(alpha = 0.16f).compositeOver(surface)`. It is a fill, not text, so it does not break TASK-57.19's criterion, but it is the last hand-made tint left now that chips use container roles, and it has no Figma variable (the 16/18% tint tokens could otherwise be retired).
-Proposal: use the category's `*Container` role for tinted agenda cards, and remove the `tint/*-16`/`-18` Figma variables if nothing else uses them.
+Found in TASK-57.19's alpha sweep. `AgendaScreen.kt:635` builds the TINTED card fill as `tint.copy(alpha = 0.16f).compositeOver(surface)`. It is a fill, not text, so it does not break TASK-57.19's criterion, but it is the last hand-made tint left now that chips use container roles. Figma keeps the `tint/*-16` variables only for these cards (the 18% chip tints were removed in TASK-57.19).
+Proposal: use the category's `*Container` role for tinted agenda cards, and remove the `tint/*-16` Figma variables if nothing else uses them.
 
 ## Draft: Six orphan event-reminder screenshot baselines are never recorded or verified
 labels: testing, screenshots
