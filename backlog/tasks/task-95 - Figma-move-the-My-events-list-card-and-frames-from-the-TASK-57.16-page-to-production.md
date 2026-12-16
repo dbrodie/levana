@@ -3,11 +3,11 @@ id: TASK-95
 title: >-
   Figma: move the My events list card and frames from the TASK-57.16 page to
   production
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T08:31:29Z'
-updated_date: '2026-12-16T19:33:10Z'
+updated_date: '2026-12-16T19:33:36Z'
 labels:
   - figma
   - design-review
@@ -52,4 +52,6 @@ Figma work, 2026-12-16 (file E1IFrxKcldXbXnvXy5Nzhd). No app code changed, so no
 - TASK-57.16 page 161:11939 deleted. Besides the moved nodes it held only three 'Jump result' reference frames, which show the existing Month, day-sheet and foldable day-panel screens already on the production pages, and the reasoning note, which is recorded in TASK-57.16's implementation notes.
 Evidence (/Users/daniel/.paseo/evidence/task-95/): components-my-events-list-card-161-11940.png; {light,dark}-{birthdays,events}-list-*.png; hebrew-{birthdays,events}-list-*.png; {light,dark}-events-overflow-*.png; section overviews light-section-05-my-events-23-793.png, dark-section-05-my-events-37-515.png, hebrew-section-key-screens-44-74.png. Checked visually: all six variants show the calendar button before Delete (mirrored in RTL), and the frames sit in their slots without overlap.
 Store listing: none (Figma only).
+
+Coordinator: reviewed the screenshots; merged (task file only, no app change). Done.
 <!-- SECTION:NOTES:END -->
