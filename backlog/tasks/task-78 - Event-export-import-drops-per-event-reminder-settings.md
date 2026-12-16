@@ -4,7 +4,7 @@ title: Event export/import drops per-event reminder settings
 status: To Do
 assignee: []
 created_date: '2026-12-16T06:05:46Z'
-updated_date: '2026-12-16T11:43:58Z'
+updated_date: '2026-12-16T11:48:54Z'
 labels:
   - events
   - notifications
@@ -34,3 +34,12 @@ Direction: add the reminder fields to PersonalEventDto (with defaults) and to th
 - [ ] #1 Exporting and importing events (JSON and CSV) keeps each event's reminder settings: on/off, days before and time
 - [ ] #2 Round-trip tests cover both formats; an older file without reminder fields still imports (with default reminders) without crashing
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. PersonalEventDto: add reminderEnabled (true), reminderDaysBefore (0), reminderTime (minutes after midnight, 480) with the entity defaults, so JSON without them decodes to the default reminder.
+2. EventSerializer: map the three fields in toDto/toEntity; CSV header gains reminderEnabled,reminderDaysBefore,reminderTime. On import the header must be the current one or the old six-column one (its prefix); rows must have as many fields as the header, missing reminder columns fall back to defaults. Validate imported reminders (days 0..14, time 0..1439, booleans true/false) with the existing require() style; error handling otherwise unchanged (TASK-79).
+3. Tests in EventSerializerTest: JSON and CSV round trips with reminder off / 2 days before at 9:00 / defaults; old-format JSON and CSV import with default reminders; out-of-range reminder rejected.
+4. Build/test/lint/roborazzi; emulator export-delete-import check.
+<!-- SECTION:PLAN:END -->

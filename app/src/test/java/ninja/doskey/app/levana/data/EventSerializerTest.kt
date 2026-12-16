@@ -60,6 +60,137 @@ class EventSerializerTest {
         assertEquals(events.map { it.copy(id = 0) }, parsed)
     }
 
+    // ── Reminder settings (TASK-78) ──────────────────────────────────────────
+
+    private val eventsWithReminders = listOf(
+        PersonalEvent(
+            title = "Two days before at 9:00",
+            hebrewDay = 3,
+            hebrewMonth = 7,
+            hebrewYear = 5785,
+            reminderEnabled = true,
+            reminderDaysBefore = 2,
+            reminderTime = 9 * 60
+        ),
+        PersonalEvent(
+            title = "Reminder off",
+            hebrewDay = 20,
+            hebrewMonth = 5,
+            hebrewYear = 0,
+            useYahrzeitRules = true,
+            reminderEnabled = false,
+            reminderDaysBefore = 14,
+            reminderTime = 23 * 60 + 59
+        ),
+        PersonalEvent(
+            title = "Default reminder",
+            hebrewDay = 1,
+            hebrewMonth = 1,
+            hebrewYear = 5785
+        )
+    )
+
+    @Test
+    fun jsonRoundTripPreservesReminderSettings() {
+        val json = EventSerializer.toJson(eventsWithReminders)
+
+        assertTrue(json.contains("\"reminderEnabled\": false"))
+        assertTrue(json.contains("\"reminderDaysBefore\": 2"))
+        assertTrue(json.contains("\"reminderTime\": 540"))
+        assertEquals(eventsWithReminders, EventSerializer.fromJson(json))
+    }
+
+    @Test
+    fun csvRoundTripPreservesReminderSettings() {
+        val csv = EventSerializer.toCsv(eventsWithReminders)
+
+        assertEquals(
+            "title,hebrewDay,hebrewMonth,hebrewYear,notes,useYahrzeitRules," +
+                "reminderEnabled,reminderDaysBefore,reminderTime",
+            csv.lineSequence().first()
+        )
+        assertTrue(csv.contains("Two days before at 9:00,3,7,5785,,false,true,2,540\n"))
+        assertEquals(eventsWithReminders, EventSerializer.fromCsv(csv))
+    }
+
+    private val defaultReminder = PersonalEvent(title = "", hebrewDay = 1, hebrewMonth = 1, hebrewYear = 0)
+
+    private fun assertDefaultReminder(event: PersonalEvent) {
+        assertEquals(defaultReminder.reminderEnabled, event.reminderEnabled)
+        assertEquals(defaultReminder.reminderDaysBefore, event.reminderDaysBefore)
+        assertEquals(defaultReminder.reminderTime, event.reminderTime)
+    }
+
+    @Test
+    fun jsonWithoutReminderFieldsImportsWithDefaultReminders() {
+        val json = """
+            [
+              {"title":"Old","hebrewDay":5,"hebrewMonth":3,"hebrewYear":5784,
+               "notes":"From an older export","useYahrzeitRules":false}
+            ]
+        """.trimIndent()
+
+        val event = EventSerializer.fromJson(json).single()
+
+        assertEquals("Old", event.title)
+        assertEquals("From an older export", event.notes)
+        assertTrue(event.reminderEnabled)
+        assertEquals(0, event.reminderDaysBefore)
+        assertEquals(480, event.reminderTime)
+        assertDefaultReminder(event)
+    }
+
+    @Test
+    fun csvWithoutReminderColumnsImportsWithDefaultReminders() {
+        val csv = """
+            title,hebrewDay,hebrewMonth,hebrewYear,notes,useYahrzeitRules
+            Old,5,3,5784,From an older export,true
+        """.trimIndent()
+
+        val event = EventSerializer.fromCsv(csv).single()
+
+        assertEquals("Old", event.title)
+        assertTrue(event.useYahrzeitRules)
+        assertDefaultReminder(event)
+    }
+
+    @Test
+    fun csvRowsMustMatchTheHeaderColumnCount() {
+        val header = "title,hebrewDay,hebrewMonth,hebrewYear,notes,useYahrzeitRules," +
+            "reminderEnabled,reminderDaysBefore,reminderTime"
+        assertRejected("Expected 9 fields, got 6") {
+            EventSerializer.fromCsv("$header\nShort,1,1,5785,,false\n")
+        }
+        assertRejected("Expected 6 fields, got 9") {
+            EventSerializer.fromCsv(
+                "title,hebrewDay,hebrewMonth,hebrewYear,notes,useYahrzeitRules\n" +
+                    "Long,1,1,5785,,false,true,2,540\n"
+            )
+        }
+    }
+
+    @Test
+    fun importRejectsImpossibleReminders() {
+        fun json(daysBefore: Int = 0, time: Int = 480) = """
+            [{"title":"Bad","hebrewDay":1,"hebrewMonth":1,"hebrewYear":5785,
+              "reminderDaysBefore":$daysBefore,"reminderTime":$time}]
+        """.trimIndent()
+        fun csv(enabled: String = "true", daysBefore: Int = 0, time: Int = 480) =
+            "title,hebrewDay,hebrewMonth,hebrewYear,notes,useYahrzeitRules," +
+                "reminderEnabled,reminderDaysBefore,reminderTime\n" +
+                "Bad,1,1,5785,,false,$enabled,$daysBefore,$time\n"
+
+        for (days in listOf(-1, 15)) {
+            assertRejected("Invalid reminder days before $days") { EventSerializer.fromJson(json(daysBefore = days)) }
+            assertRejected("Invalid reminder days before $days") { EventSerializer.fromCsv(csv(daysBefore = days)) }
+        }
+        for (time in listOf(-1, 1440)) {
+            assertRejected("Invalid reminder time $time") { EventSerializer.fromJson(json(time = time)) }
+            assertRejected("Invalid reminder time $time") { EventSerializer.fromCsv(csv(time = time)) }
+        }
+        assertRejected("Invalid reminderEnabled value: yes") { EventSerializer.fromCsv(csv(enabled = "yes")) }
+    }
+
     @Test
     fun csvImportAcceptsCrLfLineEndingsAndSkipsBlankLines() {
         val csv = """
