@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T10:54:04Z'
+updated_date: '2026-12-16T11:07:49Z'
 labels:
   - design-review
   - store-listing
@@ -93,9 +93,9 @@ F2 (higher-chroma primary), C6/C7 (today and Yom Tov cell styling), E2 (delete b
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 With the owner's D1–D3 decisions applied (cool slate neutrals, generated #51606C primary, T30 on-containers), The generated light and dark values are accepted on the Figma task page, then applied to the Figma `Color` variables and to `Theme.kt`, which carries a comment naming the generator, its settings and the core colours. Figma and code still match hex for hex.
+- [x] #1 With the owner's D1–D3 decisions applied (cool slate neutrals, generated #51606C primary, T30 on-containers), The generated light and dark values are accepted on the Figma task page, then applied to the Figma `Color` variables and to `Theme.kt`, which carries a comment naming the generator, its settings and the core colours. Figma and code still match hex for hex.
 - [x] #2 Every surface and neutral role in both modes comes from one neutral palette and sits at its M3 tone (2021 spec, contrast 0). No role is hand-tuned.
-- [ ] #3 The Shabbat column uses `surfaceContainerHigh` in the app month grid, the month widget and the Figma Day cell. Selected, today and Shabbat cells stay distinguishable in light and dark.
+- [x] #3 The Shabbat column uses `surfaceContainerHigh` in the app month grid, the month widget and the Figma Day cell. Selected, today and Shabbat cells stay distinguishable in light and dark.
 - [x] #4 My events delete icons use `onSurfaceVariant`. `error` appears only for errors and destructive confirmation.
 - [x] #5 Device-calendar colours in the agenda, the day sheet, System calendars and the walkthrough go through one harmonise + T40/T80 helper. A unit test shows every Google Calendar default colour at ≥ 3:1 against `surface` in both modes, with hue within 15° of the original.
 - [x] #6 A theme unit test passes for the Levana scheme and every holiday theme, in light and dark: - text ≥ 4.5:1: `onSurface`/`onSurfaceVariant` on `surface` and on every surface container; the day-cell secondary date on `surface`, `surfaceContainerHigh` and `primaryContainer`; each chip's text on its fill; `on*` on its container; `primary` on `surface` - non-text ≥ 3:1: `outline` and the today ring
@@ -211,4 +211,53 @@ Limitations
 Store listing: all light screenshots change colour (cooler neutrals, primary #51606C, Shabbat column, chips) and dark ones change slightly; re-render at release.
 
 Criteria: #2, #4–#9 verified and ticked. #1 awaits the owner's acceptance on the Figma page; then the production Figma variables get updated. #3 is done in the app and the month widget (and on the task page); the production Figma Day cell Saturday variant waits on the same acceptance, so it is left unticked.
+
+## Owner acceptance and production Figma (2026-12-16)
+
+The owner reviewed the before/after screenshots and the Figma task page 172:9646 and accepted the generated scheme as implemented (cool slate, #51606C, T30, container chips) on 2026-12-16. App code is unchanged since f23032d.
+
+Production Figma (file E1IFrxKcldXbXnvXy5Nzhd) updated:
+- **Variables › Color** (VariableCollectionId:4:4, Light 4:0 / Dark 31:0): all 36 roles set to the generated values. A read-back compared with `Theme.kt` matches hex for hex (36/36).
+  - Kept alpha tokens rebased on the new colours: tint/primary|secondary|error|tertiary-16 (agenda tinted cards), state/onSurface-12/-38, scrim/drawer-32 (scrim is now #000000 in both modes), scrim/dialog-dim-60.
+  - Removed: tint/primary|secondary|error|tertiary|onSurfaceVariant-18 and state/onTertiaryContainer-70. The collection now has 44 variables.
+- **Components** (page 4:2):
+  - Day cell / Event bar 7:13 (10 variants): *Container fill + on*Container text; Neutral = surfaceContainerHighest + onSurfaceVariant. The Day cell's 40 nested bar overrides were rebound to match.
+  - Day cell 7:46: Saturday variants → surfaceContainerHigh; Selected and Selected today secondary date → onPrimaryContainer.
+  - My events / List card 20:190: delete icon → onSurfaceVariant.
+  - Zman group card 40:459: surfaceContainer, effect style and shadow removed.
+  - Day sheet / Event row 40:516: tag and notes → onSurfaceVariant.
+  - Calendar sample dots in Calendar selection row (20:195, 42:640) and Day sheet / Calendar event row (115:406, 119:955) → harmonised T40.
+- **Screens — Light 4:3 / Dark 37:73 / Hebrew 44:73**:
+  - Detached Zman group card frames (13:275, 13:340, 13:393, 13:440; 37:474, 37:489, 37:500, 37:509; 44:1935, 44:1950, 44:1961, 44:1970) → surfaceContainer, no shadow.
+  - Add birthday contact card (24:1189, 37:665) → surfaceContainerHigh.
+  - Stale Event bar overrides (149 / 113 / 81) rebound to the container pairs.
+  - Device-calendar samples:
+    - #EF6C00 → #9B432D light / #FFB4A2 dark
+    - #4CAF50 → #006D43 / #75DAA2
+    - #4285F4 → #0061A2
+    - #009688 → #00696D
+- **Widgets** (54:73): Month widget Saturday cells (54:132, 54:161, 54:219) → surfaceContainerHigh; Zmanim widget past rows (54:246, 54:247) → onSurfaceVariant at full opacity (was 50% layer opacity).
+- **Other task pages**:
+  - TASK-57.16 (161:11939) and TASK-57.13 (175:10848): 27 and 78 Event bar overrides rebound to the container pairs, so the retired tokens could be deleted.
+  - TASK-57.17 page: not touched.
+- **Foundations** (32:6):
+  - All role and alpha hex labels updated; the intro names the generator and core colours.
+  - The retired alpha cards were removed and the alpha text updated.
+  - New "Third-party colours: harmonised, T40/T80" note (heading 181:6676, body 181:6677).
+- **Review-only collection** "TASK-57.19 review colours (not production)" (VariableCollectionId:172:9593): deleted.
+- **Task page 172:9646**: before/after frames and the swatch table removed. Only the pointer note 172:9647 ("where it went") remains, as with TASK-68.
+- **Version history**: "Before TASK-57.19 production colour update" (2433549820739824486) and "TASK-57.19 colour scheme applied to production" (2433552019782947088).
+
+Verification screenshots: `/Users/daniel/.paseo/evidence/task-57.19/impl/figma-after/`
+- Dark month: `month_shabbat_peek_dark_120-16451.png`
+- Light month: `month_shabbat_peek_light_118-8607.png`
+- My events: `my_events_list_dark_37-560.png`, `my_events_list_light_23-920.png`
+- Agenda: `agenda_device_event_dark_37-746.png`, `agenda_device_event_light_27-1431.png`
+- Also: `zmanim_day_list_dark_37-470.png`, `day_sheet_shabbat_mevarchim_dark_120-15719.png`, `system_calendars_dark_37-1188.png`, `widgets_dark_54-463.png`, `foundations_colour_32-6.png`, `task_page_pointer_note_172-9647.png`
+- Contact sheet: `grid_production.png`
+- Taken before removal: `task-page-swatch-table.png`
+
+The final scans of the Components, Screens (Light/Dark/Hebrew), Onboarding and task pages found no remaining use of the removed tokens or the review collection, no `error` on delete icons, and no Saturday or selected Day cell override left on the old roles.
+
+Criteria #1 and #3 ticked (Figma Day cell Saturday variant now surfaceContainerHigh).
 <!-- SECTION:NOTES:END -->
