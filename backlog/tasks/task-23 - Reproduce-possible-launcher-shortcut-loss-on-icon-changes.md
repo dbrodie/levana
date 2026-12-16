@@ -1,11 +1,11 @@
 ---
 id: TASK-23
 title: Reproduce possible launcher shortcut loss on icon changes
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-10-21T11:19:39Z'
-updated_date: '2026-12-16T05:34:56Z'
+updated_date: '2026-12-16T05:35:22Z'
 labels:
   - curated-import
   - source-specs
