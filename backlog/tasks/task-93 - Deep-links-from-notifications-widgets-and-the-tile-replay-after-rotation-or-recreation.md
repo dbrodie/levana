@@ -3,11 +3,11 @@ id: TASK-93
 title: >-
   Deep links from notifications, widgets and the tile replay after rotation or
   recreation
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T13:25:57Z'
-updated_date: '2026-12-16T20:30:36Z'
+updated_date: '2026-12-16T20:42:26Z'
 labels:
   - state-machine
   - bug
@@ -60,4 +60,6 @@ Verified:
 - Gate: assembleDebug, testDebugUnitTest (1141 tests, 0 failures), lintDebug, verifyRoborazziDebug all pass (gate.log).
 Limitations: process death was not checked on the emulator. The host was heavily loaded (load avg ~20-28, System UI ANRs), am kill worked, but Recents showed no items and the launcher relaunch started a new task, so the killed task could not be restored reliably. Robolectric's restoreAfterProcessDeath covers it. Widget and notification links take the same code path as the tile (EXTRA_DATE_EPOCH_DAY into MainActivity) and were not separately exercised on the device.
 Evidence: /Users/daniel/.paseo/evidence/task-93/ (screenshots, UI XML, robolectric-before.xml, gate.log, before.apk, after.apk). No handover findings.
+
+CI run 49898392799 passed on master (0c9b1256).
 <!-- SECTION:NOTES:END -->
