@@ -1,10 +1,11 @@
 ---
 id: TASK-57.11
 title: Time format follows the device setting everywhere
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-11-12T22:12:00Z'
+updated_date: '2026-12-16T07:41:06Z'
 labels:
   - design-review
 dependencies: []
