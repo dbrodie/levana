@@ -1,11 +1,11 @@
 ---
 id: TASK-32
 title: 'Notification stepper labels: singular and plural'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-10-23T06:33:00Z'
-updated_date: '2026-12-16T09:53:15Z'
+updated_date: '2026-12-16T10:00:58Z'
 labels:
   - i18n
   - settings
@@ -60,6 +60,8 @@ Also make the stepper's accessibility value (settings_stepper_action) use the sa
 - Store listing: no change (the Settings screen is not in the store screenshots).
 
 2026-12-16 coordinator: handover draft filed as DRAFT-19 .
+
+2026-12-16 coordinator: merged in 9bd1c46; local gate passed; CI on master passed (run 49769109416).
 <!-- SECTION:NOTES:END -->
 
 ## Beads history
