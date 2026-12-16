@@ -1,10 +1,11 @@
 ---
 id: TASK-2
 title: Require CI checks before publishing releases
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-10-21T11:19:28Z'
-updated_date: '2026-12-16T05:16:41Z'
+updated_date: '2026-12-16T05:24:21Z'
 labels:
   - curated-import
   - source-specs

@@ -3,9 +3,11 @@ id: TASK-69
 title: >-
   Review the unit and screenshot test suite; remove redundant and unimportant
   tests
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T05:16:41Z'
+updated_date: '2026-12-16T05:24:21Z'
 labels:
   - chore
   - test

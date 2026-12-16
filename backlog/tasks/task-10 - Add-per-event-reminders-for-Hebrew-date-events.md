@@ -1,10 +1,11 @@
 ---
 id: TASK-10
 title: Add per-event reminders for Hebrew-date events
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-10-21T11:19:32Z'
-updated_date: '2026-12-16T05:21:15Z'
+updated_date: '2026-12-16T05:24:21Z'
 labels:
   - curated-import
   - source-specs
