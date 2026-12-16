@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T10:24:50Z'
-updated_date: '2026-12-16T11:21:09Z'
+updated_date: '2026-12-16T12:02:40Z'
 labels:
   - ci
   - test
@@ -24,9 +24,9 @@ Proposal: find out why the debugUnitTest KSP run produces byRounds output (Room'
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Root cause of the lint crashes on KSP byRounds sources (and the related NoClassDefFoundError seen locally) is identified and recorded
-- [ ] #2 A fix keeps lint from reading KSP's temporary sources; :app:lintDebug passes repeatedly from a clean build locally and in CI (several consecutive runs recorded)
-- [ ] #3 No lint checks are disabled to hide the problem unless the task records why that is the right fix
+- [x] #1 Root cause of the lint crashes on KSP byRounds sources (and the related NoClassDefFoundError seen locally) is identified and recorded
+- [x] #2 A fix keeps lint from reading KSP's temporary sources; :app:lintDebug passes repeatedly from a clean build locally and in CI (several consecutive runs recorded)
+- [x] #3 No lint checks are disabled to hide the problem unless the task records why that is the right fix
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -69,3 +69,36 @@ Proposal: find out why the debugUnitTest KSP run produces byRounds output (Room'
    - No version changes, so release-build reproducibility is unaffected (`assembleRelease` task graph only gains an ordering).
 3. Handover draft for the daemon/worktree NoClassDefFoundError hazard.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Fix
+`app/build.gradle.kts`: the test-component lint tasks (`lintAnalyze*UnitTest`, `lintAnalyze*AndroidTest`, matched lazily with `tasks.named { … }`) now `mustRunAfter` every `ksp*` task. This is ordering only. `:app:lintDebug` alone schedules the same tasks as before (only `kspDebugKotlin`, which it already depended on). `assembleRelease` has no `lintAnalyze*` task (only `lintVitalAnalyzeRelease`), so its task graph is unchanged. No version changed, so release reproducibility (docs/fdroid) is unaffected and I did not rebuild `assembleRelease` for a byte comparison. No lint check is disabled and no source is excluded (AC #3).
+
+Drop this ordering when moving to AGP >= 9.5 (lint 32.5.0-alpha02+ no longer falls back to the module directory). The code comment says so.
+
+## Verification (tested commits: 4092de2 = fix; 4568b9e = same fix reformatted for ktlint, final)
+- **Deterministic A/B** (`/tmp/task77/simulate-in-ksp.init.gradle`; command `./gradlew :app:lintAnalyzeDebugUnitTest --rerun :app:kspDebugUnitTestKotlin --rerun -I <script>`):
+  - Before the fix (base 7b43c1b): 3/3 FAILED with the CI signature "lint analysis of AppDataStores.kt … byRounds/1/…_Impl.java (No such file or directory)". Logs: `/tmp/task77/simksp-before7-{1,2,3}.log`.
+  - After the fix (4568b9e, `--no-daemon`): 3/3 passed. Gradle ran KSP first even though lint was named first ("lint analysing during KSP: false"). Logs: `/tmp/task77/final-sim-{1,2,3}.log`.
+- **Full local gate** `:app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug`: passed on 4092de2 (warm daemon) and on 4568b9e (`--no-daemon`, `/tmp/task77/final-gate.log`).
+- **`./gradlew clean :app:lintDebug --no-daemon`: 8/8 passed** (5 on 4092de2, 3 on 4568b9e). Logs: `/tmp/task77/clean-lint-{1..5}.log`, `/tmp/task77/final-clean-lint-{1..3}.log`.
+- **Full CI command from clean** (`assembleDebug testDebugUnitTest lintDebug --continue --no-daemon` with the -Proborazzi flags):
+  - 5/5 passed: 3 on 4092de2, 2 on 4568b9e.
+  - Also passed once with `--rerun-tasks` on 4092de2.
+  - In every run both test lint tasks started 20-150 ms after `kspDebugUnitTestKotlin` finished (timing init script).
+  - Logs: `/tmp/task77/ci-clean-{1,2,3}.log`, `/tmp/task77/ci-rerun-tasks.log`, `/tmp/task77/final-ci-{1,2}.log`.
+- **CI on the task branch** (workflow_dispatch `gh workflow run ci.yml --ref task-77-lint-ksp-race`, which works now that ci.yml is on master, so no temporary push trigger or throwaway branch was needed). 6/6 success:
+  - 4092de2: https://github.com/dbrodie/levana/actions/runs/49787940536, https://github.com/dbrodie/levana/actions/runs/49787952706, https://github.com/dbrodie/levana/actions/runs/49787966959
+  - 4568b9e: https://github.com/dbrodie/levana/actions/runs/49789392793, https://github.com/dbrodie/levana/actions/runs/49789406061, https://github.com/dbrodie/levana/actions/runs/49789420372
+- **ktlint**: `:app:ktlintKotlinScriptCheck` reports nothing on the new lines. It already fails on existing lines 63-141 of app/build.gradle.kts, and that task is not part of the gate.
+
+## Limitations
+- The real race is rare: 15/15 warm runs of the race pair passed before the fix too, and so did CI. So the green CI runs show only that nothing broke. Evidence that the fix works comes from the deterministic simulation plus Gradle's ordering guarantee, which the timings confirm.
+- The ordering covers KSP, the only task that writes .java/.kt under app/build in this build. If another generator ever writes sources there (e.g. kapt, javac annotation processors, BuildConfig), test lint would see it too until AGP 9.5.
+- Test lint still parses every .kt/.java file under app/ (all main sources plus stale generated files) because of the same lint fallback. That costs time but does not fail; the upstream fix removes it.
+- The separate NoClassDefFoundError (see the plan) is not fixed here. It needs only a warm, shared daemon: on 2026-12-16 a warm-daemon `clean :app:lintDebug` loop in this worktree failed runs 4-5 with `NoClassDefFoundError: androidx/compose/lint/Names$Ui$Layout` (`/tmp/task77/warm-daemon-noclassdef/`). That is why the repeat runs above use `--no-daemon`, as CI does.
+  - My `clean` had left shared daemon 13213 (also used by other agents' worktrees) pointing at deleted migrated jars. I restored them with one `--no-daemon` lint run, which recreates the same deterministic files. No daemon was stopped.
+  - Proposed as a draft in `backlog/handover/TASK-77.md`.
+<!-- SECTION:NOTES:END -->
