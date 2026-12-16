@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T11:05:52Z'
+updated_date: '2026-12-16T11:37:46Z'
 labels:
   - design-review
 dependencies: []
@@ -102,7 +102,7 @@ Plan (task agent, 2026-12-16). Owner decisions in the description are final; the
 <!-- SECTION:NOTES:BEGIN -->
 Implementation notes (task agent, 2026-12-16)
 
-**Tested commit:** 5bca9bf (branch task-57.17-city-picker). `set -a && . ./.env && set +a && ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:verifyRoborazziDebug` then `./gradlew :app:lintDebug` (run separately: lint in the same invocation as the unit tests crashed once in KSP with a file race): both BUILD SUCCESSFUL; 1025 unit tests, 0 failures (8 skipped: the opt-in store screenshots); Roborazzi verify passed. Python: `python3 -I scripts/geonames/test_build_city_data.py` OK (byte-identical output twice, matches testdata/expected; shared normalizer fixture).
+**Tested commit:** 5bca9bf (branch task-57.17-city-picker) for everything below except the Judea and Samaria section, which was tested on 93b8f90. `set -a && . ./.env && set +a && ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:verifyRoborazziDebug` then `./gradlew :app:lintDebug` (run separately: lint in the same invocation as the unit tests crashed once in KSP with a file race): both BUILD SUCCESSFUL; 1025 unit tests, 0 failures (8 skipped: the opt-in store screenshots); Roborazzi verify passed. Python: `python3 -I scripts/geonames/test_build_city_data.py` OK (byte-identical output twice, matches testdata/expected; shared normalizer fixture).
 
 **What changed against the plan**
 - Picker: as planned. It only adds cities. An empty query shows a one-line prompt ("Type a city or town, in English or Hebrew"). Tapping a result saves it unselected and closes. A saved result shows "Saved" and closes without a duplicate. PROJECT_SPEC is unchanged (selection stays in the drawer).
@@ -116,9 +116,9 @@ Implementation notes (task agent, 2026-12-16)
 - Hebrew overrides: also correct clear GeoNames typos (Mevo Beitar, whose preferred GeoNames Hebrew name is "מבוא ניתר"; West Springfield, MA, named "ספרינגפילד"; the old spellings stay searchable), and two apostrophes become gershayim (כפר חב״ד).
 
 **Measurements**
-- APK size (release, unsigned): base d605806 5,744,758 bytes → branch 7,114,630 bytes = +1,369,872 bytes (+1.31 MiB), within the ~2 MB budget. Asset sizes compressed in the APK: places.txt 1.30 MB, hebrew.tsv 48 KB, regions.tsv 42 KB, zones.tsv 11 KB.
+- APK size (release, unsigned): base d605806 5,744,758 bytes → branch 7,114,630 bytes = +1,369,872 bytes (+1.31 MiB), within the ~2 MB budget. After the Judea and Samaria fix (93b8f90): 7,117,202 bytes = +1,372,444 bytes (+1.31 MiB; +2,572 bytes for the fix). Asset sizes compressed in the APK: places.txt 1.30 MB, hebrew.tsv 48 KB, regions.tsv 42 KB, zones.tsv 11 KB.
 - Keystroke search time (release build on the emulator, CityRepository timing per query, typing and deleting "Jerusalem", "Beitar", "Springfield" key by key): median 22 ms, p90 97 ms, max 287 ms. It runs on Dispatchers.Default via mapLatest, so the main thread is never blocked. The debug build is about 3× slower. The first search after launch also loads the table (≈0.5 s, off the main thread).
-- Data: 71,715 places, 5,678 Hebrew names, 3,743 regions, 371 zones (GeoNames download 2026-12-16, SHA-256 pinned).
+- Data: 71,895 places, 5,795 Hebrew names, 3,743 regions, 371 zones (GeoNames download 2026-12-16, SHA-256 pinned; 71,715 / 5,678 before the Judea and Samaria fix).
 - Formerly curated cities vs GeoNames (`curated-cities-vs-geonames.tsv`): most within 1–3 km. The largest sunrise/sunset shift from longitude is Tokyo, 10 s (4.1 km), then Singapore, 7 s (7.7 km); the largest distance is Bogotá, 11.3 km (2 s). Saved cities keep their stored coordinates, elevation and zone (SavedCitiesUpgradeTest, and the emulator upgrade below).
 - Elevation is not bundled. Every zman the app shows uses sea level (KosherJava `useElevation` off). The only elevation use is the Tisha B'Av start (DRAFT-8). New cities get elevation 0; saved cities and fixes keep theirs, so after this task DRAFT-8's inconsistency only affects legacy saved cities and GPS fixes.
 
@@ -148,10 +148,32 @@ Hebrew (app locale iw, Gboard Hebrew layout):
 
 No crashes in logcat.
 
+**Judea and Samaria (owner decision 2026-12-16, fixed before merge)**
+Decision: Israeli communities in Judea and Samaria read "Judea and Samaria, Israel" / "יהודה ושומרון, ישראל" whether GeoNames files them under IL (IL.WE "Judea and Samaria Area") or PS ("West Bank"); never "West Bank" or "Palestine". All their populated places are bundled, like the rest of Israel. Wrong English names are fixed through an override table keyed by GeoNames id. Every Israeli region has a Hebrew name.
+- Commits: 1f3970f (data, script, tables, tests), 93b8f90 (Ma'ale Adumim and Modi'in Illit found by their usual spelling).
+- Method (`scripts/geonames/judea_samaria.tsv`, documented in `scripts/geonames/README.md`): no GeoNames field separates Israeli communities from Palestinian towns cleanly. GeoNames' own code STLMT ("Israeli settlement") covers most communities, but it also covers Jerusalem neighbourhoods (including Mamilla in West Jerusalem), a park, a yeshiva and an industrial zone. It also misses Kiryat Arba (PPLL), Giv'at Ze'ev, Beit El, Itamar, Elon Moreh, Oranit and others, and Hebrew names don't separate them either (Palestinian towns have them too). So the list is explicit and reviewed:
+  - all 193 PS STLMT places are listed: 179 as Israeli communities (WE), including GeoNames' duplicate and old entries, as for the rest of Israel; 14 as "-" (with reasons);
+  - 12 PS places with other codes are added after checking Hebrew-named and Israeli-named PS places by hand; *Tekoa* 7870610 is the Palestinian village Tuqu' and is left out;
+  - 29 IL places that GeoNames files under another district or none are added (Modi'in Illit, Tekoa, Kokhav HaShahar, Har Adar, Dolev…). They were found by checking IL places where most of the 15 nearest GeoNames features are in PS.
+  - The script stops if a PS STLMT place is missing from the list, or if a listed id is not a populated place. Analysis scripts: `/Users/daniel/.paseo/evidence/task-57.17/judea-samaria/{mklist.py,find.py}`.
+- Data: 229 places now read "Judea and Samaria, Israel" (180 newly bundled). `region_overrides.tsv` gives IL.WE "Judea and Samaria" / "יהודה ושומרון" and pins the Hebrew names of IL.01–IL.06 (IL.05 is now "מחוז תל אביב"). `english_overrides.tsv`: Beitar Illit (GeoNames "Battir", the Palestinian village next to it, which is GeoNames id 284376: under 5,000 people, not bundled; "Battir" no longer finds Beitar Illit), Ma'ale Adumim and Modi'in Illit (their usual spelling did not find GeoNames'), Tzofim (GeoNames "Zufin"), and 5 capitalization fixes. Added Hebrew name: Beit El (12156437).
+- Also fixed: every Israeli place now has Asia/Jerusalem. GeoNames gave the PS-coded communities Asia/Hebron and two Golan places Asia/Damascus. Their daylight-saving dates differ from Israel's (Hebron on 2 days in 2027 with the host's tzdata, Damascus about 146 days), so zmanim would show an hour off on those days.
+- Limits: new Israeli communities GeoNames codes other than STLMT need the manual steps repeated at the next refresh. IL.WE places are labelled as GeoNames files them, including Beit Safafa (a Jerusalem neighbourhood) and Shilat (former no man's land). GeoNames' duplicate entries show as separate results (three Ma'ale Adumim rows, the most populous first). GeoNames' transliterations stay as display names (*Qiryat Arba‘*, *Kefar ‘Eẕyon*), as for the rest of Israel.
+- Gate on 93b8f90: assembleDebug, testDebugUnitTest and verifyRoborazziDebug BUILD SUCCESSFUL (1026 tests, 0 failures, 8 skipped); lintDebug, run separately, BUILD SUCCESSFUL; generator tests (`python3 -I scripts/geonames/test_build_city_data.py`, 15 tests) OK; the build is byte-identical on a rerun.
+- Emulator (93b8f90 debug build, fresh emulator, Asia/Jerusalem), evidence in `/Users/daniel/.paseo/evidence/task-57.17/judea-samaria/`:
+  - English: Beitar Illit, Ariel, Ma'ale Adumim, Efrata (search "Efrat"), Qiryat Arba‘, Ofra and Kefar ‘Eẕyon all read "Judea and Samaria, Israel" (10–16, 42); "Battir" finds nothing (17); "Modiin Illit" finds Modi'in Illit (43).
+  - Hebrew: ביתר עילית, אריאל, מעלה אדומים, אפרת, קריית ארבע, עפרה, כפר עציון and מודיעין עילית all read "יהודה ושומרון, ישראל" (30–36, 38).
+  - Saving Beitar Illit stores it in English with IL / IL.WE / Asia/Jerusalem, and Cities shows it as "Judea and Samaria, Israel" and "יהודה ושומרון, ישראל" (40, 41).
+- East Jerusalem (what I see, not changed; asked the owner 2026-12-16):
+  - Six bundled places inside Jerusalem's municipal boundary are PS-coded and read "West Bank, Palestine" / "הגדה המערבית, פלסטין", with zone Asia/Hebron: East Jerusalem 7303419 (428,304 people), Old City 6945291 (36,000), Shu'fat 281818, Beit Hanina 284335, Sur Bahir 281717 and Wadi al-Joz 7890300 (`18-en-jerusalem.png`, `37-he-search.png`, `44-en-old-city.png`).
+  - GeoNames files Jerusalem's Jewish neighbourhoods beyond the 1949 line under IL.06 (Gilo, Pisgat Ze'ev, Neve Ya'akov, Ramot Eshkol), so they read "Jerusalem, Israel". It files two Jerusalem neighbourhoods under IL.WE, Yafé Nof (in West Jerusalem) and Beit Safafa, so they now read "Judea and Samaria, Israel". Some others have no region ("Israel" only).
+  - Reasoning: the Old City and East Jerusalem are exactly what a Jewish user in Jerusalem might pick. They now read differently from the Jewish neighbourhoods around them, and their zone can be an hour off Israel's on a few days a year. Palestinian towns just outside the municipality (Abu Dis, al-Eizariya, Bethlehem) are a separate case. How to label places inside the municipality is a political labelling choice, so I asked the owner rather than deciding.
+
 TASK-44: the current-location name still comes from the geocoder (Lakewood). In Hebrew it stays "Lakewood" because the geocoder had no Hebrew name; this is TASK-44's fallback, and a draft proposes naming from GeoNames. TASK-41 (per-widget cities) is not implemented on master; the stored `geonameId` gives it a stable city key when it is built.
 
 **Limitations**
-- Judea and Samaria: GeoNames codes some places PS ("West Bank, Palestine"), and the IL region "Judea and Samaria Area" has no Hebrew name. 2,459 of 3,743 regions have no Hebrew name, so the Hebrew UI shows them in English.
+- Judea and Samaria: see its section above. Outside Israel, 2,459 of 3,743 regions have no Hebrew name, so the Hebrew UI shows them in English (every Israeli region now has one).
+- Usual English spellings miss some GeoNames transliterations (Kochav Yaakov vs *Kokhav Ya‘aqov*); the Hebrew name always finds them.
 - A few same-named places read identically (two Springfields in Pennsylvania). West Springfield, MA's wrong GeoNames Hebrew name ("ספרינגפילד") is corrected in the override table.
 - Odd GeoNames English names: Pujiang, City of Taguig, "H̱" romanization.
 - Historic names (Bombay) are not searchable. Five Towns has no GeoNames place and keeps its stored English name.

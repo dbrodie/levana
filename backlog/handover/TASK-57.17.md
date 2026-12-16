@@ -2,25 +2,19 @@
 
 Found while building the GeoNames city picker. Evidence: `/Users/daniel/.paseo/evidence/task-57.17/`.
 
-## Draft: City labels in Judea and Samaria: mixed script, "Palestine", and missing places
-labels: city-picker, data, i18n
-
-Several problems with how the bundled GeoNames data labels places in Judea and Samaria (found in TASK-57.17):
-- Places GeoNames codes as Israel (e.g. Ariel, Ma'ale Adumim) have the region "Judea and Samaria Area", which has no Hebrew name in GeoNames. So the Hebrew UI shows "Judea and Samaria Area, ישראל" in mixed script. More generally, 2,459 of 3,743 bundled regions have no Hebrew name and show in English in the Hebrew UI.
-- Places GeoNames codes as PS read "West Bank, Palestine" / "הגדה המערבית, פלסטין". Examples: East Jerusalem (`34-search-jerusalem-he.png`), and Beitar Illit, whose GeoNames record (284375) is named "Battir" in English and "ביתר עילית" in Hebrew.
-- Smaller communities coded PS are not bundled: only Israel's file (IL) is included in full; PS places need 5,000+ people (cities5000).
-
-Proposal: decide how these places should be labelled (owner decision). Then:
-- add Hebrew names for at least Israel's regions (IL.WE "יהודה ושומרון") to the override data;
-- add region/country and name overrides keyed by GeoNames id or admin1 for the PS-coded Israeli communities (Beitar Illit's English name);
-- consider including PS feature class P places that have a Hebrew name, as the IL file is.
-
 ## Draft: Some English city names come out odd from GeoNames
 labels: city-picker, data
 
 GeoNames' English names are sometimes not what users expect: Puyang is shown as "Pujiang"; "City of Taguig" instead of Taguig; Israeli places use romanization marks, e.g. "Kfar H̱abad", "Mevo H̱amma" (H with macron below). Search still finds them (the normalizer folds the mark), but the display looks wrong. Found in TASK-57.17 while checking results.
 
-Proposal: in `scripts/geonames/build_city_data.py`, fold the macron below (U+0331) in English display names, and allow English names in the override table (`hebrew_overrides.tsv` becomes a names override with English and Hebrew columns) for the few clear cases.
+Proposal: in `scripts/geonames/build_city_data.py`, fold the macron below (U+0331) in English display names, and add the few clear cases to `english_overrides.tsv` (added in TASK-57.17 for clearly wrong names such as Beitar Illit's).
+
+## Draft: Usual English spellings of Israeli places miss GeoNames' transliterations
+labels: city-picker, data, search
+
+Search matches whole words and word prefixes, so a usual English spelling does not find a place GeoNames spells with its BGN transliteration and no English alternate name: "Kochav Yaakov" misses *Kokhav Ya‘aqov* (8,194 people), "Beit Aryeh" misses *Bet Arye*, "Mitzpe Yericho" misses *Miẕpé Yeriẖo*, "Maale Efraim", "Maale Michmash", "Neve Tzuf", "Kfar Tapuach", "Maskiot", "Matityahu" likewise; the Hebrew name always finds them. Found in TASK-57.17 by checking ~130 common spellings of communities in Judea and Samaria against the asset (script: `/Users/daniel/.paseo/evidence/task-57.17/judea-samaria/find.py`). The same applies to the rest of Israel (*Kefar*, *Qiryat*, *Ẕ*, *H̱*). Ma'ale Adumim and Modi'in Illit, the two big cases, were given their official names in `english_overrides.tsv`.
+
+Proposal: fold common transliteration variants on both sides of the match in `CityNormalizer`/`normalize()` (k/q, kh/ch, tz/z/ẕ, single/double letters, final h, "bet"/"beit"), or add the usual spellings as search keys in the data script; measure the effect on result quality and key size first.
 
 ## Draft: Same-named places in one region cannot be told apart
 labels: city-picker, data
