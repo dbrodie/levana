@@ -78,6 +78,7 @@ Roborazzi screenshot baselines cover the app shell and Settings:
 - **Store screenshots:** `StoreScreenshotTest` renders the Play/F-Droid phone screenshots at 1080×1920 into `fastlane/`. It runs only with `-Plevana.store.shots` (`scripts/store-screenshots.sh`), so it is not a baseline. See `specs/STORE_LISTING.md`.
 - Record: `./gradlew :app:recordRoborazziDebug --tests '*.screenshots.*'`
 - Verify: `./gradlew :app:verifyRoborazziDebug`
+- **Orphan baselines:** after an unfiltered verify, `checkScreenshotBaselines` fails if `app/src/test/screenshots` holds a PNG that no test captured (per Roborazzi's results summary); it is skipped when `--tests` filters the run. To drop a baseline, delete it from both the baselines and `app/build/intermediates/roborazzi`, which Roborazzi copies back into the baselines (TASK-98).
 - Both commands are up-to-date-cached; add `:app:testDebugUnitTest --rerun` to force a fresh run.
 
 Build/test commands and agent workflow live in `AGENTS.md`; feature plans and verification evidence live in Backlog.md.
