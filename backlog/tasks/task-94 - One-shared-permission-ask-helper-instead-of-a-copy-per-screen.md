@@ -1,10 +1,11 @@
 ---
 id: TASK-94
 title: One shared permission-ask helper instead of a copy per screen
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T13:25:58Z'
-updated_date: '2026-12-16T19:22:33Z'
+updated_date: '2026-12-16T21:09:47Z'
 labels:
   - state-machine
   - ui
