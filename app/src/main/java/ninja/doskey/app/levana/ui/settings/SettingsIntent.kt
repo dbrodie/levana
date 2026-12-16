@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.ui.settings
 
+import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import ninja.doskey.app.levana.domain.model.IsraelMode
 import ninja.doskey.app.levana.domain.model.ThemeMode
 import ninja.doskey.app.levana.domain.model.YahrzeitFirstYear
@@ -19,7 +20,7 @@ sealed interface SettingsIntent {
     data class SetDevDateOverride(val date: LocalDate?) : SettingsIntent
     data class SetDevForceHolidayTheme(val theme: String?) : SettingsIntent
     data class SetNotifyCandleLighting(val enabled: Boolean) : SettingsIntent
-    data class SetCandleLightingNotifyMode(val mode: String) : SettingsIntent
+    data class SetCandleLightingNotifyMode(val mode: CandleLightingNotifyMode) : SettingsIntent
     data class SetCandleLightingMorningTime(val minutes: Int) : SettingsIntent
     data class SetCandleLightingHoursBefore(val hours: Int) : SettingsIntent
     data class SetNotifyHolidays(val enabled: Boolean) : SettingsIntent

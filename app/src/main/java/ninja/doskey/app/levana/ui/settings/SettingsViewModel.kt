@@ -98,11 +98,8 @@ class SettingsViewModel(
                     preferencesRepository.saveYahrzeitAdarI30AlsoNisan1(intent.enabled)
                 is SettingsIntent.SetYahrzeitMissingDay ->
                     preferencesRepository.saveYahrzeitMissingDay(intent.value)
-                is SettingsIntent.ToggleZman -> {
-                    val current = _state.value.selectedZmanim.toMutableSet()
-                    if (intent.enabled) current.add(intent.name) else current.remove(intent.name)
-                    preferencesRepository.saveSelectedZmanim(current)
-                }
+                is SettingsIntent.ToggleZman ->
+                    preferencesRepository.toggleSelectedZman(intent.name, intent.enabled)
             }
         }
     }

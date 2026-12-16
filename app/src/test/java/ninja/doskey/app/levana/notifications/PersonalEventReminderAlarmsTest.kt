@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import android.Manifest
 import android.app.AlarmManager
 import android.app.Application
@@ -77,7 +78,7 @@ class PersonalEventReminderAlarmsTest {
         UserPreferences(
             notifyPersonalEvents = true,
             notifyCandleLighting = true,
-            candleLightingNotifyMode = "morning",
+            candleLightingNotifyMode = CandleLightingNotifyMode.MORNING,
             currentLocation = newYork
         )
     )

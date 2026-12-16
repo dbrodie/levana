@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.ui.settings
 
+import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -269,13 +270,13 @@ internal fun CandleLightingOffsetDialog(
 
 @Composable
 internal fun CandleLightingModeDialog(
-    mode: String,
-    onSelect: (String) -> Unit,
+    mode: CandleLightingNotifyMode,
+    onSelect: (CandleLightingNotifyMode) -> Unit,
     onDismiss: () -> Unit
 ) {
     val options = listOf(
-        "morning" to stringResource(R.string.settings_notify_mode_morning),
-        "hours_before" to stringResource(R.string.settings_notify_mode_hours_before)
+        CandleLightingNotifyMode.MORNING to stringResource(R.string.settings_notify_mode_morning),
+        CandleLightingNotifyMode.HOURS_BEFORE to stringResource(R.string.settings_notify_mode_hours_before)
     )
     AlertDialog(
         onDismissRequest = onDismiss,

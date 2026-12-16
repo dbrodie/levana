@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.screenshots
 
+import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import android.Manifest
 import java.util.Locale
 import ninja.doskey.app.levana.domain.model.regionAndCountry
@@ -32,7 +33,7 @@ class SettingsScreenshotTest(variant: Variant) : ScreenshotTest(variant) {
         super.seedPreferences(preferences)
         preferences.saveShowDeveloperSettings(true)
         preferences.saveNotifyCandleLighting(true)
-        preferences.saveCandleLightingNotifyMode("morning")
+        preferences.saveCandleLightingNotifyMode(CandleLightingNotifyMode.MORNING)
         preferences.saveNotifyHolidays(true)
         preferences.saveNotifyOmer(true)
         preferences.saveNotifyOmerMorning(true)

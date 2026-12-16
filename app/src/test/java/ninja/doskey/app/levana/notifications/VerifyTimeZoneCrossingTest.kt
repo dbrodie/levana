@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import android.Manifest
 import android.app.AlarmManager
 import android.app.Application
@@ -80,7 +81,7 @@ class VerifyTimeZoneCrossingTest {
             currentLocation = newYork,
             isInIsrael = false,
             notifyCandleLighting = true,
-            candleLightingNotifyMode = "morning",
+            candleLightingNotifyMode = CandleLightingNotifyMode.MORNING,
             candleLightingMorningTime = 9 * 60,
             notifyOmer = true,
             notifyOmerTzait = true,

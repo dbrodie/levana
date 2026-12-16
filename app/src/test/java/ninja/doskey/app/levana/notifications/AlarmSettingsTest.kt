@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.SavedLocation
 import ninja.doskey.app.levana.domain.model.UserPreferences
@@ -41,7 +42,7 @@ class AlarmSettingsTest {
 
         set { it.copy(notifyCandleLighting = true) }
         assertEquals(1, rebuilds)
-        set { it.copy(candleLightingNotifyMode = "hours_before") }
+        set { it.copy(candleLightingNotifyMode = CandleLightingNotifyMode.HOURS_BEFORE) }
         assertEquals(2, rebuilds)
         set { it.copy(candleLightingHoursBefore = 3) }
         assertEquals(3, rebuilds)

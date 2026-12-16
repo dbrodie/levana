@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import android.app.AlarmManager
 import android.app.Application
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -57,7 +58,7 @@ class ShiftedWindowReconciliationTest {
     )
     private val omerAndCandles = omer.copy(
         notifyCandleLighting = true,
-        candleLightingNotifyMode = "hours_before",
+        candleLightingNotifyMode = CandleLightingNotifyMode.HOURS_BEFORE,
         candleLightingHoursBefore = 2
     )
 

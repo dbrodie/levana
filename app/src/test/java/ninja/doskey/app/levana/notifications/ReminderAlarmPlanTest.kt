@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import ninja.doskey.app.levana.data.CalendarRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
@@ -35,7 +36,7 @@ class ReminderAlarmPlanTest {
 
     private val candlePrefs = UserPreferences(
         notifyCandleLighting = true,
-        candleLightingNotifyMode = "morning",
+        candleLightingNotifyMode = CandleLightingNotifyMode.MORNING,
         candleLightingMorningTime = 8 * 60
     )
     private val omerPrefs = UserPreferences(
@@ -95,7 +96,7 @@ class ReminderAlarmPlanTest {
 
     @Test
     fun `hours before mode drops a passed trigger today but schedules next week`() {
-        val prefs = candlePrefs.copy(candleLightingNotifyMode = "hours_before", candleLightingHoursBefore = 2)
+        val prefs = candlePrefs.copy(candleLightingNotifyMode = CandleLightingNotifyMode.HOURS_BEFORE, candleLightingHoursBefore = 2)
         val result = plan(friday, LocalTime.of(17, 0), prefs)
 
         assertNull(result.dueCandleLighting)
@@ -200,12 +201,12 @@ class ReminderAlarmPlanTest {
 
     private val morningCandles = UserPreferences(
         notifyCandleLighting = true,
-        candleLightingNotifyMode = "morning",
+        candleLightingNotifyMode = CandleLightingNotifyMode.MORNING,
         candleLightingMorningTime = 9 * 60 + 30
     )
     private fun hoursBefore(h: Int) = UserPreferences(
         notifyCandleLighting = true,
-        candleLightingNotifyMode = "hours_before",
+        candleLightingNotifyMode = CandleLightingNotifyMode.HOURS_BEFORE,
         candleLightingHoursBefore = h
     )
     private val omer = UserPreferences(
@@ -331,7 +332,7 @@ class ReminderAlarmPlanTest {
     @Test
     fun `zone mismatch - wall-clock times in the device zone, nightfall at the device position`() {
         val today = firstNightCivil.plusDays(2)
-        val p = run(today, LocalTime.of(1, 0), omer.copy(notifyCandleLighting = true, candleLightingNotifyMode = "morning", candleLightingMorningTime = 9 * 60 + 30), location = jlm, device = utc)
+        val p = run(today, LocalTime.of(1, 0), omer.copy(notifyCandleLighting = true, candleLightingNotifyMode = CandleLightingNotifyMode.MORNING, candleLightingMorningTime = 9 * 60 + 30), location = jlm, device = utc)
         p.mornings().forEach { assertEquals(ZonedDateTime.of(it.date, LocalTime.of(6, 45), utc).toInstant(), it.triggerAt) }
         p.evenings().forEach {
             assertEquals(ZonedDateTime.of(it.date, zmanim.getTzaitTime(it.date, jlm)!!, jlmZone).toInstant(), it.triggerAt)

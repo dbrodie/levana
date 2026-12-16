@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.data
 
+import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import com.kosherjava.zmanim.ComplexZmanimCalendar
 import com.kosherjava.zmanim.util.GeoLocation
 import ninja.doskey.app.levana.domain.agenda.AgendaAssembler
@@ -264,14 +265,14 @@ class ZmanimHighLatitudeTest {
     @Test
     fun `missing candle lighting schedules no reminder and doesn't crash`() {
         val zone = ZoneId.of(longyearbyen.timezoneId)
-        listOf("morning", "hours_before").forEach { mode ->
+        CandleLightingNotifyMode.entries.forEach { mode ->
             val prefs = UserPreferences(notifyCandleLighting = true, candleLightingNotifyMode = mode)
             val plan = planReminderAlarms(
                 polarFriday.minusDays(1), ZonedDateTime.of(polarFriday.minusDays(1), LocalTime.of(6, 0), zone).toInstant(),
                 zone, longyearbyen, prefs, repo, calendar
             )
-            assertTrue(mode, plan.alarms.filterIsInstance<ReminderAlarm.CandleLighting>().isEmpty())
-            assertNull(mode, plan.dueCandleLighting)
+            assertTrue(mode.name, plan.alarms.filterIsInstance<ReminderAlarm.CandleLighting>().isEmpty())
+            assertNull(mode.name, plan.dueCandleLighting)
         }
     }
 

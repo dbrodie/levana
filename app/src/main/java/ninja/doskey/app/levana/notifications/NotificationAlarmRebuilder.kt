@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import android.content.Context
 import android.util.Log
 import ninja.doskey.app.levana.data.CalendarRepository
@@ -31,7 +32,7 @@ import org.koin.core.component.inject
 /** The preferences that decide which reminder alarms are pending and when they fire. */
 internal data class AlarmSettings(
     val notifyCandleLighting: Boolean,
-    val candleLightingNotifyMode: String,
+    val candleLightingNotifyMode: CandleLightingNotifyMode,
     val candleLightingMorningTime: Int,
     val candleLightingHoursBefore: Int,
     val candleLightingOffset: Double,

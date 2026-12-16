@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.ui.settings
 
+import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import android.Manifest
 import android.app.Application
 import androidx.compose.foundation.layout.Column
@@ -212,7 +213,7 @@ class SettingsStepperRowTest {
 
     @Test
     fun candleLightingMorningTimeBounds() {
-        val base = SettingsState(notifyCandleLighting = true, candleLightingNotifyMode = "morning")
+        val base = SettingsState(notifyCandleLighting = true, candleLightingNotifyMode = CandleLightingNotifyMode.MORNING)
         assertBounds(
             lower = base.copy(candleLightingMorningTime = 360),
             upper = base.copy(candleLightingMorningTime = 720),
@@ -226,7 +227,7 @@ class SettingsStepperRowTest {
 
     @Test
     fun candleLightingHoursBeforeBounds() {
-        val base = SettingsState(notifyCandleLighting = true, candleLightingNotifyMode = "hours_before")
+        val base = SettingsState(notifyCandleLighting = true, candleLightingNotifyMode = CandleLightingNotifyMode.HOURS_BEFORE)
         assertBounds(
             lower = base.copy(candleLightingHoursBefore = 1),
             upper = base.copy(candleLightingHoursBefore = 6),
@@ -287,7 +288,7 @@ class SettingsStepperRowTest {
         setSection(
             SettingsState(
                 notifyCandleLighting = true,
-                candleLightingNotifyMode = "hours_before",
+                candleLightingNotifyMode = CandleLightingNotifyMode.HOURS_BEFORE,
                 candleLightingHoursBefore = 1
             )
         )
