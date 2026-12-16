@@ -19,14 +19,23 @@
     <string name="events_export_json">Export as JSON</string>
     <string name="events_export_csv">Export as CSV</string>
     <string name="events_import">Import events</string>
-    <string name="events_exported">Exported %1$d event(s)</string>
+    <plurals name="events_exported">
+        <item quantity="one">Exported %1$d event</item>
+        <item quantity="other">Exported %1$d events</item>
+    </plurals>
     <string name="events_export_failed">Export failed: %1$s</string>
     <string name="events_import_failed_read">Import failed: could not read file</string>
     <string name="events_import_failed">Import failed: %1$s</string>
     <string name="events_import_failed_title">Import failed</string>
     <string name="events_import_complete_title">Import complete</string>
-    <string name="events_imported">Imported %1$d event(s)</string>
-    <string name="events_import_skipped">, skipped %1$d duplicate(s)</string>
+    <plurals name="events_imported">
+        <item quantity="one">Imported %1$d event</item>
+        <item quantity="other">Imported %1$d events</item>
+    </plurals>
+    <plurals name="events_import_skipped">
+        <item quantity="one">, skipped %1$d duplicate</item>
+        <item quantity="other">, skipped %1$d duplicates</item>
+    </plurals>
     <string name="events_import_too_large">Import failed: the file is larger than %1$d KB</string>
     <string name="events_remove_birthday_failed">Could not remove birthday: %1$s</string>
     <string name="events_contacts_permission_title">Hebrew birthdays on your contacts</string>

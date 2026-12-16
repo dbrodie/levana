@@ -1,11 +1,11 @@
 ---
 id: TASK-72
 title: Walkthrough permission text uses the singular 'you' in Hebrew
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T09:38:29Z'
-updated_date: '2026-12-16T10:01:48Z'
+updated_date: '2026-12-16T10:24:05Z'
 labels:
   - i18n
   - walkthrough
@@ -67,4 +67,6 @@ Figma (E1IFrxKcldXbXnvXy5Nzhd): nothing to update. The Onboarding page has no He
 Emulator (Levana_Agent_Template_API_36_1, debug build of 8b14b0f, app locale he): stepped through all 9 walkthrough pages; every title, body and permission prompt shows the plural wording (UI XML text confirmed). Evidence: /Users/daniel/.paseo/evidence/task-72/he_page_01..09.{png,xml} (he_01.png is just a system 'Digital Wellbeing isn't responding' dialog at first boot, unrelated).
 
 Store listing: Hebrew walkthrough text only; store copy is English, so no store-listing impact.
+
+2026-12-16 coordinator: merged in ac0b159; local gate passed; CI on master passed (run 49773092472).
 <!-- SECTION:NOTES:END -->

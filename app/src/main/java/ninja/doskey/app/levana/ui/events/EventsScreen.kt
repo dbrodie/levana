@@ -64,6 +64,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -193,7 +194,7 @@ fun EventsScreen(
         snackbarHostState.showSnackbar(
             when (msg) {
                 is EventsMessage.Exported ->
-                    context.getString(R.string.events_exported, msg.count)
+                    exportedText(context, msg.count)
                 is EventsMessage.ExportFailed ->
                     context.getString(R.string.events_export_failed, msg.detail)
                 EventsMessage.ImportReadFailed ->
@@ -219,12 +220,7 @@ fun EventsScreen(
                     if (result.error != null) {
                         result.error
                     } else {
-                        stringResource(R.string.events_imported, result.imported) +
-                            if (result.skipped > 0) {
-                                stringResource(R.string.events_import_skipped, result.skipped)
-                            } else {
-                                ""
-                            }
+                        importedText(context, result.imported, result.skipped)
                     }
                 )
             },
@@ -352,7 +348,8 @@ internal fun BirthdaysTab(
                 Text(
                     text = stringResource(R.string.events_contacts_permission_description),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
                 )
                 PermissionBlockedNote(permissionBlocked)
                 Spacer(modifier = Modifier.height(16.dp))
