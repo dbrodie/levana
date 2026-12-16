@@ -35,30 +35,17 @@ class UpdateSourceTest {
     }
 
     @Test
-    fun `other F-Droid clients skip the GitHub check`() {
-        listOf("org.fdroid.basic", "com.looker.droidify", "com.machiav3lli.fdroid").forEach {
-            assertEquals(it, UpdateSource.OtherInstaller, UpdateSource.fromInstaller(it))
-        }
-    }
-
-    @Test
-    fun `Obtainium skips the GitHub check`() {
-        assertEquals(
-            UpdateSource.OtherInstaller,
-            UpdateSource.fromInstaller("dev.imranr.obtainium")
-        )
-    }
-
-    @Test
-    fun `apps installing through their own session skip the GitHub check`() {
-        listOf("com.android.chrome", "com.google.android.documentsui", "com.mixplorer").forEach {
-            assertEquals(it, UpdateSource.OtherInstaller, UpdateSource.fromInstaller(it))
-        }
-    }
-
-    @Test
-    fun `unrecognised installers skip the GitHub check`() {
-        listOf("", "com.android.shell", "com.miui.packageinstaller", "com.example.store").forEach {
+    fun `any other installer skips the GitHub check`() {
+        listOf(
+            // Other F-Droid clients
+            "org.fdroid.basic", "com.looker.droidify", "com.machiav3lli.fdroid",
+            // Obtainium
+            "dev.imranr.obtainium",
+            // Apps installing through their own session
+            "com.android.chrome", "com.google.android.documentsui", "com.mixplorer",
+            // Unrecognised installers, including a vendor's package installer
+            "", "com.android.shell", "com.miui.packageinstaller", "com.example.store",
+        ).forEach {
             assertEquals(it, UpdateSource.OtherInstaller, UpdateSource.fromInstaller(it))
         }
     }

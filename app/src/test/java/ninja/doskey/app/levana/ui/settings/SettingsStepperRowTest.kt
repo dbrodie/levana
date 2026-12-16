@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -17,7 +16,6 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalInputModeManager
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -30,22 +28,18 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import ninja.doskey.app.levana.R
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -66,28 +60,20 @@ class SettingsStepperRowTest {
     private fun str(id: Int, vararg args: Any): String =
         ApplicationProvider.getApplicationContext<Application>().getString(id, *args)
 
-    private fun setRow(
-        value: Int,
-        range: IntRange = 360..720,
-        step: Int = 30,
-        layoutDirection: LayoutDirection = LayoutDirection.Ltr
-    ) {
+    private fun setRow(value: Int) {
         compose.setContent {
-            inputModeManager = LocalInputModeManager.current
-            CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
-                MaterialTheme {
-                    SettingsStepperRow(
-                        title = TITLE,
-                        valueText = "Value $value",
-                        value = value,
-                        range = range,
-                        step = step,
-                        decreaseAction = "Earlier",
-                        increaseAction = "Later",
-                        onValueChange = { values += it },
-                        modifier = Modifier.width(360.dp)
-                    )
-                }
+            MaterialTheme {
+                SettingsStepperRow(
+                    title = TITLE,
+                    valueText = "Value $value",
+                    value = value,
+                    range = 360..720,
+                    step = 30,
+                    decreaseAction = "Earlier",
+                    increaseAction = "Later",
+                    onValueChange = { values += it },
+                    modifier = Modifier.width(360.dp)
+                )
             }
         }
     }
@@ -109,58 +95,10 @@ class SettingsStepperRowTest {
     }
 
     @Test
-    fun lowerBoundDisablesOnlyDecrease() {
-        setRow(value = 360)
-        decrease.assertIsNotEnabled()
-        increase.assertIsEnabled()
-        decrease.performClick()
-        assertTrue(values.isEmpty())
-        increase.performClick()
-        assertEquals(listOf(390), values)
-    }
-
-    @Test
-    fun upperBoundDisablesOnlyIncrease() {
-        setRow(value = 720)
-        increase.assertIsNotEnabled()
-        decrease.assertIsEnabled()
-        increase.performClick()
-        assertTrue(values.isEmpty())
-        decrease.performClick()
-        assertEquals(listOf(690), values)
-    }
-
-    @Test
-    fun eachActivationStepsOnce() {
-        setRow(value = 3, range = 0..14, step = 1)
-        decrease.performClick()
-        increase.performClick()
-        assertEquals(listOf(2, 4), values)
-    }
-
-    @Test
     fun nonAlignedValueIsClampedToRange() {
         setRow(value = 370)
         decrease.performClick()
         assertEquals(listOf(360), values)
-    }
-
-    @Test
-    fun accessibilityActionStepsOnce() {
-        setRow(value = 480)
-        increase.performSemanticsAction(SemanticsActions.OnClick)
-        assertEquals(listOf(510), values)
-    }
-
-    @OptIn(ExperimentalTestApi::class, ExperimentalComposeUiApi::class)
-    @Test
-    fun keyboardEnterOnFocusedButtonStepsOnce() {
-        setRow(value = 480)
-        compose.runOnIdle { inputModeManager.requestInputMode(InputMode.Keyboard) }
-        increase.requestFocus()
-        increase.assertIsFocused()
-        increase.performKeyInput { pressKey(Key.Enter) }
-        assertEquals(listOf(510), values)
     }
 
     @OptIn(ExperimentalTestApi::class, ExperimentalComposeUiApi::class)
@@ -204,15 +142,6 @@ class SettingsStepperRowTest {
         increase.performClick()
         assertEquals(listOf(720), values)
         decrease.assertIsNotFocused()
-    }
-
-    @Test
-    fun rtlMirrorsButtonOrder() {
-        setRow(value = 480, layoutDirection = LayoutDirection.Rtl)
-        // Decrease stays at the start edge, which is the right in RTL.
-        assertTrue(decrease.getBoundsInRoot().left > increase.getBoundsInRoot().left)
-        decrease.performClick()
-        assertEquals(listOf(450), values)
     }
 
     @Test

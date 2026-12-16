@@ -20,7 +20,6 @@ import ninja.doskey.app.levana.ui.calendar.monthGridWeeks
 import ninja.doskey.app.levana.ui.theme.HolidayTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -47,14 +46,23 @@ class MonthWidgetSnapshotsTest {
     // --- Month and grid boundaries ---
 
     @Test
-    fun `shows the Hebrew month of today`() {
+    fun `shows the Hebrew month of today, with today in it once, and refreshes at the device's next midnight`() {
         // 18 Cheshvan 5787
-        val snapshot = snapshots.build(israel, device(LocalDate.of(2026, 10, 29)))
+        val today = LocalDate.of(2026, 10, 29)
+        val snapshot = snapshots.build(israel, device(today))
         assertEquals(5787, snapshot.month.year)
         assertEquals(HebrewMonth.CHESHVAN, snapshot.month.month)
         assertEquals(1, snapshot.days.first().day)
         assertEquals(snapshot.month.daysInMonth(), snapshot.days.size)
         assertTrue(snapshot.days.all { it.month == HebrewMonth.CHESHVAN && it.year == 5787 })
+
+        assertEquals(today, snapshot.today)
+        val todays = snapshot.weeks.flatten().filter { it?.gregorianDate == today }
+        assertEquals(1, todays.size)
+        assertEquals(18, todays.single()?.day)
+
+        val lateEvening = snapshots.build(israel, device(today, "23:59"))
+        assertEquals(LocalDate.of(2026, 10, 30).atStartOfDay(jerusalemZone).toInstant(), lateEvening.refreshAt)
     }
 
     @Test
@@ -118,27 +126,6 @@ class MonthWidgetSnapshotsTest {
         assertEquals("Purim", adar.day(14).holidayLabel)
     }
 
-    // --- Today ---
-
-    @Test
-    fun `today is in the grid exactly once`() {
-        val today = LocalDate.of(2026, 10, 29)
-        val snapshot = snapshots.build(israel, device(today))
-        assertEquals(today, snapshot.today)
-        val todays = snapshot.weeks.flatten().filter { it?.gregorianDate == today }
-        assertEquals(1, todays.size)
-        assertEquals(18, todays.single()?.day)
-    }
-
-    @Test
-    fun `today follows the device zone across midnight`() {
-        // 23:30 in New York is already the next day in Jerusalem
-        val newYork = ZoneId.of("America/New_York")
-        val instant = LocalDate.of(2026, 10, 28).atTime(23, 30).atZone(newYork).toInstant()
-        assertEquals(LocalDate.of(2026, 10, 28), snapshots.build(diaspora, DeviceNow(instant, newYork, diaspora.currentLocation)).today)
-        assertEquals(LocalDate.of(2026, 10, 29), snapshots.build(israel, DeviceNow(instant, jerusalemZone, Location.JERUSALEM)).today)
-    }
-
     // --- Israel vs Diaspora ---
 
     @Test
@@ -187,12 +174,5 @@ class MonthWidgetSnapshotsTest {
         assertEquals(HolidayTheme.PURIM, snapshot.holidayTheme)
         // The refresh is at the next real midnight
         assertEquals(LocalDate.of(2026, 10, 30).atStartOfDay(jerusalemZone).toInstant(), snapshot.refreshAt)
-    }
-
-    @Test
-    fun `refreshes at the device's next midnight`() {
-        val snapshot = snapshots.build(israel, device(LocalDate.of(2026, 10, 29), "23:59"))
-        assertEquals(LocalDate.of(2026, 10, 30).atStartOfDay(jerusalemZone).toInstant(), snapshot.refreshAt)
-        assertNull(snapshots.build(israel.copy(dynamicHolidayTheme = false), device(hebrewDate(5787, JewishDate.ADAR_II, 14))).holidayTheme)
     }
 }

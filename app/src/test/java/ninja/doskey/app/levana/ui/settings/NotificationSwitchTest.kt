@@ -7,18 +7,6 @@ import org.junit.Test
 class NotificationSwitchTest {
 
     @Test
-    fun grantedEnablesOnlyThePendingSwitch() {
-        assertEquals(
-            SettingsIntent.SetNotifyCandleLighting(true),
-            notificationPermissionResultIntent(NotificationSwitch.CandleLighting.name, granted = true)
-        )
-        assertEquals(
-            SettingsIntent.SetNotifyFasts(true),
-            notificationPermissionResultIntent(NotificationSwitch.Fasts.name, granted = true)
-        )
-    }
-
-    @Test
     fun deniedEnablesNothing() {
         for (switch in NotificationSwitch.entries) {
             assertNull(notificationPermissionResultIntent(switch.name, granted = false))

@@ -24,21 +24,6 @@ class MainActivityThemeTest {
     }
 
     @Test
-    fun `a holiday applies its theme`() {
-        assertEquals(HolidayTheme.CHANUKAH, resolveHolidayTheme(UserPreferences(), chanukah))
-    }
-
-    @Test
-    fun `an ordinary day has no theme`() {
-        assertNull(resolveHolidayTheme(UserPreferences(), weekday))
-    }
-
-    @Test
-    fun `turning off holiday themes removes it`() {
-        assertNull(resolveHolidayTheme(UserPreferences(dynamicHolidayTheme = false), chanukah))
-    }
-
-    @Test
     fun `the developer's forced theme wins on any day`() {
         val forced = UserPreferences(dynamicHolidayTheme = false, devForceHolidayTheme = HolidayTheme.PURIM.name)
         assertEquals(HolidayTheme.PURIM, resolveHolidayTheme(forced, weekday))

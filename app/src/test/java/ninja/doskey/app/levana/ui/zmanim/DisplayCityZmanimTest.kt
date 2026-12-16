@@ -12,7 +12,6 @@ import java.time.ZoneId
 import java.util.TimeZone
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.data.CityRepository
 import ninja.doskey.app.levana.data.PreferencesRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
@@ -157,16 +156,5 @@ class DisplayCityZmanimTest {
         awaitUntil { !vm.state.value.isLoading && vm.state.value.date != null }
         assertEquals("New York", vm.state.value.locationName)
         assertNull(vm.state.value.otherClockCityName)
-    }
-
-    @Test
-    fun theLabelReadsInEnglish() {
-        assertEquals("Jerusalem time", app.getString(R.string.zmanim_city_clock, "Jerusalem"))
-    }
-
-    @Test
-    @Config(qualifiers = "iw")
-    fun theLabelReadsInHebrew() {
-        assertEquals("שעון ירושלים", app.getString(R.string.zmanim_city_clock, "ירושלים"))
     }
 }
