@@ -116,6 +116,17 @@ the hard part of releasing. CI passes `-Proborazzi.test.record=false -Proborazzi
 -Proborazzi.test.verify=false`, so the screenshot tests still run their composables under
 `testDebugUnitTest` but never record or compare an image. Screenshots are verified locally with `verifyRoborazziDebug` (specs/ARCHITECTURE_SPEC.md).
 
+Robolectric downloads its `android-all-instrumented` jars from Maven Central at test time, outside
+Gradle, into `~/.m2/repository/org/robolectric`, so the Gradle cache doesn't cover them: the test
+SDK (34) and Robolectric's newest SDK (35 in 4.14.1, used to load the app package), about 330 MB.
+`ci.yml` caches that directory itself (TASK-74). The key is the Robolectric version from
+`gradle/libs.versions.toml` plus a hash of `robolectric.properties` and any `@Config` sdk values.
+Once `master` has saved an entry for the current key, tests make no Maven Central requests. Like the Gradle cache, it is written only by a
+green run on `master` without an exact hit, and read by every run. A key change (a Robolectric
+bump, a new test SDK) restores the previous entry via the `robolectric-` prefix, downloads only
+what is missing, and the next green `master` run saves the new key. Branch runs cannot see caches
+from other branches, so a branch that changes the key downloads on every run until merged.
+
 All workflows pin actions by commit SHA and run on `ubuntu-26.04`, not `ubuntu-latest`: the
 release job and the reproducible rebuild must use the same image, so move them together.
 `gradle/actions` stays on v5: from v6 its caching component is proprietary, under separate

@@ -40,11 +40,13 @@ jobs:
       # Writes the Gradle cache only on master; tag and branch runs read it
       - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
 
-      # Robolectric downloads its android-all-instrumented jars (~150 MB per SDK) from Maven Central
-      # at test time, outside Gradle, into ~/.m2/repository/org/robolectric (MavenDependencyResolver's
-      # default; setup-java's settings.xml sets no localRepository). setup-gradle doesn't cache them,
-      # and a Maven Central 429 failed every Robolectric test (TASK-74). The key is the Robolectric
-      # version plus the test SDK configuration: robolectric.properties and any @Config sdk values.
+      # Robolectric downloads its android-all-instrumented jars (~150-200 MB per SDK) from Maven
+      # Central at test time, outside Gradle, into ~/.m2/repository/org/robolectric
+      # (MavenDependencyResolver's default; setup-java's settings.xml sets no localRepository).
+      # setup-gradle doesn't cache them, and a Maven Central 429 failed every Robolectric test
+      # (TASK-74). It needs the jar of each test SDK plus that of its own newest SDK (35 in 4.14.1),
+      # which it loads the app package with. So the key is the Robolectric version plus the test
+      # SDK configuration: robolectric.properties and any @Config sdk values.
       - name: Compute Robolectric cache key
         id: robolectric-key
         run: |
