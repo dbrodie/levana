@@ -1,11 +1,11 @@
 ---
 id: TASK-100
 title: Same-worktree clean can still break lint on that worktree's own daemon
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:57:25Z'
-updated_date: '2026-12-16T22:11:08Z'
+updated_date: '2026-12-16T23:09:47Z'
 labels:
   - ci
   - tooling
@@ -46,4 +46,6 @@ Fix A (adopted): clean; ./gradlew -Dorg.gradle.daemon.registry.base="$PWD/.gradl
 Fix B (not adopted): clean; -Pandroid.experimental.runLintInProcess=false :app:lintDebug on a warm daemon -> 3/3 BUILD SUCCESSFUL. It is experimental, it affects every build and CI, and its cost was not measured. Proposed as a draft in backlog/handover/TASK-100.md.
 Change: one sentence in AGENTS.md Build & Test: after clean, stop this checkout's daemon (with the flag) before the next build.
 Gate (after stopping own daemon, as the new rule says): assembleDebug testDebugUnitTest lintDebug BUILD SUCCESSFUL (gate.log). Only this checkout's daemon was stopped; every --stop call carried the registry flag.
+
+CI run 49924821745 passed on master (e56aca375df41ad908f3f9722cdac0c8aeca58b3).
 <!-- SECTION:NOTES:END -->
