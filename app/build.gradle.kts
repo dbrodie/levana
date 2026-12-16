@@ -213,3 +213,12 @@ tasks.matching { it.name == "testReleaseUnitTest" }.configureEach {
 tasks.matching { it.name == "mergeDebugAssets" }.configureEach {
     dependsOn("kspDebugKotlin")
 }
+
+// Lint analyses unit-test and instrumented-test sources in their own tasks, which have no main source
+// folders. Lint 31.x (AGP 8.13) then falls back to the whole module directory as a source root, so it
+// lists every .java/.kt file under build/ too (fixed in lint 32.5 / AGP 9.5). KSP writes Java output to
+// temporary build/generated/ksp/*/java/byRounds folders and deletes them when it finishes, so a test lint
+// task running alongside KSP can list a file and then crash reading it (TASK-77). Ordering only: KSP
+// tasks don't run any more often, and lint then sees KSP's final output.
+tasks.named { it.startsWith("lintAnalyze") && (it.endsWith("UnitTest") || it.endsWith("AndroidTest")) }
+    .configureEach { mustRunAfter(tasks.named { it.startsWith("ksp") }) }
