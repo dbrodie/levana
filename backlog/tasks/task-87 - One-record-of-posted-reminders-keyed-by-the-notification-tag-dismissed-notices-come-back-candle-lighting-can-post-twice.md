@@ -3,11 +3,11 @@ id: TASK-87
 title: >-
   One record of posted reminders, keyed by the notification tag (dismissed
   notices come back; candle lighting can post twice)
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T13:25:57Z'
-updated_date: '2026-12-16T19:58:22Z'
+updated_date: '2026-12-16T20:17:16Z'
 labels:
   - state-machine
   - notifications
@@ -92,4 +92,6 @@ DECISION FOR THE COORDINATOR/OWNER: strict once-per-tag would drop the holiday c
 Other behaviour changes from the policy: a fast notice is not re-posted with new times after a real move; a personal event whose days-before is changed after its reminder was delivered for that occurrence is not reminded again; a language change no longer re-posts.
 
 Verification: gate `./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug` BUILD SUCCESSFUL. Device (own emulator Levana_Agent_Template_API_36_1, debug APK of dc2d966e): date override 19 Dec 2026, Fasts on → "Fast day / 10 of Tevet · Begins 5:16 AM · Ends 5:18 PM" posted (tag fast/2026-12-20/10 of Tevet); swiped away; adb reboot; BootReceiver ran DailyNotificationWorker (SUCCESS) and no Levana notification returned; delivery record still holds the tag. Evidence: /Users/daniel/.paseo/evidence/task-87/ (01-09). Limitations: birthday path tested in Robolectric only (no contacts on the emulator); no device check of the westward move (tests only).
+
+Coordinator: accepted the holiday countdown exception (each day's text once). CI run 49893141238 passed on master (c3817d3e9cfa2d0479abf681426ed833cb588184).
 <!-- SECTION:NOTES:END -->
