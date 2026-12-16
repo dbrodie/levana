@@ -1,10 +1,11 @@
 ---
 id: TASK-57.30
 title: Say when Levana's notifications are off while reminders are on
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-02T14:27:00Z'
-updated_date: '2026-12-16T09:19:51Z'
+updated_date: '2026-12-16T09:21:48Z'
 labels:
   - design-review
 dependencies: []
