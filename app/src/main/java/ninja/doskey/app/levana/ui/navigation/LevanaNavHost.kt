@@ -53,7 +53,10 @@ internal fun LevanaNavHost(
         popExitTransition = { fadeOut(tween(150)) },
     ) {
         composable<CityPickerRoute> {
-            CityPickerScreen(onLocationSaved = { navController.popBackStack() })
+            CityPickerScreen(
+                onLocationSaved = { navController.popBackStack() },
+                onBack = { navController.popBackStack() },
+            )
         }
 
         composable<CalendarRoute> { backStack ->

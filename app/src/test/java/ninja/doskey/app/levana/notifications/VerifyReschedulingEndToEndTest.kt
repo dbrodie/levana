@@ -124,6 +124,8 @@ class VerifyReschedulingEndToEndTest {
 
     @Before
     fun setUp() {
+        // A stored fix is read only with location permission (TASK-57.34)
+        shadowOf(app as android.app.Application).grantPermissions(*ninja.doskey.app.levana.data.LocationService.PERMISSIONS)
         repo = PreferencesRepository(app, CityRepository(app))
         scheduler = NotificationAlarmScheduler(app)
         // The device is in New York; its clock reads the start of [date]

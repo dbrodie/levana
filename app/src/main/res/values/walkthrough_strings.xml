@@ -2,6 +2,7 @@
 <resources>
     <!-- Feature walkthrough (TASK-43) -->
     <string name="walkthrough_skip">Skip</string>
+    <string name="walkthrough_sample_city">Jerusalem</string>
     <string name="walkthrough_back">Back</string>
     <string name="walkthrough_next">Next</string>
     <string name="walkthrough_get_started">Get started</string>

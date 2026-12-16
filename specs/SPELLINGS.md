@@ -24,4 +24,4 @@ Bereshit; Noach; Lech Lecha; Vayera; Chayei Sarah; Toldot; Vayetzei; Vayishlach;
 
 ## Place names
 
-The complete paired English/Hebrew inventory is in [English place names](../app/src/main/res/values/place_names.xml) and [Hebrew place names](../app/src/main/res/values-iw/place_names.xml). Preserve user-entered and geocoder names.
+City names come from GeoNames (`app/src/main/assets/geonames/`, built by `scripts/geonames/build_city_data.py`): the English name is GeoNames' preferred English name, the Hebrew name its best Hebrew alternate name without niqqud. A wrong or missing Hebrew name is corrected in [the override table](../scripts/geonames/hebrew_overrides.tsv), keyed by GeoNames id, and the data rebuilt. Country names come from the platform (`Locale.getDisplayCountry`). Preserve geocoder names.

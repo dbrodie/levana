@@ -1,8 +1,7 @@
 package ninja.doskey.app.levana.ui.location
 
-import ninja.doskey.app.levana.domain.model.Location
-
 sealed interface CityPickerIntent {
     data class Search(val query: String) : CityPickerIntent
-    data class SelectCity(val city: Location) : CityPickerIntent
+    /** Saves the city (not selected: that happens only in the drawer); a saved one just closes. */
+    data class SelectCity(val row: CityPickerRow) : CityPickerIntent
 }

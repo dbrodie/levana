@@ -114,6 +114,7 @@ class SettingsViewModel(
                 _state.value = _state.value.copy(
                     currentLocationName = prefs.currentLocation.name,
                     currentLocationLatitude = prefs.currentLocation.latitude,
+                    currentLocationIsFix = prefs.currentLocationIsFix,
                     savedLocations = prefs.savedLocations,
                     activeLocationId = prefs.activeLocationId,
                     israelMode = prefs.israelMode,

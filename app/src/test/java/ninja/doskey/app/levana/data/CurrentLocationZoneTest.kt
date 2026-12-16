@@ -19,6 +19,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.time.Clock
@@ -51,6 +52,8 @@ class CurrentLocationZoneTest {
 
     @Before
     fun setUp() = runBlocking {
+        // A stored fix is read only with location permission (TASK-57.34)
+        shadowOf(app as android.app.Application).grantPermissions(*ninja.doskey.app.levana.data.LocationService.PERMISSIONS)
         setDeviceZone(la)
         clearPreferences()
     }

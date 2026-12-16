@@ -61,6 +61,8 @@ class ZoneMismatchNoticeTest {
 
     @Before
     fun setUp() {
+        // A stored fix is read only with location permission (TASK-57.34)
+        shadowOf(app as android.app.Application).grantPermissions(*ninja.doskey.app.levana.data.LocationService.PERMISSIONS)
         setDeviceZone("Asia/Jerusalem")
         runBlocking { clearPreferences() }
         startKoin {

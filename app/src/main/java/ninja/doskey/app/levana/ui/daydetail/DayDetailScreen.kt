@@ -1,6 +1,5 @@
 package ninja.doskey.app.levana.ui.daydetail
 
-import ninja.doskey.app.levana.ui.placeName
 import android.text.format.DateFormat
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -208,7 +207,7 @@ internal fun DaySheetHeader(state: DayDetailState, dayInfo: DayInfo, onStepDay: 
         title = "$weekday, ${date.format(dayMonth)}"
         otherDate = hebrewDate
     }
-    val city = state.cityName.takeIf { it.isNotEmpty() }?.let { placeName(it) }
+    val city = state.cityName.takeIf { it.isNotEmpty() }
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         if (onStepDay != null) {
             IconButton(onClick = { onStepDay(-1) }) {
@@ -231,7 +230,7 @@ internal fun DaySheetHeader(state: DayDetailState, dayInfo: DayInfo, onStepDay: 
             )
             state.otherClockCityName?.let {
                 Text(
-                    stringResource(R.string.zmanim_city_clock, placeName(it)),
+                    stringResource(R.string.zmanim_city_clock, it),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -250,7 +249,7 @@ internal fun DaySheetHeader(state: DayDetailState, dayInfo: DayInfo, onStepDay: 
 @Composable
 fun CityClockLabel(cityName: String, modifier: Modifier = Modifier) {
     Text(
-        text = stringResource(R.string.zmanim_city_clock, placeName(cityName)),
+        text = stringResource(R.string.zmanim_city_clock, cityName),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.fillMaxWidth()

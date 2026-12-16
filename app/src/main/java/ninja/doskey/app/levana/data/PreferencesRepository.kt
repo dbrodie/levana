@@ -52,7 +52,13 @@ class PreferencesRepository(
     /** Re-reads the preferences, so the zone's fallback city follows a time-zone change. */
     systemTimeChanges: Flow<Unit> = systemTimeChanges(context),
     /** Re-reads the preferences, so the current location's name follows the app language. */
-    localeChanges: Flow<Unit> = localeChanges(context)
+    localeChanges: Flow<Unit> = localeChanges(context),
+    /**
+     * Whether location permission is granted. Without it the stored fix is ignored and the
+     * current location is the time-zone city, for every reader alike (TASK-57.34). Revoking the
+     * permission restarts the app, and a grant is followed by a new fix, so both are re-read.
+     */
+    private val hasLocationPermission: () -> Boolean = { ninja.doskey.app.levana.data.hasLocationPermission(context) }
 ) {
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -133,14 +139,23 @@ class PreferencesRepository(
         context.dataStore.data,
         merge(systemTimeChanges, localeChanges).onStart { emit(Unit) }
     ) { prefs, _ -> prefs }.map { prefs ->
-        val savedLocations = decodeSavedLocations(prefs)
+        // City and country names in the app language, resolved on every read (TASK-57.17);
+        // the stored cities keep their English names, coordinates and zones
+        val appContext = context.withAppLocale()
+        val hebrew = appContext.isHebrewLanguage()
+        val locale = appContext.resources.configuration.locales[0]
+        val savedLocations = decodeSavedLocations(prefs).map {
+            it.copy(location = cityRepository.localize(it.location, hebrew, locale))
+        }
         // A fix keeps only its place: it is always in the device's current zone, whatever zone
         // it was stored with, so a zone change re-zones it without waiting for a new fix
-        val fix = prefs[Keys.CURRENT_LOCATION]?.let {
+        val fix = prefs[Keys.CURRENT_LOCATION]?.takeIf { hasLocationPermission() }?.let {
             runCatching { json.decodeFromString<Location>(it) }.getOrNull()
         }?.let { it.copy(timezoneId = DeviceContext.realZone().id, name = currentLocationName(it)) }
-        val currentLocation = fix
-            ?: cityRepository.defaultForTimeZone(DeviceContext.realZone(), DeviceContext.realClock().instant())
+        val currentLocation = fix ?: cityRepository.localize(
+            cityRepository.defaultForTimeZone(DeviceContext.realZone(), DeviceContext.realClock().instant()),
+            hebrew, locale
+        )
 
         val candleOffset = prefs[Keys.CANDLE_LIGHTING_OFFSET] ?: 18.0
 

@@ -55,4 +55,11 @@
     <string name="location_add">Add city</string>
     <string name="location_delete">Delete</string>
     <string name="city_search_placeholder">Search cities…</string>
+    <string name="city_search_prompt">Type a city or town, in English or Hebrew</string>
+    <string name="city_search_no_match">No cities match “%1$s”</string>
+    <string name="city_search_clear">Clear search</string>
+    <string name="city_saved">Saved</string>
+    <string name="location_from_device">From your device’s location</string>
+    <string name="location_no_fix_yet">Looking for your location. Until then, based on your time zone.</string>
+    <string name="location_selection_note">Choose the selected city in the menu.</string>
 </resources>
