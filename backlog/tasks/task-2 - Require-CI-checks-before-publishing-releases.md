@@ -1,11 +1,11 @@
 ---
 id: TASK-2
 title: Require CI checks before publishing releases
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-10-21T11:19:28Z'
-updated_date: '2026-12-16T05:48:24Z'
+updated_date: '2026-12-16T06:00:08Z'
 labels:
   - curated-import
   - source-specs
@@ -37,7 +37,7 @@ Verification: actionlint on all workflows; a CI run on the task branch via workf
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Every push to master runs build, unit tests and lint in CI; screenshot verification is not part of CI
+- [x] #1 Every push to master runs build, unit tests and lint in CI; screenshot verification is not part of CI
 - [ ] #2 A release tag publishes nothing (no signing, GitHub release or Play upload) unless those checks pass on the tagged commit; existing tag-driven signing, publishing and reproducibility verification keep working
 - [x] #3 Workflows pass actionlint, Actions deprecation warnings are addressed, and AGENTS.md plus specs/rfes/release-process.md describe the gate
 <!-- AC:END -->
@@ -81,6 +81,8 @@ Limitations / for the coordinator
 - AC2: gate shown; the bumped actions on the signing/publishing path (checkout, setup-java, setup-gradle, action-gh-release v3) and verify-release are only exercised by the next real tag. Watch the next release run and its verify run.
 - A transient dependency-download failure now fails the release run; re-run failed jobs (documented).
 - Note for the owner: the AGENTS.md local gate does not run verifyRoborazziDebug either, so screenshot verification is a separate manual step (specs/ARCHITECTURE_SPEC.md); the gate was left unchanged as instructed.
+
+2026-12-16 coordinator: merged in a7c1167; first CI run on master passed (run 49729558720, 10m33s), proving criterion 1. Criterion 2's publishing path (new action versions for signing, GitHub release, Play upload, verify-release) runs for real on the next v*.*.* tag; watch that release.
 <!-- SECTION:NOTES:END -->
 
 ## Beads history
