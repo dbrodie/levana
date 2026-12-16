@@ -17,3 +17,6 @@
 293106	Tse’elim	Tse'elim		31.20303	34.53473	P	PPL	IL		01				0		147	Asia/Jerusalem	2022-05-22
 295277	Eilat	Eilat		29.55805	34.94821	P	PPL	IL		01				56004		63	Asia/Jerusalem	2026-11-05
 8469559	Tse’elim	Tse'elim		29.5604	34.93621	P	PPLX	IL		01				0		133	Asia/Jerusalem	2022-04-18
+8199391	Nahliel	Nahliel		31.97415	35.13994	P	PPL	IL						725	590	584	Asia/Jerusalem	2022-02-13
+8427036	Herẕliyya Pituaẖ	Herzliyya Pituah		32.17159	34.80392	P	PPLX	IL		05				0		27	Asia/Jerusalem	2026-09-11
+8478264	Herzliya Pituah	Herzliya Pituah		32.17409	34.8028	P	PPLX	IL		05				10000		23	Asia/Jerusalem	2013-03-07

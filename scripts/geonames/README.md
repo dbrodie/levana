@@ -6,9 +6,11 @@ scratch: the generator, its hand-maintained inputs, pinned Wikidata snapshots an
 
 - Places, English names, regions, counties, coordinates, zones: **GeoNames**
   (<https://www.geonames.org/>), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-  It is the only list of places.
+  It is the list of places, except the few in `additions.tsv`.
 - Hebrew names of places and counties GeoNames has none for: **Wikidata**
   (<https://www.wikidata.org/>), [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+- A few Israeli communities GeoNames lacks: `additions.tsv`, each with its source (Hebrew
+  Wikipedia's article: name and coordinates).
 
 The asset is committed. **The app build never downloads or generates anything** (F-Droid
 builds the tagged source and must get the same APK, see `docs/fdroid/`). The generator runs
@@ -78,7 +80,8 @@ a region is not in `admin1CodesASCII.txt`), so a refresh cannot silently lose a 
 | `english_overrides.tsv` | id, English name, `keep`/`drop`, note | Clearly wrong English names: another place's name (GeoNames calls Beitar Illit "Battir", the Palestinian village next to it; `drop` takes that name out of search), an old or incomplete name (Nof HaGalil, Tene Omarim), broken capitalization, an administrative title (*City of Taguig*), the official name of a big community whose usual spelling did not find GeoNames' (Ma'ale Adumim, Modi'in Illit), and names that tell two different communities apart (Ben Shemen Youth Village, Moshav Merhavya). With `keep`, GeoNames' own name stays searchable. An override may name a place that is then merged into another (it decides what the merge compares). |
 | `hebrew_overrides.tsv` | id, Hebrew name, English name for reference | The canonical spellings (`specs/SPELLINGS.md`) of cities the app featured before TASK-57.17 where GeoNames differs or has none, clear typos in GeoNames' Hebrew names (GeoNames' own name stays searchable) and a few missing names. It must name the place that stays, not a merged one. |
 | `region_overrides.tsv` | `country.admin1`, English name or empty for GeoNames', Hebrew name | Names every Israeli region, so no Israeli place shows a region in another script in the Hebrew UI, and IL.WE reads "Judea and Samaria" / "יהודה ושומרון". |
-| `place_overrides.tsv` | id, `merge`/`drop`/`keep`, id merged into (merge only), name, reason | Hand fixes the automatic merge doesn't make (TASK-82): `merge` a place into another however far apart (its id becomes an alias), `drop` a place GeoNames has wrongly (no alias), `keep` a place out of the automatic merge. Every line needs a reason. See [Merging near-duplicates](#6-merge-near-duplicates). |
+| `place_overrides.tsv` | id, `merge`/`drop`/`keep`, id merged into (merge only), name, reason | Hand fixes the automatic merge doesn't make (TASK-82, TASK-84): `merge` a place into another however far apart or differently named (its id becomes an alias; also to choose which entry stays), `drop` a place GeoNames has wrongly (no alias), `keep` a place out of the automatic merge. Every line needs a reason. See [Merging near-duplicates](#6-merge-near-duplicates). |
+| `additions.tsv` | id, English name, Hebrew name, `country.admin1`, latitude, longitude, time zone, source | Populated places GeoNames lacks (TASK-84: Shilo, Kerem BeYavne). Ids start at 900,000,000 (`ADDITION_ID_BASE`), far above GeoNames' (under 14 million), and are never reused or renumbered (saved cities keep them). Every line needs a source. A community GeoNames has under an old name is renamed with the two override tables instead (Pnei Hever, GeoNames' *Ma'ale Hever*). |
 | `county_overrides.tsv` | `country.admin1.admin2`, Hebrew name, English name and reason for reference | Hebrew county names (TASK-83) where GeoNames and Wikidata are wrong or read as the city: a Wikidata label of the city's item (Rajkot), a typo (Anne Arundel), an Indian district without "מחוז" (Bhavnagar), Los Angeles County in the city's usual spelling. Only counties in `counties.tsv`. Final: the "מחוז" rule of [step 8](#8-counties) does not apply. |
 
 ### Wikidata snapshots (`wikidata_hebrew.tsv`, `wikidata_counties.tsv`)
@@ -119,7 +122,10 @@ Each file's SHA-256 must match `sources.sha256`.
 
 Every feature of class P (populated place) in `cities5000` and `IL`, and the `PS` places listed
 `WE` in `judea_samaria.tsv` or in `jerusalem.tsv`. Abandoned, destroyed and historical places
-(PPLQ, PPLW, PPLH, PPLCH) are left out. A place in two files is taken once. Coverage is a
+(PPLQ, PPLW, PPLH, PPLCH) are left out. A place in two files is taken once. Then the places
+of `additions.tsv` (feature PPL, no population; Israeli ones get `Asia/Jerusalem`); the build
+stops if an id is taken, a region is not in `admin1CodesASCII.txt` or a line has no source.
+Coverage is a
 deliberate owner decision (2026-12-16): raising the 5,000 floor would drop communities such as
 New Square, Cedarhurst, Highland Park NJ, Beachwood OH, Edgware and Caulfield.
 
@@ -184,10 +190,22 @@ identical rows.
 
 1. **Hand fixes** from `place_overrides.tsv`: `drop` removes the place; `merge` merges it into
    the given place.
-2. **Automatic merge**: places with the same English name (step 4, after overrides), country
-   and admin1 that lie within `MERGE_KM` (6 km) of each other are one place. Going from the most
-   populous (tie: the lower id), each place joins the first place already kept within 6 km, or
-   is kept. Places marked `keep` are never merged into another.
+2. **Automatic merge**: places of one country and admin1 that lie within `MERGE_KM` (6 km) of
+   each other and whose names are alike are one place. Alike (TASK-84, `merge_places()`):
+   - the same English name (step 4, after overrides) up to spelling: equal under
+     `merge_key()`, i.e. `normalize()` and `fold()` (*Herzliyya Pituah* / *Herzliya Pituah*,
+     *Kāshān* / *Kashan*, *Otni'el* / *Otniel*), except that words that could be Roman numerals
+     are not folded (*Budapest XXI.* / *XXII. kerület*, *Waldstadt I* / *II* stay apart);
+   - or the same Hebrew name (`hebrew_overrides.tsv`, GeoNames, else the Wikidata label of
+     step 7, before its wrong-match check) and English names that `similar_names()` finds alike
+     (*Nahali'el* / *Nahliel*, both נחליאל; *Qalya* / *Nahal Kalya*). Different places that
+     merely share a Hebrew name (two *Amidar* housing estates, both עמידר) are not merged: the
+     English names differ, or a `keep` line separates them.
+
+   Going from the most populous (tie: the lower id), each place joins the first place already
+   kept within 6 km that it is alike, or is kept. Places marked `keep` are never merged into
+   another. Where the tie would keep the worse-named entry (*Noqedim* over *Nokdim*, the
+   borough over the city of Londonderry), a `merge` line picks the other.
 
 The place that stays keeps its own names, coordinates, zone and population; the merged places'
 names become extra search keys, and their Hebrew name is used if the kept place has none. Each
@@ -204,8 +222,20 @@ pairs within range are distinct communities and are told apart by name instead
 far-apart groups (same name and region, more than 6 km apart: 416 in that download) were
 reviewed by hand, looking first at pairs in the same county or with exactly the same population
 (GeoNames sometimes copies a town's population to a far-away namesake); the clear errors are in
-`place_overrides.tsv`, and the rest are real, separate places. The 2026-12-16 result: 30 places merged (aliases),
-3 dropped.
+`place_overrides.tsv`, and the rest are real, separate places. The TASK-82 result: 30 places
+merged (aliases), 3 dropped.
+
+TASK-84 (same download) added alike names and more hand fixes: 100 places merged, 4 dropped.
+The 70 new merges were each checked (list in the TASK-84 notes): 39 automatic, 18 of them in
+Israel (*Herzliyya Pituah*, *Nahali'el*, *Otni'el*, *Bet El*…) and 21 elsewhere (respellings
+such as *Bañga* / *Banga* and *Dzerzhinskiy* / *Dzerzhinsky*, a city and its seat such as
+*Kāshān*, *Londonderry*; the farthest *Adolfo Ruiz Cortines*, 6.0 km, with nearly equal
+populations), and 31 by hand: GeoNames' sub-entries of Israeli communities (*Talmon C*,
+*Bet Horon B*, *Elqana D*, *Barqan B*…), respellings the rules miss (*Chorazim* / *Korazim*,
+*Qadima* and *Kadima* into *Kadima Zoran*), *Lexington-Fayette*, *Petrodvorets* (Peterhof's
+Soviet name) and two Budapest districts listed under both names. *Shimron* is dropped (the
+depopulated Simuniyya by Tel Shimron: no community has that name). *Talmon B* is not merged:
+GeoNames' Hebrew name for it is נריה, the community Neria, and it is named so.
 
 ### 7. Hebrew names from Wikidata
 
@@ -230,11 +260,16 @@ usable label wins. A label is used as follows (`wikidata_label()`):
   labels it can't detect, are set in `hebrew_overrides.tsv` (Staten Island, Al Khawr; Stratford
   NJ, whose Wikidata label reads *Stanford*).
 
-2026-12-16: 9,753 places got a Hebrew name from Wikidata, taking the bundled Hebrew names from
-5,796 to 15,552; 10 labels were refused as not Hebrew and 10 as wrong matches (2 of them right,
+2026-12-16 (TASK-82): 9,753 places got a Hebrew name from Wikidata, taking the bundled Hebrew
+names from 5,796 to 15,552 (after TASK-84's merges: 9,737 and 15,525); 10 labels were refused
+as not Hebrew and 10 as wrong matches (2 of them right,
 now in the overrides). A random sample of 40, all 16 Israeli additions and every Wikidata name
 that another place in the same country shares (36 groups, mostly real homophones such as
-Tempe/Tampa) were checked by hand. The Hebrew name is also a search key, so these places are now
+Tempe/Tampa) were checked by hand. TASK-84 checked the 16 Israeli ones against Hebrew Wikipedia
+(the article at the entry's coordinates): 14 are right; *Fiq* (פיק, the Syrian village
+abandoned in 1967) lies 180 m from kibbutz Afik, which GeoNames lacks, so the entry is named
+Afik / אפיק; *Shimron* (תל שמרון) is dropped (see step 6). The Hebrew name is also a search
+key, so these places are now
 found by their Hebrew name.
 
 ### 8. Counties
@@ -257,7 +292,8 @@ calls Kern County "קרן": *מחוז קרן*). Other countries' units stay as t
 (Derby, Liverpool, Shenzhen, Toluca, São Paulo) or are named like one in Hebrew too (Kent,
 Surrey), and the US *City of Baltimore* is a city.
 
-2026-12-16: 478 counties are bundled (for 603 places); 23 had a Hebrew name from GeoNames, 150
+2026-12-16 (TASK-83): 478 counties are bundled (for 603 places; 474 for 599 after TASK-84's
+merges); 23 had a Hebrew name from GeoNames, 150
 have one now: 123 from Wikidata, 4 from `county_overrides.tsv` (plus Los Angeles County's
 spelling) and Kern County's "מחוז" from the rule. All 127 added or changed names were checked
 by hand; 3 Wikidata labels were wrong (Rajkot's is the city's item, Camarines Sur reads
@@ -272,8 +308,8 @@ city before a location fix.
 ### 10. Write the files
 
 See [Outputs](#outputs). The build prints the counts, e.g.
-`71862 places (30 merged into another), 15552 Hebrew names (9753 from Wikidata), 3743 regions,
-371 zones, 603 places with a county (478 counties, 150 in Hebrew)`.
+`71793 places (100 merged into another), 15525 Hebrew names (9737 from Wikidata), 3743 regions,
+371 zones, 599 places with a county (474 counties, 150 in Hebrew)`.
 
 ## Outputs
 
@@ -309,13 +345,17 @@ place never moves a saved city.
      steps 2 and 3 of [its method](#how-judea_samariatsv-was-made-and-its-limits).
    - An override naming an id that is gone, or that is now merged into another place: move or
      remove the line.
+   - `additions.tsv` naming an id GeoNames now has, or a place GeoNames now lists: remove the
+     line (a saved city keeps its stored data; merge the GeoNames entry by hand if needed).
    - `wikidata_hebrew.tsv` naming ids that are no longer bundled, or `wikidata_counties.tsv`
      naming counties no longer in `counties.tsv`: refresh it (next section).
    - `county_overrides.tsv` naming a county no longer in `counties.tsv`: remove the line.
 4. Refresh both Wikidata snapshots (next section): places and counties without a Hebrew name
    change with the download.
-5. Review the merge: compare `aliases.tsv` with the previous one, and look for new far-apart
-   same-name groups that are clearly errors (`place_overrides.tsv`). Keep the table small.
+5. Review the merge: compare `aliases.tsv` with the previous one (every new alias is a place
+   no longer listed on its own: check that it is the same place and that the entry kept has
+   the better name), and look for new far-apart same-name groups that are clearly errors
+   (`place_overrides.tsv`). Keep the table small.
 6. Run the [tests](#tests), [check the result](#checking-a-result) and commit the asset,
    `sources.sha256`, the snapshots and any table changes together.
 
@@ -359,14 +399,16 @@ unused alternatenames column emptied) with its own small tables (`testdata/*.tsv
 test Wikidata snapshot whose items are made up) twice, and compares the output with
 `testdata/expected` byte for byte. Other tests cover each rule: selection, names, folding,
 Judea and Samaria and Jerusalem, counties and their Hebrew names (overrides, GeoNames,
-Wikidata, the "מחוז" rule, the table checks), the merge and its overrides, aliases and the
-Wikidata labels. After an intended change in the output, run it with `UPDATE_EXPECTED=1` and
+Wikidata, the "מחוז" rule, the table checks), the merge (same name, alike names, Roman
+numerals, same Hebrew name) and its overrides, aliases, additions and the Wikidata labels.
+After an intended change in the output, run it with `UPDATE_EXPECTED=1` and
 review the diff. `testdata/normalize_cases.tsv` and `testdata/fold_cases.tsv` are shared with
 the Kotlin `CityNormalizerTest`, so both sides normalize and fold the same way.
 
 The app's unit tests check the real asset (`set -a && . ./.env && set +a && ./gradlew
 :app:testDebugUnitTest`): `CityRepositoryTest` (search ranking, known cities, overrides applied,
-Judea and Samaria, counties and their Hebrew names, merged duplicates, aliases, Wikidata names, zones parse),
+Judea and Samaria, counties and their Hebrew names, merged duplicates, aliases, Wikidata names,
+TASK-84's merges, additions and renamed communities, zones parse),
 `CityTableTest`, `CityNormalizerTest` and `CityPickerViewModelTest` (a city saved with a merged
 id shows as saved).
 
@@ -378,11 +420,14 @@ id shows as saved).
 - **Size**: `ls -l app/src/main/assets/geonames/` and the APK
   (`./gradlew :app:assembleRelease`, then `ls -l app/build/outputs/apk/release/`). `places.txt`
   compresses to about 1.3 MB; TASK-82 added 80 KB to the release APK (7,178,580 → 7,260,089
-  bytes), nearly all of it the Wikidata Hebrew names.
+  bytes), nearly all of it the Wikidata Hebrew names. TASK-84 made the asset 2.2 KB smaller
+  (places.txt −2,600 bytes, hebrew.tsv −633, counties.tsv −75, aliases.tsv +1,099).
 - **Sample searches** in the app (English and Hebrew UI): Springfield (Missouri first; one row
   for Pennsylvania), Brentwood (two California rows with their counties; in Hebrew
 *מחוז לוס אנג׳לס* and *מחוז קונטרה קוסטה*), Alta Sierra (*מחוז קרן*, *מחוז נבאדה*), Talmon and Har Adar
-  (one row each, Judea and Samaria, Israel), Kochav Yaakov, Kiryat Arba, Beitar Illit, Old City
+  (one row each, Judea and Samaria, Israel), Herzliya Pituah and Nahali'el (one row each),
+  Shilo, Carmel (the Judea and Samaria moshav in the top 5), Kochav Yaakov, Kiryat Arba,
+  Beitar Illit, Old City
   (Jerusalem District), Bethlehem (West Bank), New Square, Edgware, and a Hebrew search for a
   name from Wikidata (e.g. הרצליה פיתוח).
 - **Diff review**: `git diff --word-diff app/src/main/assets/geonames/hebrew.tsv`,

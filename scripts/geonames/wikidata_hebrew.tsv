@@ -3,6 +3,7 @@
 # snapshot: build_city_data.py reads it and never the network. Wikidata, CC0.
 # Fetched 2026-12-16 by fetch_wikidata_hebrew.py for the GeoNames
 # download in sources.sha256 (66078 ids asked). Columns: GeoNames id, Wikidata item, label.
+# 2026-12-16, TASK-84: the line of 293492 (Shimron, dropped in place_overrides.tsv) removed.
 490	Q2566415	לווסאן
 30400	Q2420882	אסלאמייה
 32767	Q2537446	קרצ'כ
@@ -564,7 +565,6 @@
 292261	Q3021334	דיירה
 292799	Q1888663	מנאמה
 292862	Q770233	חטא
-293492	Q2916430	תל שמרון
 293527	Q2911505	אום ח'אלד
 293646	Q2899251	סנהדריה המורחבת
 293837	Q2778158	קריית היובל

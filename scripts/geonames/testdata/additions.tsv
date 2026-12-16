@@ -1,0 +1,2 @@
+# Test additions: id, English, Hebrew, country.admin1, latitude, longitude, zone, source
+900000001	Shilo	שילה	IL.WE	32.05226	35.30048	Asia/Hebron	Hebrew Wikipedia (the build gives an Israeli place Israel's zone)

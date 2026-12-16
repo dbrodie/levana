@@ -123,11 +123,69 @@ class CityRepositoryTest {
         assertTrue(TSEELIM in ids("Tse'elim"))
         val table = repo.table()
         val aliases = parseAliases(asset("geonames/aliases.tsv"))
-        assertTrue(aliases.size >= 28)
+        assertTrue(aliases.size >= 98)
         aliases.forEach { (dropped, kept) ->
             assertTrue("$dropped", table.rowOf(dropped) < 0)
             assertTrue("$kept", table.rowOf(kept) >= 0)
         }
+    }
+
+    @Test
+    fun placesListedUnderTwoNamesAreOneEntry() = runBlocking {
+        // TASK-84: alike names within 6 km (Herzliyya Pituah, Nahali'el / Nahliel, both נחליאל)
+        // and hand merges (Talmon C, Lexington-Fayette, Petrodvorets) leave one row each
+        fun pituah(query: String, hebrew: Boolean = false) = runBlocking {
+            repo.search(query, hebrew, if (hebrew) hebrewLocale else Locale.ENGLISH)
+                .filter { "Pitua" in it.display.name || "פ" in it.display.name.substringAfter(" ", "") }
+                .map { it.city.geonameId }
+        }
+        assertEquals(listOf(HERZLIYA_PITUACH), pituah("Herzliya Pituah"))
+        assertEquals(listOf(HERZLIYA_PITUACH), pituah("Herzliyya Pituah"))
+        assertEquals(listOf(HERZLIYA_PITUACH), pituah("הרצליה פ", hebrew = true))
+        assertEquals(listOf(NAHLIEL), ids("Nahliel").filter { it == NAHLIEL || it == NAHALIEL })
+        assertEquals(listOf(NAHLIEL), ids("Nahali'el").filter { it == NAHLIEL || it == NAHALIEL })
+        assertEquals(NAHLIEL, repo.search("נחליאל", true, hebrewLocale).single { it.display.name == "נחליאל" }.city.geonameId)
+        assertEquals(listOf(TALMON), ids("Talmon").filter { it == TALMON || it == TALMON_C })
+        assertEquals(listOf(LEXINGTON_KY), ids("Lexington").filter { it == LEXINGTON_KY || it == LEXINGTON_FAYETTE })
+        assertEquals(listOf(PETERHOF), ids("Petrodvorets"))
+        // Talmon B is the community Neria, not merged; dropped ids read as the place that stayed
+        assertTrue(NERIA in ids("Neria"))
+        for ((dropped, kept) in listOf(HERZLIYYA_PITUAH to HERZLIYA_PITUACH, NAHALIEL to NAHLIEL,
+            TALMON_C to TALMON, LEXINGTON_FAYETTE to LEXINGTON_KY)) {
+            assertEquals(kept, hebrewNamed(dropped).geonameId)
+        }
+        assertEquals("נחליאל", hebrewNamed(NAHALIEL).name)
+        // Different places that share a Hebrew name stay apart: the two Amidar housing estates
+        assertEquals(2, repo.search("עמידר", true, hebrewLocale).count { it.display.name == "עמידר" })
+    }
+
+    @Test
+    fun israeliCommunitiesAreFoundByTheirCurrentNames() = runBlocking {
+        // TASK-84: added (Shilo, Kerem BeYavne: not in GeoNames) or renamed from GeoNames' old
+        // names, each first in English and Hebrew
+        for ((english, hebrew) in listOf("Shilo" to "שילה", "Kerem BeYavne" to "כרם ביבנה",
+            "Pnei Hever" to "פני חבר", "Beit Haggai" to "בית חגי", "Metzoke Dragot" to "מצוקי דרגות",
+            "Ro'i" to "רועי", "Kalya" to "קליה")) {
+            val found = repo.search(english, false, Locale.ENGLISH).first()
+            assertEquals(english, found.display.name)
+            assertEquals(english, "Israel", found.display.country)
+            val foundHebrew = repo.search(hebrew, true, hebrewLocale).first()
+            assertEquals(english, found.city.geonameId, foundHebrew.city.geonameId)
+            assertEquals(hebrew, foundHebrew.display.name)
+        }
+        val shilo = repo.search("Shilo", false, Locale.ENGLISH).first()
+        assertEquals("Judea and Samaria, Israel", shilo.display.regionAndCountry)
+        assertEquals("Asia/Jerusalem", shilo.city.timezoneId)
+        assertTrue(shilo.city.geonameId!! >= 900_000_000)  // never a GeoNames id
+        assertEquals("Central District, Israel",
+            repo.search("Kerem BeYavne", false, Locale.ENGLISH).first().display.regionAndCountry)
+        // Roi and Carmel: an Israeli community with no population among same-named places elsewhere
+        assertEquals("Ro'i", repo.search("Roi", false, Locale.ENGLISH).first().display.name)
+        val carmel = repo.search("Carmel", false, Locale.ENGLISH).take(5)
+        assertTrue(carmel.any { it.display.name == "Carmel" && it.display.regionAndCountry == "Judea and Samaria, Israel" })
+        // GeoNames' old names still find them
+        assertEquals("Pnei Hever", repo.search("Ma'ale Hever", false, Locale.ENGLISH).first().display.name)
+        assertEquals("Ro'i", repo.search("Nahal Ro'i", false, Locale.ENGLISH).first().display.name)
     }
 
     @Test
@@ -355,6 +413,14 @@ class CityRepositoryTest {
         const val SPRINGFIELD_PA_TOWNSHIP = 7259029
         const val TALMON = 8199392
         const val TALMON_STLMT = 281661
+        const val TALMON_C = 281659
+        const val NERIA = 281660
+        const val NAHLIEL = 8199391
+        const val NAHALIEL = 282604
+        const val HERZLIYYA_PITUAH = 8427036
+        const val LEXINGTON_KY = 4297983
+        const val LEXINGTON_FAYETTE = 4297999
+        const val PETERHOF = 510291
         const val DOLEV = 8199393
         const val ORANIT = 8199420
         const val HAR_ADAR = 282582

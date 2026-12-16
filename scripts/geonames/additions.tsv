@@ -1,0 +1,11 @@
+# Populated places GeoNames lacks (TASK-84): Israeli communities a user is likely to pick that
+# GeoNames has under no name (not even an old one: those are renamed in english_overrides.tsv and
+# hebrew_overrides.tsv instead, e.g. Pnei Hever, GeoNames' Ma'ale Hever). Keep it small.
+# Columns: id, English name, Hebrew name, country.admin1, latitude, longitude, time zone, source.
+#   id         900000000 and up (ADDITION_ID_BASE): GeoNames' ids are under 14 million, so an id
+#              here never collides with one. Never reuse or renumber an id: saved cities keep it.
+#   region     GeoNames' admin1 code; IL.WE is Judea and Samaria (see region_overrides.tsv)
+#   latitude, longitude  decimal degrees from the source (the build keeps 0.001°)
+#   source     where the name and coordinates come from (required)
+900000001	Shilo	שילה	IL.WE	32.05226	35.30048	Asia/Jerusalem	Hebrew Wikipedia "שילה (יישוב)" (coordinates in the article, 2026-12-16); GeoNames has only Mevo Shillo, 1.6 km west
+900000002	Kerem BeYavne	כרם ביבנה	IL.02	31.81844	34.72240	Asia/Jerusalem	Hebrew Wikipedia "כרם ביבנה (יישוב)" (article coordinates, 2026-12-16); 0.3 km from Kvutzat Yavne, Hevel Yavne Regional Council, Central District

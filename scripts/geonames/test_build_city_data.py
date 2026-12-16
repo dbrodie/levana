@@ -48,7 +48,8 @@ def build_sample(out: Path, judea_samaria: Path = TESTDATA / "judea_samaria.tsv"
                  wikidata: Path = TESTDATA / "wikidata_hebrew.tsv",
                  hebrew_overrides: Path = TESTDATA / "hebrew_overrides.tsv",
                  county_overrides: Path = TESTDATA / "county_overrides.tsv",
-                 wikidata_counties: Path = TESTDATA / "wikidata_counties.tsv") -> dict[str, int]:
+                 wikidata_counties: Path = TESTDATA / "wikidata_counties.tsv",
+                 additions: Path = TESTDATA / "additions.tsv") -> dict[str, int]:
     with tempfile.TemporaryDirectory() as download:
         make_download(Path(download))
         return build_city_data.build(
@@ -57,6 +58,7 @@ def build_sample(out: Path, judea_samaria: Path = TESTDATA / "judea_samaria.tsv"
             judea_samaria_path=judea_samaria, jerusalem_path=jerusalem,
             place_overrides_path=place_overrides, wikidata_path=wikidata,
             county_overrides_path=county_overrides, wikidata_counties_path=wikidata_counties,
+            additions_path=additions,
         )
 
 
@@ -112,8 +114,9 @@ class BuildCityDataTest(unittest.TestCase):
         self.assertIn(4409896, self.places)  # Springfield, Missouri: cities5000
         self.assertNotIn(1721, self.places)  # an abandoned village (PPLQ)
         self.assertNotIn(1728, self.places)  # a ruin (feature class S)
-        # 37 places in the sample: 3 merged into another (aliases.tsv), 1 dropped
-        self.assertEqual(33, len(self.places))
+        # 41 places in the sample and 1 from additions.tsv: 5 merged into another (aliases.tsv),
+        # 1 dropped
+        self.assertEqual(36, len(self.places))
 
     def test_english_name_is_the_preferred_english_name(self):
         self.assertEqual("New York", self.places[5128581]["name"])
@@ -323,6 +326,42 @@ class BuildCityDataTest(unittest.TestCase):
         # Every alias names a bundled place
         self.assertTrue(all(kept in self.places for kept in self.aliases.values()))
 
+    def test_places_with_alike_names_close_together_are_merged(self):
+        # TASK-84. Herzliya Pituah: GeoNames' Herẕliyya Pituaẖ 0.3 km away is the same name
+        # spelled another way (merge_key); the more populous entry stays
+        self.assertEqual(8478264, self.aliases[8427036])
+        self.assertIn("herzliyya pituah", self.places[8478264]["keys"])
+        # Nahali'el / Nahliel, 1 km apart: the same Hebrew name (Wikidata's for Nahali'el,
+        # GeoNames' for Nahliel) and similar English names
+        self.assertEqual(8199391, self.aliases[282604])
+        self.assertEqual("נחליאל", self.hebrew["8199391"])
+        self.assertEqual("Nahliel", self.places[8199391]["name"])
+
+    def test_additions_are_places_of_their_own(self):
+        shilo = self.places[900000001]
+        self.assertEqual(("Shilo", "IL", "WE", 32052, 35300, "Asia/Jerusalem", 0),
+                         (shilo["name"], shilo["country"], shilo["admin1"], shilo["lat"], shilo["lon"],
+                          shilo["zone"], shilo["population"]))
+        self.assertEqual("שילה", self.hebrew["900000001"])
+
+    def test_additions_are_checked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "additions.tsv"
+            good = "900000001\tShilo\tשילה\tIL.WE\t32.05226\t35.30048\tAsia/Jerusalem\tsource"
+            for line in (good.replace("900000001", "8199391"),          # a GeoNames-sized id
+                         good.replace("שילה", "Shilo"),                  # no Hebrew name
+                         good.replace("\tsource", "\t"),                 # no source
+                         good.replace("IL.WE", "ILWE"),                  # no region
+                         good + "\n" + good):                           # repeated
+                bad.write_text(line + "\n", encoding="utf-8")
+                with self.assertRaises(SystemExit, msg=line):
+                    build_city_data.load_additions(bad)
+            bad.write_text(good.replace("IL.WE", "IL.99") + "\n", encoding="utf-8")
+            with self.assertRaises(SystemExit):  # a region GeoNames does not have
+                build_sample(Path(tmp) / "out", additions=bad)
+            with self.assertRaises(SystemExit):  # an id that is already a place
+                build_city_data.add_places({900000001: None}, build_city_data.load_additions(TESTDATA / "additions.tsv"))
+
     def test_place_overrides_merge_or_drop_far_apart_oddities(self):
         # Tse'elim near Eilat, 187 km from the kibbutz: merged into Eilat by hand; still found
         self.assertEqual(295277, self.aliases[8469559])
@@ -332,7 +371,8 @@ class BuildCityDataTest(unittest.TestCase):
         self.assertNotIn(2636826, self.places)
         self.assertNotIn(2636826, self.aliases)
         self.assertIn(2636804, self.places)
-        self.assertEqual({4561407: 7259029, 282456: 282455, 8469559: 295277}, self.aliases)
+        self.assertEqual({4561407: 7259029, 282456: 282455, 8469559: 295277, 8427036: 8478264,
+                          282604: 8199391}, self.aliases)
 
     def test_merge_rules(self):
         def place(pid, name, lat, lon, population=0, admin1="XX"):
@@ -355,6 +395,25 @@ class BuildCityDataTest(unittest.TestCase):
         self.assertEqual([14, 13], [p.id for p in places[15].merged])
         with self.assertRaises(SystemExit):  # an unknown id
             build_city_data.merge_places(dict(places), {}, {99: ("drop", None)})
+
+    def test_alike_names_are_merged_and_others_are_not(self):
+        def place(pid, name, population=0, hebrew="", lat=40.0):
+            p = build_city_data.Place(pid, name, name, "PPL", "US", "XX", str(lat), "-75.0", "", population)
+            if hebrew:
+                p.hebrew.append(((False,) * 6 + (pid,), hebrew))
+            return p
+        places = {p.id: p for p in (
+            place(1, "Herzliya Pituah", 10), place(2, "Herẕliyya Pituaẖ"),        # spelled another way
+            place(3, "Budapest XXI. kerület", 9), place(4, "Budapest XXII. kerület"),  # Roman numerals
+            place(5, "Waldstadt I", 9), place(6, "Waldstadt II"),
+            place(7, "Nahliel", 9, "נחליאל"), place(8, "Nahali'el"),              # Hebrew from Wikidata
+            place(9, "Amidar", 9, "עמידר"), place(10, "Shikun Vatikim", 0, "עמידר"),  # not similar in English
+            place(11, "Kashan", 9), place(12, "Kāshān", lat=40.06),                # 6.7 km: too far
+        )}
+        aliases = build_city_data.merge_places(places, {}, {}, {}, {8: "נחליאל"})
+        self.assertEqual({2: 1, 8: 7}, aliases)
+        self.assertEqual("ab xxi xxii i ii", build_city_data.merge_key("Ab XXI XXII I II"))
+        self.assertEqual(build_city_data.merge_key("Kāshān"), build_city_data.merge_key("Kashan"))
 
     def test_place_overrides_are_checked(self):
         with tempfile.TemporaryDirectory() as tmp:
