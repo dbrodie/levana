@@ -4,7 +4,7 @@ title: Standard city picker with a worldwide offline city list
 status: To Do
 assignee: []
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T08:31:06Z'
+updated_date: '2026-12-16T08:48:50Z'
 labels:
   - design-review
 dependencies: []
@@ -32,12 +32,13 @@ Picker design (standard pattern):
 - No map, no coordinates, no elevation, no time zone, no custom location in the UI.
 
 City data (owner decisions, 2026-12-16): GeoNames is the only city source; the hand-curated cities.json (79 cities) and its per-city Hebrew string resources are retired. KosherJava has no city list of its own (only GeoLocation, which takes coordinates, elevation and time zone), so a gazetteer is needed either way.
-- Bundle the GeoNames cities5000 set (every place with 5,000+ people, about 50k entries; CC BY 4.0). Keep name, ASCII name, a small set of alternate names, region (admin1) name, country code, lat, lon, elevation (dem), time zone and population. Elevation and time zone stay internal for zmanim only.
+- Sources, all GeoNames (CC BY 4.0), nothing else: the cities5000 set worldwide (every place with 5,000+ people, about 50k entries) plus every populated place (feature class P) in Israel's country file (IL), so small yishuvim and communities are included (owner decision, 2026-12-16). Both come from the same GeoNames dump with the same fields and licence; no other gazetteer is used (JewishGen was considered and rejected: historical communities only, all rights reserved).
+- Keep name, ASCII name, a small set of alternate names, region (admin1) name, country code, lat, lon, elevation (dem), time zone and population. Elevation and time zone stay internal for zmanim only. Before bundling elevation, check how the app actually uses it (TASK-69's DRAFT-8 found most zmanim use sea level); if nothing needs it, leave it out of the asset and record why.
 - Hebrew: city names from GeoNames' Hebrew alternate names where they exist (mostly larger cities); others display and search in Latin script, also in the Hebrew UI. Country names come from the platform (Locale.getDisplayCountry in the app language), not string resources. A small override table, keyed by GeoNames id, keeps the canonical Hebrew spellings from specs/TERMINOLOGY.md where GeoNames differs or has none for a city the app featured before; it is the only hand-maintained data.
 - 'Popular' on an empty query: a short list of GeoNames ids (the largest Jewish communities), not separate city data.
 - The time-zone fallback (CityRepository.defaultForTimeZone, used before a location fix) picks the most populous GeoNames city in the device's zone, keeping today's rules (same zone id, then same rules, then nearest offset, never Israel for a foreign device).
 - Coordinates and elevation for a newly picked city come from GeoNames and can differ slightly from the old curated values (e.g. Jerusalem 754 m); saved cities keep what they stored. Record the differences for the formerly curated cities and their effect on sunrise/sunset in the task notes.
-- Committed, reproducible asset: a checked-in script turns a pinned GeoNames download (plus the override table) into the asset; the build never downloads data (F-Droid reproducible builds, TASK-53). Document how to refresh it. Keep the APK size increase to roughly 2 MB; record the actual figure.
+- Committed, reproducible asset: a checked-in script turns a pinned GeoNames download (plus the override table) into the asset; the build never downloads data (F-Droid reproducible builds, TASK-53). Document how to refresh it. Keep the APK size increase to roughly 2 MB (the Israel file adds little); record the actual figure.
 - Search runs off the main thread and stays responsive on a mid-range phone (measure a keystroke on the emulator and record it).
 - Attribution to GeoNames in About / open-source licences.
 
@@ -56,5 +57,5 @@ Findings for context (specs/reviews/2026-11-01-figma-design-review.md): L1 (Medi
 - [ ] #2 Search is accent- and case-insensitive, matches common alternate spellings and Hebrew names, and stays responsive (keystroke time measured on the emulator)
 - [ ] #3 Cities settings make clear whether the current location is confirmed or a fallback, and which city is selected
 - [ ] #4 Existing saved cities survive an upgrade unchanged; verified on an emulator in English and Hebrew
-- [ ] #5 GeoNames cities5000 is the only city source, bundled offline from a checked-in reproducible script; cities.json and per-city Hebrew strings retired; Hebrew from GeoNames plus a small override table; time-zone fallback uses GeoNames; APK size increase recorded; GeoNames attributed
+- [ ] #5 GeoNames is the only city source (cities5000 worldwide plus every populated place in Israel), bundled offline from a checked-in reproducible script; cities.json and per-city Hebrew strings retired; Hebrew from GeoNames plus a small override table; time-zone fallback uses GeoNames; APK size increase recorded; GeoNames attributed
 <!-- AC:END -->
