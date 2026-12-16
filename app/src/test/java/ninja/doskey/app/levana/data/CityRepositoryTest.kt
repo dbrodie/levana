@@ -135,6 +135,16 @@ class CityRepositoryTest {
         assertEquals(MAALE_ADUMIM, first("Maale Adumim"))
         assertEquals(MODIIN_ILLIT, first("Modiin Illit"))
         assertEquals(MODIIN_ILLIT, first("Modiin Ilit"))  // GeoNames' spelling still finds it
+        // Places inside Jerusalem's municipal boundary that GeoNames files under PS or IL.WE
+        // (scripts/geonames/jerusalem.tsv); Palestinian towns outside it keep GeoNames' labels
+        val eastJerusalem = repo.search("East Jerusalem", false, Locale.ENGLISH).first()
+        assertEquals(EAST_JERUSALEM, eastJerusalem.city.geonameId)
+        assertEquals("Jerusalem, Israel", eastJerusalem.display.regionAndCountry)
+        assertEquals(listOf("IL.06", "Asia/Jerusalem"), with(eastJerusalem.city) { listOf(regionCode, timezoneId) })
+        val oldCity = repo.search("העיר העתיקה", true, hebrewLocale).first { it.city.geonameId == OLD_CITY }
+        assertEquals("מחוז ירושלים, ישראל", oldCity.display.regionAndCountry)
+        val bethlehem = repo.search("Bethlehem", false, Locale.ENGLISH).first { it.city.geonameId == BETHLEHEM }
+        assertEquals(listOf("PS.WE", "Asia/Hebron"), with(bethlehem.city) { listOf(regionCode, timezoneId) })
         // Every Israeli place: Israel's zone, and its region (if any) in Hebrew in the Hebrew UI
         val table = repo.table()
         (0 until table.size).filter { table.countries[it] == "IL" }.forEach { row ->
@@ -199,5 +209,7 @@ class CityRepositoryTest {
         const val KIRYAT_ARBA = 282340
         const val MAALE_ADUMIM = 282993
         const val MODIIN_ILLIT = 8199378
+        const val OLD_CITY = 6945291
+        const val BETHLEHEM = 284315
     }
 }

@@ -187,10 +187,11 @@ def main() -> None:
         "[GeoNames](https://www.geonames.org/) data, licensed under the",
         "[Creative Commons Attribution 4.0 License](https://creativecommons.org/licenses/by/4.0/).",
         "Levana selects places, names and regions from it, re-encodes them, corrects a few names,",
-        "labels Israeli communities in Judea and Samaria as Israel and gives every Israeli place",
-        "Israel's time zone; the changes are made by `scripts/geonames/build_city_data.py` and",
-        "listed in the tables beside it (`hebrew_overrides.tsv`, `english_overrides.tsv`,",
-        "`region_overrides.tsv`, `judea_samaria.tsv`).",
+        "labels Israeli communities in Judea and Samaria and places in Jerusalem as Israel and gives",
+        "every Israeli place Israel's time zone; the changes are made by",
+        "`scripts/geonames/build_city_data.py` and listed in the tables beside it",
+        "(`hebrew_overrides.tsv`, `english_overrides.tsv`, `region_overrides.tsv`,",
+        "`judea_samaria.tsv`, `jerusalem.tsv`).",
         "",
     ]
     proprietary = [r for r in rows if r[0].startswith(PROPRIETARY_GROUPS)]

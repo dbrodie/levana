@@ -8,7 +8,8 @@ Build Levana's bundled city data (app/src/main/assets/geonames/) from a GeoNames
 downloaded from https://download.geonames.org/export/dump/ (see scripts/geonames/README.md).
 Their SHA-256 must match sources.sha256: the asset is only ever built from the pinned download.
 The output depends only on those files and the hand-maintained tables beside this script
-(hebrew_overrides.tsv, english_overrides.tsv, region_overrides.tsv, judea_samaria.tsv), so
+(hebrew_overrides.tsv, english_overrides.tsv, region_overrides.tsv, judea_samaria.tsv,
+jerusalem.tsv), so
 running the script twice gives byte-identical files. The app build never runs this script and
 never downloads anything.
 
@@ -18,8 +19,9 @@ Places: cities5000 (every place with 5,000+ people, worldwide) plus every popula
 (feature class P) in Israel's file IL and every Israeli community in Judea and Samaria in the
 Palestinian territories' file PS (judea_samaria.tsv), without abandoned, destroyed or
 historical places. Israeli communities in Judea and Samaria are labelled IL.WE ("Judea and
-Samaria"), whichever country and region GeoNames files them under, and every Israeli place
-has Israel's time zone.
+Samaria") and places inside Jerusalem's municipal boundary IL.06 (Jerusalem District),
+whichever country and region GeoNames files them under (jerusalem.tsv), and every Israeli
+place has Israel's time zone.
 
 Output, UTF-8, '\n' line ends (the format is described in README.md):
   places.txt   column-wise: a header line ("levana-places-1", count), then one line per column,
@@ -55,6 +57,7 @@ OVERRIDES = HERE / "hebrew_overrides.tsv"
 ENGLISH_OVERRIDES = HERE / "english_overrides.tsv"
 REGION_OVERRIDES = HERE / "region_overrides.tsv"
 JUDEA_SAMARIA = HERE / "judea_samaria.tsv"
+JERUSALEM = HERE / "jerusalem.tsv"
 SOURCES = HERE / "sources.sha256"
 
 # Abandoned, destroyed, historical places: not somewhere anyone sets as their city
@@ -63,7 +66,7 @@ EXCLUDED_FEATURE_CODES = {"PPLQ", "PPLW", "PPLH", "PPLCH"}
 SECTION_FEATURE_CODE = "PPLX"
 # GeoNames' code for an Israeli settlement; every PS place with it must be in judea_samaria.tsv
 SETTLEMENT_FEATURE_CODE = "STLMT"
-ISRAEL, JUDEA_SAMARIA_ADMIN1 = "IL", "WE"
+ISRAEL, JUDEA_SAMARIA_ADMIN1, JERUSALEM_ADMIN1 = "IL", "WE", "06"
 # Israel has one time zone; GeoNames gives a few Israeli places a neighbour's (Asia/Hebron,
 # Asia/Damascus), whose daylight-saving dates differ
 ISRAEL_ZONE = "Asia/Jerusalem"
@@ -187,7 +190,16 @@ def load_judea_samaria(path: Path = JUDEA_SAMARIA) -> dict[int, bool]:
     return listed
 
 
-def load_places(source_dir: Path, judea_samaria: dict[int, bool]) -> dict[int, Place]:
+def load_ids(path: Path) -> set[int]:
+    """The first column of a hand-maintained list: GeoNames ids"""
+    ids = set()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.strip() and not line.startswith("#"):
+            ids.add(int(line.split("\t")[0]))
+    return ids
+
+
+def load_places(source_dir: Path, judea_samaria: dict[int, bool], jerusalem: set[int]) -> dict[int, Place]:
     places: dict[int, Place] = {}
 
     def add(row):
@@ -210,7 +222,7 @@ def load_places(source_dir: Path, judea_samaria: dict[int, bool]) -> dict[int, P
         pid = int(row[0])
         if row[6] == "P" and row[7] == SETTLEMENT_FEATURE_CODE and pid not in judea_samaria:
             unlisted.append(f"{pid} {row[1]}")
-        if judea_samaria.get(pid):
+        if judea_samaria.get(pid) or pid in jerusalem:
             add(row)
     if unlisted:
         sys.exit(f"judea_samaria.tsv: decide (WE or -) for these PS places coded "
@@ -221,6 +233,12 @@ def load_places(source_dir: Path, judea_samaria: dict[int, bool]) -> dict[int, P
     for pid, israeli in judea_samaria.items():
         if israeli:
             places[pid].country, places[pid].admin1 = ISRAEL, JUDEA_SAMARIA_ADMIN1
+    both = sorted(jerusalem & set(judea_samaria))
+    missing = sorted(jerusalem - set(places))
+    if both or missing:
+        sys.exit(f"jerusalem.tsv: ids also in judea_samaria.tsv {both}, or not populated places {missing}")
+    for pid in jerusalem:
+        places[pid].country, places[pid].admin1 = ISRAEL, JERUSALEM_ADMIN1
     for place in places.values():
         if place.country == ISRAEL:
             place.zone = ISRAEL_ZONE
@@ -382,10 +400,10 @@ def millidegrees(value: str) -> int:
 
 def build(source_dir: Path, out_dir: Path, verify: bool = True, overrides_path: Path = OVERRIDES,
           english_path: Path = ENGLISH_OVERRIDES, region_path: Path = REGION_OVERRIDES,
-          judea_samaria_path: Path = JUDEA_SAMARIA) -> None:
+          judea_samaria_path: Path = JUDEA_SAMARIA, jerusalem_path: Path = JERUSALEM) -> None:
     if verify:
         verify_sources(source_dir)
-    places = load_places(source_dir, load_judea_samaria(judea_samaria_path))
+    places = load_places(source_dir, load_judea_samaria(judea_samaria_path), load_ids(jerusalem_path))
     regions = load_regions(source_dir)
     region_ids = {gid: key for key, (_, gid) in regions.items()}
     region_hebrew = load_alternates(source_dir, places, region_ids)

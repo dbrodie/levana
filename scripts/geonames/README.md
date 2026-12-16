@@ -19,8 +19,12 @@ when someone refreshes the data, and the same input files always give byte-ident
   PPLH, PPLCH) are left out.
 - Israeli communities in Judea and Samaria are labelled Israel, region IL.WE "Judea and
   Samaria" / "יהודה ושומרון", whether GeoNames files them under IL.WE, another Israeli
-  district or PS ("West Bank"). Other PS places (Palestinian towns, East Jerusalem) keep
-  GeoNames' labels.
+  district or PS ("West Bank").
+- Places inside Jerusalem's municipal boundary that GeoNames files under PS or IL.WE (East
+  Jerusalem, the Old City, Shu'fat, Beit Hanina, Sur Bahir, Wadi al-Joz, Yafé Nof, Beit
+  Safafa; `jerusalem.tsv`) are labelled Israel, Jerusalem District (IL.06). Other PS places
+  (Palestinian towns, including those next to Jerusalem such as Abu Dis, al-Eizariya and
+  Bethlehem) keep GeoNames' labels.
 - Every Israeli place gets Israel's time zone, `Asia/Jerusalem`: GeoNames gives a few the zone
   of a neighbour (`Asia/Hebron`, `Asia/Damascus`), whose daylight-saving dates differ.
 - For each: GeoNames id, English name (`english_overrides.tsv`, else GeoNames' preferred
@@ -68,6 +72,11 @@ not in `admin1CodesASCII.txt`).
   Hebrew UI, and IL.WE reads "Judea and Samaria" / "יהודה ושומרון".
 - `judea_samaria.tsv` (GeoNames id, `WE` or `-`, then GeoNames file, feature code, name and a
   note for reference): which places are Israeli communities in Judea and Samaria.
+- `jerusalem.tsv` (GeoNames id, then GeoNames file, feature code and name for reference): the
+  bundled places inside Jerusalem's municipal boundary that GeoNames files outside IL.06
+  (owner decision 2026-12-16). It lists the 8 such places among those bundled anyway (PS
+  places of 5,000+ people and IL places); PS neighbourhoods with no population are not
+  bundled. An id may not be in both lists.
 
 ### How `judea_samaria.tsv` was made, and its limits
 
@@ -96,9 +105,8 @@ is explicit and reviewed by hand (2026-12-16 download):
 The script stops when a `PS` place coded `STLMT` is missing from the list, so a refreshed
 download cannot add one unnoticed. It does not notice new Israeli communities GeoNames codes
 otherwise (steps 2 and 3 need repeating by hand), and IL.WE places are labelled "Judea and
-Samaria" as GeoNames has them, including two that are arguably not in it (Beit Safafa, a
-Jerusalem neighbourhood, and Shilat, in the former no man's land). East Jerusalem and its
-Palestinian neighbourhoods keep GeoNames' "West Bank, Palestine".
+Samaria" as GeoNames has them (except the two Jerusalem neighbourhoods in `jerusalem.tsv`),
+including Shilat, in the former no man's land.
 
 ## Refreshing the data
 
@@ -113,7 +121,7 @@ Palestinian neighbourhoods keep GeoNames' "West Bank, Palestine".
    (`CityRepositoryTest` checks the asset: zones parse, overrides applied, known cities).
 5. Check the APK size and commit the asset, `sources.sha256` and any override changes together.
 
-Current download: **2026-12-16** (71,895 places, 5,795 Hebrew names, 371 zones).
+Current download: **2026-12-16** (71,895 places, 5,799 Hebrew names, 371 zones).
 
 ## Tests
 

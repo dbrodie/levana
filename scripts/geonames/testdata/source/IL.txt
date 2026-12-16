@@ -8,3 +8,4 @@
 283047	Kokhav HaShaẖar	Kokhav HaShahar		31.96028	35.34923	P	STLMT	IL		06				2122		584	Asia/Jerusalem	2020-04-25
 8199394	Ariel	Ariel		32.1065	35.18449	P	PPLA	IL		WE				20540	560	567	Asia/Jerusalem	2023-02-07
 10794005	Bruchim Qela' Alon	Bruchim Qela' Alon		33.131	35.682	P	PPL	IL		03				0		596	Asia/Damascus	2026-09-28
+281289	Yafé Nof	Yafe Nof		31.778	35.18296	P	PPLX	IL		WE				0		781	Asia/Jerusalem	2020-06-10

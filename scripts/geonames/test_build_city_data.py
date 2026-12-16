@@ -40,13 +40,14 @@ def make_download(directory: Path) -> None:
     (directory / "admin1CodesASCII.txt").write_bytes((SOURCE / "admin1CodesASCII.txt").read_bytes())
 
 
-def build_sample(out: Path, judea_samaria: Path = TESTDATA / "judea_samaria.tsv") -> None:
+def build_sample(out: Path, judea_samaria: Path = TESTDATA / "judea_samaria.tsv",
+                 jerusalem: Path = TESTDATA / "jerusalem.tsv") -> None:
     with tempfile.TemporaryDirectory() as download:
         make_download(Path(download))
         build_city_data.build(
             Path(download), out, verify=False, overrides_path=TESTDATA / "hebrew_overrides.tsv",
             english_path=TESTDATA / "english_overrides.tsv", region_path=TESTDATA / "region_overrides.tsv",
-            judea_samaria_path=judea_samaria,
+            judea_samaria_path=judea_samaria, jerusalem_path=jerusalem,
         )
 
 
@@ -101,7 +102,7 @@ class BuildCityDataTest(unittest.TestCase):
         self.assertIn(4409896, self.places)  # Springfield, Missouri: cities5000
         self.assertNotIn(1721, self.places)  # an abandoned village (PPLQ)
         self.assertNotIn(1728, self.places)  # a ruin (feature class S)
-        self.assertEqual(18, len(self.places))
+        self.assertEqual(20, len(self.places))
 
     def test_english_name_is_the_preferred_english_name(self):
         self.assertEqual("New York", self.places[5128581]["name"])
@@ -169,6 +170,18 @@ class BuildCityDataTest(unittest.TestCase):
         kiryat_arba = self.places[282340]
         self.assertEqual(("IL", "WE", "Asia/Jerusalem"),
                          (kiryat_arba["country"], kiryat_arba["admin1"], kiryat_arba["zone"]))
+
+    def test_places_in_jerusalem_are_labelled_jerusalem_district(self):
+        # Old City: PS.WE in GeoNames; Yafé Nof (West Jerusalem): IL.WE in GeoNames
+        for pid in (6945291, 281289):
+            self.assertEqual(("IL", "06", "Asia/Jerusalem"),
+                             tuple(self.places[pid][k] for k in ("country", "admin1", "zone")), pid)
+        self.assertEqual("העיר העתיקה", self.hebrew["6945291"])
+        with tempfile.TemporaryDirectory() as tmp:
+            clash = Path(tmp) / "jerusalem.tsv"
+            clash.write_text("284375\tPS.WE\tSTLMT\tBattir\n", encoding="utf-8")
+            with self.assertRaises(SystemExit):  # an id in both lists
+                build_sample(Path(tmp) / "out", jerusalem=clash)
 
     def test_other_ps_places_keep_geonames_labels(self):
         self.assertEqual(("PS", "WE", "Asia/Hebron"),
