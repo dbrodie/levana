@@ -1,9 +1,11 @@
 ---
 id: TASK-71
 title: Rename the 'Yahrzeit rules' label so it can't read as an exclamation
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T08:33:28Z'
+updated_date: '2026-12-16T08:34:31Z'
 labels:
   - design-review
   - i18n
