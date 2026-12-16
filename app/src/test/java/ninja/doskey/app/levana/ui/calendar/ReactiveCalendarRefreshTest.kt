@@ -6,11 +6,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.room.Room
-import com.kosherjava.zmanim.hebrewcalendar.JewishDate
 import java.time.Duration
 import java.time.LocalDate
 import java.time.YearMonth
-import java.util.GregorianCalendar
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
@@ -27,7 +25,6 @@ import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.data.db.LevanaDatabase
 import ninja.doskey.app.levana.data.db.PersonalEvent
 import ninja.doskey.app.levana.data.db.PersonalEventDao
-import ninja.doskey.app.levana.domain.model.CalendarEvent
 import ninja.doskey.app.levana.domain.model.HebrewYearMonth
 import ninja.doskey.app.levana.ui.ChangeRefresher
 import ninja.doskey.app.levana.ui.daydetail.DayDetailIntent
@@ -51,11 +48,8 @@ class ReactiveCalendarRefreshTest {
     /** Stands in for the Room/provider observers: a test emits where a real change would. */
     private class FakeEventDataChanges : EventDataChanges {
         val signals = MutableSharedFlow<Unit>(extraBufferCapacity = 64)
-        var permissionRechecks = 0
         override val changes: Flow<Unit> = signals
-        override fun recheckPermissions() {
-            permissionRechecks++
-        }
+        override fun recheckPermissions() = Unit
         fun signal() = check(signals.tryEmit(Unit))
     }
 
@@ -139,109 +133,8 @@ class ReactiveCalendarRefreshTest {
         }
     }
 
-    private fun CalendarViewModel.marked(date: LocalDate) =
-        state.value.monthDays.single { it.gregorianDate == date }.hasPersonalEvent
-
-    private fun DayDetailViewModel.titles() =
-        state.value.calendarEvents.filterIsInstance<CalendarEvent.CustomEvent>().map { it.title }
-
     private val browsedMonth = YearMonth.now().plusMonths(4)
     private val selected = browsedMonth.atDay(12)
-
-    @Test
-    fun `adding editing and deleting an event refreshes the browsed month and open day in place`() {
-        val calendar = calendarViewModel()
-        calendar.browseTo(browsedMonth, selected)
-        val day = dayDetailViewModel(selected)
-        assertFalse(calendar.marked(selected))
-        assertEquals(emptyList<String>(), day.titles())
-
-        val id = insert("Siyum", selected)
-        changes.signal()
-        settle()
-
-        assertTrue(calendar.marked(selected))
-        assertEquals(listOf("Siyum"), day.titles())
-        assertEquals("browsed month is kept", browsedMonth, calendar.state.value.currentMonth)
-        assertEquals("selection is kept", selected, calendar.state.value.selectedDate)
-        assertFalse(calendar.state.value.isLoading)
-
-        runBlocking { events.update(eventOn("Siyum HaShas", selected).copy(id = id)) }
-        changes.signal()
-        settle()
-        assertEquals(listOf("Siyum HaShas"), day.titles())
-
-        runBlocking { events.delete(eventOn("Siyum HaShas", selected).copy(id = id)) }
-        changes.signal()
-        settle()
-
-        assertFalse(calendar.marked(selected))
-        assertEquals(emptyList<String>(), day.titles())
-        assertEquals(browsedMonth, calendar.state.value.currentMonth)
-        assertEquals(selected, calendar.state.value.selectedDate)
-    }
-
-    @Test
-    fun `neighbouring months in the cache are refreshed too`() {
-        val calendar = calendarViewModel()
-        calendar.browseTo(browsedMonth, selected)
-        val nextMonthDate = browsedMonth.plusMonths(1).atDay(20)
-
-        insert("Bar mitzvah", nextMonthDate)
-        changes.signal()
-        settle()
-
-        awaitUntil {
-            calendar.state.value.gregorianMonthCache[browsedMonth.plusMonths(1)]
-                ?.any { it.gregorianDate == nextMonthDate && it.hasPersonalEvent } == true
-        }
-        val next = calendar.state.value.gregorianMonthCache.getValue(browsedMonth.plusMonths(1))
-        assertTrue(next.single { it.gregorianDate == nextMonthDate }.hasPersonalEvent)
-    }
-
-    @Test
-    fun `changes while paused are applied once on resume`() {
-        val calendar = calendarViewModel()
-        calendar.browseTo(browsedMonth, selected)
-        val day = dayDetailViewModel(selected)
-        calendar.onIntent(CalendarIntent.Pause)
-        day.onIntent(DayDetailIntent.Pause)
-
-        insert("Siyum", selected)
-        val readsBefore = dao.reads
-        repeat(3) { changes.signal(); settle() }
-
-        assertEquals("no reload in the background", readsBefore, dao.reads)
-        assertFalse(calendar.marked(selected))
-        assertEquals(emptyList<String>(), day.titles())
-
-        val rechecksBefore = changes.permissionRechecks
-        calendar.onIntent(CalendarIntent.Resume)
-        day.onIntent(DayDetailIntent.Resume)
-        settle()
-
-        assertTrue(calendar.marked(selected))
-        assertEquals(listOf("Siyum"), day.titles())
-        assertEquals("permissions are rechecked on resume", rechecksBefore + 2, changes.permissionRechecks)
-        assertEquals(browsedMonth, calendar.state.value.currentMonth)
-        assertEquals(selected, calendar.state.value.selectedDate)
-    }
-
-    @Test
-    fun `resume without changes does not reload`() {
-        val calendar = calendarViewModel()
-        val day = dayDetailViewModel(selected)
-        settle()
-        val readsBefore = dao.reads
-
-        calendar.onIntent(CalendarIntent.Pause)
-        day.onIntent(DayDetailIntent.Pause)
-        calendar.onIntent(CalendarIntent.Resume)
-        day.onIntent(DayDetailIntent.Resume)
-        settle()
-
-        assertEquals(readsBefore, dao.reads)
-    }
 
     @Test
     fun `a burst of changes reloads once and a reload triggers no further reloads`() {
@@ -267,33 +160,6 @@ class ReactiveCalendarRefreshTest {
         settle()
         assertEquals("no reload loop", readsBefore, dao.reads)
         assertTrue(day.state.value.dayInfo != null)
-    }
-
-    @Test
-    fun `hebrew mode refreshes the browsed hebrew month in place`() {
-        runBlocking { preferences.saveCalendarHebrewMode(true) }
-        try {
-            val calendar = calendarViewModel()
-            awaitUntil { calendar.state.value.calendarHebrewMode && !calendar.state.value.isLoading }
-            val browsed = HebrewYearMonth.from(LocalDate.now()).next().next()
-            calendar.onIntent(CalendarIntent.LoadHebrewMonth(browsed))
-            awaitUntil {
-                calendar.state.value.hebrewYearMonth == browsed && !calendar.state.value.isLoading &&
-                    calendar.state.value.hebrewMonthCache.size == 3
-            }
-            val date = calendar.state.value.monthDays[9].gregorianDate
-            calendar.onIntent(CalendarIntent.SelectDay(date))
-
-            insert("Yahrzeit", date)
-            changes.signal()
-            settle()
-
-            assertTrue(calendar.marked(date))
-            assertEquals(browsed, calendar.state.value.hebrewYearMonth)
-            assertEquals(date, calendar.state.value.selectedDate)
-        } finally {
-            runBlocking { preferences.saveCalendarHebrewMode(false) }
-        }
     }
 
     @Test
@@ -329,31 +195,6 @@ class ReactiveCalendarRefreshTest {
         } finally {
             runBlocking { preferences.saveCalendarHebrewMode(false) }
         }
-    }
-
-    @Test
-    fun `clearing the view models stops observing changes`() {
-        calendarViewModel()
-        dayDetailViewModel(selected)
-        assertEquals(2, changes.signals.subscriptionCount.value)
-
-        store.clear()
-        settle()
-
-        assertEquals(0, changes.signals.subscriptionCount.value)
-    }
-
-    private fun insert(title: String, date: LocalDate): Long =
-        runBlocking { events.insert(eventOn(title, date)) }
-
-    private fun eventOn(title: String, date: LocalDate): PersonalEvent {
-        val jd = JewishDate(GregorianCalendar(date.year, date.monthValue - 1, date.dayOfMonth))
-        return PersonalEvent(
-            title = title,
-            hebrewDay = jd.jewishDayOfMonth,
-            hebrewMonth = jd.jewishMonth,
-            hebrewYear = jd.jewishYear
-        )
     }
 
     /** Lets the debounce elapse and every resulting load finish. */

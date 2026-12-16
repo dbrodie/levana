@@ -31,8 +31,7 @@ import org.robolectric.Shadows.shadowOf
 data class ProviderCall(
     val kind: String,
     val uri: Uri,
-    val thread: Thread,
-    val hadSignal: Boolean
+    val thread: Thread
 )
 
 /**
@@ -43,12 +42,10 @@ data class ProviderCall(
 class ScriptedProvider : ContentProvider() {
     val calls = CopyOnWriteArrayList<ProviderCall>()
     val entered = AtomicInteger(0)
-    val cancelObserved = AtomicBoolean(false)
 
     @Volatile var gate: CountDownLatch? = null
     @Volatile var gateTimeoutMs: Long = 3_000
     @Volatile var failure: (() -> RuntimeException)? = null
-    @Volatile var batchFailure: (() -> RuntimeException)? = null
     @Volatile var responder: (Uri, Array<String>?, String?, Array<String>?) -> Cursor? =
         { _, _, _, _ -> null }
     @Volatile var batchHandler: (List<ContentProviderOperation>) -> Unit = {}
@@ -63,7 +60,7 @@ class ScriptedProvider : ContentProvider() {
         sortOrder: String?,
         cancellationSignal: CancellationSignal?
     ): Cursor? {
-        calls += ProviderCall("query", uri, Thread.currentThread(), cancellationSignal != null)
+        calls += ProviderCall("query", uri, Thread.currentThread())
         entered.incrementAndGet()
         waitGate(cancellationSignal)
         failure?.let { throw it() }
@@ -81,10 +78,9 @@ class ScriptedProvider : ContentProvider() {
     override fun applyBatch(
         operations: ArrayList<ContentProviderOperation>
     ): Array<ContentProviderResult> {
-        calls += ProviderCall("batch", Uri.EMPTY, Thread.currentThread(), false)
+        calls += ProviderCall("batch", Uri.EMPTY, Thread.currentThread())
         entered.incrementAndGet()
         waitGate(null)
-        batchFailure?.let { throw it() }
         batchHandler(operations)
         return Array(operations.size) { ContentProviderResult(1) }
     }
@@ -93,10 +89,7 @@ class ScriptedProvider : ContentProvider() {
         val g = gate ?: return
         val deadline = System.currentTimeMillis() + gateTimeoutMs
         while (!g.await(5, TimeUnit.MILLISECONDS)) {
-            if (signal?.isCanceled == true) {
-                cancelObserved.set(true)
-                throw OperationCanceledException()
-            }
+            if (signal?.isCanceled == true) throw OperationCanceledException()
             if (System.currentTimeMillis() > deadline) {
                 throw IllegalStateException("provider gate timed out on ${Thread.currentThread().name}")
             }

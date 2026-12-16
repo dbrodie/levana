@@ -50,6 +50,11 @@ class EventsFileIoTest {
         private val source = bytes.inputStream()
         var bytesRead = 0
             private set
+        var closed = false
+            private set
+        override fun close() {
+            closed = true
+        }
         override fun read(): Int = read(ByteArray(1)).let { if (it < 0) it else 0 }
         override fun read(b: ByteArray, off: Int, len: Int): Int {
             streamThreads += Thread.currentThread()
@@ -58,9 +63,15 @@ class EventsFileIoTest {
     }
 
     private class RecordingOutput(val threads: MutableList<Thread>) : ByteArrayOutputStream() {
+        var closed = false
+            private set
         override fun write(b: ByteArray, off: Int, len: Int) {
             threads += Thread.currentThread()
             super.write(b, off, len)
+        }
+        override fun close() {
+            closed = true
+            super.close()
         }
     }
 
@@ -134,16 +145,24 @@ class EventsFileIoTest {
 
     @Test
     fun exportWritesOffTheMainThreadAndReportsTheCount() {
-        val output = RecordingOutput(streamThreads)
-        resolver.registerOutputStream(uri, output)
         val vm = viewModel(FakeDao(events))
         awaitOnMain { vm.state.value.customEvents.size == 2 }
 
-        vm.onIntent(EventsIntent.ExportEvents(uri, isCsv = false))
-        awaitOnMain { vm.state.value.message != null }
+        for (isCsv in listOf(false, true)) {
+            val target = Uri.parse("content://test.documents/levana_events_export_$isCsv")
+            val output = RecordingOutput(streamThreads)
+            resolver.registerOutputStream(target, output)
 
-        assertEquals(EventsMessage.Exported(2), vm.state.value.message)
-        assertEquals(EventSerializer.toJson(events), output.toString(Charsets.UTF_8.name()))
+            vm.onIntent(EventsIntent.ExportEvents(target, isCsv = isCsv))
+            awaitOnMain { vm.state.value.message != null }
+
+            assertEquals("csv=$isCsv", EventsMessage.Exported(2), vm.state.value.message)
+            val expected = if (isCsv) EventSerializer.toCsv(events) else EventSerializer.toJson(events)
+            assertEquals("csv=$isCsv", expected, output.toString(Charsets.UTF_8.name()))
+            assertTrue("csv=$isCsv stream closed", output.closed)
+            vm.onIntent(EventsIntent.DismissMessage)
+        }
+        assertTrue(streamThreads.isNotEmpty())
         streamThreads.forEach { assertNotSame(mainThread, it) }
     }
 
@@ -163,7 +182,8 @@ class EventsFileIoTest {
 
     @Test
     fun importReadsOffTheMainThreadAndImports() {
-        resolver.registerInputStream(uri, recordingInput(EventSerializer.toJson(events).toByteArray()))
+        val input = recordingInput(EventSerializer.toJson(events).toByteArray())
+        resolver.registerInputStream(uri, input)
         val dao = FakeDao(emptyList())
         val vm = viewModel(dao)
 
@@ -174,6 +194,7 @@ class EventsFileIoTest {
         assertEquals(events.map { it.title }, dao.inserted.map { it.title })
         assertTrue(streamThreads.isNotEmpty())
         streamThreads.forEach { assertNotSame(mainThread, it) }
+        assertTrue("import stream closed", input.closed)
     }
 
     @Test
@@ -224,16 +245,23 @@ class EventsFileIoTest {
 
     @Test
     fun failedBirthdayRemovalIsReported() {
+        shadowOf(app).grantPermissions(Manifest.permission.READ_CONTACTS, Manifest.permission.WRITE_CONTACTS)
+        val stored = listOf(ContactBirthday("key", "Rivka", null, 12, 3, 5785))
         val birthdays = object : ContactBirthdayRepository(app) {
+            override suspend fun getAll(): List<ContactBirthday> = stored
             override suspend fun removeBirthday(contactLookupKey: String) =
                 throw SecurityException("Permission denied")
         }
         val vm = viewModel(FakeDao(emptyList()), birthdays)
+        awaitOnMain { vm.state.value.birthdays.size == 1 }
 
         vm.onIntent(EventsIntent.DeleteBirthday("key"))
         awaitOnMain { vm.state.value.message != null }
 
         assertEquals(EventsMessage.RemoveBirthdayFailed("Permission denied"), vm.state.value.message)
+        // The birthday that could not be removed is still listed
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(stored, vm.state.value.birthdays)
     }
 
     @Test

@@ -13,10 +13,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.room.Room
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import ninja.doskey.app.levana.data.CalendarRepository
 import ninja.doskey.app.levana.data.CityRepository
@@ -27,7 +24,6 @@ import ninja.doskey.app.levana.data.PreferencesRepository
 import ninja.doskey.app.levana.data.SystemCalendarRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.data.db.LevanaDatabase
-import ninja.doskey.app.levana.data.runCancellable
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -47,9 +43,10 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Independent boundary checks (verify-bugfix-integration) of ProviderIo cancellation on
- * Dispatchers.Main.immediate: a superseded provider query that fails late must surface as
- * cancellation to its caller, so the caller's own error handling cannot publish stale state.
+ * Independent boundary check (verify-bugfix-integration) of ProviderIo cancellation in the day
+ * panel: a superseded provider query that fails late must surface as cancellation to its caller,
+ * so the caller's own error handling cannot publish stale state. runCancellable itself is
+ * covered by data/ProviderIoTest.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)
@@ -175,61 +172,5 @@ class IntegrationVerifierSupersededLoadTest {
             listOf("Fresh"), vm.state.value.systemEvents.map { it.title }
         )
         assertEquals(2, ScriptedCalendarProvider.calls.get())
-    }
-
-    @Test
-    fun `on Main immediate a cancelled caller sees cancellation and an active caller the real error`() {
-        val outcomes = mutableListOf<String>()
-        val scope = kotlinx.coroutines.CoroutineScope(Dispatchers.Main.immediate)
-
-        // Cancelled caller: work fails after cancellation
-        val gate = CountDownLatch(1)
-        val cancelled = scope.launch {
-            try {
-                runCancellable(Dispatchers.IO) { gate.await(5, TimeUnit.SECONDS); throw IllegalStateException("late") }
-                outcomes += "cancelled:value"
-            } catch (e: CancellationException) {
-                outcomes += "cancelled:cancellation"
-                throw e
-            } catch (e: Exception) {
-                outcomes += "cancelled:${e.javaClass.simpleName}"
-            }
-        }
-        cancelled.cancel()
-        gate.countDown()
-        idleUntil("cancelled caller completes") { cancelled.isCompleted }
-
-        // Cancelled caller: work succeeds after cancellation
-        val gate2 = CountDownLatch(1)
-        val cancelledOk = scope.launch {
-            try {
-                runCancellable(Dispatchers.IO) { gate2.await(5, TimeUnit.SECONDS); "late value" }
-                outcomes += "cancelledOk:value"
-            } catch (e: CancellationException) {
-                outcomes += "cancelledOk:cancellation"
-                throw e
-            }
-        }
-        cancelledOk.cancel()
-        gate2.countDown()
-        idleUntil("second cancelled caller completes") { cancelledOk.isCompleted }
-
-        // Active caller still receives the provider's real error
-        val active = scope.launch {
-            try {
-                runCancellable(Dispatchers.IO) { throw SecurityException("revoked") }
-            } catch (e: CancellationException) {
-                outcomes += "active:cancellation"
-                throw e
-            } catch (e: SecurityException) {
-                outcomes += "active:SecurityException"
-            }
-        }
-        idleUntil("active caller completes") { active.isCompleted }
-
-        assertEquals(
-            listOf("cancelled:cancellation", "cancelledOk:cancellation", "active:SecurityException"),
-            outcomes
-        )
     }
 }
