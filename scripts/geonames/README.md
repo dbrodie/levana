@@ -2,13 +2,13 @@
 
 The city picker, the Cities settings and the time-zone fallback city use the files in
 `app/src/main/assets/geonames/`. This folder holds everything needed to recreate them from
-scratch: the generator, its hand-maintained inputs, a pinned Wikidata snapshot and the tests.
+scratch: the generator, its hand-maintained inputs, pinned Wikidata snapshots and the tests.
 
 - Places, English names, regions, counties, coordinates, zones: **GeoNames**
   (<https://www.geonames.org/>), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
   It is the only list of places.
-- Hebrew names GeoNames has none for: **Wikidata** (<https://www.wikidata.org/>),
-  [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+- Hebrew names of places and counties GeoNames has none for: **Wikidata**
+  (<https://www.wikidata.org/>), [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 
 The asset is committed. **The app build never downloads or generates anything** (F-Droid
 builds the tagged source and must get the same APK, see `docs/fdroid/`). The generator runs
@@ -60,7 +60,7 @@ From <https://download.geonames.org/export/dump/>; `sources.sha256` holds the SH
 | `IL.zip` | Every GeoNames feature in Israel: all its populated places are bundled. |
 | `PS.zip` | The Palestinian territories: the Israeli communities in Judea and Samaria listed in `judea_samaria.tsv` and the Jerusalem places in `jerusalem.tsv` are bundled from it, and every place coded `STLMT` must be listed. |
 | `admin1CodesASCII.txt` | Region (admin1) names and their GeoNames ids. |
-| `admin2Codes.txt` | County (admin2) names and ids (TASK-81). |
+| `admin2Codes.txt` | County (admin2) names and ids (TASK-81; the ids find a county's Wikidata item, TASK-83). |
 | `alternateNamesV2.zip` | Alternate names: English, Hebrew and untagged (transliteration) names of places, regions and counties. |
 
 Current download: **2026-12-16** (`admin2Codes.txt` was added to the same download directory
@@ -79,8 +79,9 @@ a region is not in `admin1CodesASCII.txt`), so a refresh cannot silently lose a 
 | `hebrew_overrides.tsv` | id, Hebrew name, English name for reference | The canonical spellings (`specs/SPELLINGS.md`) of cities the app featured before TASK-57.17 where GeoNames differs or has none, clear typos in GeoNames' Hebrew names (GeoNames' own name stays searchable) and a few missing names. It must name the place that stays, not a merged one. |
 | `region_overrides.tsv` | `country.admin1`, English name or empty for GeoNames', Hebrew name | Names every Israeli region, so no Israeli place shows a region in another script in the Hebrew UI, and IL.WE reads "Judea and Samaria" / "יהודה ושומרון". |
 | `place_overrides.tsv` | id, `merge`/`drop`/`keep`, id merged into (merge only), name, reason | Hand fixes the automatic merge doesn't make (TASK-82): `merge` a place into another however far apart (its id becomes an alias), `drop` a place GeoNames has wrongly (no alias), `keep` a place out of the automatic merge. Every line needs a reason. See [Merging near-duplicates](#6-merge-near-duplicates). |
+| `county_overrides.tsv` | `country.admin1.admin2`, Hebrew name, English name and reason for reference | Hebrew county names (TASK-83) where GeoNames and Wikidata are wrong or read as the city: a Wikidata label of the city's item (Rajkot), a typo (Anne Arundel), an Indian district without "מחוז" (Bhavnagar), Los Angeles County in the city's usual spelling. Only counties in `counties.tsv`. Final: the "מחוז" rule of [step 8](#8-counties) does not apply. |
 
-### Wikidata snapshot (`wikidata_hebrew.tsv`)
+### Wikidata snapshots (`wikidata_hebrew.tsv`, `wikidata_counties.tsv`)
 
 Columns: GeoNames id, Wikidata item, Hebrew label, sorted by id and item; `#` lines record when
 and how it was fetched. It holds Wikidata's Hebrew label (`rdfs:label`, language `he`) of every
@@ -100,6 +101,11 @@ SELECT ?gn ?item ?label WHERE {
 
 The current snapshot (2026-12-16) asked for 66,078 ids and holds 9,794 labels for 9,775 of
 them.
+
+`wikidata_counties.tsv` (TASK-83) has the same columns and query, for counties: the GeoNames
+ids (from `admin2Codes.txt`) of the counties `counties.tsv` bundles that have no Hebrew name
+from GeoNames or `county_overrides.tsv`, nothing else. The 2026-12-16 snapshot asked for 451
+ids and holds 123 labels, one each.
 
 ## Pipeline
 
@@ -238,9 +244,25 @@ one region share a name (in English, or in Hebrew: the Hebrew name, else the Eng
 GeoNames puts them in different counties (admin2), their counties are bundled, and the app adds
 the county to the results that would otherwise read alike (*Brentwood / Los Angeles County,
 California, United States*); every other row stays as it is. The English county is GeoNames'
-admin2 name (Israeli ones without romanization marks, like place names); the Hebrew one is
-GeoNames' `he` name of the county, else the app shows the English one. Computed after the
+admin2 name (Israeli ones without romanization marks, like place names). Computed after the
 merge and the Wikidata names (a Hebrew name can make two places alike in Hebrew).
+
+The Hebrew county (TASK-83, `county_hebrew()`): `county_overrides.tsv`, else GeoNames' `he`
+name of the county (ranked like place names), else Wikidata's label from
+`wikidata_counties.tsv` (by the county's GeoNames id; disambiguation dropped and Hebrew letters
+only, as in [step 7](#7-hebrew-names-from-wikidata)), else none and the app shows the English
+county. A US county whose English name ends in *County* and whose Hebrew name does not start
+with "מחוז" gets it, so the row does not read as the city the county is named after (GeoNames
+calls Kern County "קרן": *מחוז קרן*). Other countries' units stay as they are: many are a city
+(Derby, Liverpool, Shenzhen, Toluca, São Paulo) or are named like one in Hebrew too (Kent,
+Surrey), and the US *City of Baltimore* is a city.
+
+2026-12-16: 478 counties are bundled (for 603 places); 23 had a Hebrew name from GeoNames, 150
+have one now: 123 from Wikidata, 4 from `county_overrides.tsv` (plus Los Angeles County's
+spelling) and Kern County's "מחוז" from the rule. All 127 added or changed names were checked
+by hand; 3 Wikidata labels were wrong (Rajkot's is the city's item, Camarines Sur reads
+"Camarines islands", Anne Arundel has a typo) and one Indian district's (Bhavnagar) lacked
+"מחוז": all four are in the overrides. The other 328 counties show in English.
 
 ### 9. Zone fallback cities
 
@@ -251,7 +273,7 @@ city before a location fix.
 
 See [Outputs](#outputs). The build prints the counts, e.g.
 `71862 places (30 merged into another), 15552 Hebrew names (9753 from Wikidata), 3743 regions,
-371 zones, 603 counties`.
+371 zones, 603 places with a county (478 counties, 150 in Hebrew)`.
 
 ## Outputs
 
@@ -262,7 +284,7 @@ See [Outputs](#outputs). The build prints the counts, e.g.
 | `places.txt` | Column-wise. Line 1: `levana-places-1<TAB><count>`. Lines 2–10: one column each, values separated by tabs, places ordered by country, admin1, id: id (difference from the previous id), English name, country code, admin1 code, latitude, longitude (thousandths of a degree, difference from the previous place), time zone, population, extra search keys (`\|`-separated; the normalized English and Hebrew names are left out, the app derives them). Column-wise and delta-encoded, it compresses to about 1.3 MB in the APK. Read by `CityTable.parse`. |
 | `hebrew.tsv` | GeoNames id, Hebrew name; sorted by id. Places without one show their English name in the Hebrew UI too. |
 | `regions.tsv` | `country.admin1`, English name, Hebrew name (may be empty). |
-| `counties.tsv` | GeoNames id, English county, Hebrew county (may be empty); sorted by id. Only places a same-named place in their region needs telling apart from. |
+| `counties.tsv` | GeoNames id of the place, English county, Hebrew county (may be empty); sorted by id. Only places a same-named place in their region needs telling apart from. |
 | `zones.tsv` | Time zone, id, English name, country, admin1, latitude, longitude (thousandths), population: one fallback city per zone, most populous first. Small, so it is read without loading `places.txt`. |
 | `aliases.tsv` | Merged id, id of the place that stayed; sorted by merged id. `CityRepository.localize` resolves a saved city's id through it. |
 
@@ -287,13 +309,15 @@ place never moves a saved city.
      steps 2 and 3 of [its method](#how-judea_samariatsv-was-made-and-its-limits).
    - An override naming an id that is gone, or that is now merged into another place: move or
      remove the line.
-   - `wikidata_hebrew.tsv` naming ids that are no longer bundled: refresh it (next section).
-4. Refresh the Wikidata snapshot (next section): places without a Hebrew name change with the
-   download.
+   - `wikidata_hebrew.tsv` naming ids that are no longer bundled, or `wikidata_counties.tsv`
+     naming counties no longer in `counties.tsv`: refresh it (next section).
+   - `county_overrides.tsv` naming a county no longer in `counties.tsv`: remove the line.
+4. Refresh both Wikidata snapshots (next section): places and counties without a Hebrew name
+   change with the download.
 5. Review the merge: compare `aliases.tsv` with the previous one, and look for new far-apart
    same-name groups that are clearly errors (`place_overrides.tsv`). Keep the table small.
 6. Run the [tests](#tests), [check the result](#checking-a-result) and commit the asset,
-   `sources.sha256`, the snapshot and any table changes together.
+   `sources.sha256`, the snapshots and any table changes together.
 
 ### Refreshing Wikidata
 
@@ -302,8 +326,16 @@ On its own (to pick up new Wikidata labels) or after a GeoNames refresh:
 ```bash
 python3 -I scripts/geonames/fetch_wikidata_hebrew.py <download-dir>   # ~7 min, 67 queries
 python3 -I scripts/geonames/build_city_data.py <download-dir>
-git diff --stat scripts/geonames/wikidata_hebrew.tsv app/src/main/assets/geonames/hebrew.tsv
+python3 -I scripts/geonames/fetch_wikidata_hebrew.py --counties <download-dir>   # ~20 s, 1 query
+python3 -I scripts/geonames/build_city_data.py <download-dir>
+git diff --stat scripts/geonames/wikidata_*.tsv app/src/main/assets/geonames/
 ```
+
+Fetch the counties after the places and the build: which counties are bundled depends on the
+places' Hebrew names. `--counties` builds into a temporary directory without the county
+snapshot and asks for the ids `build()` returns (bundled counties without a Hebrew name from
+GeoNames or `county_overrides.tsv`). Adding a county override makes its id drop out at the next
+county fetch; the build does not mind it staying in the snapshot meanwhile.
 
 The fetch works out the ids exactly as the build does (bundled places, after the merge, with
 no Hebrew name from GeoNames or the overrides, and the ids merged into them) and queries the
@@ -311,7 +343,10 @@ public endpoint <https://query.wikidata.org/sparql> in batches of 1,000, with a 
 User-Agent, a pause between batches and retries. Review a sample of the new names in
 `hebrew.tsv` (Hebrew script, no disambiguation left, the right place), and the names another
 place in the same country or region now shares, before committing.
-Wrong Wikidata labels are fixed in `hebrew_overrides.tsv` (or on Wikidata, then refresh).
+Wrong Wikidata labels are fixed in `hebrew_overrides.tsv` (or on Wikidata, then refresh). For
+counties, read every new or changed Hebrew county in `counties.tsv` (a few hundred at most):
+the label of the county, not of its main city, and a US *County* reading as a county; fix
+others in `county_overrides.tsv`.
 
 ## Tests
 
@@ -323,14 +358,15 @@ cd scripts/geonames && python3 -m unittest test_build_city_data   # or: python3 
 unused alternatenames column emptied) with its own small tables (`testdata/*.tsv`, including a
 test Wikidata snapshot whose items are made up) twice, and compares the output with
 `testdata/expected` byte for byte. Other tests cover each rule: selection, names, folding,
-Judea and Samaria and Jerusalem, counties, the merge and its overrides, aliases and the
+Judea and Samaria and Jerusalem, counties and their Hebrew names (overrides, GeoNames,
+Wikidata, the "מחוז" rule, the table checks), the merge and its overrides, aliases and the
 Wikidata labels. After an intended change in the output, run it with `UPDATE_EXPECTED=1` and
 review the diff. `testdata/normalize_cases.tsv` and `testdata/fold_cases.tsv` are shared with
 the Kotlin `CityNormalizerTest`, so both sides normalize and fold the same way.
 
 The app's unit tests check the real asset (`set -a && . ./.env && set +a && ./gradlew
 :app:testDebugUnitTest`): `CityRepositoryTest` (search ranking, known cities, overrides applied,
-Judea and Samaria, counties, merged duplicates, aliases, Wikidata names, zones parse),
+Judea and Samaria, counties and their Hebrew names, merged duplicates, aliases, Wikidata names, zones parse),
 `CityTableTest`, `CityNormalizerTest` and `CityPickerViewModelTest` (a city saved with a merged
 id shows as saved).
 
@@ -344,12 +380,13 @@ id shows as saved).
   compresses to about 1.3 MB; TASK-82 added 80 KB to the release APK (7,178,580 → 7,260,089
   bytes), nearly all of it the Wikidata Hebrew names.
 - **Sample searches** in the app (English and Hebrew UI): Springfield (Missouri first; one row
-  for Pennsylvania), Brentwood (two California rows with their counties), Talmon and Har Adar
+  for Pennsylvania), Brentwood (two California rows with their counties; in Hebrew
+*מחוז לוס אנג׳לס* and *מחוז קונטרה קוסטה*), Alta Sierra (*מחוז קרן*, *מחוז נבאדה*), Talmon and Har Adar
   (one row each, Judea and Samaria, Israel), Kochav Yaakov, Kiryat Arba, Beitar Illit, Old City
   (Jerusalem District), Bethlehem (West Bank), New Square, Edgware, and a Hebrew search for a
   name from Wikidata (e.g. הרצליה פיתוח).
-- **Diff review**: `git diff --word-diff app/src/main/assets/geonames/hebrew.tsv` and
-  `aliases.tsv` are small enough to read.
+- **Diff review**: `git diff --word-diff app/src/main/assets/geonames/hebrew.tsv`,
+  `counties.tsv` and `aliases.tsv` are small enough to read.
 
 ## How `judea_samaria.tsv` was made, and its limits
 
@@ -389,5 +426,6 @@ including Shilat, in the former no man's land.
   text there), which also lists the changes Levana makes and the tables that make them. Keep
   both when changing the data.
 - **Wikidata**: CC0 1.0 (public domain dedication); no attribution required. It is credited in
-  `THIRD_PARTY_NOTICES.md` anyway. The snapshot holds only the labels of places Levana bundles.
+  `THIRD_PARTY_NOTICES.md` anyway. The snapshots hold only the labels of the places and
+  counties Levana bundles.
 - The scripts, tables and tests in this folder are part of Levana (MIT).

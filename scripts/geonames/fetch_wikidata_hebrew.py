@@ -4,13 +4,19 @@ Refresh wikidata_hebrew.tsv, the pinned snapshot of Wikidata's Hebrew labels tha
 build_city_data.py uses for bundled places without a Hebrew name (TASK-82).
 
     python3 -I scripts/geonames/fetch_wikidata_hebrew.py <download-dir>
+    python3 -I scripts/geonames/fetch_wikidata_hebrew.py --counties <download-dir>
 
 <download-dir> is the pinned GeoNames download (see README.md). The script works out which
 bundled places (and the places merged into them) have no Hebrew name from GeoNames or
 hebrew_overrides.tsv, asks the Wikidata Query Service for the Hebrew label (rdfs:label, language
 "he") of every item whose GeoNames ID (P1566) is one of them, and writes the rows it gets,
 unfiltered, sorted by GeoNames id and item. build_city_data.py decides which labels to use (see
-wikidata_label). This is the only step that uses the network; run it after refreshing GeoNames,
+wikidata_label).
+
+With --counties it writes wikidata_counties.tsv instead (TASK-83): the labels of the items whose
+GeoNames ID is a county (admin2) that counties.tsv bundles and that has no Hebrew name from
+GeoNames or county_overrides.tsv. The ids are those build_city_data.build returns, after a
+build into a temporary directory. This is the only step that uses the network; run it after refreshing GeoNames,
 or on its own to pick up new Wikidata labels, then rebuild and review the diff.
 
 Wikidata (https://www.wikidata.org/) is CC0. Uses only the Python standard library.
@@ -22,6 +28,7 @@ import argparse
 import datetime
 import json
 import sys
+import tempfile
 import time
 import urllib.parse
 import urllib.request
@@ -55,6 +62,14 @@ def ids_without_hebrew(source_dir: Path) -> list[int]:
     return sorted(m.id for p in places.values() if not b.hebrew_name(p, overrides) for m in [p] + p.merged)
 
 
+def county_ids_without_hebrew(source_dir: Path) -> list[int]:
+    """GeoNames ids of the bundled counties without a Hebrew name from GeoNames or
+    county_overrides.tsv: what build_city_data.build returns (built without a county snapshot,
+    which decides nothing about which counties are bundled)."""
+    with tempfile.TemporaryDirectory() as out:
+        return sorted(b.build(source_dir, Path(out), wikidata_counties_path=None).values())
+
+
 def fetch(ids: list[int]) -> list[tuple[int, str, str]]:
     rows = []
     for start in range(0, len(ids), BATCH):
@@ -86,20 +101,28 @@ def fetch(ids: list[int]) -> list[tuple[int, str, str]]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("source_dir", type=Path, help="directory with the pinned GeoNames files")
-    parser.add_argument("--out", type=Path, default=b.WIKIDATA_HEBREW, help="snapshot to write")
+    parser.add_argument("--counties", action="store_true",
+                        help="fetch the bundled counties' labels (wikidata_counties.tsv)")
+    parser.add_argument("--out", type=Path, help="snapshot to write (default: wikidata_hebrew.tsv, "
+                        "or wikidata_counties.tsv with --counties)")
     args = parser.parse_args()
-    ids = ids_without_hebrew(args.source_dir)
+    out = args.out or (b.WIKIDATA_COUNTIES if args.counties else b.WIKIDATA_HEBREW)
+    ids = county_ids_without_hebrew(args.source_dir) if args.counties else ids_without_hebrew(args.source_dir)
     rows = fetch(ids)
+    what = (["# is a county (admin2) in counties.tsv without a Hebrew name from GeoNames or",
+             "# county_overrides.tsv. Pinned snapshot: build_city_data.py reads it and never the",
+             "# network. Wikidata, CC0."] if args.counties else
+            ["# is a bundled place without a Hebrew name from GeoNames or hebrew_overrides.tsv. Pinned",
+             "# snapshot: build_city_data.py reads it and never the network. Wikidata, CC0."])
     header = [
         "# Wikidata's Hebrew labels (rdfs:label, language he) of the items whose GeoNames ID (P1566)",
-        "# is a bundled place without a Hebrew name from GeoNames or hebrew_overrides.tsv. Pinned",
-        "# snapshot: build_city_data.py reads it and never the network. Wikidata, CC0.",
+        *what,
         f"# Fetched {datetime.date.today().isoformat()} by fetch_wikidata_hebrew.py for the GeoNames",
         f"# download in sources.sha256 ({len(ids)} ids asked). Columns: GeoNames id, Wikidata item, label.",
     ]
     lines = header + [f"{gid}\t{item}\t{label}" for gid, item, label in rows]
-    args.out.write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
-    print(f"{len(rows)} labels for {len({r[0] for r in rows})} of {len(ids)} ids -> {args.out}")
+    out.write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
+    print(f"{len(rows)} labels for {len({r[0] for r in rows})} of {len(ids)} ids -> {out}")
 
 
 if __name__ == "__main__":
