@@ -3,11 +3,11 @@ id: TASK-90
 title: >-
   Boot, time-change and midnight receivers share one refresh function; drop the
   dead DATE_CHANGED filter
-status: In Progress
+status: Done
 assignee:
   - '@task-90-agent'
 created_date: '2026-12-16T13:25:57Z'
-updated_date: '2026-12-16T20:58:47Z'
+updated_date: '2026-12-16T21:09:32Z'
 labels:
   - state-machine
   - notifications
@@ -76,4 +76,6 @@ Verification (tested commit 94b0f717; the emulator checks of the zone change and
 - Evidence: /Users/daniel/.paseo/evidence/task-90/ (00–10 png/txt).
 
 Limitations: tested on the emulator only. The 12/24-hour redraw (draft-16) is not in scope. A handover draft covers the slow cold start behind the boot ANRs (backlog/handover/TASK-90.md).
+
+Coordinator: resolved a merge conflict with TASK-87/88 in VerifyTimeZoneCrossingTest (kept the DeviceContext setup, dropped the removed delivery-log call). CI run 49903972107 passed on master (d183834974a79fdecc6f102e3717ecf286865e40).
 <!-- SECTION:NOTES:END -->
