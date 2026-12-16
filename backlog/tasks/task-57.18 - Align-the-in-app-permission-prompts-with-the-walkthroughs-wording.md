@@ -1,11 +1,11 @@
 ---
 id: TASK-57.18
 title: Align the in-app permission prompts with the walkthrough's wording
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T09:38:29Z'
+updated_date: '2026-12-16T09:50:02Z'
 labels:
   - design-review
 dependencies: []
@@ -90,4 +90,6 @@ Limitations: Figma has no Hebrew frames for these prompts, so the Hebrew text wa
 Handover: backlog/handover/TASK-57.18.md proposes two drafts (walkthrough Hebrew still uses singular שלך; prompt bodies are start-aligned under centred titles).
 
 2026-12-16 coordinator: handover drafts filed as DRAFT-19 DRAFT-20 .
+
+2026-12-16 coordinator: merged in 7a53a73; local gate passed; CI on master first failed on a Maven Central 429 while Robolectric downloaded android-all (DRAFT-19 filed), re-run passed (run 49766446553).
 <!-- SECTION:NOTES:END -->
