@@ -1,11 +1,11 @@
 ---
 id: TASK-57.4.2
 title: 'About: Check for updates and Privacy rows (S6)'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T15:17:49Z'
-updated_date: '2026-12-17T15:49:33Z'
+updated_date: '2026-12-17T19:41:23Z'
 labels:
   - design-review
 dependencies: []
@@ -53,4 +53,6 @@ Tested commit b0924374 (gate ran on the identical working tree before commit).
 - Figma: Screens — Light › About (47:3314) updated (adds City data, missing before); icons 191:19354, 191:19357 added to Components. No Dark/Hebrew About frames exist.
 - Limitation: host load was very high (system ANR dialogs at emulator boot); unrelated to the app.
 - Handover: backlog/handover/TASK-57.4.2.md (2 proposed drafts + store/Figma notes).
+
+CI run 50139655757 passed on master (bbb0a046c7b296293fe2c05de2e32acbd5909002).
 <!-- SECTION:NOTES:END -->
