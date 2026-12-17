@@ -1,9 +1,11 @@
 ---
-id: DRAFT-61
+id: TASK-106
 title: 'About screen: version reads backwards in Hebrew, and the licences row wording'
-status: Draft
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T19:27:14Z'
+updated_date: '2026-12-17T12:04:52Z'
 labels:
   - ui
   - hebrew
