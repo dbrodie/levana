@@ -1,11 +1,11 @@
 ---
 id: TASK-57.4.1
 title: Event form and Israel/Diaspora text fixes (E5, S7, S8)
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T15:17:48Z'
-updated_date: '2026-12-17T15:46:53Z'
+updated_date: '2026-12-17T19:31:54Z'
 labels:
   - design-review
 dependencies: []
@@ -53,4 +53,6 @@ Tested commit 32141493 (gate ran on the identical working tree before committing
 - Emulator (Levana_Agent_Template_API_36_1, debug build of this tree, English): Add event shows no helper line or example; Settings row reads 'Affects Yom Tov Sheni and Torah readings'; the dialog shows the Auto-detect line. Screenshots in /Users/daniel/.paseo/evidence/task-57.4.1/emulator/. Limitations: Hebrew was checked only in Roborazzi baselines, not on device. The slow-load focus path was not reproduced on device (that needs a debug-only delay, as in TASK-61).
 - Figma production frames updated: Light and Dark (5 event-form and date-picker frames each: helper line and its spacer removed; Israel/Diaspora subtitle in 6 settings frames; Israel/Diaspora dialog gets the description text cloned from the Theme dialog). Hebrew: 2 form frames, 1 settings row. No Title-box e.g. example existed in Figma.
 - Store listing: none (event form, settings text only).
+
+CI run 50137695148 passed on master (f619e6a6370099d9ba1a40c24ba6564f113382fc).
 <!-- SECTION:NOTES:END -->
