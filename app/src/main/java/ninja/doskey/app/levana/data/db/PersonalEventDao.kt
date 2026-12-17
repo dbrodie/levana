@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
@@ -23,6 +24,12 @@ interface PersonalEventDao {
 
     @Insert
     suspend fun insert(event: PersonalEvent): Long
+
+    /** Inserts all of [events] or, if any insert fails, none of them (one transaction). */
+    @Transaction
+    suspend fun insertAll(events: List<PersonalEvent>) {
+        for (event in events) insert(event)
+    }
 
     @Update
     suspend fun update(event: PersonalEvent)

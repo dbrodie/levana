@@ -27,6 +27,7 @@
     <string name="events_import_failed_read">Import failed: could not read file</string>
     <string name="events_import_failed_title">Import failed</string>
     <string name="events_import_invalid_file">This is not a valid Levana events file. Nothing was imported.</string>
+    <string name="events_import_save_failed">Could not save the events. Nothing was imported.</string>
     <string name="events_import_complete_title">Import complete</string>
     <plurals name="events_imported">
         <item quantity="one">Imported %1$d event</item>

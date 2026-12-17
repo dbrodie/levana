@@ -27,6 +27,9 @@ class PersonalEventRepository(
 
     suspend fun insert(event: PersonalEvent): Long = dao.insert(event)
 
+    /** All of [events] or none of them. */
+    suspend fun insertAll(events: List<PersonalEvent>) = dao.insertAll(events)
+
     suspend fun update(event: PersonalEvent) = dao.update(event)
 
     suspend fun delete(event: PersonalEvent) = dao.delete(event)
