@@ -1,11 +1,11 @@
 ---
 id: TASK-102
 title: Recents shows an empty extra card next to the app (launcher trampoline task)
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T21:55:45Z'
-updated_date: '2026-12-17T00:57:47Z'
+updated_date: '2026-12-17T01:22:43Z'
 labels:
   - bug
   - launcher
@@ -55,4 +55,6 @@ Tested build: 138dfb80 app code (the APK was built before the unit test was adde
 Gate: assembleDebug testDebugUnitTest lintDebug verifyRoborazziDebug, BUILD SUCCESSFUL (gate.log).
 Evidence: /Users/daniel/.paseo/evidence/task-102 (before.apk, after.apk, screenshots, dumpsys, gate.log, scripts/).
 Limitations: emulator only (API 36.1, Pixel Launcher); other launchers/OEM Recents were not tested. The host was heavily loaded (system ANR dialogs during reproduction, unrelated to Levana). Handover: one draft (Recents card icon is always the default א).
+
+CI run 49949019774 passed on master (a0848c54a639fae2c01729aaf3e98f8f5c81f4ce).
 <!-- SECTION:NOTES:END -->
