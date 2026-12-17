@@ -15,6 +15,8 @@ How it works
    POMs come from the Gradle cache (~/.gradle/caches/modules-2) when present; Gradle skips
    them for modules that publish Gradle module metadata, so the rest are downloaded from
    the project's repositories (Google Maven, then Maven Central) into build/pom-cache.
+   Maven Central rate-limits GitHub runners (HTTP 429, TASK-74/TASK-105), so transient
+   errors are retried and CI caches build/pom-cache.
 3. Normalises licence names / URLs to SPDX identifiers and writes THIRD_PARTY_NOTICES.md.
 
 Uses only the Python standard library. Exits non-zero if a POM or licence cannot be
@@ -27,6 +29,8 @@ import os
 import re
 import subprocess
 import sys
+import time
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from collections import defaultdict
@@ -40,6 +44,8 @@ CACHE = GRADLE_HOME / "caches" / "modules-2" / "files-2.1"
 POM_CACHE = ROOT / "build" / "pom-cache"
 # Same order as dependencyResolutionManagement in settings.gradle.kts
 REPOSITORIES = ("https://dl.google.com/dl/android/maven2", "https://repo.maven.apache.org/maven2")
+USER_AGENT = "pom-license-reader/1.0"  # a named client, not the Python-urllib default
+ATTEMPTS = 4  # per repository, for 429 / 5xx / network errors only
 
 # Groups that are proprietary (not free software); flagged in the output.
 PROPRIETARY_GROUPS = ("com.google.android.gms", "com.google.firebase")
@@ -91,7 +97,29 @@ def parse_modules(tree: str) -> set[tuple[str, str, str]]:
     return modules
 
 
-def find_pom(group: str, artifact: str, version: str) -> Path | None:
+def download(url: str) -> bytes:
+    """GET url, retrying 429 / 5xx / network errors with a short backoff; 4xx raises at once."""
+    for attempt in range(1, ATTEMPTS + 1):
+        try:
+            request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(request, timeout=30) as resp:
+                return resp.read()
+        except urllib.error.HTTPError as e:
+            if attempt == ATTEMPTS or (e.code != 429 and e.code < 500):
+                raise
+            retry_after = e.headers.get("Retry-After", "")
+            delay = min(int(retry_after), 30) if retry_after.isdigit() else 2 ** attempt
+            reason = f"HTTP {e.code}"
+        except OSError as e:  # URLError, timeouts, connection resets
+            if attempt == ATTEMPTS:
+                raise
+            delay, reason = 2 ** attempt, str(e)
+        print(f"{url}: {reason}, retrying in {delay}s", file=sys.stderr)
+        time.sleep(delay)
+    raise AssertionError("unreachable")
+
+
+def find_pom(group: str, artifact: str, version: str) -> Path:
     hits = sorted((CACHE / group / artifact / version).glob(f"*/{artifact}-{version}.pom"))
     if hits:
         return hits[0]
@@ -99,16 +127,22 @@ def find_pom(group: str, artifact: str, version: str) -> Path | None:
     if local.exists():
         return local
     path = f"{group.replace('.', '/')}/{artifact}/{version}/{artifact}-{version}.pom"
+    errors = []
     for repo in REPOSITORIES:
         try:
-            with urllib.request.urlopen(f"{repo}/{path}", timeout=30) as resp:
-                data = resp.read()
-        except OSError:
+            data = download(f"{repo}/{path}")
+        except urllib.error.HTTPError as e:
+            errors.append(f"{repo}: HTTP {e.code} {e.reason}")
+            continue
+        except OSError as e:
+            errors.append(f"{repo}: {e}")
             continue
         local.parent.mkdir(parents=True, exist_ok=True)
         local.write_bytes(data)
         return local
-    return None
+    raise SystemExit(f"POM for {group}:{artifact}:{version} is not in the Gradle cache or "
+                     f"{POM_CACHE.relative_to(ROOT)}, and downloading it failed:\n  "
+                     + "\n  ".join(errors))
 
 
 def text(el: ET.Element | None, path: str) -> str | None:
@@ -121,8 +155,6 @@ def text(el: ET.Element | None, path: str) -> str | None:
 def read_pom(group: str, artifact: str, version: str) -> dict:
     """Name, URL, packaging and licences, inheriting licences/URL from parent POMs."""
     pom = find_pom(group, artifact, version)
-    if pom is None:
-        raise SystemExit(f"POM not found in Gradle cache: {group}:{artifact}:{version}")
     root = ET.parse(pom).getroot()
     info = {
         "name": text(root, "m:name"),
