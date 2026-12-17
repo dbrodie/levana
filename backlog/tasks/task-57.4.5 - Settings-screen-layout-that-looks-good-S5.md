@@ -1,11 +1,11 @@
 ---
 id: TASK-57.4.5
 title: Settings screen layout that looks good (S5)
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T15:17:51Z'
-updated_date: '2026-12-17T20:12:02Z'
+updated_date: '2026-12-17T20:25:00Z'
 labels:
   - design-review
 dependencies: []
@@ -54,4 +54,6 @@ Verification on 6313c0fb (the gate ran on that exact tree before it was committe
 - Emulator (Levana_Agent_Template_API_36_1, headless; stopped afterwards): Settings in EN light (top and bottom) and HE dark matches the Figma option B frames. Screenshots: /Users/daniel/.paseo/evidence/task-57.4.5/emulator/. The emulator showed a System UI ANR dialog on boot; Wait cleared it, and it isn't related to the app.
 - Figma: the task page 'TASK-57.4.5 — Settings layout' (198:24950) keeps all options. New component set `Settings / Section header` (204:456; LTR/RTL; titleSmall, 20/4 padding) on Components. `Settings / Group header` description now says it is the Cities card header. Production frames replaced with option B: Light 'Settings — full scroll' 204:12570 and 'Settings — top (viewport)' 204:12607; Dark 204:20975 and 204:21012; Hebrew 'Settings — top (Hebrew UI)' 204:24954.
 - Store listing: no store screenshot shows Settings (8_cities is the drawer), so no store-listing label.
+
+CI run 50148207806 passed on master (b8c24dfdb30247108dbee441add9f402e99f38db).
 <!-- SECTION:NOTES:END -->
