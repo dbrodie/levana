@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T15:17:52Z'
-updated_date: '2026-12-17T19:56:10Z'
+updated_date: '2026-12-17T20:01:39Z'
 labels:
   - design-review
 dependencies: []
@@ -71,4 +71,6 @@ Fix 1 is enough on its own. Fix 2 keeps both chips but trades that for scrolling
 Separately, at scale 2.0 the small phone shows only about 2 grid rows. That is the general large-font layout, not a six-row problem. It's out of scope here, but the owner may want a follow-up.
 
 CI run 50142723263 passed on master (b062bfc7f59967ab69d8782ba4213fa16eb81ea1).
+
+Owner decision 2026-12-17: option 2 (minimum row height + scroll) -> TASK-57.4.12.
 <!-- SECTION:NOTES:END -->
