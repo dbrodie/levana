@@ -1,11 +1,11 @@
 ---
 id: TASK-109
 title: Agent emulators start with audio off
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T15:27:47Z'
-updated_date: '2026-12-17T15:29:15Z'
+updated_date: '2026-12-17T15:35:19Z'
 labels:
   - tooling
 dependencies: []
@@ -28,4 +28,6 @@ Owner request 2026-12-17: emulators started for running and testing the app shou
 
 <!-- SECTION:NOTES:BEGIN -->
 Added -no-audio to the emulator command in emulator_session.py and noted it in SKILL.md. Verified: started a headless session with the helper; the emulator process (pid 17795) ran with -no-audio; stopped it with the helper.
+
+CI run 50088927783 passed on master (4430da36de6d7b6851fcc9881ce208e44d470759).
 <!-- SECTION:NOTES:END -->
