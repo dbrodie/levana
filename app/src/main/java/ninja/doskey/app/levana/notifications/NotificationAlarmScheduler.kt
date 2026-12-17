@@ -222,11 +222,13 @@ class NotificationAlarmScheduler internal constructor(
         if (id.eventId == null) {
             cancelExisting(alarmManager, legacyAlarmIntent(id.action), legacyRequestCode(id.action, id.date))
         }
-        alarmManager.setAndAllowWhileIdle(
-            AlarmManager.RTC_WAKEUP,
-            triggerMillis,
-            pendingIntent
-        )
+        // Exact via USE_EXACT_ALARM (TASK-107); inexact only if the system withdraws it, so a
+        // policy change delays reminders instead of crashing with SecurityException
+        if (alarmManager.canScheduleExactAlarms()) {
+            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerMillis, pendingIntent)
+        } else {
+            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerMillis, pendingIntent)
+        }
     }
 
     private fun alarmIntent(id: AlarmId) =
