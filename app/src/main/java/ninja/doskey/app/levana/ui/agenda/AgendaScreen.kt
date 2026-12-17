@@ -1,6 +1,11 @@
 package ninja.doskey.app.levana.ui.agenda
 
 import ninja.doskey.app.levana.ui.SearchTopBar
+import ninja.doskey.app.levana.ui.EventBar
+import ninja.doskey.app.levana.ui.EventBarGap
+import ninja.doskey.app.levana.ui.EventRowSecondary
+import ninja.doskey.app.levana.ui.EventRowTitle
+import ninja.doskey.app.levana.ui.eventSecondary
 import ninja.doskey.app.levana.ui.CenteredMessage
 import android.content.Context
 import androidx.activity.compose.BackHandler
@@ -15,6 +20,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -33,10 +39,7 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.outlined.Cake
 import androidx.compose.material.icons.outlined.Celebration
-import androidx.compose.material.icons.outlined.Event
-import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.NightsStay
 import androidx.compose.material.icons.outlined.NoFood
 import androidx.compose.material.icons.outlined.WbTwilight
@@ -583,7 +586,8 @@ private enum class CardStyle { OUTLINED, TONAL, TINTED }
 
 /** What a card shows, resolved for the UI language. */
 private data class CardContent(
-    val icon: ImageVector,
+    /** The leading icon of a holiday, Shabbat or zman card; null for an event, which has [bar]. */
+    val icon: ImageVector?,
     val title: String,
     val secondary: String?,
     val trailing: String?,
@@ -595,6 +599,8 @@ private data class CardContent(
     val detail: String? = null,
     /** A device event's end time, under its start in [trailing] (TASK-57.4.9). */
     val trailingEnd: String? = null,
+    /** An event's kind colour, drawn as an [EventBar] in place of the icon (TASK-57.4.6). */
+    val bar: Color? = null,
 )
 
 @Composable
@@ -627,22 +633,20 @@ private fun AgendaCard(
             },
     ) {
         Row(
-            modifier = Modifier.heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+            modifier = Modifier.heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 10.dp)
+                .height(IntrinsicSize.Min),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(content.icon, contentDescription = null, tint = content.tint ?: scheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
-            Spacer(Modifier.width(14.dp))
+            // An event has its kind-coloured bar where other entries have an icon (TASK-57.4.6)
+            content.bar?.let { EventBar(it) }
+            content.icon?.let {
+                Icon(it, contentDescription = null, tint = content.tint ?: scheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
+            }
+            Spacer(Modifier.width(EventBarGap))
             Column(Modifier.weight(1f)) {
-                Text(content.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
-                content.secondary?.let {
-                    Text(it, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                content.detail?.let {
-                    Text(it, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant,
-                        maxLines = 2, overflow = TextOverflow.Ellipsis)
-                }
+                EventRowTitle(content.title)
+                content.secondary?.let { EventRowSecondary(it) }
+                content.detail?.let { EventRowSecondary(it, maxLines = 2) }
             }
             content.trailing?.let {
                 Spacer(Modifier.width(8.dp))
@@ -706,22 +710,18 @@ private fun cardContent(item: AgendaItem, otherClockCityName: String?): CardCont
             CardContent(Icons.Outlined.NightsStay, title, cityClock, timeOrMissing(item.time), CardStyle.TONAL,
                 describe(title, timeOrMissing(item.time), cityClock))
         }
+        // The title is the event's name alone; yahrzeit rules only move its date (TASK-57.4.6)
         is AgendaItem.PersonalEventItem -> {
-            val label = item.label?.let { occurrenceLabelText(context, it) }
-            val secondary = label ?: item.event.notes.takeIf { it.isNotBlank() }
-            if (item.isYahrzeit) {
-                val title = stringResource(R.string.agenda_yahrzeit_title, item.event.title)
-                CardContent(Icons.Outlined.LocalFireDepartment, title, secondary, null, CardStyle.OUTLINED,
-                    describe(title, secondary))
-            } else {
-                CardContent(Icons.Outlined.Event, item.event.title, secondary, null, CardStyle.OUTLINED,
-                    describe(stringResource(R.string.calendar_event_personal), item.event.title, secondary))
-            }
+            val secondary = eventSecondary(item.label?.let { occurrenceLabelText(context, it) }, item.event.notes)
+            CardContent(null, item.event.title, secondary, null, CardStyle.OUTLINED,
+                describe(stringResource(R.string.calendar_event_personal), item.event.title, secondary),
+                bar = MaterialTheme.colorScheme.primary)
         }
         is AgendaItem.BirthdayItem -> {
-            val title = stringResource(R.string.agenda_birthday_title, item.birthday.contactName)
             val secondary = item.label?.let { occurrenceLabelText(context, it) }
-            CardContent(Icons.Outlined.Cake, title, secondary, null, CardStyle.OUTLINED, describe(title, secondary))
+            CardContent(null, item.birthday.contactName, secondary, null, CardStyle.OUTLINED,
+                describe(stringResource(R.string.design_birthday), item.birthday.contactName, secondary),
+                bar = MaterialTheme.colorScheme.tertiary)
         }
         is AgendaItem.DeviceEventItem -> {
             // Start over end, or from/until on the first/last of several days (TASK-57.4.9);
@@ -732,10 +732,10 @@ private fun cardContent(item: AgendaItem, otherClockCityName: String?): CardCont
             val location = item.event.location.takeIf { it.isNotBlank() }
             val dayOf = dayOf(item.day)
             val secondary = listOfNotNull(dayOf, location).joinToString(" · ").ifEmpty { null }
-            CardContent(Icons.Outlined.Event, item.event.title, secondary, trailing, CardStyle.OUTLINED,
+            CardContent(null, item.event.title, secondary, trailing, CardStyle.OUTLINED,
                 describe(stringResource(R.string.calendar_event_system), item.event.title, dayOf, eventTimes(times), location),
-                tint = calendarDisplayColor(item.event.calendarColor),
-                trailingEnd = range?.let { time(it.end) })
+                trailingEnd = range?.let { time(it.end) },
+                bar = calendarDisplayColor(item.event.calendarColor))
         }
     }
 }
