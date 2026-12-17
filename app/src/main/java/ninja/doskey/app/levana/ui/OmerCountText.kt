@@ -34,8 +34,12 @@ fun omerWeeksText(context: Context, omerDay: Int): String? {
     }
 }
 
-/** The day panel's Omer count, e.g. "Day 8, which is 1 week and 1 day of the Omer". */
+/**
+ * The day panel's Omer count, e.g. "Day 8, which is 1 week and 1 day of the Omer"; in Hebrew
+ * the count as it is said, e.g. "היום שמונה ימים, שהם שבוע אחד ויום אחד בעומר".
+ */
 fun omerCardText(context: Context, omerDay: Int): String {
+    if (context.isHebrewLanguage()) return hebrewOmerCount(omerDay)
     val day = omerDayLabel(context, omerDay)
     val weeks = omerWeeksText(context, omerDay)
         ?: return context.getString(R.string.omer_card_day, day)
