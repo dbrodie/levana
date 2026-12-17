@@ -45,7 +45,7 @@ class SettingsScreenshotTest(variant: Variant) : ScreenshotTest(variant) {
     fun main() {
         openSettings()
         capture("settings_main_1_top")
-        group(R.string.settings_group_halachic_times).performScrollTo()
+        group(R.string.settings_group_appearance).performScrollTo()
         capture("settings_main_2_middle")
         clickable(string(R.string.settings_notify_mode)).performScrollTo()
         capture("settings_main_3_notifications")
