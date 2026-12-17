@@ -1,11 +1,11 @@
 ---
 id: TASK-57.4.4
 title: Same toolbar actions on Month and Agenda (N3)
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T15:17:50Z'
-updated_date: '2026-12-17T20:20:09Z'
+updated_date: '2026-12-17T23:05:00Z'
 labels:
   - design-review
   - store-listing
@@ -50,4 +50,6 @@ Emulator (Levana_Agent_Template_API_36_1, headless, English UI): Month shows Sea
 Figma: Today icon moved to Components ("icon/today (day number)", 198:24938); Calendar month header component now has Action 1 Search, Action 2 Today, Action 3 Add (both directions); Month/Agenda title rows on Screens Light, Dark and Hebrew updated (12+12, 12+9, 1+10 instances/rows). Task page keeps options A-C with B marked accepted.
 Known regression for the owner (handover draft): at 200% font on the Fold8 cover display the Month title now truncates ("November 20…").
 Store listing: screenshots 1, 2 (Month) and 4 (Agenda) show the top bar, which now has Search, a dated Today icon and Add event; the coordinator refreshes them at release.
+
+CI run 50178182974 passed on master (a2ac1868e5af2cc4cadbb0ad88ee170829309edb).
 <!-- SECTION:NOTES:END -->
