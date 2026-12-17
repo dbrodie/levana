@@ -1,11 +1,11 @@
 ---
 id: TASK-108
 title: An import that fails while saving events crashes the app
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T12:31:31Z'
-updated_date: '2026-12-17T15:00:58Z'
+updated_date: '2026-12-17T15:09:04Z'
 labels:
   - bug
 dependencies: []
@@ -56,4 +56,6 @@ Gate: assembleDebug, testDebugUnitTest (1174 tests, 0 failures, 8 skipped), lint
 
 Emulator (Levana_Agent_Template_API_36_1, debug build of 47e602c4): My events > Events > More options > Import events > levana_events.json (2 events). The dialog said 'Import complete / Imported 2 events', and both events were listed. No Levana errors in logcat; the only fatal entry was a native crash in Google TTS. Evidence: /Users/daniel/.paseo/evidence/task-108/{import-dialog.png,import-dialog.xml,events-after-import.png,logcat-fatal.txt,levana_events.json}.
 Limitation: I did not trigger the save-failure dialog on a device, because there is no practical way to make the database fail. Unit tests cover it.
+
+CI run 50083313137 passed on master (76222845fda960d6ae0a725d77bd1643bf9bfcfe).
 <!-- SECTION:NOTES:END -->
