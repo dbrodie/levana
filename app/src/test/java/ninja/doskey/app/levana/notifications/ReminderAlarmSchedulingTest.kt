@@ -19,6 +19,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowAlarmManager
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -74,6 +75,8 @@ class ReminderAlarmSchedulingTest {
     fun grantNotifications() {
         shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         NotificationChannels.createAll(context)
+        // USE_EXACT_ALARM is granted on a device; Robolectric's default is not allowed
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
     }
 
     /** One worker run at [time] on [today] in New York, through the production apply path. */
@@ -185,6 +188,32 @@ class ReminderAlarmSchedulingTest {
         val morning = alarms.getValue(NotificationAlarmScheduler.ACTION_OMER_MORNING)
         assertEquals(omerMorning.triggerAt.toEpochMilli(), morning.triggerAtTime)
         assertEquals(4, shadowOf(morning.operation).savedIntent.getIntExtra(NotificationAlarmScheduler.EXTRA_OMER_DAY, 0))
+
+        // Exact and allowed in Doze: a reminder fires at its time, not up to an hour late
+        alarms.values.forEach {
+            assertEquals(ShadowAlarmManager.WINDOW_EXACT, it.windowLengthMs)
+            assertTrue(it.isAllowWhileIdle)
+            assertEquals(AlarmManager.RTC_WAKEUP, it.type)
+        }
+    }
+
+    @Test
+    fun `without exact-alarm access reminders fall back to inexact alarms instead of failing`() {
+        ShadowAlarmManager.setCanScheduleExactAlarms(false)
+        runBlocking {
+            scheduler.scheduleAll(ReminderAlarmPlan(window, listOf(newYearCandles, omerEvening), null))
+        }
+
+        val alarms = scheduled()
+        assertEquals(2, alarms.size)
+        alarms.forEach {
+            assertEquals(ShadowAlarmManager.WINDOW_HEURISTIC, it.windowLengthMs)
+            assertTrue(it.isAllowWhileIdle)
+        }
+        assertEquals(
+            setOf(newYearCandles.triggerAt.toEpochMilli(), omerEvening.triggerAt.toEpochMilli()),
+            alarms.map { it.triggerAtMs }.toSet()
+        )
     }
 
     @Test

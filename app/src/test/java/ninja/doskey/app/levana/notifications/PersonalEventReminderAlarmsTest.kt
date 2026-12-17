@@ -101,6 +101,8 @@ class PersonalEventReminderAlarmsTest {
         TimeZone.setDefault(TimeZone.getTimeZone(zone))
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         NotificationChannels.createAll(app)
+        // USE_EXACT_ALARM is granted on a device; Robolectric's default is not allowed
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
     }
 
     @After
@@ -137,6 +139,11 @@ class PersonalEventReminderAlarmsTest {
         val candles = candleAlarms()
         assertTrue("a candle-lighting alarm to leave alone", candles.isNotEmpty())
         assertEquals(at(anniversaryDate, 8), anniversaryAlarm.triggerAtMs)
+        // A yahrzeit reminder set for 8:00 fires at 8:00: exact, allowed in Doze
+        (eventAlarms(1) + eventAlarms(2)).forEach {
+            assertEquals(ShadowAlarmManager.WINDOW_EXACT, it.windowLengthMs)
+            assertTrue(it.isAllowWhileIdle)
+        }
 
         // Edit: 2 days before at 19:30
         edit(anniversary.copy(reminderDaysBefore = 2, reminderTime = 19 * 60 + 30))
