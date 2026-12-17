@@ -1,11 +1,11 @@
 ---
 id: TASK-57.4.9
 title: 'Agenda: end times for device-calendar events (A5)'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T15:23:35Z'
-updated_date: '2026-12-17T20:06:58Z'
+updated_date: '2026-12-17T20:17:53Z'
 labels:
   - design-review
   - store-listing
@@ -48,4 +48,6 @@ Emulator (Levana_Agent_Template_API_36_1, headless, seeded local calendar). EN 1
 Figma (production): Agenda / Card component set gains 'Trailing end' text plus a 'Show trailing end' boolean (end time stacked under Trailing, in a 'Trailing times' wrapper; existing overrides kept), with a description update. Team meeting cards on Screens Light/Dark show 10:00 AM over 11:00 AM. The Light day sheet 'Friday, erev Shabbat' row now reads '3:00–4:00 PM'. Its two calendar rows had a pre-existing override that filled the whole row with the calendar colour; the colour is moved back to the dot. The Calendar event row description documents from/until. The Hebrew page has no device-event card or row.
 Store listing: the walkthrough Agenda illustration (dinner 7:00 PM over 9:00 PM) and the Agenda screen change; StoreScreenshotTest baselines are unchanged.
 Handover: backlog/handover/TASK-57.4.9.md (1 draft: ordering of 'Until' items).
+
+CI run 50147040546 passed on master (5ba05e74c2647bd4b6a3e2d072d95d41983d86d8).
 <!-- SECTION:NOTES:END -->
