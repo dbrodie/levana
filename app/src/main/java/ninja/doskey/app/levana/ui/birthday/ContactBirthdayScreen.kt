@@ -22,7 +22,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -51,6 +50,9 @@ import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.ui.datepicker.HebrewDateField
 import ninja.doskey.app.levana.ui.datepicker.HebrewDatePickerDialog
 import ninja.doskey.app.levana.ui.datepicker.LeadingCalendar
+import ninja.doskey.app.levana.ui.events.ConfirmDeleteDialog
+import ninja.doskey.app.levana.ui.events.EditorTopBarActions
+import ninja.doskey.app.levana.ui.events.TopBarActionsEffect
 import ninja.doskey.app.levana.ui.events.formatHebrewDate
 import org.koin.androidx.compose.koinViewModel
 import ninja.doskey.app.levana.ui.contentWidth
@@ -61,8 +63,12 @@ import ninja.doskey.app.levana.ui.rememberPermissionRequester
 @Composable
 fun ContactBirthdayScreen(
     contactLookupKey: String,
-    onSaved: () -> Unit,
+    /** The birthday was saved or removed: the editor closes. */
+    onDone: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Save and the More options menu (Remove birthday) go into the app's top bar (TASK-57.4.7). */
+    onRegisterTopBarActions: (@Composable () -> Unit) -> Unit = {},
+    onUnregisterTopBarActions: (@Composable () -> Unit) -> Unit = {},
     viewModel: ContactBirthdayViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -96,8 +102,32 @@ fun ContactBirthdayScreen(
         }
     }
 
-    LaunchedEffect(state.saveComplete) {
-        if (state.saveComplete) onSaved()
+    LaunchedEffect(state.saveComplete, state.removed) {
+        if (state.saveComplete || state.removed) onDone()
+    }
+
+    val showRemoveDialog = rememberSaveable { mutableStateOf(false) }
+    TopBarActionsEffect(onRegisterTopBarActions, onUnregisterTopBarActions) {
+        val s by viewModel.state.collectAsStateWithLifecycle()
+        EditorTopBarActions(
+            saveEnabled = s.canSave,
+            onSave = { viewModel.onIntent(ContactBirthdayIntent.Save) },
+            deleteLabel = if (s.isEditing) stringResource(R.string.events_remove_birthday_title) else null,
+            deleteEnabled = s.canRemove,
+            onDelete = { showRemoveDialog.value = true }
+        )
+    }
+    if (showRemoveDialog.value) {
+        ConfirmDeleteDialog(
+            title = stringResource(R.string.events_remove_birthday_title),
+            message = stringResource(R.string.events_remove_birthday_message, state.contactName),
+            confirmLabel = stringResource(R.string.events_remove),
+            onConfirm = {
+                showRemoveDialog.value = false
+                viewModel.onIntent(ContactBirthdayIntent.Remove)
+            },
+            onDismiss = { showRemoveDialog.value = false }
+        )
     }
 
     // Auto-launch contact picker for new birthdays, once: a fold or rotation while it is open
@@ -176,6 +206,13 @@ fun ContactBirthdayScreen(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(stringResource(R.string.birthday_pick_contact))
             }
+            // Says why Save is off
+            Text(
+                text = stringResource(R.string.birthday_contact_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 16.dp, top = 4.dp, end = 16.dp)
+            )
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -216,19 +253,6 @@ fun ContactBirthdayScreen(
         }
 
         Spacer(modifier = Modifier.height(24.dp))
-
-        Button(
-            onClick = {
-                viewModel.onIntent(ContactBirthdayIntent.Save)
-            },
-            modifier = Modifier.fillMaxWidth(),
-            enabled = !state.isSaving &&
-                !state.storedBirthdayUnchecked &&
-                !state.contactsPermissionMissing &&
-                state.contactLookupKey.isNotBlank()
-        ) {
-            Text(stringResource(if (state.isEditing) R.string.event_update else R.string.event_save))
-        }
     }
 
     if (state.showDatePicker) {

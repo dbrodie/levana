@@ -4,7 +4,6 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ninja.doskey.app.levana.data.ContactBirthdayRepository
-import ninja.doskey.app.levana.data.ContactsAccessException
 import ninja.doskey.app.levana.data.EventFileRepository
 import ninja.doskey.app.levana.data.EventSerializer
 import ninja.doskey.app.levana.data.PersonalEventRepository
@@ -34,7 +33,7 @@ class EventsViewModel(
     val state: StateFlow<EventsState> = _state.asStateFlow()
 
     // Only the latest birthdays load may publish, so a slow earlier load can
-    // never bring back a birthday that was just removed
+    // never bring back a birthday removed in the editor (the list reloads on resume)
     private var birthdaysJob: Job? = null
 
     // Both lists are kept as loaded and published sorted by their next occurrence from the
@@ -57,10 +56,6 @@ class EventsViewModel(
                 sortEvents()
                 loadBirthdays()
             }
-            is EventsIntent.DeleteCustomEvent -> deleteEvent(intent.event)
-            is EventsIntent.DeleteBirthday -> deleteBirthday(
-                intent.contactLookupKey
-            )
             is EventsIntent.ContactsPermissionGranted -> loadBirthdays()
             is EventsIntent.ExportEvents -> exportEvents(intent.uri, intent.isCsv)
             is EventsIntent.DismissMessage -> {
@@ -144,33 +139,6 @@ class EventsViewModel(
                     hasContactsPermission = false
                 )
             }
-        }
-    }
-
-    private fun deleteEvent(event: PersonalEvent) {
-        viewModelScope.launch {
-            personalEventRepository.delete(event)
-        }
-    }
-
-    private fun deleteBirthday(contactLookupKey: String) {
-        viewModelScope.launch {
-            try {
-                contactBirthdayRepository.removeBirthday(contactLookupKey)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: ContactsAccessException.PermissionMissing) {
-                // The Birthdays tab asks for contacts access (TASK-57.29); a reload now could
-                // report the permission as granted when only the provider refused
-                birthdaysJob?.cancel()
-                _state.update { it.copy(hasContactsPermission = false) }
-                return@launch
-            } catch (e: ContactsAccessException.ContactNotFound) {
-                showMessage(EventsMessage.BirthdayContactGone)
-            } catch (e: Exception) {
-                showMessage(EventsMessage.RemoveBirthdayFailed)
-            }
-            loadBirthdays()
         }
     }
 

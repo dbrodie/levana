@@ -3,7 +3,8 @@ package ninja.doskey.app.levana.ui.events
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Image
+import android.text.format.DateFormat
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,17 +22,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Cake
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.WbTwilight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -49,7 +45,6 @@ import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,8 +54,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -74,11 +72,11 @@ import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.data.db.PersonalEvent
 import ninja.doskey.app.levana.data.HebrewDateMatcher
 import ninja.doskey.app.levana.domain.model.ContactBirthday
-import ninja.doskey.app.levana.ui.birthday.rememberContactPhoto
 import ninja.doskey.app.levana.ui.targetedLabel
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import ninja.doskey.app.levana.ui.ContentWidthBox
 import ninja.doskey.app.levana.ui.contentWidth
 import ninja.doskey.app.levana.ui.PermissionBlockedNote
@@ -92,7 +90,7 @@ fun EventsScreen(
     onAddBirthday: () -> Unit,
     onEditBirthday: (String) -> Unit,
     onRegisterTopBarActions: (@Composable () -> Unit) -> Unit,
-    onUnregisterTopBarActions: () -> Unit,
+    onUnregisterTopBarActions: (@Composable () -> Unit) -> Unit,
     modifier: Modifier = Modifier,
     /** Opens the Month calendar on a day, selected, with its day sheet or day panel. */
     onShowDay: (LocalDate) -> Unit = {},
@@ -142,53 +140,50 @@ fun EventsScreen(
     // Overflow menu state — defined here so the lambda registered below can capture it
     val showOverflowMenuState = rememberSaveable { mutableStateOf(false) }
 
-    // Register the MoreVert button into the parent's TopAppBar for this screen's lifetime.
+    // The MoreVert button in the app's TopAppBar for this screen's lifetime.
     // The button is only visible on the Events tab (page 1), not the Birthdays tab.
-    DisposableEffect(Unit) {
-        onRegisterTopBarActions {
-            if (pagerState.currentPage == 1) Box {
-                IconButton(onClick = { showOverflowMenuState.value = true }) {
-                    Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.events_more_options))
-                }
-                DropdownMenu(
-                    expanded = showOverflowMenuState.value,
-                    onDismissRequest = { showOverflowMenuState.value = false }
-                ) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.events_export_json)) },
-                        onClick = {
-                            showOverflowMenuState.value = false
-                            exportJsonLauncher.launch("levana_events.json")
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.events_export_csv)) },
-                        onClick = {
-                            showOverflowMenuState.value = false
-                            exportCsvLauncher.launch("levana_events.csv")
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.events_import)) },
-                        onClick = {
-                            showOverflowMenuState.value = false
-                            importLauncher.launch(
-                                arrayOf(
-                                    "application/json",
-                                    "text/csv",
-                                    "text/comma-separated-values",
-                                    "*/*"
-                                )
+    TopBarActionsEffect(onRegisterTopBarActions, onUnregisterTopBarActions) {
+        if (pagerState.currentPage == 1) Box {
+            IconButton(onClick = { showOverflowMenuState.value = true }) {
+                Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.events_more_options))
+            }
+            DropdownMenu(
+                expanded = showOverflowMenuState.value,
+                onDismissRequest = { showOverflowMenuState.value = false }
+            ) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.events_export_json)) },
+                    onClick = {
+                        showOverflowMenuState.value = false
+                        exportJsonLauncher.launch("levana_events.json")
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.events_export_csv)) },
+                    onClick = {
+                        showOverflowMenuState.value = false
+                        exportCsvLauncher.launch("levana_events.csv")
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.events_import)) },
+                    onClick = {
+                        showOverflowMenuState.value = false
+                        importLauncher.launch(
+                            arrayOf(
+                                "application/json",
+                                "text/csv",
+                                "text/comma-separated-values",
+                                "*/*"
                             )
-                        }
-                    )
-                }
+                        )
+                    }
+                )
             }
         }
-        onDispose { onUnregisterTopBarActions() }
     }
 
-    // Show export/import/remove results as a snackbar
+    // Show export/import results as a snackbar
     LaunchedEffect(state.message) {
         val msg = state.message ?: return@LaunchedEffect
         snackbarHostState.showSnackbar(
@@ -201,10 +196,6 @@ fun EventsScreen(
                     context.getString(R.string.events_import_failed_read)
                 is EventsMessage.ImportTooLarge ->
                     context.getString(R.string.events_import_too_large, msg.maxKilobytes)
-                EventsMessage.RemoveBirthdayFailed ->
-                    context.getString(R.string.events_remove_birthday_failed)
-                EventsMessage.BirthdayContactGone ->
-                    context.getString(R.string.events_birthday_contact_gone)
             }
         )
         viewModel.onIntent(EventsIntent.DismissMessage)
@@ -293,11 +284,6 @@ fun EventsScreen(
                         hasPermission = state.hasContactsPermission,
                         permissionBlocked = contactsPermission.blocked,
                         onEditBirthday = onEditBirthday,
-                        onDeleteBirthday = { lookupKey ->
-                            viewModel.onIntent(
-                                EventsIntent.DeleteBirthday(lookupKey)
-                            )
-                        },
                         onRequestPermission = contactsPermission::request
                     )
                     1 -> CustomEventsTab(
@@ -305,12 +291,7 @@ fun EventsScreen(
                         nextDates = state.nextEventDates,
                         onShowDay = onShowDay,
                         isLoading = state.isLoading,
-                        onEditEvent = onEditEvent,
-                        onDeleteEvent = { event ->
-                            viewModel.onIntent(
-                                EventsIntent.DeleteCustomEvent(event)
-                            )
-                        }
+                        onEditEvent = onEditEvent
                     )
                 }
             }
@@ -324,7 +305,6 @@ internal fun BirthdaysTab(
     birthdays: List<ContactBirthday>,
     hasPermission: Boolean,
     onEditBirthday: (String) -> Unit,
-    onDeleteBirthday: (String) -> Unit,
     onRequestPermission: () -> Unit,
     permissionBlocked: Boolean = false,
     nextDates: Map<String, LocalDate> = emptyMap(),
@@ -398,117 +378,20 @@ internal fun BirthdaysTab(
         ) {
             item { Spacer(modifier = Modifier.height(8.dp)) }
             items(birthdays, key = { it.contactLookupKey }) { birthday ->
-                BirthdayCard(
-                    birthday = birthday,
-                    onShowInCalendar = nextDates[birthday.contactLookupKey]?.let { date -> { onShowDay(date) } },
+                val next = nextDates[birthday.contactLookupKey]
+                MyEventsRow(
+                    hebrewDay = birthday.hebrewDay,
+                    hebrewMonth = birthday.hebrewMonth,
+                    hebrewYear = birthday.hebrewYear,
+                    tileColor = MaterialTheme.colorScheme.primaryContainer,
+                    onTileColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    name = birthday.contactName,
+                    meta = rowMeta(null, next, birthday.hebrewDay, birthday.hebrewMonth, birthday.hebrewYear),
                     onClick = { onEditBirthday(birthday.contactLookupKey) },
-                    onDelete = { onDeleteBirthday(birthday.contactLookupKey) }
+                    onShowInCalendar = next?.let { date -> { onShowDay(date) } }
                 )
             }
             item { Spacer(modifier = Modifier.height(80.dp)) }
-        }
-    }
-}
-
-@Composable
-private fun BirthdayCard(
-    birthday: ContactBirthday,
-    onShowInCalendar: (() -> Unit)?,
-    onClick: () -> Unit,
-    onDelete: () -> Unit
-) {
-    var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
-
-    if (showDeleteDialog) {
-        AlertDialog(
-            onDismissRequest = { showDeleteDialog = false },
-            title = { Text(stringResource(R.string.events_remove_birthday_title)) },
-            text = {
-                Text(
-                    stringResource(R.string.events_remove_birthday_message, birthday.contactName)
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    showDeleteDialog = false
-                    onDelete()
-                }) {
-                    Text(stringResource(R.string.events_remove))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDeleteDialog = false }) {
-                    Text(stringResource(R.string.common_cancel))
-                }
-            }
-        )
-    }
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            val photo = rememberContactPhoto(birthday.contactPhotoUri).value
-            if (photo != null) {
-                Image(
-                    bitmap = photo,
-                    contentDescription = birthday.contactName,
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape),
-                    contentScale = ContentScale.Crop
-                )
-            } else {
-                Icon(
-                    imageVector = Icons.Filled.Cake,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(40.dp)
-                )
-            }
-            Spacer(modifier = Modifier.width(16.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = birthday.contactName,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium
-                )
-                Text(
-                    text = formatHebrewDate(
-                        birthday.hebrewDay,
-                        birthday.hebrewMonth,
-                        birthday.hebrewYear
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = stringResource(R.string.design_birthday),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            ShowInCalendarButton(birthday.contactName, onShowInCalendar)
-            IconButton(onClick = { showDeleteDialog = true }) {
-                Icon(
-                    Icons.Filled.Delete,
-                    contentDescription = targetedLabel(
-                        R.string.a11y_remove_birthday_for,
-                        birthday.contactName,
-                        R.string.common_delete
-                    ),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
         }
     }
 }
@@ -519,7 +402,6 @@ internal fun CustomEventsTab(
     events: List<PersonalEvent>,
     isLoading: Boolean,
     onEditEvent: (Long) -> Unit,
-    onDeleteEvent: (PersonalEvent) -> Unit,
     nextDates: Map<Long, LocalDate> = emptyMap(),
     onShowDay: (LocalDate) -> Unit = {}
 ) {
@@ -555,11 +437,24 @@ internal fun CustomEventsTab(
         ) {
             item { Spacer(modifier = Modifier.height(8.dp)) }
             items(events, key = { it.id }) { event ->
-                EventCard(
-                    event = event,
-                    onShowInCalendar = nextDates[event.id]?.let { date -> { onShowDay(date) } },
+                val next = nextDates[event.id]
+                val yahrzeit = event.useYahrzeitRules
+                MyEventsRow(
+                    hebrewDay = event.hebrewDay,
+                    hebrewMonth = event.hebrewMonth,
+                    hebrewYear = event.hebrewYear,
+                    // Yahrzeits in the quieter secondary tone
+                    tileColor = if (yahrzeit) MaterialTheme.colorScheme.secondaryContainer
+                        else MaterialTheme.colorScheme.primaryContainer,
+                    onTileColor = if (yahrzeit) MaterialTheme.colorScheme.onSecondaryContainer
+                        else MaterialTheme.colorScheme.onPrimaryContainer,
+                    name = event.title,
+                    meta = rowMeta(
+                        if (yahrzeit) stringResource(R.string.events_yahrzeit_rules) else null,
+                        next, event.hebrewDay, event.hebrewMonth, event.hebrewYear
+                    ),
                     onClick = { onEditEvent(event.id) },
-                    onDelete = { onDeleteEvent(event) }
+                    onShowInCalendar = next?.let { date -> { onShowDay(date) } }
                 )
             }
             item { Spacer(modifier = Modifier.height(80.dp)) }
@@ -567,36 +462,22 @@ internal fun CustomEventsTab(
     }
 }
 
+/**
+ * A My events row (TASK-57.4.7): a Hebrew date tile (day and month), the name, and [meta]; the
+ * whole card opens the editor, where Delete lives. Show in calendar sits at the row's end.
+ */
 @Composable
-private fun EventCard(
-    event: PersonalEvent,
-    onShowInCalendar: (() -> Unit)?,
+private fun MyEventsRow(
+    hebrewDay: Int,
+    hebrewMonth: Int,
+    hebrewYear: Int,
+    tileColor: Color,
+    onTileColor: Color,
+    name: String,
+    meta: String,
     onClick: () -> Unit,
-    onDelete: () -> Unit
+    onShowInCalendar: (() -> Unit)?
 ) {
-    var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
-
-    if (showDeleteDialog) {
-        AlertDialog(
-            onDismissRequest = { showDeleteDialog = false },
-            title = { Text(stringResource(R.string.events_delete_title)) },
-            text = { Text(stringResource(R.string.events_delete_message, event.title)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    showDeleteDialog = false
-                    onDelete()
-                }) {
-                    Text(stringResource(R.string.common_delete))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDeleteDialog = false }) {
-                    Text(stringResource(R.string.common_cancel))
-                }
-            }
-        )
-    }
-
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -607,62 +488,73 @@ private fun EventCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = if (onShowInCalendar != null) 4.dp else 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = if (event.useYahrzeitRules) {
-                    Icons.Outlined.WbTwilight
-                } else {
-                    Icons.Filled.Event
-                },
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary
-            )
+            HebrewDateTile(hebrewDay, hebrewMonth, hebrewYear, tileColor, onTileColor)
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = event.title,
+                    text = name,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Medium
                 )
                 Text(
-                    text = formatHebrewDate(
-                        event.hebrewDay,
-                        event.hebrewMonth,
-                        event.hebrewYear
-                    ),
+                    text = meta,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                if (event.useYahrzeitRules) {
-                    Text(
-                        text = stringResource(R.string.events_yahrzeit_rules),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
             }
-            ShowInCalendarButton(event.title, onShowInCalendar)
-            IconButton(onClick = { showDeleteDialog = true }) {
-                Icon(
-                    Icons.Filled.Delete,
-                    contentDescription = targetedLabel(
-                        R.string.a11y_delete_event,
-                        event.title,
-                        R.string.common_delete
-                    ),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            ShowInCalendarButton(name, onShowInCalendar)
         }
     }
 }
 
+/** The stored date's day over its month, in Hebrew; read out as the full date, year included. */
+@Composable
+private fun HebrewDateTile(day: Int, month: Int, year: Int, color: Color, onColor: Color) {
+    val fullDate = formatHebrewDate(day, month, year)
+    val (dayText, monthText) = tileParts(day, month, year)
+    Column(
+        modifier = Modifier
+            .size(52.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(color)
+            .clearAndSetSemantics { contentDescription = fullDate },
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(text = dayText, style = MaterialTheme.typography.titleMedium, color = onColor, maxLines = 1)
+        Text(text = monthText, style = MaterialTheme.typography.bodySmall, color = onColor, maxLines = 1)
+    }
+}
+
+/** A tile's day ("ל׳") and month ("חשון"); a day or month the calendar cannot name stays numeric. */
+internal fun tileParts(day: Int, month: Int, year: Int): Pair<String, String> {
+    val dayText = if (day in 1..30) HebrewDateText.hebrewNumber(day) else day.toString()
+    val monthText = try {
+        hebrewMonthName(month, year)
+    } catch (_: Exception) {
+        month.toString()
+    }
+    return dayText to monthText
+}
+
 /**
- * The row's jump to the Month calendar on the next occurrence (TASK-57.16): neutral, inside the
- * red Delete so that stays at the row's edge. Absent while the next occurrence is unknown.
+ * A row's second line: the kind, if any, then the next occurrence ("Yahrzeit · Next: Tue, Nov
+ * 10"); the full Hebrew date while the next occurrence is unknown.
  */
+@Composable
+private fun rowMeta(kind: String?, next: LocalDate?, day: Int, month: Int, year: Int): String {
+    val locale = LocalConfiguration.current.locales[0]
+    val nextText = next?.let {
+        val format = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEMMMd"), locale)
+        stringResource(R.string.events_next_occurrence, it.format(format))
+    } ?: formatHebrewDate(day, month, year)
+    return listOfNotNull(kind, nextText).joinToString(" · ")
+}
+
+/** The row's jump to the Month calendar on the next occurrence (TASK-57.16); absent while unknown. */
 @Composable
 private fun ShowInCalendarButton(title: String, onClick: (() -> Unit)?) {
     onClick ?: return

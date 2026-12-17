@@ -106,6 +106,8 @@ class AddEditEventViewModel(
         // Saved, but killed before the editor closed: restored saved, so it closes
         // instead of saving a second copy (TASK-92)
         val saved: Boolean = false,
+        // Deleted, but killed before the editor closed: restored deleted, so it closes
+        val deleted: Boolean = false,
     )
 
     private fun draft(s: AddEditEventState) = Draft(
@@ -125,6 +127,7 @@ class AddEditEventViewModel(
         prefilled = prefilled,
         preservedDate = preservedDate?.toList(),
         saved = s.saved,
+        deleted = s.deleted,
     )
 
     private fun restore(d: Draft) {
@@ -146,6 +149,7 @@ class AddEditEventViewModel(
             showDatePicker = d.showDatePicker,
             showTimePicker = d.showTimePicker,
             saved = d.saved,
+            deleted = d.deleted,
         )
     }
 
@@ -198,6 +202,7 @@ class AddEditEventViewModel(
                 setDate(day = intent.day, month = intent.month, year = year)
             }
             is AddEditEventIntent.Save -> save()
+            is AddEditEventIntent.Delete -> delete()
         }
     }
 
@@ -281,10 +286,11 @@ class AddEditEventViewModel(
 
     private fun save() {
         val s = _state.value
-        // One Save at a time, and none once saved: a second tap must not add a second copy
-        if (s.title.isBlank() || s.isSaving || s.saved) return
+        // One Save at a time, and none once saved or deleted: a second tap must not add a
+        // second copy (TASK-92), and a deleted event must not come back
+        if (!s.canSave) return
 
-        _state.value = s.copy(isSaving = true, saveFailed = false)
+        _state.value = s.copy(isSaving = true, saveFailed = false, deleteFailed = false)
 
         // An untouched out-of-range stored date is written back as stored
         val (day, month, year) = preservedDate ?: Triple(s.hebrewDay, s.hebrewMonth, s.hebrewYear)
@@ -319,6 +325,31 @@ class AddEditEventViewModel(
                 isSaving = false,
                 saved = saved,
                 saveFailed = !saved
+            )
+        }
+    }
+
+    private fun delete() {
+        val s = _state.value
+        // Only a stored event, once, and never while a Save is in flight
+        if (!s.canDelete) return
+
+        _state.value = s.copy(isDeleting = true, deleteFailed = false, saveFailed = false)
+        viewModelScope.launch {
+            val deleted = try {
+                // Already gone (deleted elsewhere) counts as deleted
+                repository.getById(s.eventId)?.let { repository.delete(it) }
+                true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // The event stays, and Delete can be tried again
+                false
+            }
+            _state.value = _state.value.copy(
+                isDeleting = false,
+                deleted = deleted,
+                deleteFailed = !deleted
             )
         }
     }

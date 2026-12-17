@@ -35,8 +35,4 @@ sealed interface EventsMessage {
     data object ExportFailed : EventsMessage
     data object ImportReadFailed : EventsMessage
     data class ImportTooLarge(val maxKilobytes: Int) : EventsMessage
-    data object RemoveBirthdayFailed : EventsMessage
-
-    /** The contact was deleted outside Levana, so its birthday is gone with it. */
-    data object BirthdayContactGone : EventsMessage
 }

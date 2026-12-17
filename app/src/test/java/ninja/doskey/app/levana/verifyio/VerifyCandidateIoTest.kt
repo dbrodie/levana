@@ -117,11 +117,11 @@ class VerifyCandidateIoTest {
         assertFalse(vm.state.value.hasPermission)
     }
 
-    // ── Events: birthdays list and delete ───────────────────────────────
+    // ── Events: birthdays list (removal is in the editor, TASK-57.4.7) ──────
 
     @Test
-    fun eventsBirthdayListAndDeleteRunOffMainAndStateChangesOnMain() {
-        val c = contacts.add(7, "k7", "Rivka", Triple(12, 3, 5750))
+    fun eventsBirthdayListRunsOffMainAndStateChangesOnMain() {
+        contacts.add(7, "k7", "Rivka", Triple(12, 3, 5750))
         contactsProvider.gate = CountDownLatch(1)
         val vm = eventsVm()
         val (job, threads) = recordEmitterThreads(vm.state)
@@ -130,15 +130,6 @@ class VerifyCandidateIoTest {
         contactsProvider.gate!!.countDown()
         contactsProvider.gate = null
         idleUntil(what = "birthdays") { vm.state.value.birthdays.size == 1 }
-
-        contactsProvider.gate = CountDownLatch(1)
-        val ms = timeMs { vm.onIntent(EventsIntent.DeleteBirthday("k7")) }
-        assertTrue("DeleteBirthday blocked ${ms}ms", ms < 1_000)
-        awaitEntered(contactsProvider, 2)
-        assertMainResponsive()
-        contactsProvider.gate!!.countDown()
-        idleUntil(what = "delete") { vm.state.value.birthdays.isEmpty() }
-        assertNull(c.birthday)
         assertAllOffMain(contactsProvider)
         job.cancel()
         threads.forEach { assertEquals("state emitted off main", mainThread, it) }

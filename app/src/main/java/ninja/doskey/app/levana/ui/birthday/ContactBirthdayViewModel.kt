@@ -107,6 +107,7 @@ class ContactBirthdayViewModel(
                 setPickedDate(intent.day, intent.month, intent.year)
             }
             is ContactBirthdayIntent.Save -> save()
+            is ContactBirthdayIntent.Remove -> remove()
             is ContactBirthdayIntent.CheckContactsPermission -> checkContactsPermission()
         }
     }
@@ -358,8 +359,9 @@ class ContactBirthdayViewModel(
 
     private fun save() {
         val s = _state.value
-        // Never before the chosen contact's stored birthday is known (TASK-51)
-        if (s.contactLookupKey.isBlank() || s.storedBirthdayUnchecked || s.contactsPermissionMissing) return
+        // Never before the chosen contact's stored birthday is known (TASK-51), and one Save at
+        // a time
+        if (!s.canSave) return
 
         // Save what the editor shows; a load still pending must not replace it
         supersedeLoad()
@@ -383,6 +385,28 @@ class ContactBirthdayViewModel(
                 throw e
             } catch (e: Exception) {
                 _state.value = _state.value.copy(isSaving = false)
+                if (e is ContactsAccessException.ContactNotFound) clearDeletedContact()
+                showFailure(e)
+            }
+        }
+    }
+
+    private fun remove() {
+        val s = _state.value
+        if (!s.canRemove) return
+
+        // A load still pending must not bring the birthday back into the editor
+        supersedeLoad()
+        _state.value = s.copy(isRemoving = true, error = null)
+        viewModelScope.launch {
+            try {
+                repository.removeBirthday(s.contactLookupKey)
+                _state.value = _state.value.copy(isRemoving = false, removed = true)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // A deleted contact took its birthday with it: say so, and clear the contact
+                _state.value = _state.value.copy(isRemoving = false)
                 if (e is ContactsAccessException.ContactNotFound) clearDeletedContact()
                 showFailure(e)
             }

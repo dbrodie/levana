@@ -45,7 +45,6 @@
     <string name="event_yahrzeit_rules_description">Leap-year Adar dates and 30th days the month lacks that year follow Settings → Yahrzeits. Adar I and II remain separate.</string>
     <string name="event_notes_optional">Notes (optional)</string>
     <string name="event_save">Save</string>
-    <string name="event_update">Update</string>
     <string name="location_permission_needed">Based on your time zone. Tap to allow location access.</string>
     <string name="location_add">Add city</string>
     <string name="location_delete">Delete</string>

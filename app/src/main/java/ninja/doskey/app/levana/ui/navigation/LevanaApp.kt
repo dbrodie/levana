@@ -113,7 +113,10 @@ fun LevanaApp(deepLinkEpochDay: Long = 0L, openZmanim: Boolean = false) {
                 deepLinkEpochDay = deepLinkEpochDay,
                 onOpenDrawer = { scope.launch { drawerState.open() } },
                 onRegisterTopBarActions = { actions -> topBarActionsContent = actions },
-                onUnregisterTopBarActions = { topBarActionsContent = null },
+                // Only the screen's own actions: one leaving in a transition must not clear the next one's
+                onUnregisterTopBarActions = { actions ->
+                    if (topBarActionsContent === actions) topBarActionsContent = null
+                },
                 modifier = Modifier.padding(innerPadding),
             )
         }

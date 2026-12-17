@@ -25,7 +25,7 @@ import org.koin.androidx.compose.koinViewModel
 /**
  * The app's top bar for every route but the calendar: the route's title (the birthday editor's
  * follows its view model, shared through the back-stack entry), the menu button on
- * drawer routes or back elsewhere, and My Events' registered [actions].
+ * drawer routes or back elsewhere, and the registered [actions] of My events and its editors.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -80,9 +80,13 @@ internal fun LevanaTopBar(
             }
         },
         actions = {
-            if (backStackEntry?.destination?.hasRoute(PersonalEventsRoute::class) == true) {
+            val destination = backStackEntry?.destination
+            if (destination != null && ActionRoutes.any { destination.hasRoute(it) }) {
                 actions?.invoke()
             }
         }
     )
 }
+
+/** The routes whose screens register top-bar actions (TASK-57.4.7: the editors' Save and Delete). */
+private val ActionRoutes = listOf(PersonalEventsRoute::class, AddEditEventRoute::class, ContactBirthdayRoute::class)

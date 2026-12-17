@@ -25,6 +25,9 @@ sealed interface ContactBirthdayIntent {
     }
     data object Save : ContactBirthdayIntent
 
+    /** Removes the contact's Hebrew birthday, after the screen's confirmation; the editor then closes. */
+    data object Remove : ContactBirthdayIntent
+
     /** Contacts permission may have changed (screen resumed, or a request answered). */
     data object CheckContactsPermission : ContactBirthdayIntent
 }
