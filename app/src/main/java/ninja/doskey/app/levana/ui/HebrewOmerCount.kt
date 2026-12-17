@@ -6,7 +6,8 @@ package ninja.doskey.app.levana.ui
  *
  * Words follow the count in a standard Ashkenaz siddur (Artscroll, Koren), written unpointed
  * in plene spelling: שְׁלֹשָׁה → שלושה, חֲמִשָּׁה → חמישה, שִׁשָּׁה → שישה. יום is masculine,
- * so the numbers take the masculine forms; 2–10 days count ימים, 11 and up count יום.
+ * so the numbers take the masculine forms; 2–10 days count ימים, 11 and up count יום. Compound
+ * numbers put the units first, as the Ashkenaz siddur does: "אחד ועשרים יום".
  */
 
 private val units = listOf(
@@ -20,13 +21,13 @@ private val countsBeforeNoun = listOf(
 
 private val tens = listOf("", "", "עשרים", "שלושים", "ארבעים")
 
-/** The number of days, 1–49, with its noun: "יום אחד", "שלושה ימים", "אחד עשר יום". */
+/** The number of days, 1–49, with its noun: "יום אחד", "שלושה ימים", "שנים ועשרים יום". */
 private fun daysPhrase(days: Int): String = when {
     days == 1 -> "יום אחד"
     days <= 10 -> "${countsBeforeNoun[days]} ימים"
     days < 20 -> "${units[days - 10]} עשר יום"
     days % 10 == 0 -> "${tens[days / 10]} יום"
-    else -> "${tens[days / 10]} ו${units[days % 10]} יום"
+    else -> "${units[days % 10]} ו${tens[days / 10]} יום"
 }
 
 private fun weeksPhrase(weeks: Int): String =
