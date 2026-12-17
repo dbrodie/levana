@@ -43,7 +43,8 @@ python3 "$HELPER" start --project-root "$PWD"
 ```
 
 Add `--headless` when a visible emulator window is unnecessary. The helper launches
-`Levana_Agent_Template_API_36_1` with `-read-only`, lets the emulator select its own ports, and
+`Levana_Agent_Template_API_36_1` with `-read-only` and `-no-audio` (no sound from test
+notifications or the emulator), lets the emulator select its own ports, and
 receives the console port through a private Unix socket. Each instance has independent
 writable runtime state; its changes are discarded on exit. It cannot save snapshots.
 On first use, the helper creates the dedicated agent AVD from the source AVD's static

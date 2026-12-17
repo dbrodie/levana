@@ -188,7 +188,7 @@ def start(args):
                 listener.listen(1)
                 listener.settimeout(0.5)
                 command = [str(EMULATOR), "-avd", args.avd, "-read-only",
-                           "-report-console", f"unix:{report}", "-no-metrics"]
+                           "-report-console", f"unix:{report}", "-no-metrics", "-no-audio"]
                 if args.headless:
                     command.append("-no-window")
                 with open(state["log"], "ab", buffering=0) as log:
