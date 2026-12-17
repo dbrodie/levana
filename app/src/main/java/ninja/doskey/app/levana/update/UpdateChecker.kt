@@ -19,7 +19,23 @@ const val GITHUB_RELEASES_PAGE =
 @Serializable
 private data class GitHubRelease(@SerialName("tag_name") val tagName: String)
 
-class UpdateChecker(private val context: Context) {
+/** The outcome of one GitHub release check. */
+sealed interface UpdateCheckResult {
+    data object UpToDate : UpdateCheckResult
+    data class Available(val version: String) : UpdateCheckResult
+    /** No answer from GitHub: offline, a server error or an unreadable reply. */
+    data object Failed : UpdateCheckResult
+}
+
+/** The on-demand update check About runs; a fake stands in for it in tests. */
+interface UpdateLookup {
+    /** Whether this install checks GitHub for updates at all (see [UpdateChecker.appliesToThisInstall]). */
+    fun appliesToThisInstall(): Boolean
+
+    suspend fun check(): UpdateCheckResult
+}
+
+class UpdateChecker(private val context: Context) : UpdateLookup {
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -34,6 +50,23 @@ class UpdateChecker(private val context: Context) {
             ?: "0.0.0-dev"
 
     fun isDevBuild(): Boolean = currentVersionName().contains("-dev", ignoreCase = true)
+
+    /**
+     * Only a release build installed by hand checks GitHub: a store or other installer
+     * updates the app itself, and a dev build has no release to compare with. The daily
+     * background check and About's "Check for updates" share this rule.
+     */
+    override fun appliesToThisInstall(): Boolean =
+        !isDevBuild() && detectUpdateSource() == UpdateSource.GitHubRelease
+
+    override suspend fun check(): UpdateCheckResult {
+        val latest = fetchLatestVersion() ?: return UpdateCheckResult.Failed
+        return if (isNewerVersion(currentVersionName(), latest)) {
+            UpdateCheckResult.Available(latest)
+        } else {
+            UpdateCheckResult.UpToDate
+        }
+    }
 
     /**
      * Fetches the latest release tag from GitHub, returning the version string with

@@ -111,7 +111,16 @@
     <!-- About -->
     <string name="about_version">גרסה</string>
     <string name="about_install_source">מקור ההתקנה</string>
-    <string name="about_install_source_none">ללא</string>
+    <string name="about_install_source_none">ללא (התקנה ידנית)</string>
+    <string name="about_check_updates">בדיקת עדכונים</string>
+    <string name="about_check_updates_idle">חיפוש גרסה חדשה ב-GitHub</string>
+    <string name="about_check_updates_checking">מתבצעת בדיקה…</string>
+    <string name="about_check_updates_up_to_date">לבנה מעודכנת</string>
+    <string name="about_check_updates_available">גרסה %1$s זמינה. יש להקיש להורדה</string>
+    <string name="about_check_updates_failed">הבדיקה נכשלה. יש להקיש כדי לנסות שוב</string>
+    <string name="about_privacy">פרטיות</string>
+    <string name="about_privacy_summary">בלי פרסומות, בלי חשבון, בלי מעקב שימוש</string>
+    <string name="about_privacy_text">בלבנה אין פרסומות, אין חשבון ואין מעקב שימוש. חישובי הלוח וזמני היום נעשים במכשיר. האירועים, הערים וההגדרות נשמרים במכשיר, ו-Android עשויה לכלול אותם בגיבוי המכשיר אם הגיבוי מופעל.\n\nלבנה מתחברת לאינטרנט רק כדי:\n• לבדוק ב-GitHub אם יש גרסה חדשה, כשהיא הותקנה מ-GitHub ולא מחנות אפליקציות\n• לתת שם למיקום הנוכחי, באמצעות שירות שמות המקומות של Android\n\nדוחות קריסה נשלחים רק אם בוחרים לשלוח אותם בדוא״ל.</string>
     <string name="about_licenses">רישיונות קוד פתוח</string>
     <string name="about_licenses_summary">לבנה מופצת ברישיון MIT. הצגת הרישיונות של צד שלישי</string>
     <string name="about_city_data">נתוני הערים</string>

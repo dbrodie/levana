@@ -20,6 +20,7 @@ import ninja.doskey.app.levana.notifications.NotificationAlarmRebuilder
 import ninja.doskey.app.levana.notifications.NotificationAlarmScheduler
 import ninja.doskey.app.levana.notifications.NotificationDeliveryLog
 import ninja.doskey.app.levana.update.UpdateChecker
+import ninja.doskey.app.levana.update.UpdateLookup
 import ninja.doskey.app.levana.widget.MonthWidgetSnapshots
 import ninja.doskey.app.levana.widget.TodayWidgetSnapshots
 import ninja.doskey.app.levana.widget.ZmanimWidgetSnapshots
@@ -34,6 +35,7 @@ import ninja.doskey.app.levana.ui.events.AddEditEventViewModel
 import ninja.doskey.app.levana.ui.events.EventsViewModel
 import ninja.doskey.app.levana.ui.location.CityPickerViewModel
 import ninja.doskey.app.levana.ui.navigation.ShellViewModel
+import ninja.doskey.app.levana.ui.settings.AboutViewModel
 import ninja.doskey.app.levana.ui.settings.SettingsViewModel
 import ninja.doskey.app.levana.ui.walkthrough.AndroidWalkthroughDevice
 import ninja.doskey.app.levana.ui.walkthrough.WalkthroughDevice
@@ -44,6 +46,7 @@ import org.koin.android.ext.koin.androidApplication
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.qualifier.named
+import org.koin.dsl.bind
 import org.koin.dsl.module
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -106,7 +109,7 @@ val dataModule = module {
             personalEvents = { events.getAllOnce() }
         )
     }
-    single { UpdateChecker(androidContext()) }
+    single { UpdateChecker(androidContext()) } bind UpdateLookup::class
     single { TodayWidgetSnapshots(get(), get()) }
     single { MonthWidgetSnapshots(get()) }
     single { ZmanimWidgetSnapshots(get(), get()) }
@@ -121,6 +124,7 @@ val viewModelModule = module {
     viewModel { CityPickerViewModel(get(), get(), androidApplication()) }
     viewModel { ZmanimViewModel(get(), get(), get()) }
     viewModel { SettingsViewModel(get(), get(), androidContext()) }
+    viewModel { AboutViewModel(get()) }
     viewModel { EventsViewModel(get(), get(), get(), get()) }
     viewModel {
         AddEditEventViewModel(

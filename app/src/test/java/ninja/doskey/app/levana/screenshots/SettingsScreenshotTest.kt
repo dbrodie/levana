@@ -105,6 +105,11 @@ class SettingsScreenshotTest(variant: Variant) : ScreenshotTest(variant) {
         // In Hebrew the version is wrapped in left-to-right marks (TASK-106)
         await(hasText(VERSION_NAME, substring = true) and onScreen())
         capture("settings_about")
+        // Sideloaded installs (no installer here) get the update check; the privacy
+        // statement opens over the list (TASK-57.4.2)
+        clickable(string(R.string.about_privacy)).performScrollTo().performClick()
+        awaitText(string(R.string.about_privacy_text))
+        capture("settings_about_privacy")
     }
 
     @Test
