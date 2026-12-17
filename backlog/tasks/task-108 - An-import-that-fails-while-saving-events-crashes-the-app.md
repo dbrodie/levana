@@ -1,9 +1,11 @@
 ---
-id: DRAFT-39
+id: TASK-108
 title: An import that fails while saving events crashes the app
-status: Draft
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T12:31:31Z'
+updated_date: '2026-12-17T14:52:15Z'
 labels:
   - bug
 dependencies: []
