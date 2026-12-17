@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
@@ -85,7 +88,7 @@ private val DAYS_OF_WEEK = listOf(
 
 @Composable
 private fun DayHeaderRow(locale: Locale) {
-    Row(modifier = Modifier.fillMaxWidth().height(28.dp)) {
+    Row(modifier = Modifier.fillMaxWidth().height(DAY_HEADER_HEIGHT)) {
         DAYS_OF_WEEK.forEach { dow ->
             Box(
                 modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -289,9 +292,10 @@ private fun GregorianCalendarContent(
             } else {
                 // Fixed cells: beyond a modest scale the day numbers overlap; the day panel shows them in full
                 CappedFontScale {
-                    GregorianMonthGrid(
+                    MonthGrid(
                         monthDays = days,
                         today = today, selectedDate = state.selectedDate,
+                        calendarHebrewMode = false,
                         onDayClick = { onIntent(CalendarIntent.SelectDay(it)) },
                     )
                 }
@@ -363,9 +367,10 @@ private fun HebrewCalendarContent(
             } else {
                 // Fixed cells: beyond a modest scale the day numbers overlap; the day panel shows them in full
                 CappedFontScale {
-                    HebrewMonthGrid(
+                    MonthGrid(
                         monthDays = days,
                         today = today, selectedDate = state.selectedDate,
+                        calendarHebrewMode = true,
                         onDayClick = { onIntent(CalendarIntent.SelectDay(it)) },
                     )
                 }
@@ -440,69 +445,55 @@ private fun CalendarMonthHeader(
     }
 }
 
+/**
+ * A month's weeks under the weekday header. The rows share the height, but never below a height
+ * that fits the day number and two chips (TASK-57.4.12); below that, the grid scrolls, so on a
+ * small phone a six-row month shows its last row partly above the day sheet.
+ */
 @Composable
-private fun GregorianMonthGrid(
+private fun MonthGrid(
     monthDays: List<HebrewDay>,
     today: LocalDate,
     selectedDate: LocalDate,
-    onDayClick: (LocalDate) -> Unit
-) {
-    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp)) {
-        DayHeaderRow(LocalConfiguration.current.locales[0])
-        monthGridWeeks(monthDays).forEach { row ->
-            Row(modifier = Modifier.fillMaxWidth().weight(1f)) {
-                row.forEach { day ->
-                    if (day != null) {
-                        Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                            DayCell(
-                                day = day,
-                                isToday = day.gregorianDate == today,
-                                isSelected = day.gregorianDate == selectedDate,
-                                calendarHebrewMode = false,
-                                onClick = { onDayClick(day.gregorianDate) }
-                            )
-                        }
-                    } else {
-                        Box(modifier = Modifier.weight(1f).fillMaxHeight())
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun HebrewMonthGrid(
-    monthDays: List<HebrewDay>,
-    today: LocalDate,
-    selectedDate: LocalDate,
+    calendarHebrewMode: Boolean,
     onDayClick: (LocalDate) -> Unit
 ) {
     if (monthDays.isEmpty()) return
-
-    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp)) {
-        DayHeaderRow(LocalConfiguration.current.locales[0])
-        monthGridWeeks(monthDays).forEach { row ->
-            Row(modifier = Modifier.fillMaxWidth().weight(1f)) {
-                row.forEach { day ->
-                    if (day != null) {
-                        Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                            DayCell(
-                                day = day,
-                                isToday = day.gregorianDate == today,
-                                isSelected = day.gregorianDate == selectedDate,
-                                calendarHebrewMode = true,
-                                onClick = { onDayClick(day.gregorianDate) }
-                            )
+    val weeks = monthGridWeeks(monthDays)
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // At larger font sizes ScrollingGrid's taller floor already gives the rows this height
+        val fits = maxHeight >= DAY_HEADER_HEIGHT + MIN_ROW_HEIGHT * weeks.size
+        Column(
+            modifier = (if (fits) Modifier.fillMaxSize() else Modifier.fillMaxWidth().verticalScroll(rememberScrollState()))
+                .padding(horizontal = 8.dp)
+        ) {
+            DayHeaderRow(LocalConfiguration.current.locales[0])
+            weeks.forEach { row ->
+                Row(modifier = Modifier.fillMaxWidth().then(if (fits) Modifier.weight(1f) else Modifier.height(MIN_ROW_HEIGHT))) {
+                    row.forEach { day ->
+                        if (day != null) {
+                            Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                                DayCell(
+                                    day = day,
+                                    isToday = day.gregorianDate == today,
+                                    isSelected = day.gregorianDate == selectedDate,
+                                    calendarHebrewMode = calendarHebrewMode,
+                                    onClick = { onDayClick(day.gregorianDate) }
+                                )
+                            }
+                        } else {
+                            Box(modifier = Modifier.weight(1f).fillMaxHeight())
                         }
-                    } else {
-                        Box(modifier = Modifier.weight(1f).fillMaxHeight())
                     }
                 }
             }
         }
     }
 }
+
+private val DAY_HEADER_HEIGHT = 28.dp
+/** The day number and two chips at font scale 1 (TASK-57.4.8): about 55dp, plus the cell's padding. */
+private val MIN_ROW_HEIGHT = 58.dp
 
 @Composable
 private fun DayCell(
