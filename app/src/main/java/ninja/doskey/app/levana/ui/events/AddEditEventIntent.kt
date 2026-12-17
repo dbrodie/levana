@@ -30,4 +30,7 @@ sealed interface AddEditEventIntent {
     /** A time picked in the time picker (minutes after midnight), which closes it. */
     data class SetReminderTime(val minutes: Int) : AddEditEventIntent
     data object Save : AddEditEventIntent
+
+    /** Deletes the stored event, after the screen's confirmation; the editor then closes. */
+    data object Delete : AddEditEventIntent
 }

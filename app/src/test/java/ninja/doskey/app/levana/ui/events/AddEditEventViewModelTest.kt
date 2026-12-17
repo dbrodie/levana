@@ -57,7 +57,12 @@ class AddEditEventViewModelTest {
             failure?.let { throw it }
             events.replaceAll { if (it.id == event.id) event else it }
         }
-        override suspend fun delete(event: PersonalEvent) = Unit
+        var deletes = 0
+        override suspend fun delete(event: PersonalEvent) {
+            failure?.let { throw it }
+            deletes++
+            events.removeAll { it.id == event.id }
+        }
     }
 
     // 1 March 2027 is in leap year 5787; 1 March 2026 is in regular year 5786
@@ -642,5 +647,128 @@ class AddEditEventViewModelTest {
         restored.onIntent(AddEditEventIntent.Save)
         idleMain()
         assertEquals(1, dao.events.size)
+    }
+
+    // ── TASK-57.4.7: Save in the top bar, its hint, and Delete in the editor ─
+
+    @Test
+    fun saveIsOffAndTheTitleHintShowsWhileTheTitleIsBlank() {
+        val vm = viewModel(FakeDao(), leapToday)
+        idleMain()
+        for (blank in listOf("", "   ")) {
+            vm.onIntent(AddEditEventIntent.SetTitle(blank))
+            with(vm.state.value) {
+                assertFalse(canSave)
+                assertTrue(showTitleHint)
+            }
+        }
+        vm.onIntent(AddEditEventIntent.SetTitle("Siyum"))
+        with(vm.state.value) {
+            assertTrue(canSave)
+            assertFalse(showTitleHint)
+        }
+    }
+
+    @Test
+    fun saveIsOffWithoutTheHintWhileLoadingSavingDeletingOrDone() {
+        val titled = AddEditEventState(title = "Siyum", isEditing = true, eventId = 1)
+        assertTrue(titled.canSave)
+        for (busy in listOf(
+            titled.copy(isLoading = true),
+            titled.copy(isSaving = true),
+            titled.copy(isDeleting = true),
+            titled.copy(saved = true),
+            titled.copy(deleted = true)
+        )) {
+            assertFalse(busy.toString(), busy.canSave)
+            assertFalse(busy.toString(), busy.canDelete)
+            assertFalse(busy.toString(), busy.showTitleHint)
+        }
+        // Nothing is shown while a stored event loads, the hint included
+        assertFalse(AddEditEventState(isLoading = true).showTitleHint)
+    }
+
+    @Test
+    fun onlyAStoredEventCanBeDeleted() {
+        assertFalse(AddEditEventState(title = "New").canDelete)
+        // A blank title does not stop a delete
+        assertTrue(AddEditEventState(isEditing = true, eventId = 1).canDelete)
+
+        val dao = FakeDao()
+        val vm = viewModel(dao, leapToday)
+        vm.onIntent(AddEditEventIntent.SetTitle("New"))
+        vm.onIntent(AddEditEventIntent.Delete)
+        idleMain()
+        assertEquals(0, dao.deletes)
+        assertFalse(vm.state.value.deleted)
+    }
+
+    @Test
+    fun deletingAStoredEventRemovesItOnceAndCloses() {
+        val dao = FakeDao(listOf(stored(JewishDate.ADAR, 5784)))
+        val vm = viewModel(dao, leapToday, eventId = 1)
+        idleMain()
+        vm.onIntent(AddEditEventIntent.Delete)
+        vm.onIntent(AddEditEventIntent.Delete)
+        idleMain()
+        assertEquals(1, dao.deletes)
+        assertTrue(dao.events.isEmpty())
+        assertTrue(vm.state.value.deleted)
+        // A Save on the way out does not bring it back
+        vm.onIntent(AddEditEventIntent.Save)
+        idleMain()
+        assertTrue(dao.events.isEmpty())
+    }
+
+    @Test
+    fun aFailedDeleteIsShownWithoutExceptionTextAndCanBeRetried() {
+        val dao = FakeDao(listOf(stored(JewishDate.ADAR, 5784)))
+        val vm = viewModel(dao, leapToday, eventId = 1)
+        idleMain()
+        dao.failure = IllegalStateException("SQLITE_BUSY: database is locked")
+        vm.onIntent(AddEditEventIntent.Delete)
+        idleMain()
+        with(vm.state.value) {
+            assertTrue(deleteFailed)
+            assertFalse(deleted)
+            assertFalse(isDeleting)
+            assertTrue(canSave)
+            assertFalse(toString().contains("SQLITE_BUSY"))
+        }
+        dao.failure = null
+        vm.onIntent(AddEditEventIntent.Delete)
+        idleMain()
+        assertFalse(vm.state.value.deleteFailed)
+        assertTrue(vm.state.value.deleted)
+    }
+
+    @Test
+    fun anEventAlreadyGoneCountsAsDeleted() {
+        val dao = FakeDao(listOf(stored(JewishDate.ADAR, 5784)))
+        val vm = viewModel(dao, leapToday, eventId = 1)
+        idleMain()
+        dao.events.clear()
+        vm.onIntent(AddEditEventIntent.Delete)
+        idleMain()
+        assertTrue(vm.state.value.deleted)
+        assertEquals(0, dao.deletes)
+    }
+
+    @Test
+    fun aProcessKilledRightAfterADeleteClosesWithoutSaving() {
+        val dao = FakeDao(listOf(stored(JewishDate.ADAR, 5784)))
+        val saved = SavedStateHandle()
+        val vm = viewModel(dao, leapToday, saved, eventId = 1)
+        idleMain()
+        vm.onIntent(AddEditEventIntent.Delete)
+        idleMain()
+        assertTrue(vm.state.value.deleted)
+
+        val restored = viewModel(dao, leapToday, saved.afterProcessDeath(), eventId = 1)
+        idleMain()
+        assertTrue(restored.state.value.deleted)
+        restored.onIntent(AddEditEventIntent.Save)
+        idleMain()
+        assertTrue(dao.events.isEmpty())
     }
 }

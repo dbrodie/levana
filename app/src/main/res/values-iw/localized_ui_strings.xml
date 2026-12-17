@@ -44,8 +44,6 @@
         <item quantity="other">, דולגו %1$d כפילויות</item>
     </plurals>
     <string name="events_import_too_large">הייבוא נכשל: הקובץ גדול מ-%1$d KB</string>
-    <string name="events_remove_birthday_failed">לא ניתן להסיר את יום ההולדת. נסו שוב.</string>
-    <string name="events_birthday_contact_gone">איש הקשר הזה כבר לא קיים.</string>
     <string name="events_contacts_permission_title">ימי הולדת עבריים באנשי הקשר שלכם</string>
     <string name="events_contacts_permission_description">לבנה שומרת כל יום הולדת עברי באיש הקשר עצמו, בשדה משלו. שום דבר לא יוצא מהמכשיר.</string>
     <string name="events_no_birthdays">אין עדיין ימי הולדת</string>
@@ -253,4 +251,8 @@
     <string name="zone_mismatch_open_settings">הגדרות תאריך ושעה</string>
     <string name="zone_mismatch_dismiss">לא עכשיו</string>
     <string name="event_save_failed">לא ניתן לשמור את האירוע. נסו שוב.</string>
+    <string name="event_delete_failed">לא ניתן למחוק את האירוע. נסו שוב.</string>
+    <string name="event_title_hint">יש להזין כותרת כדי לשמור</string>
+    <string name="birthday_contact_hint">יש לבחור איש קשר כדי לשמור</string>
+    <string name="events_next_occurrence">הבא: %1$s</string>
 </resources>

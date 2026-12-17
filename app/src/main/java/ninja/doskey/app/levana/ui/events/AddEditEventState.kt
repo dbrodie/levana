@@ -32,8 +32,28 @@ data class AddEditEventState(
     val isSaving: Boolean = false,
     val saved: Boolean = false,
     /** The last Save failed; the screen shows a localized message, never exception text. */
-    val saveFailed: Boolean = false
+    val saveFailed: Boolean = false,
+    val isDeleting: Boolean = false,
+    /** The stored event was deleted; the editor closes. */
+    val deleted: Boolean = false,
+    /** The last Delete failed; shown like [saveFailed]. */
+    val deleteFailed: Boolean = false
 ) {
+    /** Nothing in flight and nothing finished: the editor still takes a Save or Delete. */
+    private val idle: Boolean get() = !isLoading && !isSaving && !isDeleting && !saved && !deleted
+
+    /** The top bar's Save is enabled: a title, and the editor idle. One Save at a time (TASK-92). */
+    val canSave: Boolean get() = idle && title.isNotBlank()
+
+    /**
+     * The Title field says Save needs a title (TASK-57.4.7). Only a blank title keeps Save off
+     * for long; saving and deleting take a moment and close the editor.
+     */
+    val showTitleHint: Boolean get() = !isLoading && title.isBlank()
+
+    /** The top bar offers Delete: a stored event, and the editor idle. */
+    val canDelete: Boolean get() = idle && isEditing
+
     /** The shown Hebrew date's Gregorian day; the view model only holds real dates. */
     val gregorianDate: LocalDate get() = JewishDate(hebrewYear, hebrewMonth, hebrewDay).localDate
 }

@@ -23,7 +23,8 @@ import org.robolectric.annotation.Config
 
 /**
  * TASK-79: My events failures in plain words, never exception text: removing the birthday of a
- * contact deleted outside Levana, and importing a file that is not a valid events file.
+ * contact deleted outside Levana (in the birthday editor since TASK-57.4.7), and importing a file
+ * that is not a valid events file.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @Config(application = android.app.Application::class, qualifiers = ScreenshotTest.DEVICE)
@@ -44,6 +45,8 @@ class EventsErrorScreenshotTest(variant: Variant) : ScreenshotTest(variant) {
 
                     override fun hasContactsPermission() = true
                     override suspend fun getAll() = birthdays
+                    override suspend fun getBirthdayForContact(contactLookupKey: String) =
+                        birthdays.firstOrNull { it.contactLookupKey == contactLookupKey }
 
                     // Sarah was deleted in the Contacts app: her birthday went with her
                     override suspend fun removeBirthday(contactLookupKey: String) {
@@ -66,10 +69,13 @@ class EventsErrorScreenshotTest(variant: Variant) : ScreenshotTest(variant) {
     fun removingTheBirthdayOfADeletedContact() {
         openMyEvents()
         awaitText(sarah)
-        compose.onNodeWithContentDescription(string(R.string.a11y_remove_birthday_for, sarah)).performClick()
+        clickable(sarah).performClick()
+        awaitText(string(R.string.design_edit_birthday))
+        compose.onNodeWithContentDescription(string(R.string.events_more_options)).performClick()
+        clickable(string(R.string.events_remove_birthday_title)).performClick()
         clickable(string(R.string.events_remove)).performClick()
 
-        awaitText(string(R.string.events_birthday_contact_gone))
+        awaitText(string(R.string.birthday_contact_gone))
         capture("events_birthday_contact_gone")
     }
 

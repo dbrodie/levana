@@ -31,8 +31,8 @@ import java.time.LocalDate
 private const val CALENDAR_SHOW_DAY = "showDay"
 
 /**
- * Every app route. [deepLinkEpochDay] opens the calendar on that day; My Events registers its
- * top-bar actions through [onRegisterTopBarActions].
+ * Every app route. [deepLinkEpochDay] opens the calendar on that day; My events and its editors
+ * register their top-bar actions through [onRegisterTopBarActions], and unregister them by name.
  */
 @Composable
 internal fun LevanaNavHost(
@@ -40,7 +40,7 @@ internal fun LevanaNavHost(
     deepLinkEpochDay: Long,
     onOpenDrawer: () -> Unit,
     onRegisterTopBarActions: (@Composable () -> Unit) -> Unit,
-    onUnregisterTopBarActions: () -> Unit,
+    onUnregisterTopBarActions: (@Composable () -> Unit) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     NavHost(
@@ -178,9 +178,11 @@ internal fun LevanaNavHost(
                 prefillDay = route.prefillDay,
                 prefillMonth = route.prefillMonth,
                 prefillYear = route.prefillYear,
-                onSaved = {
+                onDone = {
                     navController.popBackStack()
-                }
+                },
+                onRegisterTopBarActions = onRegisterTopBarActions,
+                onUnregisterTopBarActions = onUnregisterTopBarActions
             )
         }
 
@@ -193,9 +195,11 @@ internal fun LevanaNavHost(
                 backStack.toRoute<ContactBirthdayRoute>()
             ContactBirthdayScreen(
                 contactLookupKey = route.contactLookupKey,
-                onSaved = {
+                onDone = {
                     navController.popBackStack()
-                }
+                },
+                onRegisterTopBarActions = onRegisterTopBarActions,
+                onUnregisterTopBarActions = onUnregisterTopBarActions
             )
         }
     }

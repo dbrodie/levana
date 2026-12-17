@@ -13,7 +13,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -50,8 +49,12 @@ import ninja.doskey.app.levana.ui.contentWidth
 @Composable
 fun AddEditEventScreen(
     eventId: Long,
-    onSaved: () -> Unit,
+    /** The event was saved or deleted: the editor closes. */
+    onDone: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Save and the More options menu (Delete) go into the app's top bar (TASK-57.4.7). */
+    onRegisterTopBarActions: (@Composable () -> Unit) -> Unit = {},
+    onUnregisterTopBarActions: (@Composable () -> Unit) -> Unit = {},
     prefillDay: Int = 0,
     prefillMonth: Int = 0,
     prefillYear: Int = 0,
@@ -77,8 +80,33 @@ fun AddEditEventScreen(
         }
     }
 
-    LaunchedEffect(state.saved) {
-        if (state.saved) onSaved()
+    LaunchedEffect(state.saved, state.deleted) {
+        if (state.saved || state.deleted) onDone()
+    }
+
+    val showDeleteDialog = rememberSaveable { mutableStateOf(false) }
+    // Registered before the loading return, so the bar is complete (Save off) while loading
+    TopBarActionsEffect(onRegisterTopBarActions, onUnregisterTopBarActions) {
+        val s by viewModel.state.collectAsStateWithLifecycle()
+        EditorTopBarActions(
+            saveEnabled = s.canSave,
+            onSave = { viewModel.onIntent(AddEditEventIntent.Save) },
+            deleteLabel = if (s.isEditing) stringResource(R.string.common_delete) else null,
+            deleteEnabled = s.canDelete,
+            onDelete = { showDeleteDialog.value = true }
+        )
+    }
+    if (showDeleteDialog.value) {
+        ConfirmDeleteDialog(
+            title = stringResource(R.string.events_delete_title),
+            message = stringResource(R.string.events_delete_message, state.title),
+            confirmLabel = stringResource(R.string.common_delete),
+            onConfirm = {
+                showDeleteDialog.value = false
+                viewModel.onIntent(AddEditEventIntent.Delete)
+            },
+            onDismiss = { showDeleteDialog.value = false }
+        )
     }
 
     if (state.isLoading) {
@@ -108,6 +136,11 @@ fun AddEditEventScreen(
                 viewModel.onIntent(AddEditEventIntent.SetTitle(it))
             },
             label = { Text(stringResource(R.string.event_title_label)) },
+            // Says why Save is off. The line is always there, so typing the first letter
+            // never shifts the fields below.
+            supportingText = {
+                Text(if (state.showTitleHint) stringResource(R.string.event_title_hint) else "")
+            },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
         )
@@ -187,24 +220,24 @@ fun AddEditEventScreen(
 
         EventReminderSection(state, viewModel::onIntent)
 
-        if (state.saveFailed) {
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = stringResource(R.string.event_save_failed),
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall
-            )
+        // Polite live region: the failure is read out, though Save and Delete are in the top bar
+        Box(modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+            val failure = when {
+                state.saveFailed -> R.string.event_save_failed
+                state.deleteFailed -> R.string.event_delete_failed
+                else -> null
+            }
+            if (failure != null) {
+                Text(
+                    text = stringResource(failure),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(24.dp))
-
-        Button(
-            onClick = { viewModel.onIntent(AddEditEventIntent.Save) },
-            modifier = Modifier.fillMaxWidth(),
-            enabled = !state.isSaving && state.title.isNotBlank()
-        ) {
-            Text(stringResource(if (state.isEditing) R.string.event_update else R.string.event_save))
-        }
     }
 
     if (state.showDatePicker) {

@@ -48,7 +48,6 @@
     <string name="event_yahrzeit_rules_description">תאריכי אדר בשנה מעוברת ויום ל׳ שחסר בחודש באותה שנה נקבעים לפי הגדרות ← יארצייט. אדר א׳ ואדר ב׳ נשארים נפרדים.</string>
     <string name="event_notes_optional">הערות (רשות)</string>
     <string name="event_save">שמירה</string>
-    <string name="event_update">עדכון</string>
     <string name="location_permission_needed">לפי אזור הזמן שלכם. הקישו כדי לאפשר גישה למיקום.</string>
     <string name="location_add">הוספת עיר</string>
     <string name="location_delete">מחיקה</string>

@@ -9,6 +9,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import com.kosherjava.zmanim.hebrewcalendar.JewishDate
@@ -59,7 +60,8 @@ class ContactBirthdayScreenshotTest(variant: Variant) : ScreenshotTest(variant) 
             shadow.receiveResult(picker.intent, Activity.RESULT_OK, Intent().setData(Uri.parse(CONTACT_URI)))
         }
         awaitText(string(R.string.design_edit_birthday))
-        await(hasText(string(R.string.event_update)))
+        // The top bar's Save is on once the stored birthday is known
+        await(hasText(string(R.string.event_save)) and isEnabled())
         capture("app_contact_birthday_existing")
 
         // TalkBack announces the switch: the notice sits in a polite live region

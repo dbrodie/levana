@@ -51,6 +51,12 @@ class ContactBirthdayErrorsTest {
             saveFailure?.let { throw it }
             saved = contactLookupKey to Triple(day, month, year)
         }
+        var removeFailure: Exception? = null
+        val removed = mutableListOf<String>()
+        override suspend fun removeBirthday(contactLookupKey: String) {
+            removeFailure?.let { throw it }
+            removed += contactLookupKey
+        }
     }
 
     private fun viewModel(vararg stored: Pair<String, ContactBirthday?>): Pair<ContactBirthdayViewModel, Repository> {
@@ -271,5 +277,105 @@ class ContactBirthdayErrorsTest {
         vm.pick("kA")
         assertEquals(ContactBirthdayError.CONTACTS_ERROR, state.error)
         assertNoRawText()
+    }
+
+    // ── TASK-57.4.7: Save in the top bar, and Remove in the editor ──────────
+
+    @Test
+    fun saveNeedsAContactWhoseStoredBirthdayIsKnown() {
+        val ready = ContactBirthdayState(contactLookupKey = "kA")
+        assertTrue(ready.canSave)
+        // No contact: the form's hint says so
+        assertFalse(ContactBirthdayState().canSave)
+        for (blocked in listOf(
+            ready.copy(storedBirthdayUnchecked = true),
+            ready.copy(contactsPermissionMissing = true),
+            ready.copy(isSaving = true),
+            ready.copy(isRemoving = true),
+            ready.copy(saveComplete = true),
+            ready.copy(removed = true)
+        )) {
+            assertFalse(blocked.toString(), blocked.canSave)
+        }
+    }
+
+    @Test
+    fun onlyAStoredBirthdayCanBeRemoved() {
+        assertFalse(ContactBirthdayState(contactLookupKey = "kA").canRemove)
+        assertTrue(ContactBirthdayState(isEditing = true, contactLookupKey = "kA").canRemove)
+        assertFalse(ContactBirthdayState(isEditing = true, contactLookupKey = "kA", isSaving = true).canRemove)
+
+        val (vm, repository) = viewModel("kA" to null)
+        this.vm = vm
+        vm.pick("kA")
+        vm.onIntent(ContactBirthdayIntent.Remove)
+        assertTrue(repository.removed.isEmpty())
+        assertFalse(state.removed)
+    }
+
+    @Test
+    fun removingAStoredBirthdayRemovesItOnceAndCloses() {
+        val (vm, repository) = viewModel("kA" to stored("kA", 12, JewishDate.SHEVAT, 5750))
+        this.vm = vm
+        vm.onIntent(ContactBirthdayIntent.LoadBirthday("kA"))
+        assertTrue(state.isEditing)
+
+        vm.onIntent(ContactBirthdayIntent.Remove)
+        vm.onIntent(ContactBirthdayIntent.Remove)
+
+        assertEquals(listOf("kA"), repository.removed)
+        assertTrue(state.removed)
+        // A Save on the way out does not write it back
+        vm.onIntent(ContactBirthdayIntent.Save)
+        assertNull(repository.saved)
+    }
+
+    @Test
+    fun aFailedRemovalIsShownWithoutItsReasonAndCanBeRetried() {
+        val (vm, repository) = viewModel("kA" to stored("kA", 12, JewishDate.SHEVAT, 5750))
+        this.vm = vm
+        vm.onIntent(ContactBirthdayIntent.LoadBirthday("kA"))
+        repository.removeFailure = IllegalStateException("provider crashed")
+
+        vm.onIntent(ContactBirthdayIntent.Remove)
+
+        assertEquals(ContactBirthdayError.CONTACTS_ERROR, state.error)
+        assertFalse(state.removed)
+        assertFalse(state.isRemoving)
+        assertFalse(state.toString().contains("provider crashed"))
+
+        repository.removeFailure = null
+        vm.onIntent(ContactBirthdayIntent.Remove)
+        assertTrue(state.removed)
+        assertNull(state.error)
+    }
+
+    @Test
+    fun removingWithoutContactsPermissionAsksForIt() {
+        val (vm, repository) = viewModel("kA" to stored("kA", 12, JewishDate.SHEVAT, 5750))
+        this.vm = vm
+        vm.onIntent(ContactBirthdayIntent.LoadBirthday("kA"))
+        repository.removeFailure = ContactsAccessException.PermissionMissing(SecurityException(rawText))
+
+        vm.onIntent(ContactBirthdayIntent.Remove)
+
+        assertTrue(state.contactsPermissionMissing)
+        assertFalse(state.removed)
+        assertNoRawText()
+    }
+
+    @Test
+    fun removingFromADeletedContactSaysItNoLongerExists() {
+        val (vm, repository) = viewModel("kA" to stored("kA", 12, JewishDate.SHEVAT, 5750))
+        this.vm = vm
+        vm.onIntent(ContactBirthdayIntent.LoadBirthday("kA"))
+        repository.removeFailure = ContactsAccessException.ContactNotFound()
+
+        vm.onIntent(ContactBirthdayIntent.Remove)
+
+        assertEquals(ContactBirthdayError.CONTACT_GONE, state.error)
+        // Cleared, so Pick contact shows; Remove is no longer offered
+        assertEquals("", state.contactLookupKey)
+        assertFalse(state.canRemove)
     }
 }
