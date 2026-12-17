@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T12:31:31Z'
-updated_date: '2026-12-17T14:53:12Z'
+updated_date: '2026-12-17T15:00:58Z'
 labels:
   - bug
 dependencies: []
@@ -21,7 +21,7 @@ Proposal: insert the plan in one Room transaction; on failure show a localized "
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A database failure while saving imported events does not crash the app
+- [x] #1 A database failure while saving imported events does not crash the app
 - [ ] #2 The import is all-or-nothing: on a save failure no imported event stays in the database (one Room transaction), and existing events are unchanged
 - [ ] #3 On a save failure the import dialog shows a localized 'Import failed' message saying nothing was imported (EN + HE), with no exception text
 - [ ] #4 A successful import still imports every new event and reports imported/skipped counts as before
@@ -38,3 +38,22 @@ Proposal: insert the plan in one Room transaction; on failure show a localized "
 5. Tests in EventsFileIoTest: real in-memory Room DB with a trigger that aborts one insert → saveFailed, DB keeps only its prior events; happy path with real DB imports all; fake DAO that throws partway → no crash, saveFailed.
 6. Gate + verifyRoborazziDebug; emulator check of a normal import.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Tested commit 47e602c4 (code; this notes commit follows).
+
+Change: PersonalEventDao.insertAll is a @Transaction default method (loops insert), so Room saves an import all-or-nothing; PersonalEventRepository.insertAll delegates. EventsViewModel.importEvents wraps the existing-events read and insertAll in one try/catch (CancellationException rethrown); on failure it sets ImportResult(saveFailed = true), and the import dialog shows 'Import failed' / events_import_save_failed: 'Could not save the events. Nothing was imported.' (HE: 'לא ניתן לשמור את האירועים. שום דבר לא יובא.'), with no exception text, as the invalid-file case does. The fake DAOs need no change: they inherit the default loop.
+
+Tests (EventsFileIoTest):
+- aDatabaseFailurePartwayThroughImportsNothing: real in-memory Room DB with an existing event; a SQL trigger RAISE(ABORT)s on the 2nd of 3 imported events, so the 1st was already inserted when it fails. Result saveFailed, DB holds only the existing event, no raw error text in the state. With @Transaction temporarily removed the test fails ([Existing, First]), so it detects partial imports.
+- importIntoTheDatabaseSavesEveryNewEvent: real DB happy path, 3 imported + 1 skipped duplicate.
+- anInsertThrowingPartwayIsReportedNotACrash: fake DAO whose 2nd insert throws: no crash, saveFailed.
+- The existing import tests pass unchanged.
+
+Gate: assembleDebug, testDebugUnitTest (1174 tests, 0 failures, 8 skipped), lintDebug and verifyRoborazziDebug all passed (BUILD SUCCESSFUL); log: /Users/daniel/.paseo/evidence/task-108/gate.log. Screenshots unchanged; I added none for the error dialog.
+
+Emulator (Levana_Agent_Template_API_36_1, debug build of 47e602c4): My events > Events > More options > Import events > levana_events.json (2 events). The dialog said 'Import complete / Imported 2 events', and both events were listed. No Levana errors in logcat; the only fatal entry was a native crash in Google TTS. Evidence: /Users/daniel/.paseo/evidence/task-108/{import-dialog.png,import-dialog.xml,events-after-import.png,logcat-fatal.txt,levana_events.json}.
+Limitation: I did not trigger the save-failure dialog on a device, because there is no practical way to make the database fail. Unit tests cover it.
+<!-- SECTION:NOTES:END -->
