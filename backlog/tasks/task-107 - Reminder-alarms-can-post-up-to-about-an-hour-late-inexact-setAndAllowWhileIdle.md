@@ -3,11 +3,11 @@ id: TASK-107
 title: >-
   Reminder alarms can post up to about an hour late (inexact
   setAndAllowWhileIdle)
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T06:05:46Z'
-updated_date: '2026-12-17T13:07:54Z'
+updated_date: '2026-12-17T14:55:47Z'
 labels:
   - notifications
 dependencies: []
@@ -66,4 +66,6 @@ Verification, tested commit 73e784cf:
 - Limitation: the emulator was not forced into Doze (dumpsys deviceidle force-idle not run); exact+allowWhileIdle is the API's Doze-exempt path.
 Evidence: /Users/daniel/.paseo/evidence/task-107/ (gate.log, permission-dumpsys-package.txt, appops.txt, dumpsys-alarm-after-enable.txt, dumpsys-alarm-after-1505.txt, dumpsys-notification-after-1505.txt, logcat-around-1505.txt, settings-notifications.png, event-reminder-3-05pm.png).
 Handover: backlog/handover/TASK-107.md (Play Console USE_EXACT_ALARM declaration at next release).
+
+CI run 50080464541 passed on master (7a9e1f7ffcc488b4a345fae9ea4e9e2a7857f107).
 <!-- SECTION:NOTES:END -->
