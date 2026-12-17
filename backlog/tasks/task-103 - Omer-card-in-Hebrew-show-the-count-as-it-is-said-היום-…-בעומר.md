@@ -1,11 +1,11 @@
 ---
 id: TASK-103
 title: 'Omer card in Hebrew: show the count as it is said (היום … בעומר)'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-15T22:54:41Z'
-updated_date: '2026-12-17T08:45:10Z'
+updated_date: '2026-12-17T08:56:32Z'
 labels:
   - omer
   - hebrew
@@ -66,6 +66,8 @@ Verification:
 - Evidence: /Users/daniel/.paseo/evidence/task-103/ (before_/after_day_panel_rosh_chodesh_omer_he_dark.png, day_panel_rosh_chodesh_omer_he_dark_compare.png, emulator_he_2027-05-20_omer28.png, emulator_he_2027-05-25_omer33.png).
 
 Store listing: no label. No store screenshot shows the Omer card (3_hebrew-interface is Kislev), the walkthrough illustrations use their own sample strings, and the store text is unchanged.
+
+CI run 50014113947 passed on master (16db54bb7d459f0d58877225be52790357c1888d).
 <!-- SECTION:NOTES:END -->
 
 Units-first follow-up (commit after 92374db0): updated the formatter, the 49-row table (27 rows for days 21–49, excluding 30 and 40) and OmerCardTextTest (days 33 and 49). Gate :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug: BUILD SUCCESSFUL. No baseline changes, since the only Hebrew Omer screenshot is day 16. Now: day 28 "היום שמונה ועשרים יום, שהם ארבעה שבועות בעומר", day 33 "היום שלושה ושלושים יום, שהם ארבעה שבועות וחמישה ימים בעומר" (unit-tested; emulator not re-run).
