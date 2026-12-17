@@ -7,15 +7,19 @@ import ninja.doskey.app.levana.domain.model.HebrewDay
 import ninja.doskey.app.levana.domain.model.HebrewMonth
 import ninja.doskey.app.levana.domain.model.HebrewYearMonth
 import ninja.doskey.app.levana.domain.model.DayInfo
+import ninja.doskey.app.levana.domain.model.DaySpan
+import ninja.doskey.app.levana.domain.model.Holiday
 import ninja.doskey.app.levana.domain.model.EventOccurrence
 import ninja.doskey.app.levana.domain.model.ShabbatInfo
 import ninja.doskey.app.levana.domain.model.SystemCalendarEvent
+import java.time.LocalDate
 import java.time.LocalTime
 
 /**
  * Builds one agenda day from what the day panel already reads for that day: its [DayInfo],
  * its [ShabbatInfo] at the selected city, and its event, birthday and device-event
- * occurrences. No calendar rule is computed here.
+ * occurrences. No calendar rule is computed here; [DaySpan] counts the days of a multi-day
+ * holiday (from [holidaysOn], the neighbouring days' holidays) and device event.
  */
 object AgendaAssembler {
 
@@ -25,12 +29,17 @@ object AgendaAssembler {
         shabbatInfo: ShabbatInfo,
         events: List<EventOccurrence> = emptyList(),
         birthdays: List<BirthdayOccurrence> = emptyList(),
-        deviceEvents: List<SystemCalendarEvent> = emptyList()
+        deviceEvents: List<SystemCalendarEvent> = emptyList(),
+        holidaysOn: ((LocalDate) -> List<Holiday>)? = null
     ): AgendaDay? {
         val date = dayInfo.gregorianDate
         val items = buildList {
             dayInfo.holidays.forEach { holiday ->
-                add(AgendaItem.HolidayItem(holiday, roshChodeshOf(dayInfo.hebrewDay).takeIf { holiday == ROSH_CHODESH }))
+                add(AgendaItem.HolidayItem(
+                    holiday,
+                    roshChodeshOf(dayInfo.hebrewDay).takeIf { holiday == ROSH_CHODESH },
+                    holidaysOn?.let { DaySpan.ofHoliday(holiday, date, it) } ?: DaySpan.SINGLE
+                ))
             }
             // Kept with a missing time when it can't be computed (high latitudes)
             if (shabbatInfo.showCandleLighting) add(AgendaItem.CandleLighting(shabbatInfo.candleLightingTime))
@@ -46,7 +55,9 @@ object AgendaAssembler {
             birthdays.forEach { add(AgendaItem.BirthdayItem(it.birthday, it.label)) }
             deviceEvents.forEach { event ->
                 val startsToday = event.startTime.toLocalDate() == date
-                add(AgendaItem.DeviceEventItem(event, event.startTime.toLocalTime().takeIf { !event.allDay && startsToday }))
+                add(AgendaItem.DeviceEventItem(
+                    event, event.startTime.toLocalTime().takeIf { !event.allDay && startsToday }, event.daySpan(date)
+                ))
             }
         }
         if (items.isEmpty()) return null

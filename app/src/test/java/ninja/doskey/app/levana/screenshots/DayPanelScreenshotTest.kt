@@ -12,6 +12,7 @@ import com.kosherjava.zmanim.hebrewcalendar.JewishDate
 import ninja.doskey.app.levana.data.CalendarRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.domain.model.DayInfo
+import ninja.doskey.app.levana.domain.model.SystemCalendarEvent
 import ninja.doskey.app.levana.ui.daydetail.DayDetailContent
 import ninja.doskey.app.levana.ui.daydetail.DayDetailState
 import ninja.doskey.app.levana.ui.daydetail.buildDayCards
@@ -120,7 +121,14 @@ class DayPanelScreenshotTest(private val variant: ScreenshotTest.Variant) {
     fun roshChodeshAndOmer() = capture("rosh_chodesh_omer", state(JewishDate(5787, JewishDate.IYAR, 1).localDate))
 
     @Test
-    fun chanukahRoshChodeshFriday() = capture("chanukah_rosh_chodesh_friday", state(LocalDate.of(2026, 12, 11)))
+    fun chanukahRoshChodeshFriday() = capture(
+        "chanukah_rosh_chodesh_friday",
+        // A device event over 30 Kislev and 1 Tevet, on its second day (TASK-57.4.3)
+        state(LocalDate.of(2026, 12, 11)).copy(systemEvents = listOf(
+            SystemCalendarEvent(3, "Family trip", LocalDate.of(2026, 12, 10).atStartOfDay(), LocalDate.of(2026, 12, 12).atStartOfDay(),
+                allDay = true, calendarId = 4, calendarColor = 0xFF3F6FB5.toInt())
+        ))
+    )
 
     @Test
     fun eveningBeforeShabbatChanukah() = capture("evening", state(LocalDate.of(2026, 12, 4), LocalTime.of(18, 30)))

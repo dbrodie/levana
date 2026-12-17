@@ -8,6 +8,7 @@ import ninja.doskey.app.levana.data.CalendarRepository
 import ninja.doskey.app.levana.data.db.PersonalEvent
 import ninja.doskey.app.levana.domain.model.BirthdayOccurrence
 import ninja.doskey.app.levana.domain.model.ContactBirthday
+import ninja.doskey.app.levana.domain.model.DaySpan
 import ninja.doskey.app.levana.domain.model.EventOccurrence
 import ninja.doskey.app.levana.domain.model.HebrewMonth
 import ninja.doskey.app.levana.domain.model.Holiday
@@ -16,6 +17,7 @@ import ninja.doskey.app.levana.domain.model.ShabbatInfo
 import ninja.doskey.app.levana.domain.model.SystemCalendarEvent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AgendaAssemblerTest {
@@ -116,5 +118,23 @@ class AgendaAssemblerTest {
     @Test
     fun `a day with nothing on it is left out`() {
         assertNull(AgendaAssembler.day(calendar.getDayInfo(LocalDate.of(2026, 11, 4)), shabbat()))
+    }
+
+    @Test
+    fun `multi-day holidays and device events say which day they are`() {
+        // 30 Kislev 5787: Chanukah's sixth day and Rosh Chodesh Tevet's first
+        val date = LocalDate.of(2026, 12, 10)
+        val trip = device("Trip", date.minusDays(1).atStartOfDay(), allDay = true, end = date.plusDays(2).atStartOfDay())
+        val day = AgendaAssembler.day(
+            calendar.getDayInfo(date), shabbat(), deviceEvents = listOf(trip),
+            holidaysOn = { calendar.getDayInfo(it).holidays },
+        )!!
+        val holidays = day.items.filterIsInstance<AgendaItem.HolidayItem>().associate { it.holiday.name to it.day }
+        assertEquals(mapOf("Chanukah" to DaySpan(6, 8), "Rosh Chodesh" to DaySpan(1, 2)), holidays)
+        assertEquals(DaySpan(2, 3), day.items.filterIsInstance<AgendaItem.DeviceEventItem>().single().day)
+
+        // Without the neighbouring days, a holiday is not counted
+        val alone = AgendaAssembler.day(calendar.getDayInfo(date), shabbat())!!
+        assertTrue(alone.items.filterIsInstance<AgendaItem.HolidayItem>().all { it.day == DaySpan.SINGLE })
     }
 }

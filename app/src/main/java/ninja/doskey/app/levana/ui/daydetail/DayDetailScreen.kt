@@ -152,7 +152,7 @@ fun DayDetailContent(
                         state.tonight?.let { TonightCard(it) }
                         // Personal and device events follow the day's Jewish-calendar details
                         if (state.calendarEvents.isNotEmpty()) PersonalEventsSection(state.calendarEvents)
-                        if (state.systemEvents.isNotEmpty()) SystemEventsSection(state.systemEvents)
+                        if (state.systemEvents.isNotEmpty()) SystemEventsSection(state.systemEvents, dayInfo.gregorianDate)
                     }
                     Spacer(Modifier.height(24.dp))
                 }
@@ -653,7 +653,7 @@ private fun PersonalEventsSection(events: List<CalendarEvent>) {
 }
 
 @Composable
-private fun SystemEventsSection(events: List<SystemCalendarEvent>) {
+private fun SystemEventsSection(events: List<SystemCalendarEvent>, date: LocalDate) {
     val context = LocalContext.current
     val time = currentClockTimeFormat()
 
@@ -691,13 +691,17 @@ private fun SystemEventsSection(events: List<SystemCalendarEvent>) {
                             text = event.title,
                             style = MaterialTheme.typography.bodyLarge
                         )
+                        val span = event.daySpan(date)
+                        // An event over several days says which day this is (TASK-57.4.3)
+                        val dayOf = if (span.isMultiDay) stringResource(R.string.sheet_day_of, span.number, span.count) else null
+                        val times = if (event.allDay) {
+                            stringResource(R.string.sheet_all_day)
+                        } else {
+                            "${time(event.startTime.toLocalTime())} \u2013 " +
+                                time(event.endTime.toLocalTime())
+                        }
                         Text(
-                            text = if (event.allDay) {
-                                stringResource(R.string.sheet_all_day)
-                            } else {
-                                "${time(event.startTime.toLocalTime())} \u2013 " +
-                                    time(event.endTime.toLocalTime())
-                            },
+                            text = listOfNotNull(dayOf, times).joinToString(" · "),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant
