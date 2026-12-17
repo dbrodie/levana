@@ -102,7 +102,8 @@ class SettingsScreenshotTest(variant: Variant) : ScreenshotTest(variant) {
     fun about() {
         openSettings()
         clickable(string(R.string.settings_about)).performScrollTo().performClick()
-        awaitText(VERSION_NAME)
+        // In Hebrew the version is wrapped in left-to-right marks (TASK-106)
+        await(hasText(VERSION_NAME, substring = true) and onScreen())
         capture("settings_about")
     }
 

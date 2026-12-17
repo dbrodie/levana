@@ -15,8 +15,12 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.core.text.BidiFormatter
+import androidx.core.text.TextDirectionHeuristicsCompat
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.ui.walkthrough.WalkthroughIntent
 import ninja.doskey.app.levana.ui.walkthrough.activityWalkthroughViewModel
@@ -34,7 +38,11 @@ fun AboutScreen(
     modifier: Modifier = Modifier,
     updateChecker: UpdateChecker = koinInject()
 ) {
-    val versionName = updateChecker.currentVersionName()
+    // A version such as 0.0.0-dev-debug is Latin text: in Hebrew it is wrapped left-to-right,
+    // or the right-to-left line would show it as dev-debug-0.0.0 (TASK-106)
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val versionName = BidiFormatter.getInstance(rtl)
+        .unicodeWrap(updateChecker.currentVersionName(), TextDirectionHeuristicsCompat.LTR)
     val installSource = updateChecker.installerPackageName()
         ?: stringResource(R.string.about_install_source_none)
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).contentWidth()) {
