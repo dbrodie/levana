@@ -1,9 +1,11 @@
 ---
 id: TASK-57.4.3
 title: Multi-day events and holidays marked as day n of m everywhere (A6)
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-17T15:17:50Z'
+updated_date: '2026-12-17T15:23:47Z'
 labels:
   - design-review
 dependencies: []

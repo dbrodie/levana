@@ -1,9 +1,11 @@
 ---
 id: TASK-57.4.10
 title: 'Month grid chips: candle-lighting and havdalah times, event names (C3)'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-17T15:23:35Z'
+updated_date: '2026-12-17T15:23:48Z'
 labels:
   - design-review
 dependencies: []

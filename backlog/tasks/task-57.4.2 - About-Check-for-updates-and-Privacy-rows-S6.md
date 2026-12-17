@@ -1,9 +1,11 @@
 ---
 id: TASK-57.4.2
 title: 'About: Check for updates and Privacy rows (S6)'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-17T15:17:49Z'
+updated_date: '2026-12-17T15:23:47Z'
 labels:
   - design-review
 dependencies: []

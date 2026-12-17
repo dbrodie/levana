@@ -1,9 +1,11 @@
 ---
 id: TASK-57.4.8
 title: Check six-row months on small screens (C9)
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-17T15:17:52Z'
+updated_date: '2026-12-17T15:23:47Z'
 labels:
   - design-review
 dependencies: []

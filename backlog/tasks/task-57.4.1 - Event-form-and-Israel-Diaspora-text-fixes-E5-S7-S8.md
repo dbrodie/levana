@@ -1,9 +1,11 @@
 ---
 id: TASK-57.4.1
 title: Event form and Israel/Diaspora text fixes (E5, S7, S8)
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-17T15:17:48Z'
+updated_date: '2026-12-17T15:23:47Z'
 labels:
   - design-review
 dependencies: []
