@@ -1,11 +1,11 @@
 ---
 id: TASK-106
 title: 'About screen: version reads backwards in Hebrew, and the licences row wording'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:27:14Z'
-updated_date: '2026-12-17T12:21:44Z'
+updated_date: '2026-12-17T12:32:05Z'
 labels:
   - ui
   - hebrew
@@ -54,4 +54,6 @@ Results:
 - Baselines re-recorded: only settings_about_en_light, settings_about_he_dark. Before/after: /Users/daniel/.paseo/evidence/task-106/{before,after}/. Hebrew now reads 1.2.3-test (was test-1.2.3), right-aligned; the licences subtitle fits on one line in Hebrew.
 - Emulator (Levana_Agent_Template_API_36_1, app locale iw, debug build): About shows 0.4.7-debug left-to-right, right-aligned, and the new Hebrew subtitle. Evidence: /Users/daniel/.paseo/evidence/task-106/emulator_about_he.png and .xml.
 - Store listing: no store screenshot shows About (phoneScreenshots 1-8, STORE_LISTING.md), and the store text doesn't use this wording; no store-listing label.
+
+CI run 50052285719 passed on master (303c7797158b1b2646115042f391e3c59d9d7306).
 <!-- SECTION:NOTES:END -->
