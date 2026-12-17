@@ -1,11 +1,11 @@
 ---
 id: TASK-57.4.3
 title: Multi-day events and holidays marked as day n of m everywhere (A6)
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T15:17:50Z'
-updated_date: '2026-12-17T15:42:49Z'
+updated_date: '2026-12-17T19:49:35Z'
 labels:
   - design-review
 dependencies: []
@@ -69,4 +69,6 @@ First verify where this is missing (Agenda, day sheet, month chips, widgets, not
 - Figma: production Agenda frames on Screens — Light (5 frames), Dark (5), Hebrew (2) now show 'Day 1 of 2' / 'Day 2 of 2' ('יום 1 מתוך 2') under the two Rosh Chodesh Kislev cards; the Agenda / Card component description documents the rule. Day sheet frames already showed day n of m.
 - Limitation: no emulator run. The change is covered by the Robolectric screenshots and unit tests only.
 - Handover: backlog/handover/TASK-57.4.3.md (1 proposed draft: a multi-day timed device event's times in the day sheet).
+
+CI run 50141494635 passed on master (0b0bc0b26cdd545fead671ab23510b27b009d924).
 <!-- SECTION:NOTES:END -->
