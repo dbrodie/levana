@@ -5,6 +5,9 @@
     <string name="calendar_event_personal">אירוע אישי</string>
     <string name="calendar_event_system">אירוע יומן</string>
     <string name="calendar_event_candles">נרות</string>
+    <!-- Month-grid chip content descriptions (TASK-57.4.10); %1$s is the full clock time, e.g. 4:33 PM -->
+    <string name="calendar_chip_candle_lighting">הדלקת נרות %1$s</string>
+    <string name="calendar_chip_havdalah">הבדלה %1$s</string>
     <string name="calendar_quick_netz">הנץ</string>
     <string name="calendar_quick_shkia">שקיעה</string>
     <string name="calendar_quick_tzeit">צאת</string>
