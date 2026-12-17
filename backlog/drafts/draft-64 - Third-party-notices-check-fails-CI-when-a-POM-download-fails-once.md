@@ -1,0 +1,21 @@
+---
+id: DRAFT-64
+title: Third-party notices check fails CI when a POM download fails once
+status: Draft
+assignee: []
+created_date: '2026-12-17T05:32:52Z'
+labels:
+  - ci
+  - tooling
+dependencies: []
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+CI run 49950073620 (master, docs-only commit 'mark TASK-102 done') failed in the 'Check third-party notices are up to date' step (TASK-85) with 'POM not found in Gradle cache: ch.acra:acra-core:5.13.1'. Rerunning the failed job passed, so it was transient.
+
+Cause: scripts/generate_third_party_notices.py find_pom() falls back to downloading POMs that Gradle did not cache (modules with Gradle module metadata) from Google Maven, then Maven Central, with one attempt each and every OSError swallowed. A single 429/timeout fails the step, and since CI gates release tags, it can block a release run. The error message also says 'in Gradle cache' although the download is what failed.
+
+Proposal: retry each download a few times with a short backoff, report the last HTTP/network error in the message, and optionally cache build/pom-cache in CI (actions/cache keyed on gradle/libs.versions.toml).
+<!-- SECTION:DESCRIPTION:END -->
