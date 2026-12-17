@@ -1,11 +1,11 @@
 ---
 id: TASK-105
 title: Third-party notices check fails CI when a POM download fails once
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T05:32:52Z'
-updated_date: '2026-12-17T12:14:10Z'
+updated_date: '2026-12-17T12:21:07Z'
 labels:
   - ci
   - tooling
@@ -51,4 +51,6 @@ Cause: the script downloads every release POM. Gradle cached none of the 182 mod
 Fix: (1) download() sends a named User-Agent and retries 429/5xx/network errors up to 4 attempts with backoff 2/4/8 s or Retry-After (capped at 30 s). 4xx such as Google Maven's expected 404 is not retried. (2) On failure, SystemExit names each repository's HTTP/network error instead of 'not found in Gradle cache'. (3) ci.yml restores build/pom-cache before the step (key hash of gradle/libs.versions.toml, restore-keys pom-cache-; POMs are immutable per version) and saves it only on master after the step succeeds, like the Robolectric cache.
 Results: empty build/pom-cache run downloaded 186 POMs in 54 s, THIRD_PARTY_NOTICES.md unchanged. Warm-cache rerun took 2.5 s, unchanged. A local stub server (harness /tmp/t105/sim/harness.py) showed: 429+Retry-After:7 twice then 200 -> succeeds after 2 sleeps of 7 s; persistent 429 -> 4 attempts then a clear error listing 'google: HTTP 404 Not Found' and 'central: HTTP 429 Too Many Requests'; connection refused -> retried, then reported; the 404 repository was hit once. actionlint on ci.yml passes. AGENTS.md gate (assembleDebug, testDebugUnitTest, lintDebug) passed.
 Limitations: AC 'CI caches build/pom-cache' is unticked; it can only be verified on master (the first master run after merge misses and downloads as today, with retries). A persistent 429 longer than ~14 s per repository still fails the step, but only on a cache miss. The cache key follows libs.versions.toml only, so a transitive version change without a toml change is fetched on every run until the toml next changes (the script still works).
+
+CI run 50050467138 passed on master (21cfe66dd748a105653ade5a125a3f0c0702d92d).
 <!-- SECTION:NOTES:END -->
