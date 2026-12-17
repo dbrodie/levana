@@ -89,6 +89,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.domain.agenda.AgendaDay
 import ninja.doskey.app.levana.domain.agenda.AgendaItem
+import ninja.doskey.app.levana.domain.model.DaySpan
 import ninja.doskey.app.levana.domain.model.HolidayCategory
 import ninja.doskey.app.levana.ui.calendar.CalendarModeSelector
 import ninja.doskey.app.levana.ui.calendar.CalendarHeaderFormatter
@@ -656,6 +657,9 @@ private fun cardContent(item: AgendaItem, otherClockCityName: String?): CardCont
     // Candle lighting and havdalah are the selected city's; label its clock when it differs
     val cityClock = otherClockCityName?.let { stringResource(R.string.zmanim_city_clock, it) }
     fun describe(vararg parts: String?) = parts.filterNot { it.isNullOrBlank() }.joinToString(", ")
+    // Consecutive days of a multi-day item say which day they are (TASK-57.4.3)
+    @Composable
+    fun dayOf(day: DaySpan) = if (day.isMultiDay) stringResource(R.string.sheet_day_of, day.number, day.count) else null
     return when (item) {
         is AgendaItem.HolidayItem -> {
             val month = item.roshChodeshOf?.let { if (hebrewUi) it.hebrewName else it.englishName }
@@ -666,10 +670,11 @@ private fun cardContent(item: AgendaItem, otherClockCityName: String?): CardCont
             }
             val fast = item.holiday.category == HolidayCategory.FAST
             val type = stringResource(if (fast) R.string.agenda_type_fast else R.string.agenda_type_holiday)
+            val dayOf = dayOf(item.day)
             CardContent(
                 icon = if (fast) Icons.Outlined.NoFood else Icons.Outlined.Celebration,
-                title = name, secondary = null, trailing = null, style = CardStyle.TINTED,
-                description = describe(type, name),
+                title = name, secondary = dayOf, trailing = null, style = CardStyle.TINTED,
+                description = describe(type, name, dayOf),
                 tint = holidayCategoryColor(item.holiday.category, MaterialTheme.colorScheme),
             )
         }
@@ -714,8 +719,10 @@ private fun cardContent(item: AgendaItem, otherClockCityName: String?): CardCont
                 else -> item.time?.let(time)
             }
             val location = item.event.location.takeIf { it.isNotBlank() }
-            CardContent(Icons.Outlined.Event, item.event.title, location, trailing, CardStyle.OUTLINED,
-                describe(stringResource(R.string.calendar_event_system), item.event.title, trailing, location),
+            val dayOf = dayOf(item.day)
+            val secondary = listOfNotNull(dayOf, location).joinToString(" · ").ifEmpty { null }
+            CardContent(Icons.Outlined.Event, item.event.title, secondary, trailing, CardStyle.OUTLINED,
+                describe(stringResource(R.string.calendar_event_system), item.event.title, dayOf, trailing, location),
                 tint = calendarDisplayColor(item.event.calendarColor))
         }
     }

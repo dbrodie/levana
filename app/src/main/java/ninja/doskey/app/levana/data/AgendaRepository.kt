@@ -2,6 +2,7 @@ package ninja.doskey.app.levana.data
 
 import ninja.doskey.app.levana.domain.agenda.AgendaAssembler
 import ninja.doskey.app.levana.domain.agenda.AgendaDay
+import ninja.doskey.app.levana.domain.model.DayInfo
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import ninja.doskey.app.levana.domain.model.displayCity
 import java.time.LocalDate
@@ -48,13 +49,19 @@ class AgendaRepository(
         // Times are the selected city's, like the day panel; dates and holidays are the device's
         val city = prefs.displayCity
         val days = withContext(computeDispatcher) {
+            // Read once per date: a festival's day n of m reads its neighbouring days too
+            val dayInfos = HashMap<LocalDate, DayInfo>()
+            fun dayInfo(date: LocalDate) = dayInfos.getOrPut(date) {
+                calendarRepository.getDayInfo(date, prefs.isInIsrael, prefs.showModernIsraeliHolidays)
+            }
             generateSequence(start) { it.plusDays(1) }.takeWhile { !it.isAfter(end) }.mapNotNull { date ->
                 AgendaAssembler.day(
-                    dayInfo = calendarRepository.getDayInfo(date, prefs.isInIsrael, prefs.showModernIsraeliHolidays),
+                    dayInfo = dayInfo(date),
                     shabbatInfo = zmanimRepository.getShabbatInfo(date, city, prefs.candleLightingOffset, prefs.isInIsrael),
                     events = events[date].orEmpty(),
                     birthdays = birthdays[date].orEmpty(),
-                    deviceEvents = deviceEvents[date].orEmpty()
+                    deviceEvents = deviceEvents[date].orEmpty(),
+                    holidaysOn = { dayInfo(it).holidays }
                 )
             }.toList()
         }

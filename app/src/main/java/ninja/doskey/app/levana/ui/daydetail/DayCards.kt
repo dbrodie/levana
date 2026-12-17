@@ -2,6 +2,7 @@ package ninja.doskey.app.levana.ui.daydetail
 
 import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.domain.model.DayInfo
+import ninja.doskey.app.levana.domain.model.DaySpan
 import ninja.doskey.app.levana.domain.model.HebrewMonth
 import ninja.doskey.app.levana.domain.model.Holiday
 import ninja.doskey.app.levana.domain.model.HolidayCategory
@@ -21,21 +22,9 @@ import java.time.ZonedDateTime
  * tested on fixed dates. [dayInfoOn] reads another day's [DayInfo] with the same settings.
  */
 
-/** A festival's days count together: Pesach with its Chol Hamoed, Sukkot with Hoshana Rabba. */
-private fun festivalKey(holiday: Holiday): String = when (holiday.name) {
-    "Pesach", "Chol HaMoed Pesach" -> "Pesach"
-    "Sukkot", "Chol HaMoed Sukkot", "Hoshana Rabba" -> "Sukkot"
-    else -> holiday.name
-}
-
-/** Day n of m of [holiday]'s festival around [date]: the consecutive days that share it. */
-internal fun festivalSpan(holiday: Holiday, date: LocalDate, dayInfoOn: (LocalDate) -> DayInfo): Pair<Int, Int> {
-    val key = festivalKey(holiday)
-    fun observed(d: LocalDate) = dayInfoOn(d).holidays.any { festivalKey(it) == key }
-    val before = (1..MAX_FESTIVAL_DAYS).takeWhile { observed(date.minusDays(it.toLong())) }.size
-    val after = (1..MAX_FESTIVAL_DAYS).takeWhile { observed(date.plusDays(it.toLong())) }.size
-    return (before + 1) to (before + 1 + after)
-}
+/** Day n of m of [holiday]'s festival around [date]; see [DaySpan.ofHoliday]. */
+internal fun festivalSpan(holiday: Holiday, date: LocalDate, dayInfoOn: (LocalDate) -> DayInfo): Pair<Int, Int> =
+    DaySpan.ofHoliday(holiday, date) { dayInfoOn(it).holidays }.let { it.number to it.count }
 
 /** Candle lighting and havdalah of a day, as key times. */
 internal fun keyTimes(info: ShabbatInfo?): List<KeyTime> = buildList {
@@ -133,7 +122,6 @@ internal fun zmanRows(times: List<ZmanTime>, date: LocalDate, zone: ZoneId, now:
     }
 }
 
-private const val MAX_FESTIVAL_DAYS = 9
 private const val ROSH_CHODESH = "Rosh Chodesh"
 private const val CHANUKAH = "Chanukah"
 private val YOM_TOV = Holiday("Yom Tov", "יום טוב", HolidayCategory.TORAH)

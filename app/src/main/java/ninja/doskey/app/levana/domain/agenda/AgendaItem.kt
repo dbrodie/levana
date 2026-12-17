@@ -2,6 +2,7 @@ package ninja.doskey.app.levana.domain.agenda
 
 import ninja.doskey.app.levana.data.db.PersonalEvent
 import ninja.doskey.app.levana.domain.model.ContactBirthday
+import ninja.doskey.app.levana.domain.model.DaySpan
 import ninja.doskey.app.levana.domain.model.HebrewDay
 import ninja.doskey.app.levana.domain.model.HebrewMonth
 import ninja.doskey.app.levana.domain.model.Holiday
@@ -20,8 +21,15 @@ import java.time.LocalTime
 sealed interface AgendaItem {
     val time: LocalTime?
 
-    /** A holiday, fast or Rosh Chodesh; [roshChodeshOf] is the month a Rosh Chodesh begins. */
-    data class HolidayItem(val holiday: Holiday, val roshChodeshOf: HebrewMonth? = null) : AgendaItem {
+    /**
+     * A holiday, fast or Rosh Chodesh; [roshChodeshOf] is the month a Rosh Chodesh begins, [day]
+     * which day of a multi-day festival or Rosh Chodesh this is.
+     */
+    data class HolidayItem(
+        val holiday: Holiday,
+        val roshChodeshOf: HebrewMonth? = null,
+        val day: DaySpan = DaySpan.SINGLE,
+    ) : AgendaItem {
         override val time: LocalTime? = null
     }
 
@@ -58,8 +66,15 @@ sealed interface AgendaItem {
         override val time: LocalTime? = null
     }
 
-    /** A selected device-calendar event; [time] is its start on the day it starts, else null. */
-    data class DeviceEventItem(val event: SystemCalendarEvent, override val time: LocalTime?) : AgendaItem
+    /**
+     * A selected device-calendar event; [time] is its start on the day it starts, else null;
+     * [day] which day of an event over several days this is.
+     */
+    data class DeviceEventItem(
+        val event: SystemCalendarEvent,
+        override val time: LocalTime?,
+        val day: DaySpan = DaySpan.SINGLE,
+    ) : AgendaItem
 }
 
 /** A day of the agenda: its Hebrew date and its entries, in display order (never empty). */

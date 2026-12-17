@@ -22,6 +22,7 @@ import ninja.doskey.app.levana.data.db.PersonalEventDao
 import ninja.doskey.app.levana.domain.agenda.AgendaDay
 import ninja.doskey.app.levana.domain.agenda.AgendaItem
 import ninja.doskey.app.levana.domain.model.ContactBirthday
+import ninja.doskey.app.levana.domain.model.DaySpan
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.SavedLocation
 import ninja.doskey.app.levana.domain.model.UserPreferences
@@ -148,6 +149,18 @@ class AgendaRepositoryTest {
             .flatMap { it.items }.any { (it as? AgendaItem.HolidayItem)?.holiday?.name == "Shavuot" }
         assertTrue(shavuotOn(inIsrael = false))
         assertFalse(shavuotOn(inIsrael = true))
+    }
+
+    @Test
+    fun `a festival's day n of m counts days outside the loaded range, by Israel or the Diaspora`() {
+        // The last day of Pesach loaded alone: its first days are outside the range
+        fun lastDay(inIsrael: Boolean): DaySpan {
+            val date = JewishDate(5787, JewishDate.NISSAN, if (inIsrael) 21 else 22).localDate
+            return load(date, date, prefs(inIsrael = inIsrael)).days.single().items
+                .filterIsInstance<AgendaItem.HolidayItem>().single { it.holiday.name == "Pesach" }.day
+        }
+        assertEquals(DaySpan(8, 8), lastDay(inIsrael = false))
+        assertEquals(DaySpan(7, 7), lastDay(inIsrael = true))
     }
 
     @Test

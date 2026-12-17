@@ -228,14 +228,10 @@ class SystemCalendarRepository(
                     allDay = allDay,
                     calendarId = calId,
                     calendarColor = cursor.getInt(colorIdx),
-                    location = if (locationIdx >= 0) cursor.getString(locationIdx).orEmpty() else ""
+                    location = if (locationIdx >= 0) cursor.getString(locationIdx).orEmpty() else "",
+                    dates = coveredDates(beginMs, endMs, allDay, zone)
                 )
-                events.add(
-                    CalendarInstance(
-                        event,
-                        coveredDates(beginMs, endMs, allDay, zone)
-                    )
-                )
+                events.add(CalendarInstance(event, event.dates))
             }
             events
         } ?: emptyList()

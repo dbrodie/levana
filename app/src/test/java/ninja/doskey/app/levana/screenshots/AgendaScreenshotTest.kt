@@ -38,7 +38,7 @@ import org.robolectric.annotation.Config
  * The agenda (TASK-8) on a fixed range around [TODAY] (Tuesday 7 Kislev 5787) with every kind
  * of entry: a personal event, a contact birthday, a yahrzeit, candle lighting at the selected
  * city (Jerusalem, so its clock is labelled), device events, Shabbat with havdalah, and later
- * Rosh Chodesh and Chanukah.
+ * Rosh Chodesh and Chanukah, each with its day n of m, beside a two-day device event.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @Config(application = android.app.Application::class, qualifiers = ScreenshotTest.DEVICE)
@@ -153,6 +153,8 @@ class AgendaScreenshotTest(private val variant: Variant) : ScreenshotTest(varian
                 listOf(
                     event(1, "Shabbat dinner at the Levis", "Rechavia", TODAY.plusDays(3), 19, 0),
                     event(2, "Kiddush — Cohen bar mitzvah", "Yeshurun Synagogue", TODAY.plusDays(4), 11, 30),
+                    // All day on 30 Kislev and 1 Tevet: "Day 1 of 2" beside Rosh Chodesh's (TASK-57.4.3)
+                    allDayEvent(3, "Family trip", "Galil", JewishDate(5787, JewishDate.KISLEV, 30).localDate, days = 2),
                 ).forEach { values -> addRow(columns.map { values[it] }) }
             }
         }
@@ -165,6 +167,21 @@ class AgendaScreenshotTest(private val variant: Variant) : ScreenshotTest(varian
                 CalendarContract.Instances.BEGIN to start,
                 CalendarContract.Instances.END to start + 2 * 3_600_000L,
                 CalendarContract.Instances.ALL_DAY to 0,
+                CalendarContract.Instances.CALENDAR_ID to CAL_ID,
+                CalendarContract.Instances.CALENDAR_COLOR to 0xFF3F6FB5.toInt(),
+                CalendarContract.Instances.EVENT_LOCATION to place
+            )
+        }
+
+        /** All-day instances are stored as UTC midnights with an exclusive end. */
+        private fun allDayEvent(id: Long, title: String, place: String, day: LocalDate, days: Long): Map<String, Any> {
+            val start = day.atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
+            return mapOf(
+                CalendarContract.Instances.EVENT_ID to id,
+                CalendarContract.Instances.TITLE to title,
+                CalendarContract.Instances.BEGIN to start,
+                CalendarContract.Instances.END to start + days * 86_400_000L,
+                CalendarContract.Instances.ALL_DAY to 1,
                 CalendarContract.Instances.CALENDAR_ID to CAL_ID,
                 CalendarContract.Instances.CALENDAR_COLOR to 0xFF3F6FB5.toInt(),
                 CalendarContract.Instances.EVENT_LOCATION to place
