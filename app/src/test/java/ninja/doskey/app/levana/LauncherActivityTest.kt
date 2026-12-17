@@ -35,4 +35,20 @@ class LauncherActivityTest {
         assertEquals(20_000L, forwarded.getLongExtra("epoch_day", 0L))
         assertTrue(activity.isFinishing)
     }
+
+    /** TASK-102: the exclusion that hides the trampoline task must not hide the app's task. */
+    @Test
+    fun doesNotForwardExcludeFromRecents() {
+        val original = Intent(Intent.ACTION_MAIN).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
+        }
+
+        val activity = Robolectric.buildActivity(LauncherActivity::class.java, original)
+            .create()
+            .get()
+        val forwarded = shadowOf(activity).nextStartedActivity
+
+        assertEquals(0, forwarded.flags and Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
+        assertEquals(Intent.FLAG_ACTIVITY_NEW_TASK, forwarded.flags and Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
 }
