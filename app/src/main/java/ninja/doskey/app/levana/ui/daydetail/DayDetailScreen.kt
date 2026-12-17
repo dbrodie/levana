@@ -86,6 +86,7 @@ import ninja.doskey.app.levana.domain.model.HolidayCategory
 import ninja.doskey.app.levana.domain.model.Molad
 import ninja.doskey.app.levana.domain.model.SystemCalendarEvent
 import ninja.doskey.app.levana.domain.model.displayName
+import ninja.doskey.app.levana.ui.currentEventDayTimesFormat
 import ninja.doskey.app.levana.ui.openDeviceCalendarEvent
 import ninja.doskey.app.levana.ui.theme.calendarDisplayColor
 import java.time.LocalDate
@@ -655,7 +656,7 @@ private fun PersonalEventsSection(events: List<CalendarEvent>) {
 @Composable
 private fun SystemEventsSection(events: List<SystemCalendarEvent>, date: LocalDate) {
     val context = LocalContext.current
-    val time = currentClockTimeFormat()
+    val eventTimes = currentEventDayTimesFormat()
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -694,12 +695,8 @@ private fun SystemEventsSection(events: List<SystemCalendarEvent>, date: LocalDa
                         val span = event.daySpan(date)
                         // An event over several days says which day this is (TASK-57.4.3)
                         val dayOf = if (span.isMultiDay) stringResource(R.string.sheet_day_of, span.number, span.count) else null
-                        val times = if (event.allDay) {
-                            stringResource(R.string.sheet_all_day)
-                        } else {
-                            "${time(event.startTime.toLocalTime())} \u2013 " +
-                                time(event.endTime.toLocalTime())
-                        }
+                        // From/until on the first/last of several days (TASK-57.4.9)
+                        val times = eventTimes(event.timesOn(date))
                         Text(
                             text = listOfNotNull(dayOf, times).joinToString(" · "),
                             style = MaterialTheme.typography.bodySmall,

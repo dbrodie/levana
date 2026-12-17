@@ -126,7 +126,12 @@ class DayPanelScreenshotTest(private val variant: ScreenshotTest.Variant) {
         // A device event over 30 Kislev and 1 Tevet, on its second day (TASK-57.4.3)
         state(LocalDate.of(2026, 12, 11)).copy(systemEvents = listOf(
             SystemCalendarEvent(3, "Family trip", LocalDate.of(2026, 12, 10).atStartOfDay(), LocalDate.of(2026, 12, 12).atStartOfDay(),
-                allDay = true, calendarId = 4, calendarColor = 0xFF3F6FB5.toInt())
+                allDay = true, calendarId = 4, calendarColor = 0xFF3F6FB5.toInt()),
+            // Start–end on a one-day event, from its start on the first night of an overnight one (TASK-57.4.9)
+            SystemCalendarEvent(4, "Dentist", LocalDate.of(2026, 12, 11).atTime(9, 0), LocalDate.of(2026, 12, 11).atTime(10, 30),
+                allDay = false, calendarId = 4, calendarColor = 0xFF3F6FB5.toInt()),
+            SystemCalendarEvent(5, "Night shift", LocalDate.of(2026, 12, 11).atTime(22, 0), LocalDate.of(2026, 12, 12).atTime(6, 0),
+                allDay = false, calendarId = 4, calendarColor = 0xFF3F6FB5.toInt()),
         ))
     )
 

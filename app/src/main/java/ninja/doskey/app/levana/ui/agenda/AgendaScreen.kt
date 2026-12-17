@@ -90,6 +90,7 @@ import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.domain.agenda.AgendaDay
 import ninja.doskey.app.levana.domain.agenda.AgendaItem
 import ninja.doskey.app.levana.domain.model.DaySpan
+import ninja.doskey.app.levana.domain.model.EventDayTimes
 import ninja.doskey.app.levana.domain.model.HolidayCategory
 import ninja.doskey.app.levana.ui.calendar.CalendarModeSelector
 import ninja.doskey.app.levana.ui.calendar.CalendarHeaderFormatter
@@ -100,6 +101,7 @@ import ninja.doskey.app.levana.ui.calendar.holidayCategoryColor
 import ninja.doskey.app.levana.ui.datepicker.HebrewDatePickerDialog
 import ninja.doskey.app.levana.ui.datepicker.LeadingCalendar
 import ninja.doskey.app.levana.ui.events.occurrenceLabelText
+import ninja.doskey.app.levana.ui.currentEventDayTimesFormat
 import ninja.doskey.app.levana.ui.openDeviceCalendarEvent
 import java.time.LocalDate
 import java.time.LocalTime
@@ -591,6 +593,8 @@ private data class CardContent(
     val tint: Color? = null,
     /** A further line under [secondary], up to two lines: the Shabbat Mevarchim molad. */
     val detail: String? = null,
+    /** A device event's end time, under its start in [trailing] (TASK-57.4.9). */
+    val trailingEnd: String? = null,
 )
 
 @Composable
@@ -642,7 +646,12 @@ private fun AgendaCard(
             }
             content.trailing?.let {
                 Spacer(Modifier.width(8.dp))
-                Text(it, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(it, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                    content.trailingEnd?.let { end ->
+                        Text(end, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant, maxLines = 1)
+                    }
+                }
             }
         }
     }
@@ -653,6 +662,7 @@ private fun cardContent(item: AgendaItem, otherClockCityName: String?): CardCont
     val context = LocalContext.current
     val hebrewUi = CalendarHeaderFormatter.isHebrew(LocalConfiguration.current.locales[0])
     val time = currentClockTimeFormat()
+    val eventTimes = currentEventDayTimesFormat()
     fun timeOrMissing(t: LocalTime?) = t?.let(time) ?: MISSING_TIME
     // Candle lighting and havdalah are the selected city's; label its clock when it differs
     val cityClock = otherClockCityName?.let { stringResource(R.string.zmanim_city_clock, it) }
@@ -714,16 +724,18 @@ private fun cardContent(item: AgendaItem, otherClockCityName: String?): CardCont
             CardContent(Icons.Outlined.Cake, title, secondary, null, CardStyle.OUTLINED, describe(title, secondary))
         }
         is AgendaItem.DeviceEventItem -> {
-            val trailing = when {
-                item.event.allDay -> stringResource(R.string.sheet_all_day)
-                else -> item.time?.let(time)
-            }
+            // Start over end, or from/until on the first/last of several days (TASK-57.4.9);
+            // stacked, so the times take no more width than a start time alone
+            val times = item.times
+            val range = (times as? EventDayTimes.Range)?.takeIf { it.start != it.end }
+            val trailing = range?.let { time(it.start) } ?: eventTimes(times)
             val location = item.event.location.takeIf { it.isNotBlank() }
             val dayOf = dayOf(item.day)
             val secondary = listOfNotNull(dayOf, location).joinToString(" · ").ifEmpty { null }
             CardContent(Icons.Outlined.Event, item.event.title, secondary, trailing, CardStyle.OUTLINED,
-                describe(stringResource(R.string.calendar_event_system), item.event.title, dayOf, trailing, location),
-                tint = calendarDisplayColor(item.event.calendarColor))
+                describe(stringResource(R.string.calendar_event_system), item.event.title, dayOf, eventTimes(times), location),
+                tint = calendarDisplayColor(item.event.calendarColor),
+                trailingEnd = range?.let { time(it.end) })
         }
     }
 }
