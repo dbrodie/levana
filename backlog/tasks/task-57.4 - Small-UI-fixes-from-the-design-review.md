@@ -4,6 +4,7 @@ title: Small UI fixes from the design review
 status: To Do
 assignee: []
 created_date: '2026-11-01T11:34:00Z'
+updated_date: '2026-12-17T15:17:53Z'
 labels:
   - design-review
 dependencies: []
@@ -48,3 +49,21 @@ Findings (from specs/reviews/2026-11-01-figma-design-review.md):
 - [ ] #1 Each listed finding is fixed or explicitly rejected with a reason
 - [ ] #2 Figma updated to match
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Owner decisions 2026-12-17 (per finding):
+- N8 rejected: Zmanim need not be in the drawer for now.
+- N4 rejected: back arrow on Settings is standard (owner checked other apps).
+- N7 rejected: owner doesn't like the suggestion; ignore for now.
+- E5, S7, S8 -> TASK-57.4.1 (also remove the e.g. example in the Title box).
+- S6 -> TASK-57.4.2 (Check for updates, Privacy; no Send feedback).
+- A6 -> TASK-57.4.3 (all multi-day items marked day n of m; verify first).
+- N3 -> TASK-57.4.4 (same toolbar on Month and Agenda; design first).
+- S5 -> TASK-57.4.5 (find a layout that looks good, not the suggestion blindly).
+- A3 -> TASK-57.4.6 (one row style; yahrzeit rule type not in the title).
+- E2 + E6 -> TASK-57.4.7 (list look, delete placement, Save in top bar).
+- C9 -> TASK-57.4.8 (check whether it's a real problem first).
+- Open: A5 (owner asked what it means), C3 and C6/C7 (owner thought fixed; they are not — asked), Z7 (coordinator suggests drop, see archived TASK-57.15).
+<!-- SECTION:NOTES:END -->
