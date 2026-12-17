@@ -1,9 +1,11 @@
 ---
-id: DRAFT-64
+id: TASK-105
 title: Third-party notices check fails CI when a POM download fails once
-status: Draft
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-17T05:32:52Z'
+updated_date: '2026-12-17T12:04:43Z'
 labels:
   - ci
   - tooling
@@ -19,3 +21,9 @@ Cause: scripts/generate_third_party_notices.py find_pom() falls back to download
 
 Proposal: retry each download a few times with a short backoff, report the last HTTP/network error in the message, and optionally cache build/pom-cache in CI (actions/cache keyed on gradle/libs.versions.toml).
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Owner 2026-12-17: do it only if recurring. It is: the same 'POM not found: ch.acra:acra-core:5.13.1' failure hit CI runs 49883622446, 49914692731 and 49950073620 within ~6 hours.
+<!-- SECTION:NOTES:END -->
