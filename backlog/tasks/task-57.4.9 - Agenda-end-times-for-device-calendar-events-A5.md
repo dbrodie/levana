@@ -4,6 +4,7 @@ title: 'Agenda: end times for device-calendar events (A5)'
 status: To Do
 assignee: []
 created_date: '2026-12-17T15:23:35Z'
+updated_date: '2026-12-17T19:47:34Z'
 labels:
   - design-review
 dependencies: []
@@ -23,3 +24,9 @@ From TASK-57.4 A5 (owner 2026-12-17: 'Sure, let's show end times'). Device-calen
 - [ ] #2 All-day and multi-day device events still read correctly
 - [ ] #3 Unit test for the time-range formatting; screenshots re-recorded
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Folded in DRAFT-40 (from TASK-57.4.3): the day sheet shows a multi-day timed device event's start–end times on each day as if it were a one-day event; show the right times per day (e.g. 'from 10:00' on the first day, 'until 15:00' on the last, 'all day' in between) together with the end-time work.
+<!-- SECTION:NOTES:END -->

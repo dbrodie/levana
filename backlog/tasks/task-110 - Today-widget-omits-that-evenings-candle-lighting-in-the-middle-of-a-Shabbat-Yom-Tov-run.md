@@ -1,9 +1,9 @@
 ---
-id: DRAFT-37
+id: TASK-110
 title: >-
   Today widget omits that evening's candle lighting in the middle of a Shabbat /
   Yom Tov run
-status: Draft
+status: To Do
 assignee: []
 created_date: '2026-12-17T19:38:53Z'
 labels:
