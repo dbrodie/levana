@@ -1,9 +1,11 @@
 ---
-id: DRAFT-63
+id: TASK-104
 title: Recents card shows the default א icon, not the dated launcher icon
-status: Draft
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-17T00:58:03Z'
+updated_date: '2026-12-17T12:04:10Z'
 labels:
   - launcher
   - polish
