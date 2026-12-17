@@ -14,8 +14,12 @@ class LauncherActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        // Android adds FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS to this activity's intent (manifest
+        // excludeFromRecents); clear it so the app's own task stays in Recents.
         startActivity(
-            Intent(intent).setClass(this, MainActivity::class.java)
+            Intent(intent).setClass(this, MainActivity::class.java).apply {
+                removeFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
+            }
         )
         finish()
     }

@@ -22,9 +22,13 @@
 
         <!-- Launcher entry point: forwards to MainActivity and finishes. DynamicIconManager
              toggles it and the dated aliases below; MainActivity is never toggled, because
-             Android finishes activities started through a component when it is disabled. -->
+             Android finishes activities started through a component when it is disabled.
+             Its own empty task (taskAffinity="") is excluded from Recents, which would
+             otherwise show a blank card beside the app; the affinity keeps the exclusion
+             off the app's task. -->
         <activity
             android:name=".LauncherActivity"
+            android:excludeFromRecents="true"
             android:exported="true"
             android:noHistory="true"
             android:taskAffinity=""
