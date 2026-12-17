@@ -15,7 +15,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
-/** The day panel's Omer card text in the app language (levana-3kn). */
+/** The day panel's Omer card text in the app language (levana-3kn, TASK-103). */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)
 class OmerCardTextTest {
@@ -54,23 +54,20 @@ class OmerCardTextTest {
     }
 
     @Test
-    fun hebrewBoundaries() {
+    fun hebrewIsTheCountAsItIsSaid() {
+        // The full 49-day table is in HebrewOmerCountTest (TASK-103)
         val he = language("iw")
         val expected = mapOf(
-            1 to "א׳ בעומר",
-            6 to "ו׳ בעומר",
-            7 to "ז׳ בעומר, שהם שבוע אחד",
-            8 to "ח׳ בעומר, שהם שבוע אחד ויום אחד",
-            9 to "ט׳ בעומר, שהם שבוע אחד ושני ימים",
-            13 to "י״ג בעומר, שהם שבוע אחד ו־6 ימים",
-            14 to "י״ד בעומר, שהם שני שבועות",
-            15 to "ט״ו בעומר, שהם שני שבועות ויום אחד",
-            21 to "כ״א בעומר, שהם 3 שבועות",
-            33 to "ל״ג בעומר, שהם 4 שבועות ו־5 ימים",
-            48 to "מ״ח בעומר, שהם 6 שבועות ו־6 ימים",
-            49 to "מ״ט בעומר, שהם 7 שבועות"
+            1 to "היום יום אחד בעומר",
+            3 to "היום שלושה ימים בעומר",
+            7 to "היום שבעה ימים, שהם שבוע אחד בעומר",
+            8 to "היום שמונה ימים, שהם שבוע אחד ויום אחד בעומר",
+            14 to "היום ארבעה עשר יום, שהם שני שבועות בעומר",
+            33 to "היום שלושה ושלושים יום, שהם ארבעה שבועות וחמישה ימים בעומר",
+            49 to "היום תשעה וארבעים יום, שהם שבעה שבועות בעומר"
         )
         expected.forEach { (day, text) -> assertEquals(text, omerCardText(he, day)) }
+        (1..49).forEach { assertEquals(hebrewOmerCount(it), omerCardText(he, it)) }
     }
 
     @Test
@@ -87,9 +84,8 @@ class OmerCardTextTest {
             assertFalse(e, Regex("\\b1 (weeks|days)\\b").containsMatchIn(e))
 
             val h = hebrew[day - 1]
-            val dayLabel = h.substringBefore(',')
-            assertTrue(h, dayLabel.endsWith(" בעומר"))
-            assertFalse(h, dayLabel.any { it in 'A'..'z' || it in '0'..'9' })
+            assertTrue(h, h.startsWith("היום ") && h.endsWith(" בעומר"))
+            assertFalse(h, h.any { it in 'A'..'z' || it in '0'..'9' })
             assertEquals(h, day >= 7, h.contains(", שהם "))
         }
         // Each day reads differently
@@ -100,7 +96,7 @@ class OmerCardTextTest {
     @Test
     fun followsTheAppLanguage() {
         assertEquals("Day 8, which is 1 week and 1 day of the Omer", omerCardText(language("en-US"), 8))
-        assertEquals("ח׳ בעומר, שהם שבוע אחד ויום אחד", omerCardText(language("iw"), 8))
+        assertEquals("היום שמונה ימים, שהם שבוע אחד ויום אחד בעומר", omerCardText(language("iw"), 8))
         assertEquals("Day 8, which is 1 week and 1 day of the Omer", omerCardText(language("en-US"), 8))
     }
 }
