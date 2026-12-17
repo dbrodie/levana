@@ -22,14 +22,7 @@ class UpdateCheckWorker(
     private val preferencesRepository: PreferencesRepository by inject()
 
     override suspend fun doWork(): Result {
-        if (updateChecker.isDevBuild()) return Result.success()
-
-        when (updateChecker.detectUpdateSource()) {
-            UpdateSource.GitHubRelease -> Unit
-            UpdateSource.PlayStore,
-            UpdateSource.FDroid,
-            UpdateSource.OtherInstaller -> return Result.success()
-        }
+        if (!updateChecker.appliesToThisInstall()) return Result.success()
 
         val latestVersion = updateChecker.fetchLatestVersion()
             ?: return Result.success()

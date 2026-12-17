@@ -103,7 +103,16 @@
     <!-- About -->
     <string name="about_version">Version</string>
     <string name="about_install_source">Install source</string>
-    <string name="about_install_source_none">None</string>
+    <string name="about_install_source_none">None (installed manually)</string>
+    <string name="about_check_updates">Check for updates</string>
+    <string name="about_check_updates_idle">Look for a new version on GitHub</string>
+    <string name="about_check_updates_checking">Checking…</string>
+    <string name="about_check_updates_up_to_date">Levana is up to date</string>
+    <string name="about_check_updates_available">Version %1$s is available. Tap to download</string>
+    <string name="about_check_updates_failed">Couldn\'t check. Tap to try again</string>
+    <string name="about_privacy">Privacy</string>
+    <string name="about_privacy_summary">No ads, no account, no analytics</string>
+    <string name="about_privacy_text">Levana has no ads, no account and no analytics. Calendar and halachic time calculations run on your device. Your events, cities and settings are stored on it, and Android may include them in your device backup if backup is on.\n\nLevana goes online only to:\n• Check GitHub for a new version, when it was installed from GitHub rather than an app store\n• Name your current location, using Android\'s place-name lookup\n\nCrash reports are sent only if you choose to email one.</string>
     <string name="about_licenses">Open-source licenses</string>
     <string name="about_licenses_summary">Levana is MIT-licensed. View the third-party licenses</string>
     <string name="about_city_data">City data</string>
