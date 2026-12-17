@@ -3,6 +3,7 @@ package ninja.doskey.app.levana.domain.agenda
 import ninja.doskey.app.levana.data.db.PersonalEvent
 import ninja.doskey.app.levana.domain.model.ContactBirthday
 import ninja.doskey.app.levana.domain.model.DaySpan
+import ninja.doskey.app.levana.domain.model.EventDayTimes
 import ninja.doskey.app.levana.domain.model.HebrewDay
 import ninja.doskey.app.levana.domain.model.HebrewMonth
 import ninja.doskey.app.levana.domain.model.Holiday
@@ -68,12 +69,14 @@ sealed interface AgendaItem {
 
     /**
      * A selected device-calendar event; [time] is its start on the day it starts, else null;
-     * [day] which day of an event over several days this is.
+     * [day] which day of an event over several days this is; [times] its times on this day
+     * (by default its first day's).
      */
     data class DeviceEventItem(
         val event: SystemCalendarEvent,
         override val time: LocalTime?,
         val day: DaySpan = DaySpan.SINGLE,
+        val times: EventDayTimes = event.timesOn(event.startTime.toLocalDate()),
     ) : AgendaItem
 }
 

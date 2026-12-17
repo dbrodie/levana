@@ -56,7 +56,8 @@ object AgendaAssembler {
             deviceEvents.forEach { event ->
                 val startsToday = event.startTime.toLocalDate() == date
                 add(AgendaItem.DeviceEventItem(
-                    event, event.startTime.toLocalTime().takeIf { !event.allDay && startsToday }, event.daySpan(date)
+                    event, event.startTime.toLocalTime().takeIf { !event.allDay && startsToday }, event.daySpan(date),
+                    event.timesOn(date),
                 ))
             }
         }

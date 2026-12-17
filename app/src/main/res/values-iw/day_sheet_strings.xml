@@ -20,4 +20,7 @@
     <string name="sheet_day_of">יום %1$d מתוך %2$d</string>
     <string name="sheet_rosh_chodesh">ראש חודש %1$s</string>
     <string name="sheet_chanukah_night">נר %1$d של חנוכה</string>
+    <!-- A timed device event over several days: its start on the first day, its end on the last (TASK-57.4.9) -->
+    <string name="event_time_from">מ־%1$s</string>
+    <string name="event_time_until">עד %1$s</string>
 </resources>

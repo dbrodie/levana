@@ -5,6 +5,9 @@ import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import ninja.doskey.app.levana.R
+import ninja.doskey.app.levana.domain.model.EventDayTimes
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -18,6 +21,7 @@ const val MISSING_TIME = "--:--"
 
 private const val FIRST_STRONG_ISOLATE = '⁨'
 private const val POP_DIRECTIONAL_ISOLATE = '⁩'
+private const val EN_DASH = '\u2013'
 
 /**
  * A clock time as "5:22 PM" or "17:22": the pure core of [clockTimeFormat], which every
@@ -37,6 +41,66 @@ fun formatClockTime(time: LocalTime, use24Hour: Boolean, hebrewUi: Boolean, mark
     }
     val text = time.format(formatter)
     return if (hebrewUi) "$FIRST_STRONG_ISOLATE$text$POP_DIRECTIONAL_ISOLATE" else text
+}
+
+/**
+ * A start–end time range in the [formatClockTime] style (TASK-57.4.9): "10:00–11:00 AM" when
+ * both share the AM/PM marker, "11:00 AM – 1:00 PM" when they don't, "10:00–11:00" on a
+ * 24-hour clock; a zero-length range is its start alone. Isolated as a whole in the Hebrew UI.
+ */
+fun formatClockTimeRange(
+    start: LocalTime,
+    end: LocalTime,
+    use24Hour: Boolean,
+    hebrewUi: Boolean,
+    markerLocale: Locale? = null,
+): String {
+    if (start == end) return formatClockTime(start, use24Hour, hebrewUi, markerLocale)
+    val full = when {
+        use24Hour -> TIME_24H
+        markerLocale != null -> TIME_12H.withLocale(markerLocale)
+        else -> TIME_12H
+    }
+    val text = when {
+        use24Hour -> "${start.format(full)}$EN_DASH${end.format(full)}"
+        (start.hour < 12) == (end.hour < 12) -> "${start.format(TIME_12H_COMPACT)}$EN_DASH${end.format(full)}"
+        else -> "${start.format(full)} $EN_DASH ${end.format(full)}"
+    }
+    return if (hebrewUi) "$FIRST_STRONG_ISOLATE$text$POP_DIRECTIONAL_ISOLATE" else text
+}
+
+/** The labels [formatEventDayTimes] fills in: "All day", "From %s", "Until %s". */
+data class EventTimeLabels(val allDay: String, val from: String, val until: String)
+
+/**
+ * A device event's times on one day (TASK-57.4.9): "All day", "10:00–11:00 AM", "From 10:00 AM"
+ * on the first of several days, "Until 3:00 PM" on the last.
+ */
+fun formatEventDayTimes(
+    times: EventDayTimes,
+    labels: EventTimeLabels,
+    use24Hour: Boolean,
+    hebrewUi: Boolean,
+    markerLocale: Locale? = null,
+): String = when (times) {
+    EventDayTimes.AllDay -> labels.allDay
+    is EventDayTimes.Range -> formatClockTimeRange(times.start, times.end, use24Hour, hebrewUi, markerLocale)
+    is EventDayTimes.From -> labels.from.format(formatClockTime(times.start, use24Hour, hebrewUi, markerLocale))
+    is EventDayTimes.Until -> labels.until.format(formatClockTime(times.end, use24Hour, hebrewUi, markerLocale))
+}
+
+/** [formatEventDayTimes] for the current composition: the app language and the device's clock. */
+@Composable
+fun currentEventDayTimesFormat(): (EventDayTimes) -> String {
+    val context = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0]
+    val use24Hour = DateFormat.is24HourFormat(context)
+    val labels = EventTimeLabels(
+        allDay = stringResource(R.string.sheet_all_day),
+        from = stringResource(R.string.event_time_from),
+        until = stringResource(R.string.event_time_until),
+    )
+    return { formatEventDayTimes(it, labels, use24Hour, locale.isHebrewLanguage(), locale) }
 }
 
 /**

@@ -9,6 +9,7 @@ import ninja.doskey.app.levana.data.db.PersonalEvent
 import ninja.doskey.app.levana.domain.model.BirthdayOccurrence
 import ninja.doskey.app.levana.domain.model.ContactBirthday
 import ninja.doskey.app.levana.domain.model.DaySpan
+import ninja.doskey.app.levana.domain.model.EventDayTimes
 import ninja.doskey.app.levana.domain.model.EventOccurrence
 import ninja.doskey.app.levana.domain.model.HebrewMonth
 import ninja.doskey.app.levana.domain.model.Holiday
@@ -113,6 +114,9 @@ class AgendaAssemblerTest {
         val second = AgendaAssembler.day(calendar.getDayInfo(saturday), shabbat(), deviceEvents = listOf(event))!!
         assertEquals(LocalTime.of(22, 0), (first.items.single() as AgendaItem.DeviceEventItem).time)
         assertNull((second.items.last() as AgendaItem.DeviceEventItem).time)
+        // Each day shows its own times (TASK-57.4.9)
+        assertEquals(EventDayTimes.From(LocalTime.of(22, 0)), (first.items.single() as AgendaItem.DeviceEventItem).times)
+        assertEquals(EventDayTimes.Until(LocalTime.of(8, 0)), (second.items.last() as AgendaItem.DeviceEventItem).times)
     }
 
     @Test
