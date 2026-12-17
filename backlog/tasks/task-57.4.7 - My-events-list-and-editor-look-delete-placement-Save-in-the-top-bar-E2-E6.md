@@ -3,9 +3,11 @@ id: TASK-57.4.7
 title: >-
   My events list and editor: look, delete placement, Save in the top bar (E2,
   E6)
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-17T15:17:52Z'
+updated_date: '2026-12-17T19:47:44Z'
 labels:
   - design-review
 dependencies: []

@@ -1,9 +1,11 @@
 ---
 id: TASK-57.4.4
 title: Same toolbar actions on Month and Agenda (N3)
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-17T15:17:50Z'
+updated_date: '2026-12-17T19:47:44Z'
 labels:
   - design-review
 dependencies: []

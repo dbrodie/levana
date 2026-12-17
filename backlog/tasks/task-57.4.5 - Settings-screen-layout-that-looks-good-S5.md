@@ -1,9 +1,11 @@
 ---
 id: TASK-57.4.5
 title: Settings screen layout that looks good (S5)
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-17T15:17:51Z'
+updated_date: '2026-12-17T19:47:44Z'
 labels:
   - design-review
 dependencies: []

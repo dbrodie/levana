@@ -1,10 +1,11 @@
 ---
 id: TASK-57.4.9
 title: 'Agenda: end times for device-calendar events (A5)'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-17T15:23:35Z'
-updated_date: '2026-12-17T19:47:34Z'
+updated_date: '2026-12-17T19:47:44Z'
 labels:
   - design-review
 dependencies: []
