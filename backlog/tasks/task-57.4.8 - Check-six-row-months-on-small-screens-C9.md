@@ -1,11 +1,11 @@
 ---
 id: TASK-57.4.8
 title: Check six-row months on small screens (C9)
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T15:17:52Z'
-updated_date: '2026-12-17T15:55:46Z'
+updated_date: '2026-12-17T19:56:10Z'
 labels:
   - design-review
 dependencies: []
@@ -69,4 +69,6 @@ Evidence: `/Users/daniel/.paseo/evidence/task-57.4.8/robolectric/` (`six_row_{gr
 Fix 1 is enough on its own. Fix 2 keeps both chips but trades that for scrolling.
 
 Separately, at scale 2.0 the small phone shows only about 2 grid rows. That is the general large-font layout, not a six-row problem. It's out of scope here, but the owner may want a follow-up.
+
+CI run 50142723263 passed on master (b062bfc7f59967ab69d8782ba4213fa16eb81ea1).
 <!-- SECTION:NOTES:END -->
