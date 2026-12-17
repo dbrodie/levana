@@ -1,9 +1,11 @@
 ---
 id: TASK-57.4.11
 title: 'Month grid: clearer Today, and a Yom Tov tint (C6, C7)'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-17T15:23:36Z'
+updated_date: '2026-12-17T23:02:01Z'
 labels:
   - design-review
 dependencies: []
