@@ -34,6 +34,13 @@ labels, matched by Wikidata's GeoNames ID property and dedicated to the public d
 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
 (`scripts/geonames/wikidata_hebrew.tsv`, `scripts/geonames/wikidata_counties.tsv`).
 
+## Material Symbols icon (Apache-2.0)
+
+The candle-lighting glyph (`app/src/main/res/drawable/ic_candle.xml`) is the "candle" icon
+from Google's [Material Symbols](https://fonts.google.com/icons), licensed under the
+[Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0), converted to an Android
+vector drawable.
+
 ## Licence summary
 
 | Licence | Libraries |

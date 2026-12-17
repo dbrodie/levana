@@ -589,27 +589,16 @@ private fun DayCell(
                 )
                 }
             }
-            val bars = buildList {
-                day.holidayCategory?.let { add(((if (isHebrew) day.holidayLabelHebrew else day.holidayLabel) ?: stringResource(R.string.holidays)) to holidayChipTone(it)) }
-                (if (isHebrew) day.parshaLabelHebrew else day.parshaLabel)
-                    ?.let { if (day.isShabbatMevarchim) stringResource(R.string.calendar_parsha_mevarchim, it) else it }
-                    ?.let { label -> if (size < 2) add(label to ChipTone.PRIMARY) }
-                if (day.hasPersonalEvent) add(stringResource(R.string.calendar_event_personal) to ChipTone.TERTIARY)
-                if (day.systemEventColors.isNotEmpty()) add(stringResource(R.string.calendar_event_system) to ChipTone.NEUTRAL)
-                if (day.hasCandles && size < 2) add(stringResource(R.string.calendar_event_candles) to ChipTone.PRIMARY)
-            }.take(2)
-            bars.forEach { (label, tone) ->
-                val colors = tone.chipColors(MaterialTheme.colorScheme)
-                Text(
-                    text = label,
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(4.dp)).background(colors.container).padding(horizontal = 3.dp, vertical = 1.dp).semantics { contentDescription = label },
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 11.sp),
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    color = colors.content
+            val holiday = day.holidayCategory?.let { category ->
+                DayChip.Label(
+                    (if (isHebrew) day.holidayLabelHebrew else day.holidayLabel) ?: stringResource(R.string.holidays),
+                    holidayChipTone(category)
                 )
             }
+            val parsha = (if (isHebrew) day.parshaLabelHebrew else day.parshaLabel)
+                ?.let { if (day.isShabbatMevarchim) stringResource(R.string.calendar_parsha_mevarchim, it) else it }
+            dayChips(day, holiday, parsha, untitledEvent = stringResource(R.string.calendar_event_system))
+                .forEach { DayChipView(it) }
         }
     }
 }

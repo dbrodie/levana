@@ -11,6 +11,7 @@ import java.util.Locale
 
 private val TIME_12H = DateTimeFormatter.ofPattern("h:mm a")
 private val TIME_24H = DateTimeFormatter.ofPattern("HH:mm")
+private val TIME_12H_COMPACT = DateTimeFormatter.ofPattern("h:mm")
 
 /** Shown wherever a time can't be computed (e.g. no nightfall in a white night), on every screen and widget. */
 const val MISSING_TIME = "--:--"
@@ -59,6 +60,21 @@ fun clockTimeFormat(context: Context): (LocalTime) -> String {
 fun currentClockTimeFormat(): (LocalTime) -> String {
     LocalConfiguration.current // recompose when the language changes
     return clockTimeFormat(LocalContext.current)
+}
+
+/**
+ * A clock time without the AM/PM marker, "4:33" or "16:33", for the month grid's narrow
+ * candle-lighting and havdalah chips (TASK-57.4.10), whose content description gives the
+ * full [formatClockTime]. Digits and a colon read left to right in either UI direction.
+ */
+fun formatCompactClockTime(time: LocalTime, use24Hour: Boolean): String =
+    time.format(if (use24Hour) TIME_24H else TIME_12H_COMPACT)
+
+/** [formatCompactClockTime] with the device's 12/24-hour setting, read on every composition. */
+@Composable
+fun currentCompactClockTimeFormat(): (LocalTime) -> String {
+    val use24Hour = DateFormat.is24HourFormat(LocalContext.current)
+    return { formatCompactClockTime(it, use24Hour) }
 }
 
 private fun Locale.isHebrewLanguage() = language == "he" || language == "iw"

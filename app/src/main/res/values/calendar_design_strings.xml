@@ -5,6 +5,9 @@
     <string name="calendar_event_personal">Personal event</string>
     <string name="calendar_event_system">Calendar event</string>
     <string name="calendar_event_candles">Candles</string>
+    <!-- Month-grid chip content descriptions (TASK-57.4.10); %1$s is the full clock time, e.g. 4:33 PM -->
+    <string name="calendar_chip_candle_lighting">Candle lighting %1$s</string>
+    <string name="calendar_chip_havdalah">Havdalah %1$s</string>
     <string name="calendar_quick_netz">Netz</string>
     <string name="calendar_quick_shkia">Shkia</string>
     <string name="calendar_quick_tzeit">Tzeit</string>

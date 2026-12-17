@@ -9,9 +9,11 @@ import ninja.doskey.app.levana.data.EventDataChanges
 import ninja.doskey.app.levana.data.PersonalEventRepository
 import ninja.doskey.app.levana.data.PreferencesRepository
 import ninja.doskey.app.levana.data.SystemCalendarRepository
+import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.device.DeviceContext
 import ninja.doskey.app.levana.domain.model.HebrewDay
 import ninja.doskey.app.levana.domain.model.HebrewYearMonth
+import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import ninja.doskey.app.levana.domain.model.displayCity
 import ninja.doskey.app.levana.ui.ChangeRefresher
@@ -34,7 +36,8 @@ class CalendarViewModel(
     private val deviceContext: DeviceContext,
     eventDataChanges: EventDataChanges,
     /** Keeps the selected day and the Go to date dialog if the process is killed (TASK-52.3). */
-    private val savedState: SavedStateHandle = SavedStateHandle()
+    private val savedState: SavedStateHandle = SavedStateHandle(),
+    private val zmanimRepository: ZmanimRepository = ZmanimRepository()
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(CalendarState(showGoToDateDialog = savedState[KEY_GO_TO_DATE] ?: false))
@@ -247,47 +250,48 @@ class CalendarViewModel(
         }
     }
 
-    private suspend fun loadMonthDaysOnly(yearMonth: YearMonth): List<HebrewDay> {
-        val monthDays = calendarRepository.getMonthDays(
+    private suspend fun loadMonthDaysOnly(yearMonth: YearMonth): List<HebrewDay> = markDays(
+        calendarRepository.getMonthDays(
             yearMonth,
             currentPrefs.isInIsrael,
             currentPrefs.showModernIsraeliHolidays
         )
+    )
 
-        val eventDates = personalEventRepository
-            .getEventDatesForGregorianMonth(
-                yearMonth.year,
-                yearMonth.monthValue
-            )
+    /**
+     * [days] with what their chips show (TASK-57.4.10): this evening's candle lighting or
+     * havdalah in the displayed city, by the same rules as the day sheet and reminders, and the
+     * titles of the personal events, contact birthdays and selected device-calendar events.
+     */
+    private suspend fun markDays(days: List<HebrewDay>): List<HebrewDay> {
+        if (days.isEmpty()) return days
+        val start = days.first().gregorianDate
+        val end = days.last().gregorianDate
+        val prefs = currentPrefs
 
-        val birthdayDates = try {
-            contactBirthdayRepository
-                .getBirthdayDatesForGregorianMonth(
-                    yearMonth.year,
-                    yearMonth.monthValue
-                )
+        val events = personalEventRepository.getEventsBetween(start, end)
+        val birthdays = try {
+            contactBirthdayRepository.getBirthdaysBetween(start, end)
         } catch (_: SecurityException) {
-            emptySet()
+            emptyMap()
         }
-
-        val allEventDates = eventDates + birthdayDates
-
-        val systemEventColors = try {
-            val start = yearMonth.atDay(1)
-            val end = yearMonth.atEndOfMonth()
-            systemCalendarRepository.getEventColorsForDateRange(
-                start,
-                end,
-                currentPrefs.selectedCalendarIds
-            )
+        val systemEvents = try {
+            systemCalendarRepository.getEventsForDateRange(start, end, prefs.selectedCalendarIds)
         } catch (_: SecurityException) {
             emptyMap()
         }
 
-        return monthDays.map { day ->
-            day.copy(
-                hasPersonalEvent = allEventDates.contains(day.gregorianDate),
-                systemEventColors = systemEventColors[day.gregorianDate] ?: emptyList()
+        val city = prefs.displayCity
+        return days.map { day ->
+            val date = day.gregorianDate
+            val personalTitles = events[date].orEmpty().map { it.event.title } +
+                birthdays[date].orEmpty().map { it.birthday.contactName }
+            val deviceEvents = systemEvents[date].orEmpty()
+            day.withEveningTimes(zmanimRepository, city, prefs.candleLightingOffset, prefs.isInIsrael).copy(
+                hasPersonalEvent = personalTitles.isNotEmpty(),
+                personalEventTitles = personalTitles,
+                systemEventColors = deviceEvents.map { it.calendarColor }.distinct().take(SystemCalendarRepository.MAX_DOTS),
+                systemEventTitles = deviceEvents.map { it.title }
             )
         }
     }
@@ -336,51 +340,13 @@ class CalendarViewModel(
         }
     }
 
-    private suspend fun loadHebrewMonthDaysOnly(hym: HebrewYearMonth): List<HebrewDay> {
-        val monthDays = calendarRepository.getHebrewMonthDays(
+    private suspend fun loadHebrewMonthDaysOnly(hym: HebrewYearMonth): List<HebrewDay> = markDays(
+        calendarRepository.getHebrewMonthDays(
             hym,
             currentPrefs.isInIsrael,
             currentPrefs.showModernIsraeliHolidays
         )
-
-        val eventDays = personalEventRepository
-            .getEventDaysForHebrewMonth(hym.year, hym.jewishDateMonth)
-
-        val birthdayDays = try {
-            contactBirthdayRepository
-                .getBirthdayDaysForHebrewMonth(
-                    hym.year,
-                    hym.jewishDateMonth
-                )
-        } catch (_: SecurityException) {
-            emptySet()
-        }
-
-        val allEventDays = eventDays + birthdayDays
-
-        val systemEventColors = try {
-            if (monthDays.isNotEmpty()) {
-                val start = monthDays.first().gregorianDate
-                val end = monthDays.last().gregorianDate
-                systemCalendarRepository.getEventColorsForDateRange(
-                    start,
-                    end,
-                    currentPrefs.selectedCalendarIds
-                )
-            } else {
-                emptyMap()
-            }
-        } catch (_: SecurityException) {
-            emptyMap()
-        }
-
-        return monthDays.map { day ->
-            day.copy(
-                hasPersonalEvent = allEventDays.contains(day.day),
-                systemEventColors = systemEventColors[day.gregorianDate] ?: emptyList()
-            )
-        }
-    }
+    )
 
     private fun loadHebrewMonth(hym: HebrewYearMonth, keepContent: Boolean = false) {
         loadJob?.cancel()
@@ -430,4 +396,28 @@ class CalendarViewModel(
         const val KEY_SELECTED_DAY = "selectedDay"
         const val KEY_GO_TO_DATE = "goToDateOpen"
     }
+}
+
+/**
+ * This day with its evening's candle lighting or havdalah in [city], by
+ * [ZmanimRepository.getShabbatInfo]'s transition rules (the day sheet's and reminders'): a
+ * Shabbat followed by Yom Tov gets candle lighting at nightfall and no havdalah. Only an evening
+ * with candles, or a holy day whose evening may end with havdalah, is computed.
+ */
+internal fun HebrewDay.withEveningTimes(
+    zmanimRepository: ZmanimRepository,
+    city: Location,
+    candleLightingOffset: Double,
+    inIsrael: Boolean
+): HebrewDay {
+    val date = gregorianDate
+    if (!zmanimRepository.hasCandles(date, inIsrael) && !zmanimRepository.hasCandles(date.minusDays(1), inIsrael)) {
+        return this
+    }
+    val info = zmanimRepository.getShabbatInfo(date, city, candleLightingOffset, inIsrael)
+    return copy(
+        candleLightingTime = info.candleLightingTime.takeIf { info.hasCandleLighting },
+        hasHavdalah = info.hasHavdalah,
+        havdalahTime = info.havdalahTime.takeIf { info.hasHavdalah }
+    )
 }
