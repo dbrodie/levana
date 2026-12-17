@@ -94,7 +94,7 @@ class AgendaViewModelTest {
         TimeZone.setDefault(savedZone)
     }
 
-    private fun viewModel(saved: SavedStateHandle = SavedStateHandle()): AgendaViewModel {
+    private fun viewModel(saved: SavedStateHandle = SavedStateHandle(), searchOnly: Boolean = false): AgendaViewModel {
         val app = RuntimeEnvironment.getApplication()
         val device = DeviceContext(preferences.preferences, emptyFlow()) { fixedClock(today, LocalTime.NOON, zone) }
         repository = AgendaRepository(
@@ -104,9 +104,9 @@ class AgendaViewModelTest {
         val vm = ViewModelProvider(store, object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <V : ViewModel> create(modelClass: Class<V>): V =
-                AgendaViewModel(repository, preferences, device, NoChanges, saved) as V
+                AgendaViewModel(repository, preferences, device, NoChanges, saved, searchOnly) as V
         })[AgendaViewModel::class.java]
-        awaitUntil { !vm.state.value.isLoading }
+        awaitUntil { if (searchOnly) vm.state.value.search?.isLoading == false else !vm.state.value.isLoading }
         return vm
     }
 
@@ -167,6 +167,18 @@ class AgendaViewModelTest {
         vm.onIntent(AgendaIntent.SelectSearchResult(LocalDate.of(2025, 11, 14)))
         assertNull(vm.state.value.search)
         awaitUntil { vm.state.value.scrollRequest?.date == LocalDate.of(2025, 11, 14) && !vm.state.value.isLoading }
+    }
+
+    @Test
+    fun `Month's search opens on the search alone, without loading an agenda window`() {
+        val vm = viewModel(searchOnly = true)
+        val state = vm.state.value
+        assertTrue(state.searchOnly)
+        assertEquals("", state.search!!.query)
+        assertNull(state.start)
+        assertTrue(state.days.isEmpty())
+        vm.onIntent(AgendaIntent.SetSearchQuery("moshe"))
+        assertEquals(listOf(LocalDate.of(2025, 11, 14), LocalDate.of(2026, 11, 3)), vm.state.value.search!!.results.map { it.date })
     }
 
     @Test

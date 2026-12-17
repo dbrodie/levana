@@ -136,7 +136,7 @@ val viewModelModule = module {
     viewModel { CalendarSelectionViewModel(get(), get()) }
     viewModel { DatePickerViewModel(get(), get(), get()) }
     viewModel { WalkthroughViewModel(get(), get(), get(), get()) }
-    viewModel { AgendaViewModel(get(), get(), get(), get(), get()) }
+    viewModel { params -> AgendaViewModel(get(), get(), get(), get(), get(), searchOnly = params.getOrNull<Boolean>() ?: false) }
     viewModel { ShellViewModel(get(), get()) }
     viewModel { PaneSplitViewModel(get()) }
 }

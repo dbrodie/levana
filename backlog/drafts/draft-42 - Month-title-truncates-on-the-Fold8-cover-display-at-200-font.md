@@ -1,0 +1,18 @@
+---
+id: DRAFT-42
+title: Month title truncates with three top-bar actions (360dp phones at normal font; Fold8 cover at 200%)
+status: Draft
+assignee: []
+created_date: '2026-12-17T22:51:27Z'
+labels:
+  - design-review
+  - foldable
+dependencies: []
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+With three top-bar actions on Month and Agenda (TASK-57.4.4: Search, Today, Add event), the month title has about 48dp less room. At 200% font scale on the Galaxy Z Fold8 cover display the Gregorian title truncates to "November 20…" (baseline `app/src/test/screenshots/foldable_font200_calendar_fold8_cover_en_light.png`); with the previous two actions "November 2026" just fitted, so this is a regression of this change at that extreme. At normal font scale on phones and the cover display the title fits. Proposal: cap the title's font scale like the grid's (`CappedFontScale`), or move Search into an overflow below a width threshold. Originating task: TASK-57.4.4.
+Update (coordinator, at merge): this also happens at normal font size on a 360dp-wide phone. The Gregorian title reads "January 20…" in `app/src/test/screenshots/six_row_small_gregorian_en_light.png` (TASK-57.4.12's 360×640 test). So it affects common small phones, not only the 200% font extreme.
+<!-- SECTION:DESCRIPTION:END -->

@@ -22,9 +22,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -133,6 +131,8 @@ fun CalendarScreen(
     onOpenDrawer: () -> Unit = {},
     onShowZmanim: (LocalDate) -> Unit = {},
     onAddEvent: (Int, Int, Int) -> Unit = { _, _, _ -> },
+    /** Search: the same search as the Agenda's; a picked result comes back as [showDate]. */
+    onSearch: () -> Unit = {},
     modifier: Modifier = Modifier,
     /** A day to select on opening (a widget or notification deep link), or null for today. */
     initialDate: LocalDate? = null,
@@ -204,6 +204,7 @@ fun CalendarScreen(
                     dayDetailState = dayDetailState,
                     onShowZmanim = onShowZmanim,
                     onAddEvent = onAddEvent,
+                    onSearch = onSearch,
                     panes = panes,
                     modifier = modifier
                 )
@@ -217,6 +218,7 @@ fun CalendarScreen(
                     dayDetailState = dayDetailState,
                     onShowZmanim = onShowZmanim,
                     onAddEvent = onAddEvent,
+                    onSearch = onSearch,
                     panes = panes,
                     modifier = modifier
                 )
@@ -244,6 +246,7 @@ private fun GregorianCalendarContent(
     dayDetailState: ninja.doskey.app.levana.ui.daydetail.DayDetailState,
     onShowZmanim: (LocalDate) -> Unit,
     onAddEvent: (Int, Int, Int) -> Unit,
+    onSearch: () -> Unit,
     panes: PaneLayout?,
     modifier: Modifier = Modifier
 ) {
@@ -276,6 +279,8 @@ private fun GregorianCalendarContent(
                 onOpenDrawer = onOpenDrawer,
                 onGoToToday = { onIntent(CalendarIntent.GoToToday) },
                 onGoToDate = { onIntent(CalendarIntent.OpenGoToDateDialog) },
+                onSearch = onSearch,
+                todayLabel = todayDayLabel(today, hebrewLeading = false),
                 onSelectMode = { onIntent(CalendarIntent.SetCalendarHebrewMode(it)) },
                 onAddEvent = { dayDetailState.dayInfo?.hebrewDay?.let { onAddEvent(it.day, it.month.jewishDateValue, it.year) } },
             )
@@ -314,6 +319,7 @@ private fun HebrewCalendarContent(
     dayDetailState: ninja.doskey.app.levana.ui.daydetail.DayDetailState,
     onShowZmanim: (LocalDate) -> Unit,
     onAddEvent: (Int, Int, Int) -> Unit,
+    onSearch: () -> Unit,
     panes: PaneLayout?,
     modifier: Modifier = Modifier
 ) {
@@ -351,6 +357,8 @@ private fun HebrewCalendarContent(
                 onOpenDrawer = onOpenDrawer,
                 onGoToToday = { onIntent(CalendarIntent.GoToToday) },
                 onGoToDate = { onIntent(CalendarIntent.OpenGoToDateDialog) },
+                onSearch = onSearch,
+                todayLabel = todayDayLabel(today, hebrewLeading = true),
                 onSelectMode = { onIntent(CalendarIntent.SetCalendarHebrewMode(it)) },
                 onAddEvent = { dayDetailState.dayInfo?.hebrewDay?.let { onAddEvent(it.day, it.month.jewishDateValue, it.year) } },
             )
@@ -385,6 +393,8 @@ private fun GregorianMonthHeader(
     onOpenDrawer: () -> Unit,
     onGoToToday: () -> Unit,
     onGoToDate: () -> Unit,
+    onSearch: () -> Unit,
+    todayLabel: String,
     onSelectMode: (Boolean) -> Unit,
     onAddEvent: () -> Unit
 ) {
@@ -394,6 +404,7 @@ private fun GregorianMonthHeader(
         subtitle = remember(state.monthDays, locale) { CalendarHeaderFormatter.hebrewMonthRange(state.monthDays, locale) },
         selectedHebrew = false,
         onOpenDrawer = onOpenDrawer, onGoToToday = onGoToToday, onGoToDate = onGoToDate,
+        onSearch = onSearch, todayLabel = todayLabel,
         onSelectMode = onSelectMode, onAddEvent = onAddEvent
     )
 }
@@ -406,12 +417,15 @@ private fun HebrewMonthHeader(
     onOpenDrawer: () -> Unit,
     onGoToToday: () -> Unit,
     onGoToDate: () -> Unit,
+    onSearch: () -> Unit,
+    todayLabel: String,
     onSelectMode: (Boolean) -> Unit,
     onAddEvent: () -> Unit
 ) {
     CalendarMonthHeader(
         title = hebrewHeader, subtitle = gregorianHeader, selectedHebrew = true,
         onOpenDrawer = onOpenDrawer, onGoToToday = onGoToToday, onGoToDate = onGoToDate,
+        onSearch = onSearch, todayLabel = todayLabel,
         onSelectMode = onSelectMode, onAddEvent = onAddEvent
     )
 }
@@ -420,6 +434,7 @@ private fun HebrewMonthHeader(
 private fun CalendarMonthHeader(
     title: String, subtitle: String, selectedHebrew: Boolean,
     onOpenDrawer: () -> Unit, onGoToToday: () -> Unit, onGoToDate: () -> Unit,
+    onSearch: () -> Unit, todayLabel: String,
     onSelectMode: (Boolean) -> Unit, onAddEvent: () -> Unit
 ) {
     Column(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)) {
@@ -432,8 +447,7 @@ private fun CalendarMonthHeader(
                 Text(title, modifier = Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Icon(Icons.Filled.ArrowDropDown, stringResource(R.string.calendar_go_to_date), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            IconButton(onClick = onGoToToday) { Icon(Icons.Filled.CalendarToday, stringResource(R.string.calendar_today), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
-            IconButton(onClick = onAddEvent) { Icon(Icons.Filled.Add, stringResource(R.string.design_add_event), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+            CalendarTopBarActions(todayLabel, onSearch = onSearch, onGoToToday = onGoToToday, onAddEvent = onAddEvent)
         }
         Row(
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp),

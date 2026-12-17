@@ -8,6 +8,10 @@ data object CalendarRoute
 @Serializable
 data object AgendaRoute
 
+/** Search opened from Month (TASK-57.4.4): the Agenda's search on its own; a result shows its day in Month. */
+@Serializable
+data object MonthSearchRoute
+
 @Serializable
 data object CityPickerRoute
 

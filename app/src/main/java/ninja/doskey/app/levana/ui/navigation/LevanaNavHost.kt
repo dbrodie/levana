@@ -25,7 +25,10 @@ import ninja.doskey.app.levana.ui.settings.HalachicTimesSettingsScreen
 import ninja.doskey.app.levana.ui.settings.LocationsSettingsScreen
 import ninja.doskey.app.levana.ui.settings.SettingsScreen
 import ninja.doskey.app.levana.ui.zmanim.ZmanimScreen
+import com.kosherjava.zmanim.hebrewcalendar.JewishDate
 import java.time.LocalDate
+import org.koin.androidx.compose.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 /** The Month screen's saved-state key for a day to show, as an epoch day (0 = none). */
 private const val CALENDAR_SHOW_DAY = "showDay"
@@ -78,7 +81,8 @@ internal fun LevanaNavHost(
                             prefillYear = year
                         )
                     )
-                }
+                },
+                onSearch = { navController.navigate(MonthSearchRoute) { launchSingleTop = true } },
             )
         }
 
@@ -91,7 +95,21 @@ internal fun LevanaNavHost(
                     onShowZmanim = { date -> navController.navigate(ZmanimRoute(date.toEpochDay())) },
                     onShowDay = navController::showDayInMonth,
                     onChooseCalendars = { navController.navigate(CalendarSelectionRoute) },
+                    onAddEvent = navController::addEventOn,
                 )
+            )
+        }
+
+        composable<MonthSearchRoute> {
+            AgendaScreen(
+                AgendaNavigation(
+                    onEditEvent = { eventId -> navController.navigate(AddEditEventRoute(eventId = eventId)) },
+                    onEditBirthday = { lookupKey -> navController.navigate(ContactBirthdayRoute(contactLookupKey = lookupKey)) },
+                    onShowZmanim = { date -> navController.navigate(ZmanimRoute(date.toEpochDay())) },
+                    onShowDay = navController::showDayInMonth,
+                    onCloseSearch = { navController.popBackStack() },
+                ),
+                viewModel = koinViewModel { parametersOf(true) },
             )
         }
 
@@ -199,6 +217,12 @@ internal fun LevanaNavHost(
             )
         }
     }
+}
+
+/** The event editor for a new event on [date], given as its Hebrew date. */
+private fun NavHostController.addEventOn(date: LocalDate) {
+    val hebrew = JewishDate(date)
+    navigate(AddEditEventRoute(prefillDay = hebrew.jewishDayOfMonth, prefillMonth = hebrew.jewishMonth, prefillYear = hebrew.jewishYear))
 }
 
 /**

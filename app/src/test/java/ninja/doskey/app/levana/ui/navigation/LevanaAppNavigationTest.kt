@@ -29,6 +29,8 @@ class LevanaAppNavigationTest : ScreenshotTest(Variant.EN_LIGHT) {
 
     private val menu get() = hasContentDescription(string(R.string.design_open_menu))
     private val back get() = hasContentDescription(string(R.string.back))
+    /** An Agenda Shabbat card; Month shows the parasha only on the grid's chips and in the day sheet's own rows. */
+    private val agendaShabbatCard get() = hasContentDescription("Shabbat, Parashat", substring = true)
 
     /** Each drawer item opens its destination; the back arrow shows only off the drawer's routes. */
     @Test
@@ -45,12 +47,13 @@ class LevanaAppNavigationTest : ScreenshotTest(Variant.EN_LIGHT) {
         openDrawer()
         clickable(string(R.string.nav_agenda)).performClick()
         awaitDrawerClosed()
-        await(hasContentDescription(string(R.string.agenda_search)))
+        // Both share their top-bar actions (TASK-57.4.4); only the Agenda lists Shabbat cards
+        await(agendaShabbatCard)
 
         openDrawer()
         clickable(string(R.string.nav_month)).performClick()
         awaitDrawerClosed()
-        awaitGone(hasContentDescription(string(R.string.agenda_search)))
+        awaitGone(agendaShabbatCard)
         await(hasContentDescription(string(R.string.design_add_event)))
 
         openDrawer()

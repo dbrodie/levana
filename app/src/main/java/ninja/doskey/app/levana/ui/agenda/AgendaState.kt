@@ -30,7 +30,9 @@ data class AgendaState(
      * Only a tap on a day's date rail changes it (TASK-59). Phone-sized windows have no panel
      * and show no selection.
      */
-    val selectedDate: LocalDate? = null
+    val selectedDate: LocalDate? = null,
+    /** Month's search (TASK-57.4.4): the search alone; a result shows its day in Month. */
+    val searchOnly: Boolean = false,
 )
 
 /** Scroll to the first listed day on or after [date]; [id] tells repeated requests apart. */

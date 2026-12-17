@@ -30,9 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Cake
 import androidx.compose.material.icons.outlined.Celebration
 import androidx.compose.material.icons.outlined.Event
@@ -93,6 +91,8 @@ import ninja.doskey.app.levana.domain.model.DaySpan
 import ninja.doskey.app.levana.domain.model.EventDayTimes
 import ninja.doskey.app.levana.domain.model.HolidayCategory
 import ninja.doskey.app.levana.ui.calendar.CalendarModeSelector
+import ninja.doskey.app.levana.ui.calendar.CalendarTopBarActions
+import ninja.doskey.app.levana.ui.calendar.todayDayLabel
 import ninja.doskey.app.levana.ui.calendar.CalendarHeaderFormatter
 import ninja.doskey.app.levana.ui.agendaMevarchimText
 import ninja.doskey.app.levana.ui.MISSING_TIME
@@ -133,6 +133,10 @@ class AgendaNavigation(
     val onShowDay: (LocalDate) -> Unit = {},
     /** Device calendars: the System calendars screen, which asks for the permission. */
     val onChooseCalendars: () -> Unit = {},
+    /** Add event, prefilled with [date]: today, or the day panel's day on wide windows. */
+    val onAddEvent: (date: LocalDate) -> Unit = {},
+    /** Search opened from Month ([AgendaState.searchOnly]): closing it goes back there. */
+    val onCloseSearch: () -> Unit = {},
 )
 
 @Composable
@@ -144,8 +148,8 @@ fun AgendaScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val dayDetailState by dayDetailViewModel.state.collectAsStateWithLifecycle()
-    // Null below 840dp: the phone layout, without a day panel
-    val panes = rememberPaneLayout()
+    // Null below 840dp: the phone layout, without a day panel; Month's search has none either
+    val panes = rememberPaneLayout().takeUnless { state.searchOnly }
 
     LifecycleResumeEffect(viewModel, dayDetailViewModel) {
         viewModel.onIntent(AgendaIntent.Resume)
@@ -211,7 +215,8 @@ internal fun AgendaContent(
     var permissionDismissed by rememberSaveable { mutableStateOf(false) }
 
     val search = state.search
-    BackHandler(search != null) { onIntent(AgendaIntent.CloseSearch) }
+    // Month's search has nothing beneath it: Back leaves the screen
+    BackHandler(search != null && !state.searchOnly) { onIntent(AgendaIntent.CloseSearch) }
 
     // With a panel, the list highlights its day, and a tap on a day's date rail shows that day there
     val selection = panes?.let { AgendaSelection(state.selectedDate ?: today) { onIntent(AgendaIntent.SelectDay(it)) } }
@@ -225,7 +230,10 @@ internal fun AgendaContent(
             }
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (search != null) {
-                    SearchResults(search, today, state, onIntent)
+                    SearchResults(search, today, state) { date ->
+                        // From Month, a result shows its day there
+                        if (state.searchOnly) navigation.onShowDay(date) else onIntent(AgendaIntent.SelectSearchResult(date))
+                    }
                 } else {
                     AgendaList(rows, listState, today, state, onIntent, navigation, selection)
                 }
@@ -235,15 +243,19 @@ internal fun AgendaContent(
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         if (search != null) {
-            SearchHeader(search.query, onIntent)
+            SearchHeader(search.query, onIntent, onClose = {
+                if (state.searchOnly) navigation.onCloseSearch() else onIntent(AgendaIntent.CloseSearch)
+            })
         } else {
             AgendaHeader(
                 month = AgendaMonth.of(topDate, state.hebrewLeading),
                 hebrewLeading = state.hebrewLeading,
                 onOpenDrawer = navigation.onOpenDrawer,
                 onGoToDate = { onIntent(AgendaIntent.OpenDatePicker(topDate)) },
+                todayLabel = todayDayLabel(today, state.hebrewLeading),
                 onSearch = { onIntent(AgendaIntent.OpenSearch) },
                 onGoToToday = { onIntent(AgendaIntent.GoToToday) },
+                onAddEvent = { navigation.onAddEvent(if (panes != null) state.selectedDate ?: today else today) },
                 onSelectMode = { onIntent(AgendaIntent.SetHebrewLeading(it)) },
             )
         }
@@ -342,7 +354,7 @@ private fun SearchResults(
     search: AgendaSearchState,
     today: LocalDate,
     state: AgendaState,
-    onIntent: (AgendaIntent) -> Unit,
+    onSelect: (LocalDate) -> Unit,
 ) {
     when {
         search.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
@@ -350,7 +362,7 @@ private fun SearchResults(
         search.results.isEmpty() -> EmptyMessage(stringResource(R.string.agenda_search_empty, search.query.trim()))
         else -> {
             val rows = remember(search.results, state.hebrewLeading) { agendaRows(search.results, state.hebrewLeading) }
-            val showLabel = stringResource(R.string.agenda_show_in_agenda)
+            val showLabel = stringResource(if (state.searchOnly) R.string.events_show_in_calendar else R.string.agenda_show_in_agenda)
             ContentWidthBox(Modifier.fillMaxSize()) { gutter ->
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
@@ -358,7 +370,7 @@ private fun SearchResults(
                 ) {
                     items(rows, key = { it.key }) { row ->
                         // A result shows its day in the agenda
-                        AgendaRowItem(row, today, state, clickLabel = showLabel) { onIntent(AgendaIntent.SelectSearchResult(row.day.date)) }
+                        AgendaRowItem(row, today, state, clickLabel = showLabel) { onSelect(row.day.date) }
                     }
                 }
             }
@@ -372,8 +384,10 @@ private fun AgendaHeader(
     hebrewLeading: Boolean,
     onOpenDrawer: () -> Unit,
     onGoToDate: () -> Unit,
+    todayLabel: String,
     onSearch: () -> Unit,
     onGoToToday: () -> Unit,
+    onAddEvent: () -> Unit,
     onSelectMode: (Boolean) -> Unit,
 ) {
     val locale = LocalConfiguration.current.locales[0]
@@ -394,8 +408,7 @@ private fun AgendaHeader(
                     fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Icon(Icons.Filled.ArrowDropDown, stringResource(R.string.calendar_go_to_date), tint = iconTint)
             }
-            IconButton(onClick = onSearch) { Icon(Icons.Filled.Search, stringResource(R.string.agenda_search), tint = iconTint) }
-            IconButton(onClick = onGoToToday) { Icon(Icons.Filled.CalendarToday, stringResource(R.string.calendar_today), tint = iconTint) }
+            CalendarTopBarActions(todayLabel, onSearch = onSearch, onGoToToday = onGoToToday, onAddEvent = onAddEvent)
         }
         Row(
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
@@ -409,12 +422,12 @@ private fun AgendaHeader(
 }
 
 @Composable
-private fun SearchHeader(query: String, onIntent: (AgendaIntent) -> Unit) {
+private fun SearchHeader(query: String, onIntent: (AgendaIntent) -> Unit, onClose: () -> Unit) {
     SearchTopBar(
         query = query,
         onQueryChange = { onIntent(AgendaIntent.SetSearchQuery(it)) },
         placeholder = stringResource(R.string.agenda_search_hint),
-        onClose = { onIntent(AgendaIntent.CloseSearch) },
+        onClose = onClose,
         closeDescription = stringResource(R.string.agenda_search_close),
         clearDescription = stringResource(R.string.agenda_search_clear),
     )
