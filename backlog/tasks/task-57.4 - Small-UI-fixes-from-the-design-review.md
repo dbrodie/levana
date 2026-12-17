@@ -4,7 +4,7 @@ title: Small UI fixes from the design review
 status: To Do
 assignee: []
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-17T15:17:53Z'
+updated_date: '2026-12-17T15:23:38Z'
 labels:
   - design-review
 dependencies: []
@@ -66,4 +66,6 @@ Owner decisions 2026-12-17 (per finding):
 - E2 + E6 -> TASK-57.4.7 (list look, delete placement, Save in top bar).
 - C9 -> TASK-57.4.8 (check whether it's a real problem first).
 - Open: A5 (owner asked what it means), C3 and C6/C7 (owner thought fixed; they are not — asked), Z7 (coordinator suggests drop, see archived TASK-57.15).
+
+Owner decisions 2026-12-17 (cont.): A5 -> TASK-57.4.9 (show end times). C3 -> TASK-57.4.10 (candle-lighting time on Friday, Havdalah time with a havdalah glyph on Shabbat, event names on chips). C6/C7 -> TASK-57.4.11 (separate task; relate to TASK-57.12 colours/themes). Z7 dropped (owner), consistent with the archived TASK-57.15.
 <!-- SECTION:NOTES:END -->
