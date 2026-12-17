@@ -88,9 +88,10 @@ fun LevanaApp(deepLinkEpochDay: Long = 0L, openZmanim: Boolean = false) {
             )
         }
     ) {
-        // Month, Agenda and the city picker (a search screen) draw their own header
+        // Month, Agenda, Month's search and the city picker (a search screen) draw their own header
         val ownsHeader = backStackEntry?.destination?.let {
-            it.hasRoute(CalendarRoute::class) || it.hasRoute(AgendaRoute::class) || it.hasRoute(CityPickerRoute::class)
+            it.hasRoute(CalendarRoute::class) || it.hasRoute(AgendaRoute::class) || it.hasRoute(MonthSearchRoute::class) ||
+                it.hasRoute(CityPickerRoute::class)
         } == true
 
         Scaffold(

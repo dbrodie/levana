@@ -34,13 +34,17 @@ class AgendaViewModel(
      * Keeps the day at the top, the search and the open date picker if the process is killed
      * (TASK-52.3); a configuration change keeps the whole view model.
      */
-    private val savedState: SavedStateHandle = SavedStateHandle()
+    private val savedState: SavedStateHandle = SavedStateHandle(),
+    /** Month's search (TASK-57.4.4): only the search, open from the start, with no agenda window behind it. */
+    private val searchOnly: Boolean = false,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(
         AgendaState(
             datePickerDate = savedState.get<Long>(KEY_DATE_PICKER)?.let(LocalDate::ofEpochDay),
-            search = savedState.get<String>(KEY_SEARCH)?.let { AgendaSearchState(query = it) },
+            search = savedState.get<String>(KEY_SEARCH)?.let { AgendaSearchState(query = it) }
+                ?: AgendaSearchState().takeIf { searchOnly },
+            searchOnly = searchOnly,
             selectedDate = savedState.get<Long>(KEY_SELECTED_DAY)?.let(LocalDate::ofEpochDay),
         )
     )
@@ -138,7 +142,7 @@ class AgendaViewModel(
         when {
             // The agenda opens on today, or after the process was killed where it was
             old == null -> {
-                loadWindow(savedState.get<Long>(KEY_TOP_DAY)?.let(LocalDate::ofEpochDay) ?: device.today)
+                if (!searchOnly) loadWindow(savedState.get<Long>(KEY_TOP_DAY)?.let(LocalDate::ofEpochDay) ?: device.today)
                 if (_state.value.search != null) loadSearch()
             }
             // The leading calendar only regroups the same days
@@ -149,11 +153,11 @@ class AgendaViewModel(
     /** Reloads the shown window and any search in place, keeping the scroll position. */
     private fun refresh() {
         val current = _state.value
-        val start = current.start
-        val end = current.end
-        if (prefs == null || start == null || end == null) return
+        if (prefs == null) return
         searchDays = null
         if (current.search != null) loadSearch()
+        val start = current.start ?: return
+        val end = current.end ?: return
         loadWindow(start, end, scrollTo = null, keepContent = true)
     }
 
