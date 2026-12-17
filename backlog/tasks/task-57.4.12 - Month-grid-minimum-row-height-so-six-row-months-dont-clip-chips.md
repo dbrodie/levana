@@ -1,11 +1,11 @@
 ---
 id: TASK-57.4.12
 title: 'Month grid: minimum row height so six-row months don''t clip chips'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T20:01:38Z'
-updated_date: '2026-12-17T20:14:03Z'
+updated_date: '2026-12-17T20:27:22Z'
 labels:
   - design-review
 dependencies: []
@@ -53,4 +53,6 @@ Tested at commit 744b41ab.
 - Gate `:app:assembleDebug :app:testDebugUnitTest :app:lintDebug`: BUILD SUCCESSFUL (gate.log). `:app:verifyRoborazziDebug`: BUILD SUCCESSFUL (verify.log). No existing baseline changed, so normal phones, foldables, five-row months and font-200% are pixel-identical.
 - Figma: no production Month frame shows a six-row month. All Month grids on Screens — Light are 5 weeks at 412dp; the only six-row grids are date-picker frames. No Figma change.
 - Limitations: Robolectric only, with no system bars and no emulator (host memory). On a real 360x640 phone, the bars take ~40-70dp more, so the grid scrolls further but rows stay 58dp. Not checked at font scales between 1.0 and 1.3 on a small phone.
+
+CI run 50148773192 passed on master (b103a45fe318f12f0d5846cdf269892689d2290b).
 <!-- SECTION:NOTES:END -->
