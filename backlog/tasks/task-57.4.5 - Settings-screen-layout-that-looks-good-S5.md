@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-17T15:17:51Z'
-updated_date: '2026-12-17T19:52:14Z'
+updated_date: '2026-12-17T20:12:02Z'
 labels:
   - design-review
 dependencies: []
@@ -21,9 +21,9 @@ From TASK-57.4 S5 (owner 2026-12-17): the problem is real (elevated group cards 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Two or three options on a Figma task page; owner accepts one
-- [ ] #2 Settings implemented to the accepted design, EN+HE
-- [ ] #3 Screenshots re-recorded; Figma production frames updated
+- [x] #1 Two or three options on a Figma task page; owner accepts one
+- [x] #2 Settings implemented to the accepted design, EN+HE
+- [x] #3 Screenshots re-recorded; Figma production frames updated
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -36,3 +36,22 @@ Phase 1 (design): Figma page 'TASK-57.4.5 — Settings layout' (page 198:24950) 
 Screenshots: /Users/daniel/.paseo/evidence/task-57.4.5/design/. Recommendation: A. Then stop for owner acceptance.
 Phase 2 (after acceptance): change SettingsGroup/SettingsScreen (and NotificationsSection rows) to the accepted design, re-record the Settings Roborazzi baselines, check on the emulator, move the frames into Screens (Light/Dark/Hebrew) and update the Settings components in Figma.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Owner decision 2026-12-17: option B (flat list), accepted via AskUserQuestion and confirmed by the coordinator. This also settles TASK-57.12 item 3 (card shadows): the main Settings screen has no cards, so there is nothing left to un-shadow there. 57.12 itself says to skip item 3 if S5 makes Settings a flat list. The Cities screen still uses the old shadowed card (now `SettingsCard`); see the handover draft.
+
+Implementation (commit 6313c0fb):
+- `SettingsSection` (ui/settings/SettingsComponents.kt) is a flat section: a full-width outlineVariant divider (none on the first section), a titleSmall primary header with heading semantics at 16dp start / 20dp top / 4dp bottom, then the rows; 8dp bottom padding. The last section has no header.
+- SettingsScreen: background `surface`, the colour ListItem paints, so rows and screen match. No horizontal padding (rows full width), no dividers inside a section. Halachic times moved into Calendar (Cities, System calendars, Halachic times); Developer settings and About share the final, headerless section. Removed the unused strings settings_group_halachic_times/_developer/_about (EN+HE) and `SettingsRowDivider`.
+- The old card is renamed `SettingsCard` and used only by LocationsSettingsScreen, which is unchanged (its baselines didn't change).
+- SettingsScreenshotTest main: the middle capture now scrolls to the Appearance header, since the Halachic times header is gone.
+
+Verification on 6313c0fb (the gate ran on that exact tree before it was committed):
+- `:app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug` with the per-worktree daemon flag: exit 0. Log: /tmp/task-57.4.5-gate.log.
+- Re-recorded 32 baselines: settings_main_*, settings_appearance*, settings_dialog_*, settings_notifications_* (EN light / HE dark) and foldable_settings_fold8_* (4). No other baselines changed.
+- Emulator (Levana_Agent_Template_API_36_1, headless; stopped afterwards): Settings in EN light (top and bottom) and HE dark matches the Figma option B frames. Screenshots: /Users/daniel/.paseo/evidence/task-57.4.5/emulator/. The emulator showed a System UI ANR dialog on boot; Wait cleared it, and it isn't related to the app.
+- Figma: the task page 'TASK-57.4.5 — Settings layout' (198:24950) keeps all options. New component set `Settings / Section header` (204:456; LTR/RTL; titleSmall, 20/4 padding) on Components. `Settings / Group header` description now says it is the Cities card header. Production frames replaced with option B: Light 'Settings — full scroll' 204:12570 and 'Settings — top (viewport)' 204:12607; Dark 204:20975 and 204:21012; Hebrew 'Settings — top (Hebrew UI)' 204:24954.
+- Store listing: no store screenshot shows Settings (8_cities is the drawer), so no store-listing label.
+<!-- SECTION:NOTES:END -->
