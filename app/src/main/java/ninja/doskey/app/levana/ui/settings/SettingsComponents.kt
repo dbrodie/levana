@@ -1,6 +1,8 @@
 package ninja.doskey.app.levana.ui.settings
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,11 +17,44 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
+/**
+ * A section of the main Settings screen (TASK-57.4.5, option B): a flat M3 list. Rows sit
+ * full width on the surface, a primary titleSmall header names the section, and a full-width
+ * divider separates it from the one above. The last section (Developer settings, About) has
+ * no header.
+ */
 @Composable
-internal fun SettingsGroup(label: String, content: @Composable () -> Unit) {
+internal fun SettingsSection(
+    label: String?,
+    divider: Boolean = true,
+    content: @Composable () -> Unit
+) {
+    Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+        if (divider) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        if (label != null) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 4.dp)
+                    .semantics { heading() }
+            )
+        } else {
+            Spacer(Modifier.height(8.dp))
+        }
+        content()
+    }
+}
+
+/** A titled card of rows, used by the Cities screen. */
+@Composable
+internal fun SettingsCard(label: String, content: @Composable () -> Unit) {
     Card(
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -64,13 +99,5 @@ internal fun SettingsSwitchRow(
             role = Role.Switch,
             onValueChange = onCheckedChange
         )
-    )
-}
-
-@Composable
-internal fun SettingsRowDivider() {
-    HorizontalDivider(
-        color = MaterialTheme.colorScheme.outlineVariant,
-        modifier = Modifier.padding(start = 16.dp)
     )
 }

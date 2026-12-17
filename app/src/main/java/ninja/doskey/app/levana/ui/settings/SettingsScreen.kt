@@ -1,6 +1,5 @@
 package ninja.doskey.app.levana.ui.settings
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -89,13 +88,12 @@ fun SettingsContent(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(MaterialTheme.colorScheme.surface)
             .verticalScroll(rememberScrollState())
             .contentWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .padding(bottom = 12.dp)
     ) {
-        SettingsGroup(stringResource(R.string.settings_group_calendar)) {
+        SettingsSection(stringResource(R.string.settings_group_calendar), divider = false) {
         ListItem(
             headlineContent = { Text(stringResource(R.string.settings_location_label)) },
             leadingContent = {
@@ -106,7 +104,6 @@ fun SettingsContent(
             },
             modifier = Modifier.clickable(onClick = onChangeLocation)
         )
-        SettingsRowDivider()
         ListItem(
             headlineContent = { Text(stringResource(R.string.settings_system_calendars_label)) },
             leadingContent = {
@@ -117,9 +114,20 @@ fun SettingsContent(
             },
             modifier = Modifier.clickable(onClick = onSystemCalendars)
         )
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.settings_halachic_times_title)) },
+            supportingContent = { Text(stringResource(R.string.settings_halachic_times_shown)) },
+            leadingContent = {
+                Icon(Icons.Outlined.WbTwilight, contentDescription = null)
+            },
+            trailingContent = {
+                Icon(Icons.AutoMirrored.Outlined.ArrowForwardIos, contentDescription = null)
+            },
+            modifier = Modifier.clickable(onClick = onHalachicTimesSettings)
+        )
         }
 
-        SettingsGroup(stringResource(R.string.settings_group_preferences)) {
+        SettingsSection(stringResource(R.string.settings_group_preferences)) {
         ListItem(
             headlineContent = { Text(stringResource(R.string.settings_israel_diaspora_label)) },
             supportingContent = {
@@ -136,7 +144,6 @@ fun SettingsContent(
             },
             modifier = Modifier.clickable { showIsraelModeDialog = true }
         )
-        SettingsRowDivider()
         SettingsSwitchRow(
             title = stringResource(R.string.settings_modern_holidays_label),
             description = stringResource(R.string.settings_modern_holidays_description),
@@ -146,7 +153,6 @@ fun SettingsContent(
             checked = state.showModernIsraeliHolidays,
             onCheckedChange = { onIntent(SettingsIntent.SetShowModernIsraeli(it)) }
         )
-        SettingsRowDivider()
         ListItem(
             headlineContent = { Text(stringResource(R.string.settings_candle_offset_label)) },
             supportingContent = { Text(stringResource(R.string.settings_candle_offset_description, state.candleLightingOffset.toInt())) },
@@ -160,7 +166,7 @@ fun SettingsContent(
         )
         }
 
-        SettingsGroup(stringResource(R.string.settings_group_yahrzeit)) {
+        SettingsSection(stringResource(R.string.settings_group_yahrzeit)) {
         ListItem(
             headlineContent = { Text(stringResource(R.string.settings_yahrzeit_leap_label)) },
             supportingContent = { Text(yahrzeitLeapLabel(state.yahrzeitRules.leapYearAdar)) },
@@ -172,7 +178,6 @@ fun SettingsContent(
             },
             modifier = Modifier.clickable { showYahrzeitLeapDialog = true }
         )
-        SettingsRowDivider()
         ListItem(
             headlineContent = { Text(stringResource(R.string.settings_yahrzeit_first_year_label)) },
             supportingContent = { Text(yahrzeitFirstYearLabel(state.yahrzeitRules.firstYear)) },
@@ -184,7 +189,6 @@ fun SettingsContent(
             },
             modifier = Modifier.clickable { showYahrzeitFirstYearDialog = true }
         )
-        SettingsRowDivider()
         SettingsSwitchRow(
             title = stringResource(R.string.settings_yahrzeit_nisan_label),
             description = stringResource(R.string.settings_yahrzeit_nisan_description),
@@ -194,7 +198,6 @@ fun SettingsContent(
             checked = state.yahrzeitRules.adarI30AlsoNisan1,
             onCheckedChange = { onIntent(SettingsIntent.SetYahrzeitAdarI30AlsoNisan1(it)) }
         )
-        SettingsRowDivider()
         ListItem(
             headlineContent = { Text(stringResource(R.string.settings_yahrzeit_missing_day_label)) },
             supportingContent = { Text(yahrzeitMissingDayShortLabel(state.yahrzeitRules.missingDay)) },
@@ -212,7 +215,7 @@ fun SettingsContent(
             AppLanguage.SYSTEM -> stringResource(R.string.settings_language_system)
             AppLanguage.HEBREW -> stringResource(R.string.settings_language_hebrew)
         }
-        SettingsGroup(stringResource(R.string.settings_group_appearance)) {
+        SettingsSection(stringResource(R.string.settings_group_appearance)) {
         ListItem(
             headlineContent = { Text(stringResource(R.string.settings_app_language_label)) },
             supportingContent = { Text(appLanguageLabel) },
@@ -224,7 +227,6 @@ fun SettingsContent(
             },
             modifier = Modifier.clickable { showAppLanguageDialog = true }
         )
-        SettingsRowDivider()
         ListItem(
             headlineContent = { Text(stringResource(R.string.settings_theme_label)) },
             supportingContent = { Text(themeModeLabel(state.themeMode)) },
@@ -236,7 +238,6 @@ fun SettingsContent(
             },
             modifier = Modifier.clickable { showThemeModeDialog = true }
         )
-        SettingsRowDivider()
         if (state.materialYouSupported) {
             SettingsSwitchRow(
                 title = stringResource(R.string.settings_material_you_label),
@@ -247,7 +248,6 @@ fun SettingsContent(
                 checked = state.materialYou,
                 onCheckedChange = { onIntent(SettingsIntent.SetMaterialYou(it)) }
             )
-            SettingsRowDivider()
         }
         SettingsSwitchRow(
             title = stringResource(R.string.settings_holiday_theming_label),
@@ -260,21 +260,7 @@ fun SettingsContent(
         )
         }
 
-        SettingsGroup(stringResource(R.string.settings_group_halachic_times)) {
-        ListItem(
-            headlineContent = { Text(stringResource(R.string.settings_halachic_times_title)) },
-            supportingContent = { Text(stringResource(R.string.settings_halachic_times_shown)) },
-            leadingContent = {
-                Icon(Icons.Outlined.WbTwilight, contentDescription = null)
-            },
-            trailingContent = {
-                Icon(Icons.AutoMirrored.Outlined.ArrowForwardIos, contentDescription = null)
-            },
-            modifier = Modifier.clickable(onClick = onHalachicTimesSettings)
-        )
-        }
-
-        SettingsGroup(stringResource(R.string.settings_group_notifications)) {
+        SettingsSection(stringResource(R.string.settings_group_notifications)) {
         NotificationsSection(
             state = state,
             onIntent = onIntent,
@@ -282,8 +268,8 @@ fun SettingsContent(
         )
         }
 
+        SettingsSection(label = null) {
         if (state.showDeveloperSettings) {
-            SettingsGroup(stringResource(R.string.settings_group_developer)) {
             ListItem(
                 headlineContent = { Text(stringResource(R.string.settings_developer_settings)) },
                 leadingContent = {
@@ -294,10 +280,7 @@ fun SettingsContent(
                 },
                 modifier = Modifier.clickable(onClick = onDeveloperSettings)
             )
-            }
         }
-
-        SettingsGroup(stringResource(R.string.settings_group_about)) {
         ListItem(
             headlineContent = { Text(stringResource(R.string.settings_about)) },
             leadingContent = {

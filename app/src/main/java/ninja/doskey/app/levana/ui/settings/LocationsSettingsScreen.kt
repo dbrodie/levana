@@ -133,7 +133,7 @@ internal fun LocationsSettingsContent(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        SettingsGroup(stringResource(R.string.settings_group_current_location)) {
+        SettingsCard(stringResource(R.string.settings_group_current_location)) {
         val (statusIcon, status) = when {
             !hasLocationPermission -> Icons.Filled.LocationDisabled to stringResource(
                 if (permissionBlocked) R.string.location_permission_blocked else R.string.location_permission_needed
@@ -158,7 +158,7 @@ internal fun LocationsSettingsContent(
 
         if (savedLocations.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SettingsGroup(stringResource(R.string.settings_group_saved_locations)) {
+            SettingsCard(stringResource(R.string.settings_group_saved_locations)) {
             savedLocations.forEach { saved ->
                 ListItem(
                     overlineContent = selectedOverline.takeIf { selectedId == saved.id },
@@ -197,7 +197,7 @@ internal fun LocationsSettingsContent(
             }
         }
 
-        SettingsGroup(stringResource(R.string.settings_group_locations)) {
+        SettingsCard(stringResource(R.string.settings_group_locations)) {
         ListItem(
             headlineContent = { Text(stringResource(R.string.location_add)) },
             leadingContent = {

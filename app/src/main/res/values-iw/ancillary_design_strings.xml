@@ -13,10 +13,7 @@
     <string name="settings_group_preferences">העדפות לוח שנה</string>
     <string name="settings_group_yahrzeit">יארצייט</string>
     <string name="settings_group_appearance">מראה</string>
-    <string name="settings_group_halachic_times">זמני היום</string>
     <string name="settings_group_notifications">התראות</string>
-    <string name="settings_group_developer">מפתחים</string>
-    <string name="settings_group_about">אודות</string>
     <!-- The current location's name when the lookup gave none (offline, no geocoder) -->
     <string name="current_location_fallback">מיקום נוכחי</string>
     <string name="settings_group_current_location">המיקום הנוכחי</string>
