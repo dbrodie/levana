@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-17T15:27:47Z'
-updated_date: '2026-12-17T15:27:48Z'
+updated_date: '2026-12-17T15:29:15Z'
 labels:
   - tooling
 dependencies: []
@@ -20,6 +20,12 @@ Owner request 2026-12-17: emulators started for running and testing the app shou
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Emulators started by the android-debug helper run with -no-audio
-- [ ] #2 SKILL.md mentions it
+- [x] #1 Emulators started by the android-debug helper run with -no-audio
+- [x] #2 SKILL.md mentions it
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Added -no-audio to the emulator command in emulator_session.py and noted it in SKILL.md. Verified: started a headless session with the helper; the emulator process (pid 17795) ran with -no-audio; stopped it with the helper.
+<!-- SECTION:NOTES:END -->
