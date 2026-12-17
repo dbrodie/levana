@@ -18,11 +18,15 @@ data class EventsState(
     val importResult: ImportResult? = null
 )
 
-/** An import's outcome; [invalidFile] when the file was not a valid events file and nothing was imported. */
+/**
+ * An import's outcome; [invalidFile] when the file was not a valid events file, [saveFailed] when
+ * the events could not be saved. Either way nothing was imported.
+ */
 data class ImportResult(
     val imported: Int,
     val skipped: Int,
-    val invalidFile: Boolean = false
+    val invalidFile: Boolean = false,
+    val saveFailed: Boolean = false
 )
 
 /** One-off snackbar messages; the screen maps them to localized text. None carries exception text. */

@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Application
 import android.net.Uri
 import android.os.Looper
+import androidx.room.Room
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
@@ -20,6 +21,7 @@ import ninja.doskey.app.levana.data.ContactsAccessException
 import ninja.doskey.app.levana.data.EventFileRepository
 import ninja.doskey.app.levana.data.EventSerializer
 import ninja.doskey.app.levana.data.PersonalEventRepository
+import ninja.doskey.app.levana.data.db.LevanaDatabase
 import ninja.doskey.app.levana.data.db.PersonalEvent
 import ninja.doskey.app.levana.data.db.PersonalEventDao
 import ninja.doskey.app.levana.domain.model.ContactBirthday
@@ -96,7 +98,7 @@ class EventsFileIoTest {
     }
 
     private fun viewModel(
-        dao: FakeDao,
+        dao: PersonalEventDao,
         birthdays: ContactBirthdayRepository = ContactBirthdayRepository(app)
     ) = EventsViewModel(
         PersonalEventRepository(dao), birthdays, EventFileRepository(app),
@@ -287,6 +289,93 @@ class EventsFileIoTest {
         assertEquals(ImportResult(imported = 0, skipped = 0, invalidFile = true), vm.state.value.importResult)
         assertTrue(dao.inserted.isEmpty())
         assertNoRawText(vm, "Invalid", "31")
+    }
+
+    // ── Saving an import (TASK-108) ─────────────────────────────────────────
+
+    private fun inMemoryDb() = Room.inMemoryDatabaseBuilder(app, LevanaDatabase::class.java).build()
+
+    private val existing = PersonalEvent(title = "Existing", hebrewDay = 1, hebrewMonth = 7, hebrewYear = 5785)
+
+    private val threeNew = listOf(
+        PersonalEvent(title = "First", hebrewDay = 3, hebrewMonth = 5, hebrewYear = 5786),
+        PersonalEvent(title = "Second", hebrewDay = 4, hebrewMonth = 5, hebrewYear = 5786),
+        PersonalEvent(title = "Third", hebrewDay = 5, hebrewMonth = 5, hebrewYear = 5786)
+    )
+
+    @Test
+    fun importIntoTheDatabaseSavesEveryNewEvent() {
+        val db = inMemoryDb()
+        try {
+            val dao = db.personalEventDao()
+            runBlocking { dao.insert(existing) }
+            resolver.registerInputStream(uri, recordingInput(EventSerializer.toJson(listOf(existing) + threeNew).toByteArray()))
+            val vm = viewModel(dao)
+
+            vm.onIntent(EventsIntent.ImportFromUri(uri))
+            awaitOnMain { vm.state.value.importResult != null }
+
+            assertEquals(ImportResult(imported = 3, skipped = 1), vm.state.value.importResult)
+            assertEquals(
+                listOf("Existing", "First", "Second", "Third"),
+                runBlocking { dao.getAllOnce() }.map { it.title }.sorted()
+            )
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
+    fun aDatabaseFailurePartwayThroughImportsNothing() {
+        val db = inMemoryDb()
+        try {
+            val dao = db.personalEventDao()
+            runBlocking { dao.insert(existing) }
+            // The database itself rejects the second event, after the first was inserted
+            db.openHelper.writableDatabase.execSQL(
+                "CREATE TRIGGER reject_second BEFORE INSERT ON personal_events " +
+                    "WHEN NEW.title = 'Second' BEGIN SELECT RAISE(ABORT, 'database is full'); END"
+            )
+            resolver.registerInputStream(uri, recordingInput(EventSerializer.toJson(threeNew).toByteArray()))
+            val vm = viewModel(dao)
+
+            vm.onIntent(EventsIntent.ImportFromUri(uri))
+            awaitOnMain { vm.state.value.importResult != null }
+
+            assertEquals(ImportResult(imported = 0, skipped = 0, saveFailed = true), vm.state.value.importResult)
+            // Rolled back: "First" did not stay, and the existing event is untouched
+            assertEquals(listOf(existing.title), runBlocking { dao.getAllOnce() }.map { it.title })
+            assertNoRawText(vm, "database is full", "SQLite", "Exception")
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
+    fun anInsertThrowingPartwayIsReportedNotACrash() {
+        // Not `by` delegation: that would route insertAll to the delegate's own insert
+        val dao = object : PersonalEventDao {
+            var inserts = 0
+            override fun getAll(): Flow<List<PersonalEvent>> = flowOf(emptyList())
+            override suspend fun getAllOnce(): List<PersonalEvent> = emptyList()
+            override suspend fun getById(id: Long): PersonalEvent? = null
+            override suspend fun getByHebrewDate(month: Int, day: Int): List<PersonalEvent> = emptyList()
+            override suspend fun insert(event: PersonalEvent): Long {
+                if (++inserts == 2) throw IllegalStateException("disk I/O error")
+                return inserts.toLong()
+            }
+            override suspend fun update(event: PersonalEvent) = Unit
+            override suspend fun delete(event: PersonalEvent) = Unit
+        }
+        resolver.registerInputStream(uri, recordingInput(EventSerializer.toJson(threeNew).toByteArray()))
+        val vm = viewModel(dao)
+
+        vm.onIntent(EventsIntent.ImportFromUri(uri))
+        awaitOnMain { vm.state.value.importResult != null }
+
+        assertEquals(ImportResult(imported = 0, skipped = 0, saveFailed = true), vm.state.value.importResult)
+        assertEquals(2, dao.inserts)
+        assertNoRawText(vm, "disk I/O")
     }
 
     @Test

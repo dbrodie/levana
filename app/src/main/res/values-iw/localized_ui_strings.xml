@@ -29,6 +29,7 @@
     <string name="events_import_failed_read">הייבוא נכשל: לא ניתן לקרוא את הקובץ</string>
     <string name="events_import_failed_title">הייבוא נכשל</string>
     <string name="events_import_invalid_file">זה אינו קובץ אירועים תקין של לבנה. שום דבר לא יובא.</string>
+    <string name="events_import_save_failed">לא ניתן לשמור את האירועים. שום דבר לא יובא.</string>
     <string name="events_import_complete_title">הייבוא הושלם</string>
     <plurals name="events_imported">
         <item quantity="one">יובא אירוע אחד</item>

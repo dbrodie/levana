@@ -214,13 +214,20 @@ fun EventsScreen(
     state.importResult?.let { result ->
         AlertDialog(
             onDismissRequest = { viewModel.onIntent(EventsIntent.DismissImportResult) },
-            title = { Text(stringResource(if (result.invalidFile) R.string.events_import_failed_title else R.string.events_import_complete_title)) },
+            title = {
+                Text(
+                    stringResource(
+                        if (result.invalidFile || result.saveFailed) R.string.events_import_failed_title
+                        else R.string.events_import_complete_title
+                    )
+                )
+            },
             text = {
                 Text(
-                    if (result.invalidFile) {
-                        stringResource(R.string.events_import_invalid_file)
-                    } else {
-                        importedText(context, result.imported, result.skipped)
+                    when {
+                        result.invalidFile -> stringResource(R.string.events_import_invalid_file)
+                        result.saveFailed -> stringResource(R.string.events_import_save_failed)
+                        else -> importedText(context, result.imported, result.skipped)
                     }
                 )
             },

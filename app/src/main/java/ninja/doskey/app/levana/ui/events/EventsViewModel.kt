@@ -231,13 +231,19 @@ class EventsViewModel(
             return
         }
 
-        val importPlan = deduplicateImportedEvents(
-            existing = personalEventRepository.getAllOnce(),
-            parsed = parsed
-        )
-
-        for (event in importPlan.events) {
-            personalEventRepository.insert(event)
+        val importPlan = try {
+            deduplicateImportedEvents(
+                existing = personalEventRepository.getAllOnce(),
+                parsed = parsed
+            ).also { personalEventRepository.insertAll(it.events) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // A database failure; the events go in one transaction, so none of them stayed
+            _state.value = _state.value.copy(
+                importResult = ImportResult(imported = 0, skipped = 0, saveFailed = true)
+            )
+            return
         }
 
         _state.value = _state.value.copy(
