@@ -212,7 +212,7 @@ class FoldContinuityTest : ScreenshotTest(Variant.EN_LIGHT, FOLD8.inner.qualifie
 
         throughEverySize { assertEquals(header, shownTexts().first()) }
 
-        compose.onNode(hasContentDescription(string(R.string.agenda_search))).performClick()
+        clickTopBarAction(string(R.string.agenda_search))
         await(hasSetTextAction())
         compose.onNode(hasSetTextAction()).performTextReplacement("Chanukah")
         awaitShown("Chanukah")

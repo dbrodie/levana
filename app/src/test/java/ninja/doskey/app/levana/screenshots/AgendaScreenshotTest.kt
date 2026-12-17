@@ -125,7 +125,7 @@ class AgendaScreenshotTest(private val variant: Variant) : ScreenshotTest(varian
     fun search() {
         shadowOf(app).grantPermissions(Manifest.permission.READ_CALENDAR)
         launchAgenda()
-        compose.onNode(hasContentDescription(string(R.string.agenda_search))).performClick()
+        clickTopBarAction(string(R.string.agenda_search))
         await(hasSetTextAction())
         // The parasha Chayei Sara and Sarah's birthdays in the twelve months either side
         compose.onNode(hasSetTextAction()).performTextInput("sara")

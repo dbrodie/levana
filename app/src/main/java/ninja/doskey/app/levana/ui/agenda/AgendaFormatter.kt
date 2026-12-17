@@ -40,8 +40,13 @@ object AgendaFormatter {
     /** The month's title in its own calendar, as the Month screen titles it. */
     fun title(month: AgendaMonth, locale: Locale): String = when (month) {
         is AgendaMonth.Hebrew -> CalendarHeaderFormatter.hebrewMonthTitle(month.month, locale)
-        is AgendaMonth.Gregorian ->
-            month.month.month.getDisplayName(TextStyle.FULL, locale) + " " + month.month.year
+        is AgendaMonth.Gregorian -> CalendarHeaderFormatter.gregorianMonthTitle(month.month, locale)
+    }
+
+    /** Every month title of [month]'s year, which the top bar fits its actions to (TASK-112). */
+    fun monthTitles(month: AgendaMonth, locale: Locale): List<String> = when (month) {
+        is AgendaMonth.Hebrew -> CalendarHeaderFormatter.monthTitles(hebrew = true, month.month.year, locale)
+        is AgendaMonth.Gregorian -> CalendarHeaderFormatter.monthTitles(hebrew = false, month.month.year, locale)
     }
 
     /**

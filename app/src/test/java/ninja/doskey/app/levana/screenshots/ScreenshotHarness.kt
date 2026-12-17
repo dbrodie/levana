@@ -216,6 +216,21 @@ abstract class ScreenshotTest(
         awaitText(string(R.string.design_manage_cities))
     }
 
+    /**
+     * Clicks the Month or Agenda top-bar action labelled [label] (Search or Add event): in the bar,
+     * or on a narrow screen in its "More options" menu (TASK-112).
+     */
+    protected fun clickTopBarAction(label: String) {
+        await(hasContentDescription(string(R.string.calendar_today)))
+        val inBar = compose.onAllNodes(hasContentDescription(label) and hasClickAction()).fetchSemanticsNodes()
+        if (inBar.isNotEmpty()) {
+            compose.onAllNodes(hasContentDescription(label) and hasClickAction())[0].performClick()
+        } else {
+            compose.onAllNodes(hasContentDescription(string(R.string.calendar_more_options)))[0].performClick()
+            clickable(label).performClick()
+        }
+    }
+
     protected fun openSettings() {
         launchCalendar()
         openDrawer()
