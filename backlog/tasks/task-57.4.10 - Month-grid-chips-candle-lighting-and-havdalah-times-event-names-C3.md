@@ -1,11 +1,11 @@
 ---
 id: TASK-57.4.10
 title: 'Month grid chips: candle-lighting and havdalah times, event names (C3)'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T15:23:35Z'
-updated_date: '2026-12-17T19:38:21Z'
+updated_date: '2026-12-17T19:47:13Z'
 labels:
   - design-review
   - store-listing
@@ -86,4 +86,6 @@ Glyph pair C: candle lighting = Material Symbols "candle" (res/drawable/ic_candl
 - Limitations: the walkthrough mini-month illustration still shows "Candles" (handover draft); Diaspora mode not checked on the emulator (unit tests cover it); the 200% font-scale cover screen was checked in Roborazzi only.
 
 Store listing: store screenshots 1–3 (month grid) change: Friday/Shabbat time chips and event names.
+
+CI run 50141012324 passed on master (ccfa6ccb177ef2c46ef17ed312bb89ed3d916784).
 <!-- SECTION:NOTES:END -->
