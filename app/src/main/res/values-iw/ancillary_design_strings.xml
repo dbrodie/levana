@@ -8,7 +8,6 @@
     <string name="event_add_title">שמירת תאריך</string>
     <string name="event_edit_title">עריכת אירוע</string>
     <string name="event_loading">האירוע נטען…</string>
-    <string name="event_date_hint">בחרו את התאריך העברי לאירוע זה.</string>
     <string name="zmanim_selection_hint">בחרו אילו זמנים יוצגו בלוח היום.</string>
     <string name="settings_group_calendar">לוח שנה</string>
     <string name="settings_group_preferences">העדפות לוח שנה</string>
@@ -26,7 +25,7 @@
     <string name="settings_location_label">ערים</string>
     <string name="settings_system_calendars_label">לוחות שנה במכשיר</string>
     <string name="settings_israel_diaspora_label">ארץ ישראל / חו״ל</string>
-    <string name="settings_israel_diaspora_description">משפיע על יום טוב שני ועל קריאת הפרשה</string>
+    <string name="settings_israel_diaspora_description">משפיע על יום טוב שני ועל הפרשות</string>
     <string name="settings_modern_holidays_label">מועדים לאומיים</string>
     <string name="settings_modern_holidays_description">יום השואה, יום הזיכרון, יום העצמאות ויום ירושלים</string>
     <string name="settings_candle_offset_label">הקדמת הדלקת נרות</string>
@@ -44,7 +43,6 @@
     <string name="settings_holiday_theming_label">עיצוב חגים</string>
     <string name="settings_holiday_theming_description">שינוי צבעי האפליקציה בתקופות חג</string>
     <string name="event_title_label">כותרת</string>
-    <string name="event_title_example">לדוגמה: יארצייט של אבא, יום נישואין</string>
     <string name="event_hebrew_date_label">תאריך עברי</string>
     <string name="event_yahrzeit_rules">זהו יארצייט</string>
     <string name="event_yahrzeit_rules_description">תאריכי אדר בשנה מעוברת ויום ל׳ שחסר בחודש באותה שנה נקבעים לפי הגדרות ← יארצייט. אדר א׳ ואדר ב׳ נשארים נפרדים.</string>

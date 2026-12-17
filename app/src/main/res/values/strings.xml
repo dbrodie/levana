@@ -26,7 +26,6 @@
     <string name="settings_location">Cities</string>
     <string name="settings_change">Change</string>
     <string name="settings_israel_diaspora">Israel / Diaspora</string>
-    <string name="settings_israel_desc">Affects second day Yom Tov and Torah readings</string>
     <string name="settings_in_israel">In Israel</string>
     <string name="settings_modern_israeli">Modern Israeli holidays</string>
     <string name="settings_modern_israeli_desc">Yom HaShoah, Yom HaZikaron, Yom HaAtzmaut, Yom Yerushalayim</string>

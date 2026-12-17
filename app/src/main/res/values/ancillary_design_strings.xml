@@ -8,7 +8,6 @@
     <string name="event_add_title">Remember a date</string>
     <string name="event_edit_title">Edit your event</string>
     <string name="event_loading">Loading event…</string>
-    <string name="event_date_hint">Choose the Hebrew date for this event.</string>
     <string name="zmanim_selection_hint">Choose which halachic times appear in the day panel.</string>
     <string name="settings_group_calendar">Calendar</string>
     <string name="settings_group_preferences">Calendar preferences</string>
@@ -26,7 +25,7 @@
     <string name="settings_location_label">Cities</string>
     <string name="settings_system_calendars_label">System calendars</string>
     <string name="settings_israel_diaspora_label">Israel / Diaspora</string>
-    <string name="settings_israel_diaspora_description">Affects second day Yom Tov and Torah readings</string>
+    <string name="settings_israel_diaspora_description">Affects Yom Tov Sheni and Torah readings</string>
     <string name="settings_modern_holidays_label">Modern Israeli holidays</string>
     <string name="settings_modern_holidays_description">Yom HaShoah, Yom HaZikaron, Yom HaAtzmaut, Yom Yerushalayim</string>
     <string name="settings_candle_offset_label">Candle lighting offset</string>
@@ -44,7 +43,6 @@
     <string name="settings_holiday_theming_label">Holiday theming</string>
     <string name="settings_holiday_theming_description">Change app colors during holiday periods</string>
     <string name="event_title_label">Title</string>
-    <string name="event_title_example">e.g., Dad’s yahrzeit, anniversary</string>
     <string name="event_hebrew_date_label">Hebrew date</string>
     <string name="event_yahrzeit_rules">This is a yahrzeit</string>
     <string name="event_yahrzeit_rules_description">Leap-year Adar dates and 30th days the month lacks that year follow Settings → Yahrzeits. Adar I and II remain separate.</string>
