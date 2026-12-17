@@ -3,11 +3,11 @@ id: TASK-57.4.7
 title: >-
   My events list and editor: look, delete placement, Save in the top bar (E2,
   E6)
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T15:17:52Z'
-updated_date: '2026-12-17T20:34:02Z'
+updated_date: '2026-12-17T23:16:50Z'
 labels:
   - design-review
   - store-listing
@@ -61,4 +61,6 @@ Verification (tested commit 23bd76c8):
 - Limitation: birthday editor not checked on the device (emulator has no contacts); covered by Roborazzi (app_contact_birthday, events_sorted_birthdays, events_birthday_contact_gone) and unit tests.
 - Production Figma (file E1IFrxKcldXbXnvXy5Nzhd): component 'My events / List card' (161:11940) reworked with Date tile + Day/Month/Meta props; new components 'Editor top bar' (199:29321), 'Title field + hint' (199:29336), 'Delete event dialog' (199:29367). Light (4:3), Dark (37:73) and Hebrew (44:73) list cards, Add/Edit event, date-picker-from-form and Add birthday frames updated (Save in the top bar, bottom button removed, hints); new 'Birthday / Edit birthday' frames 212:9243 (Light) and 213:8289 (Dark). Screenshots: /Users/daniel/.paseo/evidence/task-57.4.7/figma/.
 - Handover: backlog/handover/TASK-57.4.7.md (3 proposed drafts).
+
+CI run 50180530085 passed on master (fb72918f3a49f9ff5975c6f5f88bb33e2b8be95e).
 <!-- SECTION:NOTES:END -->
