@@ -1,9 +1,11 @@
 ---
 id: TASK-57.4.6
 title: One event row style across Agenda and the day sheet (A3)
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-17T15:17:51Z'
+updated_date: '2026-12-17T20:17:43Z'
 labels:
   - design-review
 dependencies: []
