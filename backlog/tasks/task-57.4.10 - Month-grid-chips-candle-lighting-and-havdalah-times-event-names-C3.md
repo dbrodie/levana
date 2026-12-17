@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-17T15:23:35Z'
-updated_date: '2026-12-17T15:23:48Z'
+updated_date: '2026-12-17T15:27:05Z'
 labels:
   - design-review
 dependencies: []
@@ -31,4 +31,5 @@ Design on a Figma task page first (specs/FIGMA.md), owner accepts, then implemen
 - [ ] #3 Personal and device event chips show the event name
 - [ ] #4 Content descriptions read the full meaning (e.g. 'Candle lighting 4:33 PM')
 - [ ] #5 Screenshots re-recorded; Figma production frames updated
+- [ ] #6 Edge case verified: Shabbat followed directly by Yom Tov (and Yom Tov → Shabbat, two-day Yom Tov second night) — Saturday shows no Havdalah but the later candle lighting for Yom Tov (after tzeit); results recorded; any app error goes in the handover as a separate fix (owner: open a task, don't start it)
 <!-- AC:END -->
