@@ -149,42 +149,21 @@ internal fun israelModeSummary(mode: IsraelMode, isInIsrael: Boolean): String =
         israelModeLabel(mode)
     }
 
+/** Israel/Diaspora choice; the description explains what Auto-detect goes by, as the Theme dialog does. */
 @Composable
 internal fun IsraelModeDialog(
     selected: IsraelMode,
     onSelect: (IsraelMode) -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.settings_israel_diaspora_label)) },
-        text = {
-            Column(modifier = Modifier.selectableGroup()) {
-                IsraelMode.entries.forEach { mode ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .selectable(
-                                selected = mode == selected,
-                                onClick = { onSelect(mode) },
-                                role = Role.RadioButton
-                            )
-                            .padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(selected = mode == selected, onClick = null)
-                        Text(
-                            text = israelModeLabel(mode),
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.padding(start = 12.dp)
-                        )
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
-        }
+    OptionDialog(
+        title = stringResource(R.string.settings_israel_diaspora_label),
+        description = stringResource(R.string.settings_israel_mode_auto_description),
+        options = IsraelMode.entries,
+        selected = selected,
+        label = { israelModeLabel(it) },
+        onSelect = onSelect,
+        onDismiss = onDismiss
     )
 }
 

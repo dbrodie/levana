@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-17T15:17:48Z'
-updated_date: '2026-12-17T15:23:47Z'
+updated_date: '2026-12-17T15:26:05Z'
 labels:
   - design-review
 dependencies: []
@@ -29,3 +29,14 @@ From TASK-57.4 (owner 2026-12-17).
 - [ ] #3 S8: subtitle wording updated consistently with the app's terminology (EN+HE)
 - [ ] #4 Affected screenshot baselines re-recorded; Figma production frames updated to match
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. E5: AddEditEventScreen drops the event_date_hint line and the Title placeholder; delete event_date_hint and event_title_example (EN+HE). The hint line was the TASK-61 focus target after a slow load; move that FocusRequester to the Hebrew date card (first focus target inside it, the clickable date field) so TalkBack still lands on the form, without opening the keyboard on Title.
+2. S7: IsraelModeDialog reuses OptionDialog (the Theme dialog pattern) with a one-line description explaining Auto-detect (Israel when the device time zone is Israel's), EN+HE.
+3. S8: subtitle -> 'Affects Yom Tov Sheni and Torah readings' / 'משפיע על יום טוב שני ועל הפרשות' (glossary: Torah readings / פרשות). Remove the stale unused duplicate settings_israel_desc.
+4. Re-record affected Roborazzi baselines (event editor, settings, Israel dialog; EN/HE/dark), before/after evidence in /Users/daniel/.paseo/evidence/task-57.4.1/, emulator check.
+5. Update Figma production frames (event form, settings row, Israel/Diaspora dialog; Light/Dark/Hebrew).
+6. Gate: assembleDebug testDebugUnitTest lintDebug verifyRoborazziDebug.
+<!-- SECTION:PLAN:END -->

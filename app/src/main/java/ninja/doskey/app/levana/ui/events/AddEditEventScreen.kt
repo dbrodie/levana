@@ -1,6 +1,5 @@
 package ninja.doskey.app.levana.ui.events
 
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -102,10 +101,6 @@ fun AddEditEventScreen(
             .contentWidth()
             .padding(16.dp)
     ) {
-        Text(stringResource(R.string.event_date_hint), modifier = Modifier.focusRequester(formFocus).focusable(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-
-        Spacer(modifier = Modifier.height(16.dp))
-
         // Title field
         OutlinedTextField(
             value = state.title,
@@ -113,9 +108,6 @@ fun AddEditEventScreen(
                 viewModel.onIntent(AddEditEventIntent.SetTitle(it))
             },
             label = { Text(stringResource(R.string.event_title_label)) },
-            placeholder = {
-                Text(stringResource(R.string.event_title_example))
-            },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
         )
@@ -126,7 +118,9 @@ fun AddEditEventScreen(
             label = stringResource(R.string.event_hebrew_date_label),
             hebrewDate = formatHebrewDate(state.hebrewDay, state.hebrewMonth, state.hebrewYear),
             gregorianDate = state.gregorianDate,
-            onClick = { viewModel.onIntent(AddEditEventIntent.OpenDatePicker) }
+            onClick = { viewModel.onIntent(AddEditEventIntent.OpenDatePicker) },
+            // The date field takes focus after a load, not Title, which would open the keyboard
+            modifier = Modifier.focusRequester(formFocus)
         )
 
         Spacer(modifier = Modifier.height(16.dp))
