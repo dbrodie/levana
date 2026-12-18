@@ -1,11 +1,11 @@
 ---
 id: TASK-57.4.6
 title: One event row style across Agenda and the day sheet (A3)
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T15:17:51Z'
-updated_date: '2026-12-17T23:20:54Z'
+updated_date: '2026-12-18T05:19:34Z'
 labels:
   - design-review
   - store-listing
@@ -49,4 +49,6 @@ Verification on 5a9a60c4: :app:assembleDebug :app:testDebugUnitTest :app:lintDeb
 Store listing: shot 4 (Agenda entry cards: event bar, names without 'Yahrzeit —'/'Birthday —') and shot 5 (day sheet calendar-event rows) change; walkthrough 'agenda' illustration changes. Not regenerated (fastlane needs owner approval).
 
 Handover: backlog/handover/TASK-57.4.6.md (one draft: grid chip vs row colour for personal events).
+
+CI run 50230582020 passed on master (0b7df772174e7550bf36fed81f2fb49b0b8c90ef).
 <!-- SECTION:NOTES:END -->
