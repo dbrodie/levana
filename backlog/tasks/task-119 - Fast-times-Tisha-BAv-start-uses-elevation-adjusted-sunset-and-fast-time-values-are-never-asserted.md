@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T05:50:06Z'
-updated_date: '2026-12-18T08:16:32Z'
+updated_date: '2026-12-18T08:17:09Z'
 labels:
   - bug
   - test
@@ -33,6 +33,15 @@ To do: decide the intended sunset (owner/halachic call), fix if needed, and add 
 - [ ] #2 Value tests for one minor fast (alot to tzeit) and Tisha B'Av, regular and nidcheh, for an elevated city (Jerusalem) and a sea-level city, against KosherJava's own values
 - [ ] #3 Full gate passes
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. ZmanimRepository.getFastTimes: Tisha B'Av (incl. nidcheh) starts at the previous day's seaLevelSunset instead of the elevation-adjusted sunset.
+2. Add value tests to ZmanimRepositoryTest. Expected values come from KosherJava's ComplexZmanimCalendar with the same settings (alosHashachar, tzais, seaLevelSunset), compared to the minute: a minor fast (17 Tammuz 2026) from alot to tzeit; Tisha B'Av 2026 (regular); a nidcheh year in 2026-2035 (9 Av on Shabbat, fast on Sunday 10 Av), found and checked in the test. Each for Jerusalem (754 m) and a sea-level city (Tel Aviv). Also check that Jerusalem's Tisha B'Av start equals getZmanim's Shkia on the previous day, and differs from the elevation-adjusted sunset.
+3. Check other consumers: only DailyNotificationWorker.handleFasts calls getFastTimes. Agenda, the day sheet and the widgets show no fast start time, so nothing else needs to change.
+4. Full gate: assembleDebug, testDebugUnitTest, lintDebug, verifyRoborazziDebug. No emulator, because nothing visible changes except the notification time, which the unit tests cover.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 

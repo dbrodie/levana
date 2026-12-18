@@ -2,9 +2,12 @@ package ninja.doskey.app.levana.data
 
 import com.kosherjava.zmanim.ComplexZmanimCalendar
 import com.kosherjava.zmanim.util.GeoLocation
+import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import java.util.GregorianCalendar
 import java.util.TimeZone
 import ninja.doskey.app.levana.domain.model.Location
@@ -76,6 +79,91 @@ class ZmanimRepositoryTest {
         }
     }
 
+    private val telAviv = Location(
+        latitude = 32.0853,
+        longitude = 34.7818,
+        elevation = 0.0,
+        timezoneId = "Asia/Jerusalem",
+        name = "Tel Aviv",
+        country = "Israel"
+    )
+
+    private val seventeenTammuz = LocalDate.of(2026, 7, 2)
+    private val tishaBav = LocalDate.of(2026, 7, 23)
+
+    /** 9 Av 5789 is Shabbat, so the fast is pushed to Sunday 10 Av. */
+    private val tishaBavNidcheh = LocalDate.of(2029, 7, 22)
+
+    @Test
+    fun `fast dates are the intended fasts`() {
+        val tammuz = JewishCalendar(seventeenTammuz)
+        assertEquals(JewishCalendar.SEVENTEEN_OF_TAMMUZ, tammuz.yomTovIndex)
+        assertEquals(17, tammuz.jewishDayOfMonth)
+
+        val av = JewishCalendar(tishaBav)
+        assertEquals(JewishCalendar.TISHA_BEAV, av.yomTovIndex)
+        assertEquals(9, av.jewishDayOfMonth)
+
+        val nidcheh = JewishCalendar(tishaBavNidcheh)
+        assertEquals(JewishCalendar.TISHA_BEAV, nidcheh.yomTovIndex)
+        assertEquals(10, nidcheh.jewishDayOfMonth)
+        assertEquals(DayOfWeek.SUNDAY, tishaBavNidcheh.dayOfWeek)
+    }
+
+    @Test
+    fun `minor fast runs from alot to tzeit of the fast day`() {
+        for (city in listOf(Location.JERUSALEM, telAviv)) {
+            val (start, end) = requireNotNull(ZmanimRepository().getFastTimes(seventeenTammuz, city))
+            val calendar = calendarFor(city, seventeenTammuz)
+            assertEquals(
+                "${city.name} start",
+                calendar.alosHashachar.toMinute(city.timezoneId),
+                start?.truncatedTo(ChronoUnit.MINUTES)
+            )
+            assertEquals(
+                "${city.name} end",
+                calendar.tzais.toMinute(city.timezoneId),
+                end?.truncatedTo(ChronoUnit.MINUTES)
+            )
+        }
+    }
+
+    @Test
+    fun `Tisha BAv runs from the previous evening's sea-level sunset to tzeit, also nidcheh`() {
+        for (fastDay in listOf(tishaBav, tishaBavNidcheh)) {
+            for (city in listOf(Location.JERUSALEM, telAviv)) {
+                val (start, end) = requireNotNull(ZmanimRepository().getFastTimes(fastDay, city))
+                assertEquals(
+                    "${city.name} $fastDay start",
+                    calendarFor(city, fastDay.minusDays(1)).seaLevelSunset.toMinute(city.timezoneId),
+                    start?.truncatedTo(ChronoUnit.MINUTES)
+                )
+                assertEquals(
+                    "${city.name} $fastDay end",
+                    calendarFor(city, fastDay).tzais.toMinute(city.timezoneId),
+                    end?.truncatedTo(ChronoUnit.MINUTES)
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `Tisha BAv in Jerusalem starts at the Shkia shown the evening before`() {
+        val repo = ZmanimRepository()
+        for (fastDay in listOf(tishaBav, tishaBavNidcheh)) {
+            val eve = fastDay.minusDays(1)
+            val start = requireNotNull(repo.getFastTimes(fastDay, location)).first
+            val shkia = repo.getZmanim(eve, location).single { it.name == ZmanimRepository.SUNSET.english }.time
+            assertEquals("$fastDay", shkia, start)
+            // At 754 m the elevation-adjusted sunset is minutes later; the fast doesn't use it
+            assertNotEquals(
+                "$fastDay",
+                calendarFor(location, eve).sunset.toMinute(location.timezoneId),
+                start?.truncatedTo(ChronoUnit.MINUTES)
+            )
+        }
+    }
+
     private fun calendarFor(location: Location, date: LocalDate): ComplexZmanimCalendar {
         val timezone = TimeZone.getTimeZone(location.timezoneId)
         return ComplexZmanimCalendar(
@@ -96,4 +184,7 @@ class ZmanimRepositoryTest {
     private fun java.util.Date.toLocalTime(timezoneId: String) = toInstant()
         .atZone(ZoneId.of(timezoneId))
         .toLocalTime()
+
+    private fun java.util.Date.toMinute(timezoneId: String) =
+        toLocalTime(timezoneId).truncatedTo(ChronoUnit.MINUTES)
 }

@@ -243,9 +243,10 @@ class ZmanimRepository {
         val isTishaBav = yomTovIndex == JewishCalendar.TISHA_BEAV
 
         val startTime = if (isTishaBav) {
-            // Tisha B'Av starts at sunset of the previous day
+            // Tisha B'Av (also when nidcheh to Sunday) starts at the previous day's sunset:
+            // the sea-level sunset shown as Shkia, like every sunset in the app
             val prevCzc = createCalendar(date.minusDays(1), location)
-            toLocalTime(prevCzc.sunset, location)
+            toLocalTime(prevCzc.seaLevelSunset, location)
         } else {
             // Minor fasts start at dawn (alot hashachar)
             toLocalTime(czc.alot, location)
