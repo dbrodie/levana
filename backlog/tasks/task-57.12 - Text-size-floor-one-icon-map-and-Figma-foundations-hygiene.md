@@ -4,7 +4,7 @@ title: Text size floor, one icon map and Figma foundations hygiene
 status: To Do
 assignee: []
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-16T19:27:22Z'
+updated_date: '2026-12-18T05:53:40Z'
 labels:
   - design-review
   - store-listing
@@ -101,4 +101,14 @@ Store listing: the month grid (store screenshots with the calendar), the date pi
 
 <!-- SECTION:NOTES:BEGIN -->
 Coordinator, 2026-12-16: DRAFT-3 archived (owner: Figma need not be data-perfect), so AC #10 no longer waits on it.
+
+From TASK-57.4.11 (merged 2026-12-18), overlap:
+
+TASK-57.4.11 changed the month-grid day cell. When TASK-57.12 starts, adjust it as follows (do not re-do these):
+
+- **Done here:** the cell colours and the Today marker. Today is a filled primary circle behind the day number. Selected is a 2dp primary outline drawn over the content. Shabbat uses `color/dayCell/shabbat` (tertiaryContainer 30% over surface) and Yom Tov uses `color/dayCell/yomTov` (75%), via `dayCellTint()` in `ui/calendar/MonthGrid.kt`. Figma `Day cell` 7:46 has a new `State=Yom Tov`, the two variables, an updated description, and a 4dp start padding.
+- **Still in TASK-57.12:** the 11sp text floor for the grid's secondary date and chips (AC #1/#2), the icon map, Settings shadows, and the Figma hygiene items. Its line numbers for `CalendarScreen.kt` (569, 585, 606) have moved. Look for the `labelSmall.copy(fontSize = 9.sp` uses in `DayCell`.
+- **Watch when raising the chips to 11sp:** `MIN_ROW_HEIGHT` (58dp) has little room. Adding 1dp of top padding in this task clipped chips in `SixRowMonthScreenshotTest` (Hebrew mode, he_dark), so 11sp chips will probably need a taller minimum row. The today circle is drawn with `drawBehind` and doesn't change the layout. Its height is 24sp, the day number's line height.
+- **ThemeContrastTest:** the day-cell checks now use the tints (`shabbatTint`/`yomTovTint`) instead of surfaceContainerHigh/primaryContainer. A new test, "weekday, Shabbat and Yom Tov cells are told apart", needs CIE76 ΔE ≥ 6. TASK-57.12's chip-tone legend (F10) can cite `color/dayCell/*`.
+- **Figma restyle in 57.12 (AC #5):** restyle `Day cell` 7:46, which now has 24 variants (Yom Tov added). The `Today marker` ellipse in the Today and Selected-today variants is absolutely positioned around `Primary date`. After changing the text size, re-centre it (width = max(24, text width + 2)).
 <!-- SECTION:NOTES:END -->
