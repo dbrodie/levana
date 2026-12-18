@@ -1,7 +1,6 @@
 package ninja.doskey.app.levana.ui.daydetail
 
 import android.text.format.DateFormat
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -25,15 +23,12 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.ArrowForwardIos
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.filled.Cake
-import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.outlined.Celebration
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.NightsStay
 import androidx.compose.material.icons.outlined.NoFood
 import androidx.compose.material.icons.outlined.Stars
-import androidx.compose.material.icons.outlined.WbTwilight
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -53,11 +48,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
@@ -70,9 +63,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
-import ninja.doskey.app.levana.ui.birthday.rememberContactPhoto
 import ninja.doskey.app.levana.domain.model.CalendarEvent
-import ninja.doskey.app.levana.ui.events.occurrenceTitle
+import ninja.doskey.app.levana.ui.events.occurrenceLabelText
+import ninja.doskey.app.levana.ui.EventRow
+import ninja.doskey.app.levana.ui.eventSecondary
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.ui.MISSING_TIME
 import ninja.doskey.app.levana.ui.currentClockTimeFormat
@@ -553,6 +547,7 @@ internal fun HalachicTimesSection(
 
 @Composable
 private fun PersonalEventsSection(events: List<CalendarEvent>) {
+    val context = LocalContext.current
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
@@ -567,87 +562,20 @@ private fun PersonalEventsSection(events: List<CalendarEvent>) {
                 fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(8.dp))
+            // The same row as the Agenda: kind-coloured bar, the name alone as the title (TASK-57.4.6)
             events.forEach { event ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    when (event) {
-                        is CalendarEvent.Birthday -> {
-                            val photo = rememberContactPhoto(
-                                event.birthday.contactPhotoUri
-                            ).value
-                            if (photo != null) {
-                                Image(
-                                    bitmap = photo,
-                                    contentDescription = event.title,
-                                    modifier = Modifier
-                                        .size(32.dp)
-                                        .clip(CircleShape),
-                                    contentScale = ContentScale.Crop
-                                )
-                            } else {
-                                Icon(
-                                    Icons.Filled.Cake,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(32.dp),
-                                    tint = MaterialTheme.colorScheme
-                                        .primary
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Column {
-                                Text(
-                                    text = occurrenceTitle(event.title, event.label),
-                                    style = MaterialTheme.typography
-                                        .bodyLarge
-                                )
-                                Text(
-                                    text = stringResource(R.string.design_birthday),
-                                    style = MaterialTheme.typography
-                                        .labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                        is CalendarEvent.CustomEvent -> {
-                            Icon(
-                                imageVector = if (
-                                    event.event.useYahrzeitRules
-                                ) {
-                                    Icons.Outlined.WbTwilight
-                                } else {
-                                    Icons.Filled.Event
-                                },
-                                contentDescription = null,
-                                modifier = Modifier.size(32.dp),
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Column {
-                                Text(
-                                    text = occurrenceTitle(event.title, event.label),
-                                    style = MaterialTheme.typography
-                                        .bodyLarge
-                                )
-                                if (event.event.useYahrzeitRules) {
-                                    Text(
-                                        text = stringResource(R.string.sheet_yahrzeit),
-                                        style = MaterialTheme.typography
-                                            .labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                if (event.event.notes.isNotBlank()) {
-                                    Text(
-                                        text = event.event.notes,
-                                        style = MaterialTheme.typography
-                                            .bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                        }
-                    }
+                when (event) {
+                    is CalendarEvent.Birthday -> EventRow(
+                        title = event.title,
+                        secondary = event.label?.let { occurrenceLabelText(context, it) },
+                        barColor = MaterialTheme.colorScheme.tertiary,
+                    )
+                    is CalendarEvent.CustomEvent -> EventRow(
+                        title = event.title,
+                        secondary = eventSecondary(event.label?.let { occurrenceLabelText(context, it) }, event.event.notes),
+                        barColor = MaterialTheme.colorScheme.primary,
+                    )
                 }
-                Spacer(modifier = Modifier.height(4.dp))
             }
         }
     }
@@ -673,38 +601,18 @@ private fun SystemEventsSection(events: List<SystemCalendarEvent>, date: LocalDa
             )
             Spacer(modifier = Modifier.height(8.dp))
             events.forEach { event ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { openDeviceCalendarEvent(context, event.eventId) }
-                        .padding(vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(10.dp)
-                            .clip(CircleShape)
-                            .background(calendarDisplayColor(event.calendarColor))
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = event.title,
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                        val span = event.daySpan(date)
-                        // An event over several days says which day this is (TASK-57.4.3)
-                        val dayOf = if (span.isMultiDay) stringResource(R.string.sheet_day_of, span.number, span.count) else null
-                        // From/until on the first/last of several days (TASK-57.4.9)
-                        val times = eventTimes(event.timesOn(date))
-                        Text(
-                            text = listOfNotNull(dayOf, times).joinToString(" · "),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant
-                        )
-                    }
-                }
+                val span = event.daySpan(date)
+                // An event over several days says which day this is (TASK-57.4.3)
+                val dayOf = if (span.isMultiDay) stringResource(R.string.sheet_day_of, span.number, span.count) else null
+                // From/until on the first/last of several days (TASK-57.4.9)
+                val times = eventTimes(event.timesOn(date))
+                val location = event.location.takeIf { it.isNotBlank() }
+                EventRow(
+                    title = event.title,
+                    secondary = listOfNotNull(dayOf, times, location).joinToString(" · "),
+                    barColor = calendarDisplayColor(event.calendarColor),
+                    modifier = Modifier.fillMaxWidth().clickable { openDeviceCalendarEvent(context, event.eventId) },
+                )
             }
         }
     }
