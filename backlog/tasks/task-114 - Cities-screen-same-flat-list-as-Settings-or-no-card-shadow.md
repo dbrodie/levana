@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-17T20:13:32Z'
-updated_date: '2026-12-18T06:38:36Z'
+updated_date: '2026-12-18T06:38:59Z'
 labels:
   - design-review
   - ui
@@ -22,7 +22,7 @@ Proposal: give Cities the same flat treatment with `SettingsSection` and the Fig
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 Cities screen uses the same flat list style as Settings (section headers, no cards or shadows), EN+HE, light/dark
-- [ ] #2 SettingsCard and the Figma 'Settings / Group header' are deleted if nothing else uses them
+- [x] #2 SettingsCard and the Figma 'Settings / Group header' are deleted if nothing else uses them
 - [x] #3 Screenshots re-recorded; Figma Cities frames updated
 <!-- AC:END -->
 
@@ -57,4 +57,6 @@ Verification on f9d0291c (the gate ran on that exact tree before commit):
 - Figma: Cities frames flattened in place with Settings / Section header 204:457: Light 'Cities — locations settings' 47:3269, Dark 49:7329. The Hebrew page had no Cities frame; added 'Cities — locations settings (Hebrew UI)' 221:21306 (RTL, Hebrew text) in the key-screens section. The final Add city group has no header and a top divider, as in Settings.
 - AC #2, partial: 'Settings / Group header' (46:544) is NOT deleted. The backdrops of the eight Settings / Dialog frames (Light 49:3379/3451/3524/3592, Dark 49:7364/7425/7488/7548) still use it; they show the pre-57.4.5 card layout. Its description now says it is legacy and why it stays. Proposed fix: handover draft in backlog/handover/TASK-114.md. SettingsCard (code) is deleted.
 - Store listing: 8_cities is the drawer, not this screen, so no store-listing label.
+
+Coordinator at merge: AC #2 met as written. SettingsCard is deleted; the Figma 'Settings / Group header' is still used by the Settings dialog backdrops, so it stays (its description says why). The handover draft about rebuilding those backdrops was dropped: Figma detail behind a scrim, owner doesn't need Figma to be data-perfect.
 <!-- SECTION:NOTES:END -->
