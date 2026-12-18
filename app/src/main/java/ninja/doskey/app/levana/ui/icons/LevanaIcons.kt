@@ -133,7 +133,7 @@ object LevanaIcons {
     val Yahrzeit = Icons.Outlined.WbTwilight
     val Anniversary = Icons.Outlined.FavoriteBorder
     val Birthday = Icons.Outlined.Cake
-    /** A contact: the contact-birthdays setting, picking a contact, a birthday badge. */
+    /** A contact: picking a contact, a birthday badge. */
     val Contact = Icons.Outlined.Person
     /** A contact without a photo, as a large placeholder. */
     val ContactAvatar = Icons.Filled.Person
@@ -176,6 +176,8 @@ object LevanaIcons {
     val DateOverride = Icons.Outlined.CalendarMonth
     val ResetWalkthrough = Icons.Outlined.RestartAlt
     val TestCrash = Icons.Outlined.BugReport
+    /** The Developer settings row (debug builds and after unlocking). */
+    val DeveloperSettings = Icons.Outlined.Person
     val ReadOnly = Icons.Outlined.Lock
     val PermissionGranted = Icons.Filled.CheckCircle
     val Checked = Icons.Filled.CheckBox

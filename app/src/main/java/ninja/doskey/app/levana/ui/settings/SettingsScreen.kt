@@ -261,7 +261,7 @@ fun SettingsContent(
             ListItem(
                 headlineContent = { Text(stringResource(R.string.settings_developer_settings)) },
                 leadingContent = {
-                    Icon(LevanaIcons.Contact, contentDescription = null)
+                    Icon(LevanaIcons.DeveloperSettings, contentDescription = null)
                 },
                 trailingContent = {
                     Icon(LevanaIcons.OpenDetail, contentDescription = null)
