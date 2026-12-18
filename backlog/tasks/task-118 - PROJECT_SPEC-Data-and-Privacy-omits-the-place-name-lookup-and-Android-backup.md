@@ -1,9 +1,11 @@
 ---
-id: DRAFT-36
+id: TASK-118
 title: PROJECT_SPEC Data and Privacy omits the place-name lookup and Android backup
-status: Draft
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-17T19:32:00Z'
+updated_date: '2026-12-18T08:15:03Z'
 labels:
   - docs
   - privacy
@@ -25,3 +27,15 @@ The store full description says "No ads, no data collection." It agrees with the
 - New icon components on Components: icon/system_update_outlined (191:19354), icon/privacy_tip_outlined (191:19357).
 - The Dark and Hebrew pages have no About frame, so nothing changed there. No frame for the Privacy dialog was added; the Roborazzi baselines settings_about_privacy_{en_light,he_dark} show it.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 PROJECT_SPEC Data and Privacy states the GitHub update check (sideloaded only), the platform geocoder for naming the current location, and Android Auto Backup, matching About's Privacy dialog
+- [ ] #2 Backup stays on and the reason is recorded; ARCHITECTURE_SPEC mentions it if it covers storage
+<!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Owner, 2026-12-18: do it. Coordinator default for the backup question: keep Android Auto Backup on (it is what carries events and settings to a new phone) and document it; the owner can override.
+<!-- SECTION:NOTES:END -->
