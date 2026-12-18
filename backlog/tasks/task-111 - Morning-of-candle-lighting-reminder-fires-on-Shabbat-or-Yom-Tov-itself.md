@@ -1,11 +1,11 @@
 ---
 id: TASK-111
 title: '"Morning of" candle-lighting reminder fires on Shabbat or Yom Tov itself'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T19:38:53Z'
-updated_date: '2026-12-18T08:37:16Z'
+updated_date: '2026-12-18T09:07:06Z'
 labels:
   - notifications
 dependencies: []
@@ -62,4 +62,6 @@ Gate: assembleDebug, testDebugUnitTest (1268 tests, 0 failures, 8 skipped), lint
 Emulator (one headless Levana_Agent_Template_API_36_1, stopped afterwards): clock set to Fri 2026-09-11 07:40 New York, GPS New York, Diaspora, morning-of 8:00. dumpsys alarm showed candle alarms only for 09-11 08:00 and 09-18 08:00. At 08:00 the notice posted 'Candle lighting at 6:53 PM · Candle lighting Saturday night 7:50 PM · Yom Tov ends Sunday 7:49 PM'. After setting the clock to Sat 09-12 07:59:45 the app re-planned (TimeSet). The only candle alarm left was 09-18, and nothing was posted on Saturday. Evidence: /Users/daniel/.paseo/evidence/task-111/ (README.md, screenshots, dumpsys, logcat). Limitation: on the device only the morning-of mode was checked; hours-before and Israel are covered by unit tests.
 
 Handover: backlog/handover/TASK-111.md has one proposed draft (the wording of the new lines; owner review).
+
+CI run 50261920165 passed on master (446f43dcd4f976166f885800f2409c3a9ab0870c).
 <!-- SECTION:NOTES:END -->
