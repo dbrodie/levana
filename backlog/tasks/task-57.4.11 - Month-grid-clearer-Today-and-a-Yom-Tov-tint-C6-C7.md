@@ -1,11 +1,11 @@
 ---
 id: TASK-57.4.11
 title: 'Month grid: clearer Today, and a Yom Tov tint (C6, C7)'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T15:23:36Z'
-updated_date: '2026-12-18T05:41:51Z'
+updated_date: '2026-12-18T05:53:33Z'
 labels:
   - design-review
   - store-listing
@@ -65,4 +65,6 @@ Figma: task page 'TASK-57.4.11 — Today and Yom Tov' (218:73), with option C ma
 Store listing: the month grid in the store screenshots (gregorian-month, hebrew-months) changes: today circle, warm Shabbat tint and the outline selection. The coordinator re-renders them at release.
 
 Handover: backlog/handover/TASK-57.4.11.md has the TASK-57.12 overlap and one proposed draft (month widget styling).
+
+CI run 50234906658 passed on master (c0230091514edb36157a79f345547ee877635ddb).
 <!-- SECTION:NOTES:END -->
