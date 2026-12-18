@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-18T06:33:36Z'
-updated_date: '2026-12-18T08:13:22Z'
+updated_date: '2026-12-18T08:14:06Z'
 labels:
   - calendar
   - month-grid
@@ -25,6 +25,14 @@ Found in TASK-113. `CalendarViewModel` (around line 289) fills `systemEventTitle
 - [ ] #1 Month-grid cells list device events in the same order as the Agenda and day sheet (SystemCalendarEvent.inDayOrder), with a unit test
 - [ ] #2 Full gate passes; changed baselines re-recorded
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. CalendarViewModel.markDays: order each cell's device events with `inDayOrder(date)` once, and derive both systemEventTitles and systemEventColors (distinct, MAX_DOTS) from that ordered list.
+2. Add a Robolectric test (fake calendar provider, production Koin graph, zone Asia/Jerusalem) with the task's example: Fri 22:00-Sat 06:00 Night shift, Sat 00:30 Early walk, all-day Sat Trip; the Saturday cell lists Trip, Night shift, Early walk and its dot colours follow the same order.
+3. Re-record changed Roborazzi baselines, delete orphans; run assembleDebug, testDebugUnitTest, lintDebug, verifyRoborazziDebug. No emulator run (host memory tight, emulators in use by other agents).
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
