@@ -63,7 +63,11 @@ Delivery follows Android scheduling restrictions and is not guaranteed at an exa
 
 ## Data and Privacy
 
-- Personal events and settings remain local; Contacts and Calendar access require permission.
-- Calendar calculations require no external API. GitHub update checks use the network for applicable installation sources.
+- No ads, no account and no analytics. Levana collects nothing; About's Privacy dialog states this section to users.
+- Personal events, cities and settings are stored on the device; Contacts and Calendar access require permission.
+- Calendar and halachic time calculations run on the device and need no external API. The network is used only to:
+  - check GitHub for a new version, on sideloaded installs only (not when installed from an app store);
+  - name the current location. The coordinates go to Android's platform `Geocoder`, which on Google devices may be a network service; they are not sent to the developer.
+- Android Auto Backup stays on (`allowBackup="true"`, no backup rules): when the user has device backup on, Android copies the Room database and DataStore to their Google account. This is what carries events, cities and settings to a new phone; Levana itself does not see or receive the backup.
 - Crash reports are offered through user-confirmed email; they are not sent automatically.
 - App upgrades must preserve personal events, saved locations and preferences.
