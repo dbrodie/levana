@@ -1,6 +1,5 @@
 package ninja.doskey.app.levana.ui.settings
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -127,84 +126,82 @@ internal fun LocationsSettingsContent(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(MaterialTheme.colorScheme.surface)
             .verticalScroll(rememberScrollState())
             .contentWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .padding(bottom = 12.dp)
     ) {
-        SettingsCard(stringResource(R.string.settings_group_current_location)) {
-        val (statusIcon, status) = when {
-            !hasLocationPermission -> Icons.Filled.LocationDisabled to stringResource(
-                if (permissionBlocked) R.string.location_permission_blocked else R.string.location_permission_needed
+        SettingsSection(stringResource(R.string.settings_group_current_location), divider = false) {
+            val (statusIcon, status) = when {
+                !hasLocationPermission -> Icons.Filled.LocationDisabled to stringResource(
+                    if (permissionBlocked) R.string.location_permission_blocked else R.string.location_permission_needed
+                )
+                currentLocationIsFix -> Icons.Filled.GpsFixed to stringResource(R.string.location_from_device)
+                else -> Icons.Filled.GpsNotFixed to stringResource(R.string.location_no_fix_yet)
+            }
+            ListItem(
+                overlineContent = selectedOverline.takeIf { selectedId == CURRENT_LOCATION_ID },
+                headlineContent = { Text(currentLocationName) },
+                supportingContent = {
+                    Column {
+                        Text(status)
+                        if (incalculableTimesCityId == CURRENT_LOCATION_ID) Text(incalculableNote)
+                    }
+                },
+                leadingContent = { Icon(statusIcon, contentDescription = null) },
+                modifier = if (hasLocationPermission) Modifier
+                    else Modifier.clickable(onClick = onRequestPermission)
             )
-            currentLocationIsFix -> Icons.Filled.GpsFixed to stringResource(R.string.location_from_device)
-            else -> Icons.Filled.GpsNotFixed to stringResource(R.string.location_no_fix_yet)
-        }
-        ListItem(
-            overlineContent = selectedOverline.takeIf { selectedId == CURRENT_LOCATION_ID },
-            headlineContent = { Text(currentLocationName) },
-            supportingContent = {
-                Column {
-                    Text(status)
-                    if (incalculableTimesCityId == CURRENT_LOCATION_ID) Text(incalculableNote)
-                }
-            },
-            leadingContent = { Icon(statusIcon, contentDescription = null) },
-            modifier = if (hasLocationPermission) Modifier
-                else Modifier.clickable(onClick = onRequestPermission)
-        )
         }
 
         if (savedLocations.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SettingsCard(stringResource(R.string.settings_group_saved_locations)) {
-            savedLocations.forEach { saved ->
-                ListItem(
-                    overlineContent = selectedOverline.takeIf { selectedId == saved.id },
-                    headlineContent = { Text(saved.location.name) },
-                    supportingContent = listOfNotNull(
-                        saved.location.regionAndCountry.takeIf { it.isNotEmpty() },
-                        incalculableNote.takeIf { incalculableTimesCityId == saved.id }
-                    ).takeIf { it.isNotEmpty() }?.let { lines ->
-                        { Column { lines.forEach { Text(it) } } }
-                    },
-                    leadingContent = {
-                        Icon(Icons.Outlined.LocationOn, contentDescription = null)
-                    },
-                    trailingContent = {
-                        IconButton(onClick = { onDelete(saved.id) }) {
-                            Icon(
-                                Icons.Outlined.Delete,
-                                contentDescription = targetedLabel(
-                                    R.string.a11y_delete_saved_location,
-                                    saved.location.name,
-                                    R.string.location_delete
+            SettingsSection(stringResource(R.string.settings_group_saved_locations)) {
+                savedLocations.forEach { saved ->
+                    ListItem(
+                        overlineContent = selectedOverline.takeIf { selectedId == saved.id },
+                        headlineContent = { Text(saved.location.name) },
+                        supportingContent = listOfNotNull(
+                            saved.location.regionAndCountry.takeIf { it.isNotEmpty() },
+                            incalculableNote.takeIf { incalculableTimesCityId == saved.id }
+                        ).takeIf { it.isNotEmpty() }?.let { lines ->
+                            { Column { lines.forEach { Text(it) } } }
+                        },
+                        leadingContent = {
+                            Icon(Icons.Outlined.LocationOn, contentDescription = null)
+                        },
+                        trailingContent = {
+                            IconButton(onClick = { onDelete(saved.id) }) {
+                                Icon(
+                                    Icons.Outlined.Delete,
+                                    contentDescription = targetedLabel(
+                                        R.string.a11y_delete_saved_location,
+                                        saved.location.name,
+                                        R.string.location_delete
+                                    )
                                 )
-                            )
+                            }
                         }
-                    }
+                    )
+                }
+                // The selection itself lives in the drawer (PROJECT_SPEC); this only points there
+                Text(
+                    stringResource(R.string.location_selection_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp)
                 )
-            }
-            }
-            // The selection itself lives in the drawer (PROJECT_SPEC); this only points there
-            Text(
-                stringResource(R.string.location_selection_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 4.dp)
-            )
             }
         }
 
-        SettingsCard(stringResource(R.string.settings_group_locations)) {
-        ListItem(
-            headlineContent = { Text(stringResource(R.string.location_add)) },
-            leadingContent = {
-                Icon(Icons.Filled.Add, contentDescription = null)
-            },
-            modifier = Modifier.clickable(onClick = onAddLocation)
-        )
+        // Like Settings' last section, no header: "Cities" would repeat the screen title
+        SettingsSection(label = null) {
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.location_add)) },
+                leadingContent = {
+                    Icon(Icons.Filled.Add, contentDescription = null)
+                },
+                modifier = Modifier.clickable(onClick = onAddLocation)
+            )
         }
     }
 }

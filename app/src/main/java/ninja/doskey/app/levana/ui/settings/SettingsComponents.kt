@@ -5,10 +5,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -19,14 +16,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 /**
- * A section of the main Settings screen (TASK-57.4.5, option B): a flat M3 list. Rows sit
- * full width on the surface, a primary titleSmall header names the section, and a full-width
- * divider separates it from the one above. The last section (Developer settings, About) has
- * no header.
+ * A section of the Settings and Cities screens (TASK-57.4.5 option B, TASK-114): a flat M3
+ * list. Rows sit full width on the surface, a primary titleSmall header names the section, and
+ * a full-width divider separates it from the one above. The last section of each screen
+ * (Developer settings and About; Add city) has no header.
  */
 @Composable
 internal fun SettingsSection(
@@ -49,28 +45,6 @@ internal fun SettingsSection(
             Spacer(Modifier.height(8.dp))
         }
         content()
-    }
-}
-
-/** A titled card of rows, used by the Cities screen. */
-@Composable
-internal fun SettingsCard(label: String, content: @Composable () -> Unit) {
-    Card(
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(Modifier.padding(vertical = 4.dp)) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
-            )
-            content()
-        }
     }
 }
 
