@@ -3,11 +3,11 @@ id: TASK-119
 title: >-
   Fast times: Tisha B'Av start uses elevation-adjusted sunset, and fast-time
   values are never asserted
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T05:50:06Z'
-updated_date: '2026-12-18T08:26:54Z'
+updated_date: '2026-12-18T08:45:42Z'
 labels:
   - bug
   - test
@@ -56,4 +56,6 @@ Tested commit dd1e5208 (macOS, no emulator).
 - Gate: :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug, BUILD SUCCESSFUL. 1253 tests: 0 failures, 0 errors, 8 skipped (as before).
 - No emulator run: nothing on screen changes, and the only user-facing effect is the time in the Tisha B'Av notification, which the unit tests cover.
 - Handover: backlog/handover/TASK-119.md has one proposed draft (the fast notification doesn't say that Tisha B'Av begins this evening).
+
+CI run 50258626655 passed on master (1e2cfe1c, which contains the fix 91b34c8f). The merge commit was flattened by a concurrent close; merge steps done in 1e2cfe1c.
 <!-- SECTION:NOTES:END -->
