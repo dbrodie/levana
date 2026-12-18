@@ -156,6 +156,9 @@
     <string name="notification_candle_lighting_body">Candle lighting at %1$s</string>
     <string name="notification_candle_lighting_body_with_end">Candle lighting at %1$s \u00b7 Shabbat ends %2$s</string>
     <string name="notification_candle_lighting_body_with_yom_tov_end">Candle lighting at %1$s \u00b7 Yom Tov ends %2$s</string>
+    <!-- A later candle lighting of the same Shabbat / Yom Tov run (TASK-111): %1$s weekday, %2$s time -->
+    <string name="notification_candle_lighting_later_night">Candle lighting %1$s night %2$s</string>
+    <string name="notification_candle_lighting_later">Candle lighting %1$s %2$s</string>
     <string name="notification_holiday_title">Holiday</string>
     <string name="notification_holiday_today">Today is %1$s</string>
     <string name="notification_holiday_tomorrow">%1$s begins tomorrow</string>

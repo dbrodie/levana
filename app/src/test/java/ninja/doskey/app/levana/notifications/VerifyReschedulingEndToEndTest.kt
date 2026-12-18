@@ -65,10 +65,11 @@ class VerifyReschedulingEndToEndTest {
 
     private val newYork = Location(40.7128, -74.0060, 0.0, "America/New_York", "New York")
 
-    // A future Friday inside the Omer, so candle-lighting and both Omer alarms are all due
+    // A future plain Friday inside the Omer, so candle-lighting and both Omer alarms are all due
     private val date: LocalDate = generateSequence(LocalDate.of(2030, 3, 1)) { it.plusDays(1) }
         .first {
-            it.dayOfWeek == DayOfWeek.FRIDAY && zmanim.hasCandles(it) &&
+            // Not Yom Tov itself, which has no candle-lighting reminder (TASK-111)
+            it.dayOfWeek == DayOfWeek.FRIDAY && zmanim.hasCandles(it) && !zmanim.isHolyDay(it) &&
                 calendar.getDayInfo(it, inIsrael = false).omerDay != null
         }
 

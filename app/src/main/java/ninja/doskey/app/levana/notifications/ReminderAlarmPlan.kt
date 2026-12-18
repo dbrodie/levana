@@ -39,6 +39,10 @@ internal sealed interface ReminderAlarm {
      * Candle lighting on the evening of [date], at [candleLightingAt], which may be after the
      * following civil midnight; [candleLightingTime] is its wall time in the device zone.
      * Expires at candle lighting itself.
+     *
+     * [date] is always an erev: no reminder is planned on Shabbat or Yom Tov itself (TASK-111).
+     * [laterLightings] are the later candle lightings of the run of holy days that begins that
+     * evening (e.g. Saturday night before Yom Tov), shown in this reminder instead.
      */
     data class CandleLighting(
         override val date: LocalDate,
@@ -46,7 +50,8 @@ internal sealed interface ReminderAlarm {
         val candleLightingTime: LocalTime,
         val end: ObservanceEnd?,
         override val expiresAt: LocalDateTime,
-        val candleLightingAt: Instant = triggerAt
+        val candleLightingAt: Instant = triggerAt,
+        val laterLightings: List<LaterCandleLighting> = emptyList()
     ) : ReminderAlarm
 
     /**
@@ -83,6 +88,29 @@ internal sealed interface ReminderAlarm {
         override val expiresAt: LocalDateTime,
         val label: OccurrenceLabel? = null
     ) : ReminderAlarm
+}
+
+/**
+ * A later candle lighting of a run of Shabbat / Yom Tov days, on the evening of [date] (itself
+ * a holy day) at [time] in the device zone, which may be after the following civil midnight.
+ * [afterNightfall] is true when the candles wait for nightfall (from Shabbat or Yom Tov into
+ * Yom Tov), false when they are lit before sunset (Yom Tov into Shabbat).
+ */
+data class LaterCandleLighting(
+    val date: LocalDate,
+    val time: LocalTime,
+    val afterNightfall: Boolean
+) {
+    /** This lighting as one Intent extra entry; see [decode]. */
+    fun encode(): String = "$date,$time,$afterNightfall"
+
+    companion object {
+        /** The entry [encode] made, or null if it is malformed. */
+        fun decode(value: String): LaterCandleLighting? = runCatching {
+            val (date, time, afterNightfall) = value.split(',')
+            LaterCandleLighting(LocalDate.parse(date), LocalTime.parse(time), afterNightfall.toBooleanStrict())
+        }.getOrNull()
+    }
 }
 
 internal data class ReminderAlarmPlan(
@@ -211,6 +239,8 @@ private fun candleLightingAlarm(
     zmanimRepository: ZmanimRepository
 ): ReminderAlarm.CandleLighting? {
     if (!zmanimRepository.hasCandles(date, prefs.isInIsrael)) return null
+    // Never on Shabbat or Yom Tov itself: the erev reminder lists the run's later lightings
+    if (zmanimRepository.isHolyDay(date, prefs.isInIsrael)) return null
     // The actual instant: at nightfall it can be after midnight, on the next civil date
     val candleLightingAt = zmanimRepository.getCandleLightingInstant(
         date,
@@ -237,9 +267,39 @@ private fun candleLightingAlarm(
         candleLightingAt.atZone(deviceZone).toLocalTime(),
         end,
         expiresAt = candleLightingAt.atZone(deviceZone).toLocalDateTime(),
-        candleLightingAt = candleLightingAt
+        candleLightingAt = candleLightingAt,
+        laterLightings = laterCandleLightings(date, deviceZone, location, prefs, zmanimRepository)
     )
 }
+
+/**
+ * The candle lightings after the erev [date] in the run of Shabbat / Yom Tov days that begins
+ * that evening: each holy day followed by another holy day. A lighting whose time can't be
+ * computed (e.g. no nightfall at high latitudes) is left out.
+ */
+private fun laterCandleLightings(
+    date: LocalDate,
+    deviceZone: ZoneId,
+    location: Location,
+    prefs: UserPreferences,
+    zmanimRepository: ZmanimRepository
+): List<LaterCandleLighting> = generateSequence(date.plusDays(1)) { it.plusDays(1) }
+    .takeWhile { zmanimRepository.hasCandles(it, prefs.isInIsrael) }
+    .mapNotNull { evening ->
+        zmanimRepository.getCandleLightingInstant(
+            evening,
+            location,
+            prefs.candleLightingOffset,
+            prefs.isInIsrael
+        )?.let {
+            LaterCandleLighting(
+                evening,
+                it.atZone(deviceZone).toLocalTime(),
+                afterNightfall = zmanimRepository.lightsAfterNightfall(evening, prefs.isInIsrael)
+            )
+        }
+    }
+    .toList()
 
 /**
  * When the evening Omer notice of [date] expires: sunrise of the next day, after which the

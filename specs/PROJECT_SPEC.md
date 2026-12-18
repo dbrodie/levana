@@ -42,7 +42,7 @@ The device decides everything; the selected city is a display lens only.
 
 Notifications are enabled by category and require Android notification permission:
 
-- Candle lighting: a morning notice or a configurable number of hours before lighting.
+- Candle lighting: a morning notice or a configurable number of hours before lighting, never on Shabbat or Yom Tov itself; on the erev of consecutive holy days it also lists each later candle lighting.
 - Holidays: configurable advance days; fasts: the day before.
 - Local personal events and contact birthdays: on the occurrence date.
 - Omer: at nightfall at the device position and/or a configurable device-local morning time.

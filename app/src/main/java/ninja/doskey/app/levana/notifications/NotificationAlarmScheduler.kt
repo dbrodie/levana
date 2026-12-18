@@ -37,6 +37,11 @@ class NotificationAlarmScheduler internal constructor(
         /** The civil date havdalah falls on, after [EXTRA_END_DATE_EPOCH_DAY] past midnight. */
         const val EXTRA_END_CIVIL_DATE_EPOCH_DAY = "end_civil_date_epoch_day"
         const val EXTRA_END_INCLUDES_YOM_TOV = "end_includes_yom_tov"
+        /**
+         * The run's later candle lightings ([ReminderAlarm.CandleLighting.laterLightings]), each
+         * [LaterCandleLighting.encode]d. Alarms set by previous versions have none.
+         */
+        const val EXTRA_LATER_CANDLE_LIGHTINGS = "later_candle_lightings"
         const val EXTRA_OMER_DAY = "omer_day"
         const val EXTRA_EVENT_ID = "event_id"
         const val EXTRA_DAYS_BEFORE = "days_before"
@@ -96,6 +101,10 @@ class NotificationAlarmScheduler internal constructor(
                         putExtra(EXTRA_END_CIVIL_DATE_EPOCH_DAY, it.date.toEpochDay())
                         putExtra(EXTRA_END_INCLUDES_YOM_TOV, it.includesYomTov)
                     }
+                    putStringArrayListExtra(
+                        EXTRA_LATER_CANDLE_LIGHTINGS,
+                        ArrayList(alarm.laterLightings.map { it.encode() })
+                    )
                 }
                 is ReminderAlarm.OmerEvening -> putExtra(EXTRA_OMER_DAY, alarm.omerDay)
                 is ReminderAlarm.OmerMorning -> putExtra(EXTRA_OMER_DAY, alarm.omerDay)
