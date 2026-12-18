@@ -1,10 +1,11 @@
 ---
 id: TASK-111
 title: '"Morning of" candle-lighting reminder fires on Shabbat or Yom Tov itself'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-17T19:38:53Z'
-updated_date: '2026-12-17T19:47:34Z'
+updated_date: '2026-12-18T08:12:09Z'
 labels:
   - notifications
 dependencies: []
@@ -24,8 +25,18 @@ Found during TASK-57.4.10 (AC #6). Code reading only; not reproduced on a device
 The time and body are correct ("Candle lighting at 8:58 PM · Yom Tov ends Mon …"). Options considered: (a) keep as is; (b) chosen: drop the holy-day reminder and add its candle lighting as an extra line to the erev reminder; (c) skip it on holy days. "Hours before" mode is affected the same way (its trigger, e.g. two hours before nightfall, also falls on the holy day), so (b) applies to both modes.
 <!-- SECTION:DESCRIPTION:END -->
 
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 No candle-lighting reminder is posted on Shabbat or Yom Tov in either mode (morning-of, hours-before)
+- [ ] #2 The erev reminder of a Shabbat/Yom Tov run lists each later candle lighting in the run as an extra line (e.g. 'Candle lighting Sat night 8:58 PM'), English and Hebrew
+- [ ] #3 Unit tests cover the dates in the description (Shabbat→Yom Tov, two-day Yom Tov, Yom Tov→Shabbat, plain Shabbat unchanged), Israel and Diaspora, both modes
+- [ ] #4 Full gate passes; verified on an emulator with a notification posted for a run's erev
+<!-- AC:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 Owner decision 2026-12-17: option (b) — no candle-lighting reminder on the holy day itself; the erev reminder gets an extra line for the later candle lighting (e.g. 'Candle lighting Sat night 8:58 PM'). Not started yet (owner).
+
+Owner, 2026-12-18: start; add tests.
 <!-- SECTION:NOTES:END -->
