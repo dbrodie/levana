@@ -2,7 +2,6 @@ package ninja.doskey.app.levana.ui.calendar
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,6 +45,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -513,14 +514,20 @@ private fun MonthGrid(
 
 private val DAY_HEADER_HEIGHT = 28.dp
 
-/** The today marker's height at font scale 1; it is a circle, or a pill around a wider Hebrew day number. */
-private val TODAY_MARKER_SIZE = 26.dp
+/**
+ * The today marker's height: the day number's line height, so it grows with the font size but
+ * not with the Hebrew font's taller text box. A circle, or a pill around a wider Hebrew number.
+ */
+private val TODAY_MARKER_SIZE = 24.sp
 
 /** A day number's minimum width, so the today marker around a one-digit day is a circle too. */
-private val DAY_NUMBER_MIN_WIDTH = 20.sp
+private val DAY_NUMBER_MIN_WIDTH = 22.sp
 
-/** How far the today marker reaches past each side of the day number: the cell content's padding. */
-private val TODAY_MARKER_OVERHANG = 3.dp
+/**
+ * How far the today marker reaches past each side of the day number. The content's 4dp start
+ * padding keeps it clear of the selected outline and the cell's rounded corner.
+ */
+private val TODAY_MARKER_OVERHANG = 1.dp
 
 /**
  * Draws today's filled [color] circle behind the day number without changing the layout, so
@@ -528,7 +535,7 @@ private val TODAY_MARKER_OVERHANG = 3.dp
  * reaches at most [TODAY_MARKER_OVERHANG] past the number, so the cell never clips it.
  */
 private fun Modifier.todayMarker(color: Color): Modifier = drawBehind {
-    val height = maxOf(TODAY_MARKER_SIZE.toPx(), size.height)
+    val height = TODAY_MARKER_SIZE.toPx()
     val width = maxOf(height, size.width + 2 * TODAY_MARKER_OVERHANG.toPx())
     drawRoundRect(
         color = color,
@@ -537,6 +544,22 @@ private fun Modifier.todayMarker(color: Color): Modifier = drawBehind {
         cornerRadius = CornerRadius(height / 2)
     )
 }
+
+/** The selected day's 2dp [color] outline, drawn over the cell's content so today's circle tucks under it. */
+private fun Modifier.selectedOutline(color: Color): Modifier = drawWithContent {
+    drawContent()
+    val stroke = SELECTED_OUTLINE_WIDTH.toPx()
+    drawRoundRect(
+        color = color,
+        topLeft = Offset(stroke / 2, stroke / 2),
+        size = Size(size.width - stroke, size.height - stroke),
+        cornerRadius = CornerRadius(CELL_CORNER_RADIUS.toPx() - stroke / 2),
+        style = Stroke(stroke)
+    )
+}
+
+private val SELECTED_OUTLINE_WIDTH = 2.dp
+private val CELL_CORNER_RADIUS = 12.dp
 
 /** The day number and two chips at font scale 1 (TASK-57.4.8): about 55dp, plus the cell's padding. */
 private val MIN_ROW_HEIGHT = 58.dp
@@ -570,21 +593,15 @@ internal fun DayCell(
         modifier = Modifier
             .fillMaxSize()
             .padding(1.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(CELL_CORNER_RADIUS))
             .background(backgroundColor)
-            .then(
-                if (isSelected) Modifier.border(
-                    width = 2.dp,
-                    color = scheme.primary,
-                    shape = RoundedCornerShape(12.dp)
-                ) else Modifier
-            )
+            .then(if (isSelected) Modifier.selectedOutline(scheme.primary) else Modifier)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { selected = isSelected; contentDescription = "${day.hebrewFormatted}, $dateDescription" },
         contentAlignment = Alignment.TopCenter
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(top = 5.dp, start = 3.dp, end = 3.dp),
+            modifier = Modifier.fillMaxSize().padding(top = 5.dp, start = 4.dp, end = 3.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
