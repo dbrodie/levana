@@ -12,6 +12,7 @@ import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.domain.model.CalendarEvent
 import ninja.doskey.app.levana.device.DeviceContext
 import ninja.doskey.app.levana.domain.model.displayCity
+import ninja.doskey.app.levana.domain.model.inDayOrder
 import ninja.doskey.app.levana.ui.otherClockCityName
 import ninja.doskey.app.levana.ui.ChangeRefresher
 import java.time.LocalDate
@@ -122,7 +123,7 @@ class DayDetailViewModel(
                 systemCalendarRepository.getEventsForDate(
                     date,
                     prefs.selectedCalendarIds
-                )
+                ).inDayOrder(date)
             } catch (_: SecurityException) {
                 emptyList()
             }

@@ -68,20 +68,25 @@ object AgendaAssembler {
     /**
      * All-day entries first (holidays, Shabbat, yahrzeits, birthdays, events, all-day device
      * events), then timed entries by time, with a candle lighting or havdalah whose time
-     * can't be computed last; ties by kind, then title. The holiday order of the day (Yom Tov
-     * before Rosh Chodesh) is kept.
+     * can't be computed last; ties by kind, then title. A timed device event sorts at midnight
+     * on each day after its first (TASK-113). The holiday order of the day (Yom Tov before
+     * Rosh Chodesh) is kept.
      */
     fun order(items: List<AgendaItem>): List<AgendaItem> =
         items.withIndex().sortedWith(
             compareBy<IndexedValue<AgendaItem>> { isTimed(it.value) }
-                .thenBy { it.value.time ?: LocalTime.MAX }
+                .thenBy { sortTime(it.value) ?: LocalTime.MAX }
                 .thenBy { rank(it.value) }
                 .thenBy(String.CASE_INSENSITIVE_ORDER) { title(it.value) }
                 .thenBy { it.index }
         ).map { it.value }
 
     private fun isTimed(item: AgendaItem): Boolean =
-        item.time != null || item is AgendaItem.CandleLighting || item is AgendaItem.Havdalah
+        sortTime(item) != null || item is AgendaItem.CandleLighting || item is AgendaItem.Havdalah
+
+    /** [AgendaItem.time], or midnight for a timed device event on a day after its first. */
+    private fun sortTime(item: AgendaItem): LocalTime? =
+        if (item is AgendaItem.DeviceEventItem && !item.event.allDay) item.time ?: LocalTime.MIDNIGHT else item.time
 
     private val ROSH_CHODESH = HolidayMapper.mapHoliday(JewishCalendar.ROSH_CHODESH)
 

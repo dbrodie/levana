@@ -119,6 +119,77 @@ class AgendaAssemblerTest {
         assertEquals(EventDayTimes.Until(LocalTime.of(8, 0)), (second.items.last() as AgendaItem.DeviceEventItem).times)
     }
 
+    private fun titles(day: AgendaDay) = day.items.map {
+        when (it) {
+            is AgendaItem.DeviceEventItem -> it.event.title
+            is AgendaItem.PersonalEventItem -> it.event.title
+            is AgendaItem.CandleLighting -> "candles"
+            is AgendaItem.Havdalah -> "havdalah"
+            else -> it::class.simpleName
+        }
+    }
+
+    @Test
+    fun `on its last day a timed device event sorts at midnight, after all-day entries`() {
+        val shift = device("Night shift", friday.atTime(22, 0), end = saturday.atTime(6, 0))
+        val day = AgendaAssembler.day(
+            calendar.getDayInfo(saturday), shabbat(havdalah = LocalTime.of(17, 34)),
+            events = listOf(EventOccurrence(event)),
+            deviceEvents = listOf(
+                device("Early walk", saturday.atTime(0, 30)),
+                shift,
+                device("Kiddush", saturday.atTime(5, 0)),
+                device("Trip", saturday.atStartOfDay(), allDay = true, end = saturday.plusDays(1).atStartOfDay()),
+            ),
+        )!!
+        // The Shabbat entry carries havdalah, so it stays with the all-day entries
+        assertEquals(listOf("Shabbat", "Anniversary", "Trip", "Night shift", "Early walk", "Kiddush"), titles(day))
+        val item = day.items.filterIsInstance<AgendaItem.DeviceEventItem>().single { it.event == shift }
+        assertNull(item.time)
+        assertEquals(EventDayTimes.Until(LocalTime.of(6, 0)), item.times)
+    }
+
+    @Test
+    fun `on a middle day a timed device event sorts at midnight, before candle lighting`() {
+        val thursday = friday.minusDays(1)
+        val conference = device("Conference", thursday.atTime(9, 0), end = saturday.atTime(13, 0))
+        val day = AgendaAssembler.day(
+            calendar.getDayInfo(friday), shabbat(candles = LocalTime.of(16, 21)),
+            events = listOf(EventOccurrence(event)),
+            deviceEvents = listOf(
+                device("Breakfast", friday.atTime(8, 30)),
+                conference,
+                device("Zoo trip", friday.atStartOfDay(), allDay = true, end = saturday.atStartOfDay()),
+            ),
+        )!!
+        assertEquals(listOf("Anniversary", "Zoo trip", "Conference", "Breakfast", "candles"), titles(day))
+        val item = day.items.filterIsInstance<AgendaItem.DeviceEventItem>().single { it.event == conference }
+        assertNull(item.time)
+        assertEquals(EventDayTimes.AllDay, item.times)
+    }
+
+    @Test
+    fun `on its first day a timed device event sorts at its start`() {
+        val shift = device("Night shift", friday.atTime(22, 0), end = saturday.atTime(6, 0))
+        val day = AgendaAssembler.day(
+            calendar.getDayInfo(friday), shabbat(candles = LocalTime.of(16, 21)),
+            deviceEvents = listOf(shift, device("Shabbat dinner", friday.atTime(19, 0))),
+        )!!
+        assertEquals(listOf("candles", "Shabbat dinner", "Night shift"), titles(day))
+        assertEquals(EventDayTimes.From(LocalTime.of(22, 0)),
+            day.items.filterIsInstance<AgendaItem.DeviceEventItem>().single { it.event == shift }.times)
+    }
+
+    @Test
+    fun `search keeps a continuing device event in the day's order`() {
+        val shift = device("Night shift", friday.atTime(22, 0), end = saturday.atTime(6, 0))
+        val day = AgendaAssembler.day(
+            calendar.getDayInfo(saturday), shabbat(),
+            deviceEvents = listOf(device("Shift handover", saturday.atTime(5, 30)), shift),
+        )!!
+        assertEquals(listOf("Night shift", "Shift handover"), titles(AgendaSearch.search(listOf(day), "shift").single()))
+    }
+
     @Test
     fun `a day with nothing on it is left out`() {
         assertNull(AgendaAssembler.day(calendar.getDayInfo(LocalDate.of(2026, 11, 4)), shabbat()))

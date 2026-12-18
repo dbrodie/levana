@@ -40,6 +40,16 @@ data class SystemCalendarEvent(
         }
     }
 
+    /**
+     * The time the event sorts at on [date] (TASK-113): null all day, its start on its first
+     * day, midnight on every later day of a timed event, as Google and Apple Calendar do.
+     */
+    fun sortTimeOn(date: LocalDate): LocalTime? = when {
+        allDay -> null
+        startTime.toLocalDate() == date -> startTime.toLocalTime()
+        else -> LocalTime.MIDNIGHT
+    }
+
     private companion object {
         fun defaultDates(start: LocalDateTime, end: LocalDateTime): ClosedRange<LocalDate> {
             val first = start.toLocalDate()
@@ -56,3 +66,14 @@ sealed interface EventDayTimes {
     data class From(val start: LocalTime) : EventDayTimes
     data class Until(val end: LocalTime) : EventDayTimes
 }
+
+/**
+ * [date]'s device events in the agenda's order (TASK-113): all-day first, then by
+ * [SystemCalendarEvent.sortTimeOn], then by title.
+ */
+fun List<SystemCalendarEvent>.inDayOrder(date: LocalDate): List<SystemCalendarEvent> =
+    sortedWith(
+        compareBy<SystemCalendarEvent> { it.sortTimeOn(date) != null }
+            .thenBy { it.sortTimeOn(date) }
+            .thenBy(String.CASE_INSENSITIVE_ORDER) { it.title }
+    )
