@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-18T06:33:36Z'
-updated_date: '2026-12-18T08:14:06Z'
+updated_date: '2026-12-18T08:27:02Z'
 labels:
   - calendar
   - month-grid
@@ -22,8 +22,8 @@ Found in TASK-113. `CalendarViewModel` (around line 289) fills `systemEventTitle
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Month-grid cells list device events in the same order as the Agenda and day sheet (SystemCalendarEvent.inDayOrder), with a unit test
-- [ ] #2 Full gate passes; changed baselines re-recorded
+- [x] #1 Month-grid cells list device events in the same order as the Agenda and day sheet (SystemCalendarEvent.inDayOrder), with a unit test
+- [x] #2 Full gate passes; changed baselines re-recorded
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -38,4 +38,12 @@ Found in TASK-113. `CalendarViewModel` (around line 289) fills `systemEventTitle
 
 <!-- SECTION:NOTES:BEGIN -->
 Owner, 2026-12-18: do it (consistency with Agenda and day sheet).
+
+Task agent, 2026-12-18. Tested commit 55eea84d.
+- Change: `CalendarViewModel.markDays` orders each cell's device events with `inDayOrder(date)`; `systemEventTitles` and `systemEventColors` (distinct, MAX_DOTS) both come from the ordered list.
+- Test: `MonthCellDeviceEventOrderTest` (Robolectric, production Koin graph, fake calendar provider, zone Asia/Jerusalem). Fri 8 Jan 2027 22:00 to Sat 06:00 "Night shift", Sat 00:30 "Early walk", all-day Sat "Trip", in provider BEGIN order. Saturday's cell lists Trip, Night shift, Early walk, and the dot colours follow the same order; Friday lists Night shift. With the fix reverted the test fails: expected [Trip, Night shift, Early walk] but was [Night shift, Early walk, Trip].
+- Baselines: `recordRoborazziDebug` changed none of the 254 baselines and left no orphans (screenshot tests build cell state directly, not through the ViewModel).
+- Gate: `:app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug` BUILD SUCCESSFUL; 1250 tests, 0 failures, 0 errors, 8 skipped.
+- No emulator run, by coordinator instruction: host memory is tight and other agents are using the emulators. Not checked on a device whether expanded month cells show enough titles for the order to be visible.
+- No discoveries, so no handover file.
 <!-- SECTION:NOTES:END -->
