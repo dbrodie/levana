@@ -4,6 +4,7 @@ title: Widget redesign issues
 status: To Do
 assignee: []
 created_date: '2026-11-01T11:34:00Z'
+updated_date: '2026-12-18T06:51:37Z'
 labels:
   - design-review
 dependencies: []
@@ -31,3 +32,9 @@ Findings (from specs/reviews/2026-11-01-figma-design-review.md):
 - [ ] #1 Each issue fixed or rejected with a reason
 - [ ] #2 Figma widgets updated
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Owner (2026-12-18): widget catch-up split into subtasks 57.21.1 (Month: W3 + DRAFT-46), 57.21.2 (Today: W1 + TASK-110 + DRAFT-2), 57.21.3 (Zmanim: W2 + DRAFT-24). Not started yet. TASK-41 (per-widget city) stays separate.
+<!-- SECTION:NOTES:END -->

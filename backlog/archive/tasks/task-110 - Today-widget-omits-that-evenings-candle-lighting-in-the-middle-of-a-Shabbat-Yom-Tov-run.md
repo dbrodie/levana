@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-17T19:38:53Z'
+updated_date: '2026-12-18T06:51:36Z'
 labels:
   - bug
   - widget
@@ -26,3 +27,9 @@ The data layer has the right value: `ZmanimRepository.getShabbatInfo(date)` / `g
 
 Proposal: when today is itself a holy day and candles are lit again tonight, show tonight's candle lighting (dated today) instead of the run's first one; keep the final havdalah. Add unit tests for the dates above in Diaspora and Israel modes.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Folded into TASK-57.21.2 (owner, 2026-12-18); archived.
+<!-- SECTION:NOTES:END -->
