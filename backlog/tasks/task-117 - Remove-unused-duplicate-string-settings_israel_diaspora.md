@@ -1,11 +1,11 @@
 ---
 id: TASK-117
 title: Remove unused duplicate string settings_israel_diaspora
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T19:21:41Z'
-updated_date: '2026-12-18T08:26:40Z'
+updated_date: '2026-12-18T08:37:42Z'
 labels:
   - cleanup
   - strings
@@ -58,4 +58,6 @@ How I checked:
 Gate on 70ee7a28's tree: set -a && . ./.env && set +a && ./gradlew -Dorg.gradle.daemon.registry.base=$PWD/.gradle/daemon :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug -> BUILD SUCCESSFUL. Unit tests: 1249 run, 8 skipped, 0 failures, 0 errors. verifyRoborazziDebug passed (no screenshot changes). lintDebug: no UnusedResources left (it showed 1, parsha, before parsha was removed). Its other warnings were already there before this change. Log: /tmp/t117/gate.log.
 No emulator: only unreferenced resources were removed, so nothing visible on a device changes. Release/R8 builds not run (assembleDebug only).
 Handover: backlog/handover/TASK-117.md, 1 draft (why lint's UnusedResources missed these strings).
+
+CI run 50257599284 passed on master (722f3dafb5eb2ebe5a13acb9237f3a197faca550).
 <!-- SECTION:NOTES:END -->
