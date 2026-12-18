@@ -3,11 +3,11 @@ id: TASK-112
 title: >-
   Month title truncates with three top-bar actions (360dp phones at normal font;
   Fold8 cover at 200%)
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T22:51:27Z'
-updated_date: '2026-12-17T23:50:10Z'
+updated_date: '2026-12-18T05:32:19Z'
 labels:
   - design-review
   - foldable
@@ -56,4 +56,6 @@ Figma: Calendar month header (40:502) has a new Width variant (Regular/Compact; 
 Store listing: no change. The store phone is 432dp, so the full bar stays (covered by CalendarTopBarTest); store text and walkthrough don't mention icon placement. No store-listing label.
 
 Handover: backlog/handover/TASK-112.md has 2 drafts (title still truncates at 200% on Fold8 Ultra cover / long months on Fold8 cover; subtitle truncation at 200% on covers, pre-existing).
+
+CI run 50232151620 passed on master (bb7a556a4c75a081451c2a2e7d5a0b06eb763dab).
 <!-- SECTION:NOTES:END -->
