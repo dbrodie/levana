@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-17T20:07:20Z'
-updated_date: '2026-12-18T06:22:38Z'
+updated_date: '2026-12-18T06:23:45Z'
 labels:
   - agenda
   - design-review
@@ -26,6 +26,17 @@ Found in TASK-57.4.9. On the last day of a timed device event that spans several
 - [ ] #2 Middle days of a timed multi-day device event sort the same way (as at midnight)
 - [ ] #3 First-day ordering and the card text are unchanged; unit tests cover the ordering
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. SystemCalendarEvent.sortTimeOn(date): null for an all-day event, its start time on its first day, 00:00 on every later day; plus List<SystemCalendarEvent>.inDayOrder(date): all-day first, then by sortTimeOn, then title (case-insensitive), stable.
+2. AgendaAssembler.order: a DeviceEventItem of a timed event with no time (a later day) is timed at 00:00 for sorting only; DeviceEventItem.time stays null and the card text (times) is unchanged.
+3. Day sheet: DayDetailViewModel sorts systemEvents with inDayOrder(date) (today it is the provider's BEGIN order, which puts a continuation before all-day events and mixes UTC-anchored all-day events with local timed ones), so its device-event order matches the Agenda's.
+4. Search: AgendaSearch filters each AgendaDay's already-ordered items, so it inherits the order; no change, add a test.
+5. Unit tests: last day, middle day, first day unchanged (Agenda); sortTimeOn/inDayOrder (sheet); search keeps the order.
+6. Re-record changed Roborazzi baselines, delete orphans; full gate incl. verifyRoborazziDebug; emulator check of Fri 22:00 -> Sat 06:00 on Saturday.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
