@@ -1,11 +1,11 @@
 ---
 id: TASK-115
 title: 'Figma: editor loading frames show the disabled Save and ⋮'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T23:05:05Z'
-updated_date: '2026-12-18T06:33:47Z'
+updated_date: '2026-12-18T06:41:21Z'
 labels:
   - design-review
   - figma
@@ -58,4 +58,6 @@ Follow-up (coordinator, 2026-12-18; done here instead of filing the handover dra
 Hints: all five frames already show the app's hint. The events frames use the TASK-57.4.7 'Title field + hint' with Show hint on ('Enter a title to save' / 'יש להזין כותרת כדי לשמור'), and the birthday frames have 'Contact hint' ('Pick a contact to save'). Nothing was added.
 Not changed: the date-picker frames whose editor is visible behind the dialog ('Date picker / Hebrew-led — day grid (from event form)' and others). They are outside the coordinator's scope; their top bars still show Save enabled.
 Evidence: after-{light,dark}-add-event-empty-*.png, after-{light,dark}-add-birthday-no-contact-*.png and after-hebrew-add-event-empty-44-2637.png in /Users/daniel/.paseo/evidence/task-115/. This is a docs-only commit (no Gradle gate).
+
+CI run 50241297845 passed on master (5f930e38fa1cd693e602c453867e47f2413a0c8e).
 <!-- SECTION:NOTES:END -->
