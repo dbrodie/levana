@@ -1,11 +1,11 @@
 ---
 id: TASK-118
 title: PROJECT_SPEC Data and Privacy omits the place-name lookup and Android backup
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T19:32:00Z'
-updated_date: '2026-12-18T08:15:45Z'
+updated_date: '2026-12-18T08:24:08Z'
 labels:
   - docs
   - privacy
@@ -46,4 +46,6 @@ The store full description says "No ads, no data collection." It agrees with the
 Owner, 2026-12-18: do it. Coordinator default for the backup question: keep Android Auto Backup on (it is what carries events and settings to a new phone) and document it; the owner can override.
 
 2026-12-18 task agent: PROJECT_SPEC Data and Privacy now states no ads/account/analytics, on-device storage, network use limited to the GitHub update check (sideloaded only) and the platform Geocoder naming the current location (coordinates to Android's Geocoder, possibly a Google network service, not the developer), and Android Auto Backup kept on (allowBackup=true, no rules; carries Room + DataStore to a new phone). Wording checked against about_privacy_text (values/ and values-iw/), AndroidManifest.xml and ReverseGeocoder.kt. ARCHITECTURE_SPEC Data Ownership and Safety gained one line on Auto Backup and one on network use. AGENTS.md summary already consistent (backup is Android's, not app network use); unchanged. Store text ('No ads, no data collection.') agrees; no handover file needed. Docs only: no Gradle gate or device check run.
+
+CI run 50255228747 passed on master (77f89e6f5c94a2b1a19e9d26f6691aaeba378e45).
 <!-- SECTION:NOTES:END -->
