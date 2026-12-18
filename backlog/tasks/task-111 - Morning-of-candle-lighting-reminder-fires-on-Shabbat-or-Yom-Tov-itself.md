@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-17T19:38:53Z'
-updated_date: '2026-12-18T08:13:40Z'
+updated_date: '2026-12-18T08:37:16Z'
 labels:
   - notifications
 dependencies: []
@@ -27,10 +27,10 @@ The time and body are correct ("Candle lighting at 8:58 PM · Yom Tov ends Mon �
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 No candle-lighting reminder is posted on Shabbat or Yom Tov in either mode (morning-of, hours-before)
-- [ ] #2 The erev reminder of a Shabbat/Yom Tov run lists each later candle lighting in the run as an extra line (e.g. 'Candle lighting Sat night 8:58 PM'), English and Hebrew
-- [ ] #3 Unit tests cover the dates in the description (Shabbat→Yom Tov, two-day Yom Tov, Yom Tov→Shabbat, plain Shabbat unchanged), Israel and Diaspora, both modes
-- [ ] #4 Full gate passes; verified on an emulator with a notification posted for a run's erev
+- [x] #1 No candle-lighting reminder is posted on Shabbat or Yom Tov in either mode (morning-of, hours-before)
+- [x] #2 The erev reminder of a Shabbat/Yom Tov run lists each later candle lighting in the run as an extra line (e.g. 'Candle lighting Sat night 8:58 PM'), English and Hebrew
+- [x] #3 Unit tests cover the dates in the description (Shabbat→Yom Tov, two-day Yom Tov, Yom Tov→Shabbat, plain Shabbat unchanged), Israel and Diaspora, both modes
+- [x] #4 Full gate passes; verified on an emulator with a notification posted for a run's erev
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -50,4 +50,16 @@ The time and body are correct ("Candle lighting at 8:58 PM · Yom Tov ends Mon �
 Owner decision 2026-12-17: option (b) — no candle-lighting reminder on the holy day itself; the erev reminder gets an extra line for the later candle lighting (e.g. 'Candle lighting Sat night 8:58 PM'). Not started yet (owner).
 
 Owner, 2026-12-18: start; add tests.
+
+Implemented and tested on commit 4d733bea (branch task-111-erev-reminder-lines).
+
+Change: candleLightingAlarm() returns null for a date that is itself Shabbat/Yom Tov (new ZmanimRepository.isHolyDay), so no reminder is planned on a holy day in either mode, whether as a future alarm, overdue, the late 'due' post or the previous evening's. The erev reminder carries laterLightings (date, device-zone time, afterNightfall via ZmanimRepository.lightsAfterNightfall) through the alarm Intent (EXTRA_LATER_CANDLE_LIGHTINGS; alarms set by older versions have none and post as before) and the worker's late-post path. The text adds one ' · ' part (one line expanded) per later lighting between the erev's lighting and the end: 'Candle lighting Saturday night 7:50 PM' / 'Candle lighting Friday 7:46 PM'; Hebrew 'הדלקת נרות יום שבת בלילה בשעה …' / 'הדלקת נרות יום שישי בשעה …'. specs/PROJECT_SPEC.md Reminders line updated.
+
+Tests: ErevCandleLightingPlanTest covers Diaspora (NY) and Israel (Jerusalem), morning-of and hours-before: RH 2026 from Shabbat (Fri 09-11), Shavuot 2029 from Shabbat (Fri 05-18), Shemini Atzeret 2026 (Fri 10-02), Pesach 2026 (Wed 04-01, three-day run in the Diaspora), 7th day of Pesach 2026 (Tue 04-07), Shavuot 2026 into Shabbat (Thu 05-21), RH 2028 Thu/Fri into Shabbat (Wed 09-20, three-day run), plain Shabbat (Fri 2026-10-23) and plain one-day Yom Tov (Yom Kippur 2026). Each asserts the planned dates, trigger instant, lighting, end, extra lines and their times, and that plans made at several times on every day of the run have nothing for or firing on a holy day. A 2026–2030 sweep checks the same for every date. ErevCandleLightingReschedulingTest goes through NotificationAlarmRebuilder (boot via the worker's late-post path, clock/zone change, settings change): the Intent extras, triggers and the posted text; nothing scheduled or posted on Sat/Sun 2026-09-12/13. NotificationTextsTest covers the EN/HE text, 12h/24h and expanded. Existing tests that expected holy-day reminders were updated (PostMidnightCandleLightingTest, ReminderAlarmPlanTest Pesach, ReminderExpiryTest post-midnight, VerifyReschedulingEndToEndTest now picks a plain Friday). Post-midnight lighting only happens at nightfall on a holy day, so it now only appears as a later line.
+
+Gate: assembleDebug, testDebugUnitTest (1268 tests, 0 failures, 8 skipped), lintDebug (0 errors), verifyRoborazziDebug all passed (exit 0).
+
+Emulator (one headless Levana_Agent_Template_API_36_1, stopped afterwards): clock set to Fri 2026-09-11 07:40 New York, GPS New York, Diaspora, morning-of 8:00. dumpsys alarm showed candle alarms only for 09-11 08:00 and 09-18 08:00. At 08:00 the notice posted 'Candle lighting at 6:53 PM · Candle lighting Saturday night 7:50 PM · Yom Tov ends Sunday 7:49 PM'. After setting the clock to Sat 09-12 07:59:45 the app re-planned (TimeSet). The only candle alarm left was 09-18, and nothing was posted on Saturday. Evidence: /Users/daniel/.paseo/evidence/task-111/ (README.md, screenshots, dumpsys, logcat). Limitation: on the device only the morning-of mode was checked; hours-before and Israel are covered by unit tests.
+
+Handover: backlog/handover/TASK-111.md has one proposed draft (the wording of the new lines; owner review).
 <!-- SECTION:NOTES:END -->
