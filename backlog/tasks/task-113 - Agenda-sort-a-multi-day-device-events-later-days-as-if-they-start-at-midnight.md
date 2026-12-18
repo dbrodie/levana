@@ -3,11 +3,11 @@ id: TASK-113
 title: >-
   Agenda: sort a multi-day device event's later days as if they start at
   midnight
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T20:07:20Z'
-updated_date: '2026-12-18T06:33:00Z'
+updated_date: '2026-12-18T06:41:32Z'
 labels:
   - agenda
   - design-review
@@ -51,4 +51,6 @@ Verification on 7e8e1e4f: :app:assembleDebug :app:testDebugUnitTest :app:lintDeb
 Emulator (headless Levana_Agent_Template_API_36_1, Asia/Jerusalem, stopped afterwards): local calendar with Night shift Fri 18 Dec 22:00 → Sat 06:00, Early walk Sat 00:30, Kiddush Sat 10:00, Trip all-day Sat. Agenda Sat 19: Parashat Vayigash/Havdalah, Trip (All day), Night shift (Day 2 of 2, Until 6:00 AM), Early walk, Kiddush. Fri 18: Candle lighting 4:20, Night shift From 10:00 PM (unchanged). Day sheet Sat 19, Phone calendar: Trip, Night shift, Early walk, Kiddush (before the change: Night shift, Early walk, Trip, Kiddush). No crash in logcat. Search on device not driven (single-letter queries match a year of holidays); covered by the unit test.
 Evidence: /Users/daniel/.paseo/evidence/task-113/ (agenda_sat19.png, agenda_window.xml, daysheet_sat19.png, daysheet_window.xml, 01_launch.png).
 Handover: backlog/handover/TASK-113.md (one draft: month-grid cell titles still in provider order).
+
+CI run 50241233017 passed on master (9d15419f3f040bbe6585da25d31af558f0bcb761).
 <!-- SECTION:NOTES:END -->
