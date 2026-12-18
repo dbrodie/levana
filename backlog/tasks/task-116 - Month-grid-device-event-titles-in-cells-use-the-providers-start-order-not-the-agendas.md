@@ -3,11 +3,11 @@ id: TASK-116
 title: >-
   Month grid: device-event titles in cells use the provider's start order, not
   the agenda's
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-18T06:33:36Z'
-updated_date: '2026-12-18T08:27:02Z'
+updated_date: '2026-12-18T08:57:30Z'
 labels:
   - calendar
   - month-grid
@@ -46,4 +46,6 @@ Task agent, 2026-12-18. Tested commit 55eea84d.
 - Gate: `:app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug` BUILD SUCCESSFUL; 1250 tests, 0 failures, 0 errors, 8 skipped.
 - No emulator run, by coordinator instruction: host memory is tight and other agents are using the emulators. Not checked on a device whether expanded month cells show enough titles for the order to be visible.
 - No discoveries, so no handover file.
+
+CI run 50260483685 passed on master (caa981f526b5e47f28f9683045e309fe8d9757ff).
 <!-- SECTION:NOTES:END -->
