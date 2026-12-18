@@ -51,5 +51,11 @@ Components change (needed to show a disabled Save): the Button set (19:46) had D
 Evidence in /Users/daniel/.paseo/evidence/task-115/: before-{light,dark,hebrew}-*.png, after-{light,dark,hebrew}-*.png, after-components-button-set-19-46.png.
 No app code changed. This is a docs-only commit (the task file), so the Gradle gate was not run.
 
-Handover: backlog/handover/TASK-115.md proposes one draft (the empty Add event / Add birthday frames show Save enabled, but the app disables it).
+Follow-up (coordinator, 2026-12-18; done here instead of filing the handover draft, so the handover file is deleted): the empty-form frames now show Save disabled, as in the app (canSave needs a title or a contact). The nested Save in each frame's Editor top bar is set to Style=Text, State=Disabled:
+- Light: 'Events / Add event — empty' (24:971; top bar 212:9085, LTR) and 'Birthday / Add birthday — no contact yet' (24:1127; top bar 212:9209, LTR)
+- Dark: 'Events / Add event — empty (Dark)' (37:587; top bar 213:8131) and 'Birthday / Add birthday — no contact yet (Dark)' (37:647; top bar 213:8255)
+- Hebrew: 'Events / Add event — empty (Hebrew UI)' (44:2637; top bar 213:11892, RTL, label שמירה kept). The Hebrew page has no Add birthday frame, so there's nothing to change there.
+Hints: all five frames already show the app's hint. The events frames use the TASK-57.4.7 'Title field + hint' with Show hint on ('Enter a title to save' / 'יש להזין כותרת כדי לשמור'), and the birthday frames have 'Contact hint' ('Pick a contact to save'). Nothing was added.
+Not changed: the date-picker frames whose editor is visible behind the dialog ('Date picker / Hebrew-led — day grid (from event form)' and others). They are outside the coordinator's scope; their top bars still show Save enabled.
+Evidence: after-{light,dark}-add-event-empty-*.png, after-{light,dark}-add-birthday-no-contact-*.png and after-hebrew-add-event-empty-44-2637.png in /Users/daniel/.paseo/evidence/task-115/. This is a docs-only commit (no Gradle gate).
 <!-- SECTION:NOTES:END -->
