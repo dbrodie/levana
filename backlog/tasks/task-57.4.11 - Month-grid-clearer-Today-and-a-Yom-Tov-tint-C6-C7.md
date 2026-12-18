@@ -5,9 +5,10 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-17T15:23:36Z'
-updated_date: '2026-12-18T05:06:50Z'
+updated_date: '2026-12-18T05:41:51Z'
 labels:
   - design-review
+  - store-listing
 dependencies: []
 parent_task_id: TASK-57.4
 ordinal: 125000
@@ -24,10 +25,10 @@ Design on a Figma task page first, owner accepts, then implement. Do after the C
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Design accepted by the owner on a Figma task page
-- [ ] #2 Today is distinguishable from Selected, Shabbat and Yom Tov in every combination, light/dark, holiday themes, EN+HE
-- [ ] #3 Yom Tov days have their own tint distinct from Shabbat
-- [ ] #4 Screenshots re-recorded; Figma updated
+- [x] #1 Design accepted by the owner on a Figma task page
+- [x] #2 Today is distinguishable from Selected, Shabbat and Yom Tov in every combination, light/dark, holiday themes, EN+HE
+- [x] #3 Yom Tov days have their own tint distinct from Shabbat
+- [x] #4 Screenshots re-recorded; Figma updated
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -45,4 +46,23 @@ Design on a Figma task page first, owner accepts, then implement. Do after the C
 
 <!-- SECTION:NOTES:BEGIN -->
 Owner decision 2026-12-18: Option C (warm holy days) from Figma page 'TASK-57.4.11 — Today and Yom Tov' (218:73). Today = filled primary circle behind the day number; Selected = 2dp primary outline that keeps the day's tint; Shabbat = light warm tint (tertiaryContainer ~30% over surface); Yom Tov = stronger warm tint (~75%). Shabbat and Yom Tov must stay distinguishable in dark and holiday themes; adjust strengths if needed and note it. Scope: cell colours and Today marker here; 11sp text floor, icon map and Figma hygiene stay in TASK-57.12.
+
+Implementation (commits ea5af3c8, f2e340a7):
+- HebrewDay.isYomTov (KosherJava isYomTovAssurBemelacha, Israel/Diaspora aware) set in CalendarRepository.
+- dayCellTint() in ui/calendar/MonthGrid.kt: Shabbat = lerp(surface, tertiaryContainer, 0.30), Yom Tov = 0.75 (Yom Tov on Shabbat takes the Yom Tov tint). Strengths kept at the owner's 30/75: Shabbat vs weekday is CIE76 ΔE 7.0 light / 11.2 dark (the old grey Shabbat was 6.0 / 10.8) and Yom Tov vs Shabbat is 10.9 / 16.2. Holiday themes replace only the primary family, so the values are the same in every holiday theme. Material You uses the wallpaper's tertiary (checked on the device).
+- DayCell: today = filled primary circle/pill (24sp tall, 1dp past the number, drawBehind with no layout change) with an onPrimary bold number; selected = 2dp primary outline drawn over the content, keeping the tint; the number starts 4dp in (was 3) and has a 22sp minimum width.
+- Tests: ThemeContrastTest checks the text, today circle and outline on both tints in every scheme, plus the weekday/Shabbat/Yom Tov ΔE >= 6. New DayCellStatesScreenshotTest renders all 12 combinations (weekday/Shabbat/Yom Tov x plain/today/selected/both) in light, dark and Rosh Hashanah light+dark, EN Gregorian and HE Hebrew mode.
+- Baselines: 43 month-grid baselines re-recorded (calendar, day-sheet peek, drawer, foldable, list-detail, picker over the grid, six-row) plus 2 new ones; no orphans (checkScreenshotBaselines passed).
+
+Verification (tested commit f2e340a7):
+- Gate: assembleDebug, testDebugUnitTest, lintDebug and verifyRoborazziDebug pass.
+- Emulator (one headless Levana_Agent_Template_API_36_1, stopped afterwards), on builds of this branch. The device builds had top padding 6dp; the final commit reverts it to 5dp after the six-row test clipped chips. The screenshot matrix covers the final value. Checked: EN light December (today Friday 18 Dec, selected and today), September with Rosh Hashanah (incl. on Shabbat), Yom Kippur and Sukkot tinted and selected Sukkot keeping its tint, EN dark, HE dark Gregorian, HE dark Hebrew mode (pill around ח׳), and EN dark with Material You. The emulator auto-detected Israel, so the second day of Sukkot is Chol HaMoed and untinted, as expected.
+- Evidence: /Users/daniel/.paseo/evidence/task-57.4.11/ (figma-options.png, device-*.png, crop-*.png).
+- Limitations: the holiday theme was checked in the Robolectric matrix (Rosh Hashanah light/dark) and by the contrast test (all themes), not on the device. Today on Shabbat/Yom Tov was checked only in the matrix, since the device date is a weekday.
+
+Figma: task page 'TASK-57.4.11 — Today and Yom Tov' (218:73), with option C marked accepted and the refinements noted. Components: Day cell 7:46 restyled, new State=Yom Tov, variables color/dayCell/shabbat and color/dayCell/yomTov. Screens Light/Dark/Hebrew: 50 Shemini Atzeret / Simchat Torah cells switched to Yom Tov.
+
+Store listing: the month grid in the store screenshots (gregorian-month, hebrew-months) changes: today circle, warm Shabbat tint and the outline selection. The coordinator re-renders them at release.
+
+Handover: backlog/handover/TASK-57.4.11.md has the TASK-57.12 overlap and one proposed draft (month widget styling).
 <!-- SECTION:NOTES:END -->

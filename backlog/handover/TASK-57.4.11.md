@@ -1,0 +1,14 @@
+## TASK-57.12 overlap (for the coordinator; not a draft)
+
+TASK-57.4.11 changed the month-grid day cell. When TASK-57.12 starts, adjust it as follows (do not re-do these):
+
+- **Done here:** the cell colours and the Today marker. Today is a filled primary circle behind the day number. Selected is a 2dp primary outline drawn over the content. Shabbat uses `color/dayCell/shabbat` (tertiaryContainer 30% over surface) and Yom Tov uses `color/dayCell/yomTov` (75%), via `dayCellTint()` in `ui/calendar/MonthGrid.kt`. Figma `Day cell` 7:46 has a new `State=Yom Tov`, the two variables, an updated description, and a 4dp start padding.
+- **Still in TASK-57.12:** the 11sp text floor for the grid's secondary date and chips (AC #1/#2), the icon map, Settings shadows, and the Figma hygiene items. Its line numbers for `CalendarScreen.kt` (569, 585, 606) have moved. Look for the `labelSmall.copy(fontSize = 9.sp` uses in `DayCell`.
+- **Watch when raising the chips to 11sp:** `MIN_ROW_HEIGHT` (58dp) has little room. Adding 1dp of top padding in this task clipped chips in `SixRowMonthScreenshotTest` (Hebrew mode, he_dark), so 11sp chips will probably need a taller minimum row. The today circle is drawn with `drawBehind` and doesn't change the layout. Its height is 24sp, the day number's line height.
+- **ThemeContrastTest:** the day-cell checks now use the tints (`shabbatTint`/`yomTovTint`) instead of surfaceContainerHigh/primaryContainer. A new test, "weekday, Shabbat and Yom Tov cells are told apart", needs CIE76 ΔE ≥ 6. TASK-57.12's chip-tone legend (F10) can cite `color/dayCell/*`.
+- **Figma restyle in 57.12 (AC #5):** restyle `Day cell` 7:46, which now has 24 variants (Yom Tov added). The `Today marker` ellipse in the Today and Selected-today variants is absolutely positioned around `Primary date`. After changing the text size, re-centre it (width = max(24, text width + 2)).
+
+## Draft: Month widget: match the calendar's Today, Shabbat and Yom Tov styling
+labels: widget, design-review
+
+Found in TASK-57.4.11. The month widget (`widget/MonthWidget.kt:105-121, 251-280`) says it colours cells "as the calendar", but it still uses the old scheme: today has a primaryContainer fill with a primary number, Shabbat is surfaceContainerHigh, and Yom Tov has no tint. Since TASK-57.4.11 the in-app grid uses a filled primary circle for today, tertiaryContainer 30% for Shabbat and 75% for Yom Tov (`dayCellTint()` in `ui/calendar/MonthGrid.kt`). `HebrewDay.isYomTov` is now available to the widget. Proposal: use the same tints in the widget (Glance ColorProviders built from `dayCellTint` on the light and dark schemes) and a today marker that Glance can draw (e.g. a circular primary background behind the number). Then re-record the `MonthWidgetScreenshotTest` baselines and update the Widgets page 54:73 in Figma. Evidence of the in-app look: /Users/daniel/.paseo/evidence/task-57.4.11/device-en-light-sep-selected-sukkot.png.
