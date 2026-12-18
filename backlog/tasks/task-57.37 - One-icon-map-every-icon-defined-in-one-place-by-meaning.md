@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-18T07:46:44Z'
-updated_date: '2026-12-18T08:00:17Z'
+updated_date: '2026-12-18T08:45:56Z'
 labels:
   - design-review
   - ui
@@ -41,11 +41,11 @@ Owner request (2026-12-18), split out of TASK-57.12 item 2.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 One file defines every icon the app draws by meaning; no screen or widget references Icons.* or R.drawable.ic_* directly, enforced by a unit test
-- [ ] #2 Candle lighting is the candle, Havdalah the flame, Rosh Chodesh NightsStay, Chanukah Celebration, in the Agenda, day sheet, month grid, date picker, Settings, walkthrough and widgets
-- [ ] #3 The six Settings rows that shared the sunset icon each have a fitting icon chosen by the owner
-- [ ] #4 Content icons Outlined; the drawer follows the M3 selected/unselected pattern
-- [ ] #5 Figma instances and an icon-map table updated; baselines re-recorded; full gate passes; verified on an emulator EN+HE
+- [x] #1 One file defines every icon the app draws by meaning; no screen or widget references Icons.* or R.drawable.ic_* directly, enforced by a unit test
+- [x] #2 Candle lighting is the candle, Havdalah the flame, Rosh Chodesh NightsStay, Chanukah Celebration, in the Agenda, day sheet, month grid, date picker, Settings, walkthrough and widgets
+- [x] #3 The six Settings rows that shared the sunset icon each have a fitting icon chosen by the owner
+- [x] #4 Content icons Outlined; the drawer follows the M3 selected/unselected pattern
+- [x] #5 Figma instances and an icon-map table updated; baselines re-recorded; full gate passes; verified on an emulator EN+HE
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -75,3 +75,38 @@ Owner request (2026-12-18), split out of TASK-57.12 item 2.
 7. Emulator (one headless) EN light + HE dark: Agenda, day sheet (Shabbat, a holiday, Chanukah), month grid, date picker, Settings, drawer. Evidence under `/Users/daniel/.paseo/evidence/task-57.37/`.
 8. Figma: changed instances on Light/Dark/Hebrew + an "Icon map" table in `specs/FIGMA.md`.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+**Owner decisions (2026-12-18):** Halachic times = clock (`Outlined.Schedule`). The four yahrzeit rows were deliberately left as they were (sunset icon, one map entry `LevanaIcons.Yahrzeit`), pending a separate task on whether Settings rows need icons at all (proposed in `backlog/handover/TASK-57.37.md`). Drawer: M3, Outlined with Filled for the selected destination (AC #4).
+
+**Implemented** (commits 7be3d133, cf7fbdce on `task-57.37-icon-map`):
+- `ui/icons/LevanaIcons.kt`: every icon by meaning. The candle comes from `ImageVector.vectorResource(R.drawable.ic_candle)` (a `@Composable` getter), so every entry is an `ImageVector`. `TodayOutline` moved in from `CalendarTopBarActions`. `ObservanceKind` plus the single `LevanaIcons.observance(kind | holiday)` maps kinds to icons. `ObservanceKind.of(name, category)` gives Rosh Chodesh → ROSH_CHODESH, FAST, MODERN_ISRAELI → MODERN_ISRAELI_HOLIDAY, everything else → HOLIDAY. Drawer icons are `LevanaIcons.Selectable(outlined, filled).of(selected)`.
+- All 24 files under `ui/` migrated; the per-screen `when` blocks are gone (`observanceIcon`, `categoryIcon`, the Agenda's fast/celebration choice). Widgets draw no icons, so there was nothing to migrate there. Stale icon imports removed from `CalendarScreen.kt`.
+- Consistency fixes:
+  - Candle lighting = candle in the Agenda, the Settings offset row and the candle-lighting notification row.
+  - Havdalah = flame on the Agenda card.
+  - Chanukah = Celebration in the day sheet.
+  - Rosh Chodesh = NightsStay in the Agenda and the date picker.
+  - Modern Israeli days = Flag in the Agenda and the day sheet.
+  - Date picker: Torah holidays (was AutoAwesome) and minor days (was Event) = Celebration.
+  - Settings: holiday notification = Celebration; personal-events notification = Event (same as the drawer's My events).
+  - Drawer: Outlined, Filled when selected, for destinations and cities.
+  - Contact-button glyph Outlined; walkthrough Birthday = `Outlined.Cake`.
+- Guard: `IconMapGuardTest` scans `src/main/java/**/ui|widget/**.kt` (excluding the map) for `\bIcons.`, `import androidx.compose.material.icons.` and `R.drawable.ic_`, and has no exceptions. It caught the stale `CalendarScreen` imports on its first run. `ObservanceKindTest` covers the kind mapping.
+- `specs/FIGMA.md`: new "Icon map" section with a table mirroring the code.
+
+**Verification**
+- Gate on 7be3d133 and again on cf7fbdce: `:app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug` passed, `checkScreenshotBaselines` passed (no orphans). 78 baselines re-recorded, none added or removed. Before/after images: `/Users/daniel/.paseo/evidence/task-57.37/baselines/`.
+- Emulator (one headless `Levana_Agent_Template_API_36_1`, debug APK of 7be3d133; cf7fbdce only renames the Developer settings entry, same glyph, baselines unchanged). Evidence in `/Users/daniel/.paseo/evidence/task-57.37/emulator/`:
+  - English light: month grid (candle and flame chips); day sheet Dec 5 (Shabbat with Chanukah) and Dec 11 (Shabbat, Chanukah = Celebration, Rosh Chodesh = NightsStay); date picker chips (Chanukah = Celebration, 10 Tevet = NoFood); drawer (Month Filled when selected, others Outlined); Agenda (candle, NoFood, Rosh Chodesh Shevat = NightsStay); Settings (clock, candle offset, notification rows).
+  - Hebrew dark: the same set (`he_*`). The drawer shows Agenda Filled when selected.
+  - Limitations: the Agenda's standalone Havdalah card (end of Yom Tov) isn't in this date range, so it is covered by code and unit tests only. The host load average was 45–55 (other agents' emulators and Gradle), which caused system-wide ANRs (System UI, GMS, launcher, system_server restart) during the language switch, Levana included. They are environmental and unrelated to this change (`emulator/anr_fatal.txt`). The emulator was stopped afterwards.
+- Figma (file E1IFrxKcldXbXnvXy5Nzhd):
+  - New components on the Components page: `icon/schedule_outlined`, `icon/calendar_view_month_outlined`, `icon/view_agenda_outlined`, `icon/settings_outlined`, `icon/edit_outlined`, `icon/gps_fixed_outlined` (paths decoded from the Compose 1.7.6 icons, colour bound to the same variable as the other icons).
+  - Instances swapped: 64 on Screens — Light, 63 on Dark, 22 on Hebrew. These are the Agenda candle and Rosh Chodesh cards, the day sheet's Chanukah card, the Settings Halachic times, candle offset and notification rows, the Locations device-location row, and the drawer's unselected items (via the Drawer item `Icon` property).
+  - The `Drawer item` Selected=false variants now default to Outlined, and the component description states the rule.
+
+Store listing: shot 4 (Agenda candle-lighting cards: sunset → candle) and shot 8 (drawer items now Outlined when not selected); shot 7 only if the picked date shows a holiday chip.
+<!-- SECTION:NOTES:END -->
