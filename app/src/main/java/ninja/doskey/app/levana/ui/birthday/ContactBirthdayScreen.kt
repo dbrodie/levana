@@ -19,9 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -59,6 +56,7 @@ import ninja.doskey.app.levana.ui.contentWidth
 import ninja.doskey.app.levana.ui.PermissionBlockedNote
 import ninja.doskey.app.levana.ui.PermissionButton
 import ninja.doskey.app.levana.ui.rememberPermissionRequester
+import ninja.doskey.app.levana.ui.icons.LevanaIcons
 
 @Composable
 fun ContactBirthdayScreen(
@@ -180,7 +178,7 @@ fun ContactBirthdayScreen(
                         )
                     } else {
                         Icon(
-                            Icons.Filled.Person,
+                            LevanaIcons.ContactAvatar,
                             contentDescription = null,
                             modifier = Modifier.size(48.dp),
                             tint = MaterialTheme.colorScheme.primary
@@ -199,7 +197,7 @@ fun ContactBirthdayScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(
-                    Icons.Filled.Person,
+                    LevanaIcons.Contact,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp)
                 )
@@ -321,7 +319,7 @@ private fun StoredBirthdayNoticeCard(contactName: String, notice: StoredBirthday
         )
     ) {
         Row(modifier = Modifier.padding(16.dp)) {
-            Icon(Icons.Outlined.Info, contentDescription = null, modifier = Modifier.size(20.dp))
+            Icon(LevanaIcons.Note, contentDescription = null, modifier = Modifier.size(20.dp))
             Spacer(modifier = Modifier.width(12.dp))
             Text(text = text, style = MaterialTheme.typography.bodyMedium)
         }

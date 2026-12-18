@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-18T07:46:44Z'
-updated_date: '2026-12-18T07:47:08Z'
+updated_date: '2026-12-18T08:00:17Z'
 labels:
   - design-review
   - ui
@@ -47,3 +47,31 @@ Owner request (2026-12-18), split out of TASK-57.12 item 2.
 - [ ] #4 Content icons Outlined; the drawer follows the M3 selected/unselected pattern
 - [ ] #5 Figma instances and an icon-map table updated; baselines re-recorded; full gate passes; verified on an emulator EN+HE
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+**Owner decisions (2026-12-18, asked in this task):** Halachic times = clock (`Outlined.Schedule`). The four yahrzeit rows keep the sunset icon on purpose, through one map entry (`LevanaIcons.Yahrzeit`); whether Settings rows need icons at all goes to a separate task. Drawer: M3 pattern (Outlined, Filled for the selected destination), as AC #4 says.
+
+**Inventory (before the change)**, every icon reference under `ui/` and `widget/`:
+- Widgets (`widget/*`): no icons. Nothing to migrate.
+- Month grid `ui/calendar/DayChipView.kt`: candle chip `R.drawable.ic_candle`, havdalah chip `Outlined.LocalFireDepartment`.
+- Top bar `ui/calendar/CalendarTopBarActions.kt`: Menu, ArrowDropDown (go to date), Search, Add (event), MoreVert, plus the custom `TodayOutline` ImageVector (today with day number). `ui/navigation/LevanaTopBar.kt`: Menu, AutoMirrored ArrowBack. `ui/SearchTopBar.kt`: ArrowBack, Close (clear).
+- Agenda `ui/agenda/AgendaScreen.kt`: holiday card NoFood (fast) / Celebration (all other holidays, incl. Rosh Chodesh and modern Israeli); candle lighting **WbTwilight**; Shabbat MenuBook; Havdalah **NightsStay**. Events: no icon (bar).
+- Day sheet `ui/daydetail/DayDetailScreen.kt`: Shabbat MenuBook; observance via a local `when` (Rosh Chodesh NightsStay, Chanukah **LocalFireDepartment**, fast NoFood, else Celebration incl. modern Israeli); Omer Stars; Tonight card DarkMode; previous/next day KeyboardArrowLeft/Right; "All halachic times" ArrowForwardIos.
+- Date picker `ui/datepicker/HebrewDatePickerDialog.kt`: holiday chip by category (TORAH **AutoAwesome**, RABBINIC Celebration, FAST NoFood, MINOR **Event** — incl. Rosh Chodesh, MODERN_ISRAELI Flag); input/calendar mode Edit / CalendarToday; year list ArrowDropUp/Down; month KeyboardArrowLeft/Right. `HebrewDateField.kt`: EditCalendar.
+- Settings `ui/settings/SettingsScreen.kt`: Location LocationOn, device calendars CalendarMonth, Halachic times **WbTwilight**, Israel/Diaspora Public, modern holidays Flag, candle offset **WbTwilight**, four yahrzeit rows **WbTwilight**, language Language, theme DarkMode, wallpaper Wallpaper, palette Palette, contact birthdays Person, About Info, chevrons ArrowForwardIos. `NotificationsSection.kt`: candle-lighting notification NotificationsActive, holiday notification Event, fasts NoFood, personal events Person, Omer Stars, chevron. `SettingsStepperRow.kt`: Remove/Add. `LocationsSettingsScreen.kt`: LocationDisabled/GpsFixed/GpsNotFixed (device location status), LocationOn, Delete, Add. `DeveloperSettingsScreen.kt`: CalendarMonth, RestartAlt, BugReport. `AboutScreen.kt`: SystemUpdate, AutoStories, PrivacyTip, Description, Public.
+- Drawer `ui/navigation/AppDrawer.kt`: all **Filled**: Month CalendarViewMonth, Agenda ViewAgenda, My events Event, active city LocationOn, expand ExpandLess/More, device location GpsFixed, saved city LocationOn, Manage cities Edit, Settings Settings.
+- Walkthrough `ui/walkthrough/*`: permissions MyLocation, NotificationsActive, Contacts, CalendarMonth; CheckCircle (granted); illustrations: MenuBook (Shabbat), MyLocation, Check, Add, Public, KeyboardArrowLeft/Right, FavoriteBorder (anniversary), WbTwilight (sample yahrzeit), Cake + Person badge (birthday), Notifications, Lock, CheckBox/CheckBoxOutlineBlank, CalendarMonth.
+- Events `ui/events/*`: MoreVert, Add, Person (birthday), CalendarMonth (empty state), ArrowForwardIos. `ui/birthday/ContactBirthdayScreen.kt`: Person, Info. `ui/location/CityPickerScreen.kt`: Check.
+
+**Plan**
+1. New `ui/icons/LevanaIcons.kt`: `object LevanaIcons` with one entry per meaning (observances, actions, navigation, settings rows, drawer destinations, walkthrough illustration glyphs). Candle via `ImageVector.vectorResource(R.drawable.ic_candle)` (a `@Composable` getter) so every entry is an `ImageVector`; `TodayOutline` moves in as `LevanaIcons.TodayOutline`. `enum ObservanceKind` (CANDLE_LIGHTING, HAVDALAH, SHABBAT, TONIGHT, ROSH_CHODESH, HOLIDAY, FAST, OMER, MODERN_ISRAELI_HOLIDAY) with `ObservanceKind.of(holiday)`, and one `@Composable fun LevanaIcons.observance(kind)` — the only kind→icon mapping. Drawer destinations as `LevanaIcons.Destination(outlined, filled)` pairs with `icon(selected)`.
+2. Migrate every call site above; delete the per-screen `when` blocks (`observanceIcon`, `categoryIcon`, Agenda's fast/celebration choice).
+3. Consistency fixes: candle lighting = candle (Agenda, Settings candle offset, candle notification row); Havdalah = flame (Agenda); Chanukah = Celebration (day sheet); Rosh Chodesh = NightsStay (Agenda, date picker); modern Israeli = Flag (Agenda, day sheet); Torah holidays and other MINOR days = Celebration in the date picker (was AutoAwesome / Event); holiday notification row = Celebration; Halachic times = Schedule; Tonight = DarkMode (unchanged, own entry); yahrzeit rows unchanged (`LevanaIcons.Yahrzeit` = WbTwilight, also the walkthrough's sample yahrzeit card).
+4. Outlined everywhere for content icons; drawer items Outlined, Filled when selected (destinations and city items). Generic action glyphs (back, menu, more, add, search, close, arrows, check) stay their current style, in the map.
+5. Guard `app/src/test/.../ui/icons/IconMapGuardTest.kt`: scans `app/src/main/java/**/ui/**` and `**/widget/**` `.kt` files; fails on `\bIcons\.`, `R.drawable.ic_` or `import androidx.compose.material.icons` outside `LevanaIcons.kt`, listing file:line. No exceptions needed.
+6. Re-record changed Roborazzi baselines, delete orphans, full gate + `:app:verifyRoborazziDebug`.
+7. Emulator (one headless) EN light + HE dark: Agenda, day sheet (Shabbat, a holiday, Chanukah), month grid, date picker, Settings, drawer. Evidence under `/Users/daniel/.paseo/evidence/task-57.37/`.
+8. Figma: changed instances on Light/Dark/Hebrew + an "Icon map" table in `specs/FIGMA.md`.
+<!-- SECTION:PLAN:END -->

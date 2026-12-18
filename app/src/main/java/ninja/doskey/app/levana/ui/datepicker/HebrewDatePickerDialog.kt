@@ -25,18 +25,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.ArrowDropUp
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.Celebration
-import androidx.compose.material.icons.outlined.Event
-import androidx.compose.material.icons.outlined.Flag
-import androidx.compose.material.icons.outlined.NoFood
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -52,7 +40,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -72,7 +59,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.layout.Layout
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.domain.model.HebrewDay
-import ninja.doskey.app.levana.domain.model.HolidayCategory
 import ninja.doskey.app.levana.ui.calendar.CalendarHeaderFormatter
 import ninja.doskey.app.levana.ui.calendar.CalendarModeSelector
 import ninja.doskey.app.levana.ui.calendar.chipColors
@@ -86,6 +72,8 @@ import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.random.Random
 import ninja.doskey.app.levana.ui.CappedFontScale
+import ninja.doskey.app.levana.ui.icons.LevanaIcons
+import ninja.doskey.app.levana.ui.icons.ObservanceKind
 
 /** An extra footer button, such as the developer override's "Clear". */
 data class DatePickerAction(val label: String, val onClick: () -> Unit)
@@ -175,9 +163,9 @@ private fun DatePickerContent(
                         }
                     ) {
                         if (state.input == null) {
-                            Icon(Icons.Filled.Edit, stringResource(R.string.date_picker_switch_to_input))
+                            Icon(LevanaIcons.TypeDate, stringResource(R.string.date_picker_switch_to_input))
                         } else {
-                            Icon(Icons.Outlined.CalendarToday, stringResource(R.string.date_picker_switch_to_calendar))
+                            Icon(LevanaIcons.PickFromCalendar, stringResource(R.string.date_picker_switch_to_calendar))
                         }
                     }
                     CalendarModeSelector(
@@ -316,7 +304,7 @@ private fun MonthHeader(state: DatePickerState, locale: Locale, onIntent: (DateP
                         modifier = Modifier.weight(1f, fill = false)
                     )
                     Icon(
-                        if (state.yearListOpen) Icons.Filled.ArrowDropUp else Icons.Filled.ArrowDropDown,
+                        if (state.yearListOpen) LevanaIcons.DropUp else LevanaIcons.DropDown,
                         contentDescription = null,
                         tint = scheme.onSurfaceVariant
                     )
@@ -335,13 +323,13 @@ private fun MonthHeader(state: DatePickerState, locale: Locale, onIntent: (DateP
                 onClick = { onIntent(DatePickerIntent.PreviousMonth) },
                 enabled = DatePickerReducer.canGoPrevious(state)
             ) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.date_picker_previous_month))
+                Icon(LevanaIcons.Previous, stringResource(R.string.date_picker_previous_month))
             }
             IconButton(
                 onClick = { onIntent(DatePickerIntent.NextMonth) },
                 enabled = DatePickerReducer.canGoNext(state)
             ) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.date_picker_next_month))
+                Icon(LevanaIcons.Next, stringResource(R.string.date_picker_next_month))
             }
         }
     }
@@ -512,17 +500,9 @@ private fun HolidayChip(day: HebrewDay, locale: Locale) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp)
     ) {
-        Icon(categoryIcon(category), contentDescription = null, tint = colors.content, modifier = Modifier.size(14.dp))
+        Icon(LevanaIcons.observance(ObservanceKind.of(day.holidayLabel, category)), contentDescription = null, tint = colors.content, modifier = Modifier.size(14.dp))
         Text(name, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = colors.content)
     }
-}
-
-private fun categoryIcon(category: HolidayCategory): ImageVector = when (category) {
-    HolidayCategory.TORAH -> Icons.Outlined.AutoAwesome
-    HolidayCategory.RABBINIC -> Icons.Outlined.Celebration
-    HolidayCategory.FAST -> Icons.Outlined.NoFood
-    HolidayCategory.MINOR -> Icons.Outlined.Event
-    HolidayCategory.MODERN_ISRAELI -> Icons.Outlined.Flag
 }
 
 private val WEEK = listOf(

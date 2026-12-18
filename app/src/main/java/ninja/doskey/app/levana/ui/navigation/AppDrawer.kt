@@ -15,16 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarViewMonth
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Event
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.GpsFixed
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.ViewAgenda
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -41,7 +31,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -56,10 +45,11 @@ import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.domain.model.displayCity
+import ninja.doskey.app.levana.ui.icons.LevanaIcons
 
 private data class DrawerNavItem(
     val label: String,
-    val icon: ImageVector,
+    val icon: LevanaIcons.Selectable,
     val route: Any
 )
 
@@ -87,11 +77,11 @@ internal fun LevanaDrawerContent(
     val locationName = prefs.displayCity.name
     val incalculableTimes = ZmanimRepository.hasIncalculableTimes(prefs.displayCity.latitude)
     val calendarNavItems = listOf(
-        DrawerNavItem(stringResource(R.string.nav_month), Icons.Filled.CalendarViewMonth, CalendarRoute),
-        DrawerNavItem(stringResource(R.string.nav_agenda), Icons.Filled.ViewAgenda, AgendaRoute),
+        DrawerNavItem(stringResource(R.string.nav_month), LevanaIcons.Month, CalendarRoute),
+        DrawerNavItem(stringResource(R.string.nav_agenda), LevanaIcons.Agenda, AgendaRoute),
     )
     val drawerNavItems = listOf(
-        DrawerNavItem(stringResource(R.string.design_my_events), Icons.Filled.Event, PersonalEventsRoute)
+        DrawerNavItem(stringResource(R.string.design_my_events), LevanaIcons.MyEvents, PersonalEventsRoute)
     )
 
     var citiesExpanded by rememberSaveable { mutableStateOf(false) }
@@ -124,7 +114,7 @@ internal fun LevanaDrawerContent(
                             .background(MaterialTheme.colorScheme.primary, CircleShape),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(Icons.Filled.LocationOn, contentDescription = null,
+                        Icon(LevanaIcons.ActiveCity, contentDescription = null,
                             tint = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(20.dp))
                     }
@@ -142,7 +132,7 @@ internal fun LevanaDrawerContent(
                                 color = MaterialTheme.colorScheme.onSecondaryContainer)
                         }
                     }
-                    Icon(if (citiesExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                    Icon(if (citiesExpanded) LevanaIcons.Collapse else LevanaIcons.Expand,
                         contentDescription = stringResource(R.string.design_switch_city))
                 }
             }
@@ -155,16 +145,17 @@ internal fun LevanaDrawerContent(
                             drawerState.close()
                         }
                     }
+                    val deviceSelected = prefs.savedLocations.none { it.id == prefs.activeLocationId }
                     NavigationDrawerItem(
                         label = { Text(prefs.currentLocation.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                        icon = { Icon(Icons.Filled.GpsFixed, contentDescription = null) },
-                        selected = prefs.savedLocations.none { it.id == prefs.activeLocationId },
+                        icon = { Icon(LevanaIcons.CurrentLocationCity.of(deviceSelected), contentDescription = null) },
+                        selected = deviceSelected,
                         onClick = { select(null) },
                     )
                     prefs.savedLocations.forEach { saved ->
                         NavigationDrawerItem(
                             label = { Text(saved.location.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                            icon = { Icon(Icons.Filled.LocationOn, contentDescription = null) },
+                            icon = { Icon(LevanaIcons.City.of(saved.id == prefs.activeLocationId), contentDescription = null) },
                             selected = saved.id == prefs.activeLocationId,
                             onClick = { select(saved.id) },
                         )
@@ -173,7 +164,7 @@ internal fun LevanaDrawerContent(
             }
             NavigationDrawerItem(
                 label = { Text(stringResource(R.string.design_manage_cities)) },
-                icon = { Icon(Icons.Filled.Edit, contentDescription = null) },
+                icon = { Icon(LevanaIcons.ManageCities, contentDescription = null) },
                 selected = false,
                 onClick = {
                     scope.launch { drawerState.close() }
@@ -193,10 +184,11 @@ internal fun LevanaDrawerContent(
             HorizontalDivider(Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                 color = MaterialTheme.colorScheme.outlineVariant)
             drawerNavItems.forEach { item -> DrawerNavigationItem(item, currentDestination, drawerState, scope, onNavigateTopLevel) }
+            val settingsSelected = currentDestination?.hasRoute(SettingsRoute::class) == true
             NavigationDrawerItem(
                 label = { Text(stringResource(R.string.nav_settings)) },
-                icon = { Icon(Icons.Filled.Settings, contentDescription = null, modifier = Modifier.size(22.dp)) },
-                selected = currentDestination?.hasRoute(SettingsRoute::class) == true,
+                icon = { Icon(LevanaIcons.Settings.of(settingsSelected), contentDescription = null, modifier = Modifier.size(22.dp)) },
+                selected = settingsSelected,
                 modifier = Modifier.padding(vertical = 2.dp),
                 onClick = {
                     scope.launch { drawerState.close() }
@@ -218,7 +210,7 @@ private fun DrawerNavigationItem(
     val selected = currentDestination?.hasRoute(item.route::class) == true
     NavigationDrawerItem(
         label = { Text(item.label, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal) },
-        icon = { Icon(item.icon, contentDescription = null, modifier = Modifier.size(22.dp)) },
+        icon = { Icon(item.icon.of(selected), contentDescription = null, modifier = Modifier.size(22.dp)) },
         selected = selected,
         modifier = Modifier.padding(vertical = 2.dp),
         colors = NavigationDrawerItemDefaults.colors(

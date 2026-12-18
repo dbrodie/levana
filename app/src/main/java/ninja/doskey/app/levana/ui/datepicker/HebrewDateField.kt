@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.EditCalendar
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -26,6 +24,7 @@ import ninja.doskey.app.levana.R
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import ninja.doskey.app.levana.ui.icons.LevanaIcons
 
 /**
  * The event and birthday editors' date: the Hebrew date with its Gregorian day, opening
@@ -61,7 +60,7 @@ fun HebrewDateField(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Icon(Icons.Outlined.EditCalendar, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Icon(LevanaIcons.PickDate, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             }
         }
     }

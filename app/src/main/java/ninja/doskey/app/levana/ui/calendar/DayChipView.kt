@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -17,7 +15,6 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -30,6 +27,7 @@ import androidx.compose.ui.unit.sp
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.ui.currentClockTimeFormat
 import ninja.doskey.app.levana.ui.currentCompactClockTimeFormat
+import ninja.doskey.app.levana.ui.icons.LevanaIcons
 
 /** The month grid's chip text: 9sp bold on an 11sp line (TASK-57.12 raises it to 11sp). */
 @Composable
@@ -76,13 +74,13 @@ private fun TimeChip(chip: DayChip.Time) {
     val full = currentClockTimeFormat()
     val (glyph: Painter, text: String, description: String) = when (chip.kind) {
         TimeKind.CANDLE_LIGHTING -> Triple(
-            painterResource(R.drawable.ic_candle),
+            rememberVectorPainter(LevanaIcons.CandleLighting),
             chip.time?.let(compact) ?: stringResource(R.string.calendar_event_candles),
             chip.time?.let { stringResource(R.string.calendar_chip_candle_lighting, full(it)) }
                 ?: stringResource(R.string.candle_lighting)
         )
         TimeKind.HAVDALAH -> Triple(
-            rememberVectorPainter(Icons.Outlined.LocalFireDepartment),
+            rememberVectorPainter(LevanaIcons.Havdalah),
             chip.time?.let(compact) ?: stringResource(R.string.havdalah),
             chip.time?.let { stringResource(R.string.calendar_chip_havdalah, full(it)) }
                 ?: stringResource(R.string.havdalah)

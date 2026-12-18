@@ -5,12 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoStories
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.PrivacyTip
-import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -35,6 +29,7 @@ import ninja.doskey.app.levana.update.UpdateChecker
 import org.koin.compose.koinInject
 import org.koin.androidx.compose.koinViewModel
 import ninja.doskey.app.levana.ui.contentWidth
+import ninja.doskey.app.levana.ui.icons.LevanaIcons
 
 private const val THIRD_PARTY_NOTICES_URL =
     "https://github.com/dbrodie/levana/blob/master/THIRD_PARTY_NOTICES.md"
@@ -73,7 +68,7 @@ fun AboutScreen(
             ListItem(
                 headlineContent = { Text(stringResource(R.string.about_check_updates)) },
                 supportingContent = { Text(updateCheckSummary(status)) },
-                leadingContent = { Icon(Icons.Outlined.SystemUpdate, contentDescription = null) },
+                leadingContent = { Icon(LevanaIcons.CheckForUpdates, contentDescription = null) },
                 // A newer version opens the releases page, like the update notification
                 modifier = Modifier.clickable(enabled = status != UpdateCheckStatus.Checking) {
                     if (status is UpdateCheckStatus.Available) {
@@ -90,14 +85,14 @@ fun AboutScreen(
         ListItem(
             headlineContent = { Text(stringResource(R.string.walkthrough_show_again)) },
             supportingContent = { Text(stringResource(R.string.walkthrough_show_again_summary)) },
-            leadingContent = { Icon(Icons.Outlined.AutoStories, contentDescription = null) },
+            leadingContent = { Icon(LevanaIcons.Walkthrough, contentDescription = null) },
             modifier = Modifier.clickable { walkthrough.onIntent(WalkthroughIntent.Replay) }
         )
         HorizontalDivider()
         ListItem(
             headlineContent = { Text(stringResource(R.string.about_privacy)) },
             supportingContent = { Text(stringResource(R.string.about_privacy_summary)) },
-            leadingContent = { Icon(Icons.Outlined.PrivacyTip, contentDescription = null) },
+            leadingContent = { Icon(LevanaIcons.Privacy, contentDescription = null) },
             modifier = Modifier.clickable { viewModel.onIntent(AboutIntent.ShowPrivacy) }
         )
         HorizontalDivider()
@@ -105,7 +100,7 @@ fun AboutScreen(
         ListItem(
             headlineContent = { Text(stringResource(R.string.about_licenses)) },
             supportingContent = { Text(stringResource(R.string.about_licenses_summary)) },
-            leadingContent = { Icon(Icons.Outlined.Description, contentDescription = null) },
+            leadingContent = { Icon(LevanaIcons.Licenses, contentDescription = null) },
             modifier = Modifier.clickable { uriHandler.openUri(THIRD_PARTY_NOTICES_URL) }
         )
         HorizontalDivider()
@@ -113,7 +108,7 @@ fun AboutScreen(
         ListItem(
             headlineContent = { Text(stringResource(R.string.about_city_data)) },
             supportingContent = { Text(stringResource(R.string.about_city_data_summary)) },
-            leadingContent = { Icon(Icons.Outlined.Public, contentDescription = null) },
+            leadingContent = { Icon(LevanaIcons.CityData, contentDescription = null) },
             modifier = Modifier.clickable { uriHandler.openUri(GEONAMES_URL) }
         )
     }

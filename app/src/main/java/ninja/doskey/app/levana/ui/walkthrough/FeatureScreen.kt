@@ -3,15 +3,11 @@ package ninja.doskey.app.levana.ui.walkthrough
 import android.Manifest
 import android.content.Context
 import androidx.annotation.StringRes
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Contacts
-import androidx.compose.material.icons.outlined.MyLocation
-import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.data.LocationService
+import ninja.doskey.app.levana.ui.icons.LevanaIcons
 
 /**
  * One walkthrough screen, introducing one major feature (TASK-43).
@@ -46,23 +42,23 @@ enum class WalkthroughPermission(
     @StringRes val granted: Int,
 ) {
     LOCATION(
-        LocationService.PERMISSIONS, requireAll = false, Icons.Outlined.MyLocation,
+        LocationService.PERMISSIONS, requireAll = false, LevanaIcons.LocationPermission,
         R.string.walkthrough_permission_location, R.string.walkthrough_allow_location,
         R.string.walkthrough_granted_location,
     ),
     NOTIFICATIONS(
-        arrayOf(Manifest.permission.POST_NOTIFICATIONS), requireAll = true, Icons.Outlined.NotificationsActive,
+        arrayOf(Manifest.permission.POST_NOTIFICATIONS), requireAll = true, LevanaIcons.NotificationsPermission,
         R.string.walkthrough_permission_notifications, R.string.walkthrough_allow_notifications,
         R.string.walkthrough_granted_notifications,
     ),
     CONTACTS(
         arrayOf(Manifest.permission.READ_CONTACTS, Manifest.permission.WRITE_CONTACTS), requireAll = true,
-        Icons.Outlined.Contacts,
+        LevanaIcons.ContactsPermission,
         R.string.walkthrough_permission_contacts, R.string.walkthrough_allow_contacts,
         R.string.walkthrough_granted_contacts,
     ),
     CALENDAR(
-        arrayOf(Manifest.permission.READ_CALENDAR), requireAll = true, Icons.Outlined.CalendarMonth,
+        arrayOf(Manifest.permission.READ_CALENDAR), requireAll = true, LevanaIcons.DeviceCalendars,
         R.string.walkthrough_permission_calendar, R.string.walkthrough_allow_calendar,
         R.string.walkthrough_granted_calendar,
     );

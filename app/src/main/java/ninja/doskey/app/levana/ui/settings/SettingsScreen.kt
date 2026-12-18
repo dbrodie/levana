@@ -7,19 +7,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowForwardIos
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.Flag
-import androidx.compose.material.icons.outlined.Language
-import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.Wallpaper
-import androidx.compose.material.icons.outlined.WbTwilight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -40,6 +27,7 @@ import ninja.doskey.app.levana.domain.model.YahrzeitLeapYearAdar
 import ninja.doskey.app.levana.domain.model.YahrzeitMissingDay
 import org.koin.androidx.compose.koinViewModel
 import ninja.doskey.app.levana.ui.contentWidth
+import ninja.doskey.app.levana.ui.icons.LevanaIcons
 
 @Composable
 fun SettingsScreen(
@@ -97,20 +85,20 @@ fun SettingsContent(
         ListItem(
             headlineContent = { Text(stringResource(R.string.settings_location_label)) },
             leadingContent = {
-                Icon(Icons.Outlined.LocationOn, contentDescription = null)
+                Icon(LevanaIcons.Location, contentDescription = null)
             },
             trailingContent = {
-                Icon(Icons.AutoMirrored.Outlined.ArrowForwardIos, contentDescription = null)
+                Icon(LevanaIcons.OpenDetail, contentDescription = null)
             },
             modifier = Modifier.clickable(onClick = onChangeLocation)
         )
         ListItem(
             headlineContent = { Text(stringResource(R.string.settings_system_calendars_label)) },
             leadingContent = {
-                Icon(Icons.Outlined.CalendarMonth, contentDescription = null)
+                Icon(LevanaIcons.DeviceCalendars, contentDescription = null)
             },
             trailingContent = {
-                Icon(Icons.AutoMirrored.Outlined.ArrowForwardIos, contentDescription = null)
+                Icon(LevanaIcons.OpenDetail, contentDescription = null)
             },
             modifier = Modifier.clickable(onClick = onSystemCalendars)
         )
@@ -118,10 +106,10 @@ fun SettingsContent(
             headlineContent = { Text(stringResource(R.string.settings_halachic_times_title)) },
             supportingContent = { Text(stringResource(R.string.settings_halachic_times_shown)) },
             leadingContent = {
-                Icon(Icons.Outlined.WbTwilight, contentDescription = null)
+                Icon(LevanaIcons.HalachicTimes, contentDescription = null)
             },
             trailingContent = {
-                Icon(Icons.AutoMirrored.Outlined.ArrowForwardIos, contentDescription = null)
+                Icon(LevanaIcons.OpenDetail, contentDescription = null)
             },
             modifier = Modifier.clickable(onClick = onHalachicTimesSettings)
         )
@@ -137,10 +125,10 @@ fun SettingsContent(
                 }
             },
             leadingContent = {
-                Icon(Icons.Outlined.Public, contentDescription = null)
+                Icon(LevanaIcons.IsraelDiaspora, contentDescription = null)
             },
             trailingContent = {
-                Icon(Icons.AutoMirrored.Outlined.ArrowForwardIos, contentDescription = null)
+                Icon(LevanaIcons.OpenDetail, contentDescription = null)
             },
             modifier = Modifier.clickable { showIsraelModeDialog = true }
         )
@@ -148,7 +136,7 @@ fun SettingsContent(
             title = stringResource(R.string.settings_modern_holidays_label),
             description = stringResource(R.string.settings_modern_holidays_description),
             leadingContent = {
-                Icon(Icons.Outlined.Flag, contentDescription = null)
+                Icon(LevanaIcons.ModernIsraeliHolidays, contentDescription = null)
             },
             checked = state.showModernIsraeliHolidays,
             onCheckedChange = { onIntent(SettingsIntent.SetShowModernIsraeli(it)) }
@@ -157,10 +145,10 @@ fun SettingsContent(
             headlineContent = { Text(stringResource(R.string.settings_candle_offset_label)) },
             supportingContent = { Text(stringResource(R.string.settings_candle_offset_description, state.candleLightingOffset.toInt())) },
             leadingContent = {
-                Icon(Icons.Outlined.WbTwilight, contentDescription = null)
+                Icon(LevanaIcons.CandleLighting, contentDescription = null)
             },
             trailingContent = {
-                Icon(Icons.AutoMirrored.Outlined.ArrowForwardIos, contentDescription = null)
+                Icon(LevanaIcons.OpenDetail, contentDescription = null)
             },
             modifier = Modifier.clickable { showCandleLightingOffsetDialog = true }
         )
@@ -171,10 +159,10 @@ fun SettingsContent(
             headlineContent = { Text(stringResource(R.string.settings_yahrzeit_leap_label)) },
             supportingContent = { Text(yahrzeitLeapLabel(state.yahrzeitRules.leapYearAdar)) },
             leadingContent = {
-                Icon(Icons.Outlined.WbTwilight, contentDescription = null)
+                Icon(LevanaIcons.Yahrzeit, contentDescription = null)
             },
             trailingContent = {
-                Icon(Icons.AutoMirrored.Outlined.ArrowForwardIos, contentDescription = null)
+                Icon(LevanaIcons.OpenDetail, contentDescription = null)
             },
             modifier = Modifier.clickable { showYahrzeitLeapDialog = true }
         )
@@ -182,10 +170,10 @@ fun SettingsContent(
             headlineContent = { Text(stringResource(R.string.settings_yahrzeit_first_year_label)) },
             supportingContent = { Text(yahrzeitFirstYearLabel(state.yahrzeitRules.firstYear)) },
             leadingContent = {
-                Icon(Icons.Outlined.WbTwilight, contentDescription = null)
+                Icon(LevanaIcons.Yahrzeit, contentDescription = null)
             },
             trailingContent = {
-                Icon(Icons.AutoMirrored.Outlined.ArrowForwardIos, contentDescription = null)
+                Icon(LevanaIcons.OpenDetail, contentDescription = null)
             },
             modifier = Modifier.clickable { showYahrzeitFirstYearDialog = true }
         )
@@ -193,7 +181,7 @@ fun SettingsContent(
             title = stringResource(R.string.settings_yahrzeit_nisan_label),
             description = stringResource(R.string.settings_yahrzeit_nisan_description),
             leadingContent = {
-                Icon(Icons.Outlined.WbTwilight, contentDescription = null)
+                Icon(LevanaIcons.Yahrzeit, contentDescription = null)
             },
             checked = state.yahrzeitRules.adarI30AlsoNisan1,
             onCheckedChange = { onIntent(SettingsIntent.SetYahrzeitAdarI30AlsoNisan1(it)) }
@@ -202,10 +190,10 @@ fun SettingsContent(
             headlineContent = { Text(stringResource(R.string.settings_yahrzeit_missing_day_label)) },
             supportingContent = { Text(yahrzeitMissingDayShortLabel(state.yahrzeitRules.missingDay)) },
             leadingContent = {
-                Icon(Icons.Outlined.WbTwilight, contentDescription = null)
+                Icon(LevanaIcons.Yahrzeit, contentDescription = null)
             },
             trailingContent = {
-                Icon(Icons.AutoMirrored.Outlined.ArrowForwardIos, contentDescription = null)
+                Icon(LevanaIcons.OpenDetail, contentDescription = null)
             },
             modifier = Modifier.clickable { showYahrzeitMissingDayDialog = true }
         )
@@ -220,10 +208,10 @@ fun SettingsContent(
             headlineContent = { Text(stringResource(R.string.settings_app_language_label)) },
             supportingContent = { Text(appLanguageLabel) },
             leadingContent = {
-                Icon(Icons.Outlined.Language, contentDescription = null)
+                Icon(LevanaIcons.Language, contentDescription = null)
             },
             trailingContent = {
-                Icon(Icons.AutoMirrored.Outlined.ArrowForwardIos, contentDescription = null)
+                Icon(LevanaIcons.OpenDetail, contentDescription = null)
             },
             modifier = Modifier.clickable { showAppLanguageDialog = true }
         )
@@ -231,10 +219,10 @@ fun SettingsContent(
             headlineContent = { Text(stringResource(R.string.settings_theme_label)) },
             supportingContent = { Text(themeModeLabel(state.themeMode)) },
             leadingContent = {
-                Icon(Icons.Outlined.DarkMode, contentDescription = null)
+                Icon(LevanaIcons.Theme, contentDescription = null)
             },
             trailingContent = {
-                Icon(Icons.AutoMirrored.Outlined.ArrowForwardIos, contentDescription = null)
+                Icon(LevanaIcons.OpenDetail, contentDescription = null)
             },
             modifier = Modifier.clickable { showThemeModeDialog = true }
         )
@@ -243,7 +231,7 @@ fun SettingsContent(
                 title = stringResource(R.string.settings_material_you_label),
                 description = stringResource(R.string.settings_material_you_description),
                 leadingContent = {
-                    Icon(Icons.Outlined.Wallpaper, contentDescription = null)
+                    Icon(LevanaIcons.DynamicColor, contentDescription = null)
                 },
                 checked = state.materialYou,
                 onCheckedChange = { onIntent(SettingsIntent.SetMaterialYou(it)) }
@@ -253,7 +241,7 @@ fun SettingsContent(
             title = stringResource(R.string.settings_holiday_theming_label),
             description = stringResource(R.string.settings_holiday_theming_description),
             leadingContent = {
-                Icon(Icons.Outlined.Palette, contentDescription = null)
+                Icon(LevanaIcons.HolidayTheming, contentDescription = null)
             },
             checked = state.dynamicHolidayTheme,
             onCheckedChange = { onIntent(SettingsIntent.SetDynamicHolidayTheme(it)) }
@@ -273,10 +261,10 @@ fun SettingsContent(
             ListItem(
                 headlineContent = { Text(stringResource(R.string.settings_developer_settings)) },
                 leadingContent = {
-                    Icon(Icons.Outlined.Person, contentDescription = null)
+                    Icon(LevanaIcons.Contact, contentDescription = null)
                 },
                 trailingContent = {
-                    Icon(Icons.AutoMirrored.Outlined.ArrowForwardIos, contentDescription = null)
+                    Icon(LevanaIcons.OpenDetail, contentDescription = null)
                 },
                 modifier = Modifier.clickable(onClick = onDeveloperSettings)
             )
@@ -284,10 +272,10 @@ fun SettingsContent(
         ListItem(
             headlineContent = { Text(stringResource(R.string.settings_about)) },
             leadingContent = {
-                Icon(Icons.Outlined.Info, contentDescription = null)
+                Icon(LevanaIcons.About, contentDescription = null)
             },
             trailingContent = {
-                Icon(Icons.AutoMirrored.Outlined.ArrowForwardIos, contentDescription = null)
+                Icon(LevanaIcons.OpenDetail, contentDescription = null)
             },
             modifier = Modifier.clickable(onClick = onAbout)
         )

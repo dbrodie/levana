@@ -1,8 +1,5 @@
 package ninja.doskey.app.levana.ui.navigation
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -21,6 +18,7 @@ import androidx.navigation.toRoute
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.ui.birthday.ContactBirthdayViewModel
 import org.koin.androidx.compose.koinViewModel
+import ninja.doskey.app.levana.ui.icons.LevanaIcons
 
 /**
  * The app's top bar for every route but the calendar: the route's title (the birthday editor's
@@ -66,14 +64,14 @@ internal fun LevanaTopBar(
                 IconButton(
                     onClick = onOpenDrawer
                 ) {
-                    Icon(Icons.Filled.Menu, contentDescription = stringResource(R.string.design_open_menu))
+                    Icon(LevanaIcons.Menu, contentDescription = stringResource(R.string.design_open_menu))
                 }
             } else if (canGoBack) {
                 IconButton(
                     onClick = onBack
                 ) {
                     Icon(
-                        Icons.AutoMirrored.Filled.ArrowBack,
+                        LevanaIcons.Back,
                         contentDescription = stringResource(R.string.back)
                     )
                 }

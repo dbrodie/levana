@@ -10,12 +10,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -30,10 +24,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathFillType
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -48,6 +38,7 @@ import com.kosherjava.zmanim.hebrewcalendar.JewishDate
 import java.time.LocalDate
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.domain.model.HebrewDateText
+import ninja.doskey.app.levana.ui.icons.LevanaIcons
 
 /**
  * The Month and Agenda title row, the same on both: the drawer button, the month title (its
@@ -84,14 +75,14 @@ internal fun CalendarTopBar(
             modifier = Modifier.fillMaxSize().padding(horizontal = RowPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onOpenDrawer) { Icon(Icons.Filled.Menu, stringResource(R.string.design_open_menu), tint = tint) }
+            IconButton(onClick = onOpenDrawer) { Icon(LevanaIcons.Menu, stringResource(R.string.design_open_menu), tint = tint) }
             Row(
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp).clickable(onClick = onGoToDate).padding(horizontal = TitlePadding),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(title, modifier = Modifier.weight(1f, fill = false), style = titleStyle,
                     color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Icon(Icons.Filled.ArrowDropDown, stringResource(R.string.calendar_go_to_date), tint = tint)
+                Icon(LevanaIcons.DropDown, stringResource(R.string.calendar_go_to_date), tint = tint)
             }
             CalendarTopBarActions(todayLabel, compact, onSearch = onSearch, onGoToToday = onGoToToday, onAddEvent = onAddEvent)
         }
@@ -121,25 +112,25 @@ private fun CalendarTopBarActions(
     val search = stringResource(R.string.agenda_search)
     val addEvent = stringResource(R.string.design_add_event)
     Row(verticalAlignment = Alignment.CenterVertically) {
-        if (!compact) IconButton(onClick = onSearch) { Icon(Icons.Filled.Search, search, tint = tint) }
+        if (!compact) IconButton(onClick = onSearch) { Icon(LevanaIcons.Search, search, tint = tint) }
         IconButton(onClick = onGoToToday) { TodayIcon(todayLabel, stringResource(R.string.calendar_today), tint) }
         if (!compact) {
-            IconButton(onClick = onAddEvent) { Icon(Icons.Filled.Add, addEvent, tint = tint) }
+            IconButton(onClick = onAddEvent) { Icon(LevanaIcons.Add, addEvent, tint = tint) }
         } else {
             var expanded by remember { mutableStateOf(false) }
             Box {
                 IconButton(onClick = { expanded = true }) {
-                    Icon(Icons.Filled.MoreVert, stringResource(R.string.calendar_more_options), tint = tint)
+                    Icon(LevanaIcons.MoreOptions, stringResource(R.string.calendar_more_options), tint = tint)
                 }
                 DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                     DropdownMenuItem(
                         text = { Text(search) },
-                        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                        leadingIcon = { Icon(LevanaIcons.Search, contentDescription = null) },
                         onClick = { expanded = false; onSearch() },
                     )
                     DropdownMenuItem(
                         text = { Text(addEvent) },
-                        leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                        leadingIcon = { Icon(LevanaIcons.Add, contentDescription = null) },
                         onClick = { expanded = false; onAddEvent() },
                     )
                 }
@@ -159,7 +150,7 @@ internal fun todayDayLabel(today: LocalDate, hebrewLeading: Boolean): String =
 @Composable
 private fun TodayIcon(day: String, description: String, tint: Color) {
     Box(Modifier.size(24.dp).clearAndSetSemantics { this.contentDescription = description }) {
-        Icon(TodayOutline, contentDescription = null, tint = tint)
+        Icon(LevanaIcons.TodayOutline, contentDescription = null, tint = tint)
         val fontSize = with(LocalDensity.current) { 10.dp.toSp() }
         Text(
             day,
@@ -171,15 +162,3 @@ private fun TodayIcon(day: String, description: String, tint: Color) {
         )
     }
 }
-
-/** The outline of [TodayIcon] (Figma building block "icon/today (day number)"): a box with two rings. */
-private val TodayOutline: ImageVector = ImageVector.Builder(
-    name = "TodayOutline", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f,
-).addPath(
-    pathData = addPathNodes(
-        "M5 4H19A2 2 0 0 1 21 6V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V6A2 2 0 0 1 5 4Z" +
-            "M5 8V19H19V8Z M7 2H9V5H7Z M15 2H17V5H15Z"
-    ),
-    pathFillType = PathFillType.EvenOdd,
-    fill = SolidColor(Color.Black),
-).build()

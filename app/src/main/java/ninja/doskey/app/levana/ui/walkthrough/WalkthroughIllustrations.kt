@@ -18,24 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.outlined.LocalFireDepartment
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Cake
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CheckBox
-import androidx.compose.material.icons.filled.CheckBoxOutlineBlank
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.MyLocation
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.WbTwilight
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
@@ -91,6 +73,7 @@ import ninja.doskey.app.levana.ui.theme.DarkColorScheme
 import ninja.doskey.app.levana.ui.theme.HolidayTheme
 import ninja.doskey.app.levana.ui.theme.LightColorScheme
 import ninja.doskey.app.levana.ui.theme.calendarDisplayColor
+import ninja.doskey.app.levana.ui.icons.LevanaIcons
 
 // Live mini-UIs for the walkthrough's illustration cards. They use the app's theme and fixed
 // sample data (the day sheet's own cards where they show it) around Friday 30 October 2026 (19 Cheshvan 5787, erev Shabbat Vayera), so they
@@ -154,7 +137,7 @@ private fun SampleShabbatCard(erev: Boolean) {
     // The sample Friday's coming Shabbat, Vayera
     val shabbat = SAMPLE_DAY.plusDays(1)
     DayCard(
-        icon = Icons.AutoMirrored.Outlined.MenuBook,
+        icon = LevanaIcons.Shabbat,
         title = stringResource(R.string.sheet_shabbat),
         subtitles = listOfNotNull(parashaLine(parasha(shabbat, hebrew = false), parasha(shabbat, hebrew = true))),
         keyTimes = listOf(
@@ -287,7 +270,7 @@ internal fun LocationIllustration(onAddCity: () -> Unit) {
                 Modifier.size(40.dp).clip(CircleShape).background(colors.primary),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Outlined.MyLocation, contentDescription = null, tint = colors.onPrimary)
+                Icon(LevanaIcons.LocationPermission, contentDescription = null, tint = colors.onPrimary)
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
@@ -302,7 +285,7 @@ internal fun LocationIllustration(onAddCity: () -> Unit) {
                     color = colors.onSecondaryContainer,
                 )
             }
-            Icon(Icons.Filled.Check, contentDescription = null, tint = colors.onSecondaryContainer)
+            Icon(LevanaIcons.Selected, contentDescription = null, tint = colors.onSecondaryContainer)
         }
         Spacer(Modifier.height(8.dp))
         Column(
@@ -319,7 +302,7 @@ internal fun LocationIllustration(onAddCity: () -> Unit) {
     // The one live control in the illustrations: adds a city in place
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
         FilledTonalButton(onClick = onAddCity) {
-            Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(LevanaIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.walkthrough_add_city))
         }
@@ -371,7 +354,7 @@ internal fun DaysIllustration() {
             Modifier.clip(CircleShape).background(colors.tertiaryContainer).padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Outlined.Public, contentDescription = null, tint = colors.onTertiaryContainer, modifier = Modifier.size(16.dp))
+            Icon(LevanaIcons.IsraelDiaspora, contentDescription = null, tint = colors.onTertiaryContainer, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
             Text(
                 stringResource(R.string.walkthrough_sample_auto_detect),
@@ -388,7 +371,7 @@ private fun SampleSheetHeader(date: LocalDate) {
     val locale = locale()
     val colors = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.size(24.dp))
+        Icon(LevanaIcons.Previous, contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.size(24.dp))
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale)),
@@ -404,7 +387,7 @@ private fun SampleSheetHeader(date: LocalDate) {
                 textAlign = TextAlign.Center,
             )
         }
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.size(24.dp))
+        Icon(LevanaIcons.Next, contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.size(24.dp))
     }
 }
 
@@ -420,7 +403,7 @@ private fun ZmanChip(label: String, selected: Boolean) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (selected) {
-            Icon(Icons.Filled.Check, contentDescription = null, tint = colors.onSecondaryContainer, modifier = Modifier.size(12.dp))
+            Icon(LevanaIcons.Selected, contentDescription = null, tint = colors.onSecondaryContainer, modifier = Modifier.size(12.dp))
             Spacer(Modifier.width(2.dp))
         }
         Text(
@@ -439,25 +422,25 @@ internal fun EventsIllustration() {
     val colors = MaterialTheme.colorScheme
     Decorative {
         EventCard(
-            Icons.Outlined.FavoriteBorder,
+            LevanaIcons.Anniversary,
             stringResource(R.string.walkthrough_sample_anniversary),
             hebrewDayMonth(21, JewishDate.KISLEV),
             stringResource(R.string.walkthrough_sample_every_year),
         )
         Spacer(Modifier.height(8.dp))
         EventCard(
-            Icons.Outlined.WbTwilight,
+            LevanaIcons.Yahrzeit,
             stringResource(R.string.walkthrough_sample_yahrzeit_event),
             hebrewDayMonth(3, JewishDate.ADAR),
             stringResource(R.string.walkthrough_sample_every_year),
         )
         Spacer(Modifier.height(8.dp))
         EventCard(
-            Icons.Filled.Cake,
+            LevanaIcons.Birthday,
             stringResource(R.string.walkthrough_sample_birthday),
             hebrewDayMonth(15, JewishDate.SHEVAT),
             stringResource(R.string.walkthrough_sample_on_contact),
-            badge = Icons.Outlined.Person,
+            badge = LevanaIcons.Contact,
         )
         Spacer(Modifier.height(12.dp))
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
@@ -465,7 +448,7 @@ internal fun EventsIllustration() {
                 Modifier.size(56.dp).clip(RoundedCornerShape(16.dp)).background(colors.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Filled.Add, contentDescription = null, tint = colors.onPrimaryContainer)
+                Icon(LevanaIcons.Add, contentDescription = null, tint = colors.onPrimaryContainer)
             }
         }
     }
@@ -490,7 +473,7 @@ private fun EventCard(icon: ImageVector, title: String, hebrewDate: String, deta
             }
         }
         Icon(
-            badge ?: Icons.Outlined.Notifications,
+            badge ?: LevanaIcons.Reminder,
             contentDescription = null,
             tint = colors.onSurfaceVariant,
             modifier = Modifier.size(20.dp),
@@ -538,7 +521,7 @@ private fun NotificationCard(title: String, text: String, time: String) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(32.dp).clip(CircleShape).background(colors.primary), contentAlignment = Alignment.Center) {
-            Icon(Icons.Outlined.Notifications, contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(18.dp))
+            Icon(LevanaIcons.Reminder, contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(18.dp))
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
@@ -594,7 +577,7 @@ internal fun CalendarsIllustration() {
             Modifier.clip(CircleShape).background(colors.secondaryContainer).padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Outlined.Lock, contentDescription = null, tint = colors.onSecondaryContainer, modifier = Modifier.size(16.dp))
+            Icon(LevanaIcons.ReadOnly, contentDescription = null, tint = colors.onSecondaryContainer, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
             Text(
                 stringResource(R.string.walkthrough_sample_read_only),
@@ -613,7 +596,7 @@ private fun CalendarChoice(name: String, color: Color, checked: Boolean) {
         Spacer(Modifier.width(12.dp))
         Text(name, style = MaterialTheme.typography.bodyLarge, color = colors.onSurface, modifier = Modifier.weight(1f))
         Icon(
-            if (checked) Icons.Filled.CheckBox else Icons.Filled.CheckBoxOutlineBlank,
+            if (checked) LevanaIcons.Checked else LevanaIcons.Unchecked,
             contentDescription = null,
             tint = if (checked) colors.primary else colors.onSurfaceVariant,
         )
@@ -649,7 +632,7 @@ internal fun WidgetsIllustration() {
             Modifier.clip(CircleShape).background(colors.primary).padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Outlined.CalendarMonth, contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(20.dp))
+            Icon(LevanaIcons.QuickSettingsTile, contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(10.dp))
             Column {
                 Text(stringResource(R.string.tile_name), style = MaterialTheme.typography.labelMedium, color = colors.onPrimary)
@@ -811,7 +794,7 @@ private fun RowScope.LanguageSegment(label: String, selected: Boolean) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (selected) {
-            Icon(Icons.Filled.Check, contentDescription = null, tint = colors.onSecondaryContainer, modifier = Modifier.size(16.dp))
+            Icon(LevanaIcons.Selected, contentDescription = null, tint = colors.onSecondaryContainer, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
         }
         Text(label, style = MaterialTheme.typography.labelLarge, color = if (selected) colors.onSecondaryContainer else colors.onSurface)

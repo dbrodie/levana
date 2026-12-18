@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -42,6 +40,7 @@ import ninja.doskey.app.levana.ui.ContentWidthBox
 import ninja.doskey.app.levana.ui.SearchTopBar
 import ninja.doskey.app.levana.ui.contentWidth
 import org.koin.androidx.compose.koinViewModel
+import ninja.doskey.app.levana.ui.icons.LevanaIcons
 
 /**
  * The city picker (TASK-57.17), the same from Cities settings and the walkthrough: a search
@@ -131,7 +130,7 @@ private fun CityResults(rows: List<CityPickerRow>, onSelect: (CityPickerRow) -> 
                         trailingContent = if (row.saved) {
                             {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp),
+                                    Icon(LevanaIcons.Selected, contentDescription = null, modifier = Modifier.size(18.dp),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Spacer(Modifier.width(4.dp))
                                     Text(savedLabel, style = MaterialTheme.typography.labelMedium,
