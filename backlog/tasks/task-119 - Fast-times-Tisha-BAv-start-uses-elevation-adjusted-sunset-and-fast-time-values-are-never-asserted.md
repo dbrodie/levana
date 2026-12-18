@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T05:50:06Z'
-updated_date: '2026-12-18T08:17:09Z'
+updated_date: '2026-12-18T08:26:54Z'
 labels:
   - bug
   - test
@@ -29,9 +29,9 @@ To do: decide the intended sunset (owner/halachic call), fix if needed, and add 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Tisha B'Av (incl. nidcheh) starts at the previous evening's sea-level sunset, like every other sunset in ZmanimRepository
-- [ ] #2 Value tests for one minor fast (alot to tzeit) and Tisha B'Av, regular and nidcheh, for an elevated city (Jerusalem) and a sea-level city, against KosherJava's own values
-- [ ] #3 Full gate passes
+- [x] #1 Tisha B'Av (incl. nidcheh) starts at the previous evening's sea-level sunset, like every other sunset in ZmanimRepository
+- [x] #2 Value tests for one minor fast (alot to tzeit) and Tisha B'Av, regular and nidcheh, for an elevated city (Jerusalem) and a sea-level city, against KosherJava's own values
+- [x] #3 Full gate passes
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -47,4 +47,13 @@ To do: decide the intended sunset (owner/halachic call), fix if needed, and add 
 
 <!-- SECTION:NOTES:BEGIN -->
 Owner decision (2026-12-18): consistency for now. Tisha B'Av starts at the same sea-level sunset the app uses everywhere else.
+
+Tested commit dd1e5208 (macOS, no emulator).
+- Fix: getFastTimes takes the Tisha B'Av start (also nidcheh) from the previous day's seaLevelSunset, the same value getZmanim shows as Shkia.
+- Tests (ZmanimRepositoryTest, 4 new): 17 Tammuz 2026-07-02, alot to tzeit; Tisha B'Av 2026-07-23; nidcheh 2029-07-22 (9 Av 5789 is Shabbat, fast on Sunday 10 Av; 2032-07-18 is the other nidcheh in 2026-2035). Each runs for Jerusalem (754 m) and Tel Aviv (0 m). Expected values come from ComplexZmanimCalendar directly (alosHashachar, tzais, seaLevelSunset), compared to the minute. A further test checks that Jerusalem's start equals the previous day's Shkia from getZmanim and is not the elevation-adjusted sunset. A guard test confirms that the dates are the intended fasts.
+- Regression check: with the old prevCzc.sunset, both Jerusalem Tisha B'Av tests fail (2026-07-22 start: expected 19:42, got 19:47). With the fix, they pass.
+- Other consumers: only DailyNotificationWorker.handleFasts calls getFastTimes. Agenda, the day sheet and the widgets show fast names but no start times. No other fast start is computed anywhere else in main.
+- Gate: :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug, BUILD SUCCESSFUL. 1253 tests: 0 failures, 0 errors, 8 skipped (as before).
+- No emulator run: nothing on screen changes, and the only user-facing effect is the time in the Tisha B'Av notification, which the unit tests cover.
+- Handover: backlog/handover/TASK-119.md has one proposed draft (the fast notification doesn't say that Tisha B'Av begins this evening).
 <!-- SECTION:NOTES:END -->
