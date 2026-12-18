@@ -16,4 +16,5 @@
     <string name="calendar_hebrew_date">תאריך עברי</string>
     <string name="calendar_clear">נקה</string>
     <string name="calendar_today">היום</string>
+    <string name="calendar_more_options">אפשרויות נוספות</string>
 </resources>

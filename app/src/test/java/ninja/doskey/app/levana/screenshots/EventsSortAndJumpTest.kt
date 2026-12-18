@@ -85,7 +85,7 @@ abstract class EventsSortAndJumpHarness(variant: Variant, device: String? = null
     protected fun showInCalendar(title: String) {
         compose.onNodeWithContentDescription(string(R.string.a11y_show_in_calendar_for, title)).performClick()
         // Back on the Month screen
-        await(hasContentDescription(string(R.string.design_add_event)))
+        await(hasContentDescription(string(R.string.calendar_today)))
     }
 
     /** The month grid's cell for [date], selected. */

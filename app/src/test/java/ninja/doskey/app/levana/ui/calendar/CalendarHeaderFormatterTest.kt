@@ -116,4 +116,21 @@ class CalendarHeaderFormatterTest {
         assertEquals("", CalendarHeaderFormatter.hebrewMonthRange(emptyList(), hebrew))
         assertEquals("", CalendarHeaderFormatter.gregorianRange(emptyList(), hebrew))
     }
+
+    @Test
+    fun `month titles cover every month of the year in the leading calendar`() {
+        val gregorian = CalendarHeaderFormatter.monthTitles(hebrew = false, 2026, english)
+        assertEquals(12, gregorian.size)
+        assertEquals("September 2026", gregorian[8])
+        assertEquals(CalendarHeaderFormatter.gregorianMonthTitle(YearMonth.of(2026, 9), english), gregorian[8])
+
+        val hebrewEnglish = CalendarHeaderFormatter.monthTitles(hebrew = true, 5787, english)
+        assertEquals(14, hebrewEnglish.size)
+        assertTrue("Adar II 5787" in hebrewEnglish)
+        assertTrue("Cheshvan 5787" in hebrewEnglish)
+
+        val hebrewHebrew = CalendarHeaderFormatter.monthTitles(hebrew = true, 5787, hebrew)
+        assertTrue(hebrewHebrew.all { it.endsWith("תשפ״ז") })
+        assertTrue(CalendarHeaderFormatter.hebrewMonthTitle(tishrei5787, hebrew) in hebrewHebrew)
+    }
 }

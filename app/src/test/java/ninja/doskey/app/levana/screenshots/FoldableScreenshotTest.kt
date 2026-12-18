@@ -44,7 +44,7 @@ class FoldableScreenshotTest(private val size: FoldableSize) : ScreenshotTest(Va
     @Test
     fun addEvent() {
         launchCalendar()
-        compose.onNodeWithContentDescription(string(R.string.design_add_event)).performClick()
+        clickTopBarAction(string(R.string.design_add_event))
         awaitText(string(R.string.design_add_event))
         capture("foldable_add_event_${size.tag}")
     }

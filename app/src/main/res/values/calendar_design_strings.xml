@@ -16,4 +16,5 @@
     <string name="calendar_hebrew_date">Hebrew date</string>
     <string name="calendar_clear">Clear</string>
     <string name="calendar_today">Today</string>
+    <string name="calendar_more_options">More options</string>
 </resources>

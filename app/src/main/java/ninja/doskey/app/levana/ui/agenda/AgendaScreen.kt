@@ -94,7 +94,7 @@ import ninja.doskey.app.levana.domain.model.DaySpan
 import ninja.doskey.app.levana.domain.model.EventDayTimes
 import ninja.doskey.app.levana.domain.model.HolidayCategory
 import ninja.doskey.app.levana.ui.calendar.CalendarModeSelector
-import ninja.doskey.app.levana.ui.calendar.CalendarTopBarActions
+import ninja.doskey.app.levana.ui.calendar.CalendarTopBar
 import ninja.doskey.app.levana.ui.calendar.todayDayLabel
 import ninja.doskey.app.levana.ui.calendar.CalendarHeaderFormatter
 import ninja.doskey.app.levana.ui.agendaMevarchimText
@@ -396,23 +396,13 @@ private fun AgendaHeader(
     val locale = LocalConfiguration.current.locales[0]
     val title = remember(month, locale) { AgendaFormatter.title(month, locale) }
     val span = remember(month, locale) { AgendaFormatter.otherCalendarSpan(month, locale) }
-    val iconTint = MaterialTheme.colorScheme.onSurfaceVariant
+    val monthTitles = remember(month, locale) { AgendaFormatter.monthTitles(month, locale) }
     Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)) {
-        Row(
-            modifier = Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(onClick = onOpenDrawer) { Icon(Icons.Filled.Menu, stringResource(R.string.design_open_menu), tint = iconTint) }
-            Row(
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp).clickable(onClick = onGoToDate).padding(horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(title, modifier = Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Icon(Icons.Filled.ArrowDropDown, stringResource(R.string.calendar_go_to_date), tint = iconTint)
-            }
-            CalendarTopBarActions(todayLabel, onSearch = onSearch, onGoToToday = onGoToToday, onAddEvent = onAddEvent)
-        }
+        CalendarTopBar(
+            title = title, monthTitles = monthTitles, todayLabel = todayLabel,
+            onOpenDrawer = onOpenDrawer, onGoToDate = onGoToDate,
+            onSearch = onSearch, onGoToToday = onGoToToday, onAddEvent = onAddEvent,
+        )
         Row(
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,

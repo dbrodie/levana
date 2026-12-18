@@ -68,7 +68,7 @@ class AppShellScreenshotTest(variant: Variant) : ScreenshotTest(variant) {
     @Test
     fun addEvent() {
         launchCalendar()
-        compose.onNodeWithContentDescription(string(R.string.design_add_event)).performClick()
+        clickTopBarAction(string(R.string.design_add_event))
         awaitText(string(R.string.design_add_event))
         capture("app_add_event")
     }

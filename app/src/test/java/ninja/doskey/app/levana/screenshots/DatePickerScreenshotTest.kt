@@ -32,7 +32,7 @@ class DatePickerScreenshotTest(variant: Variant) : ScreenshotTest(variant) {
     @Test
     fun hebrewLedYearListAndGregorianLed() {
         launchCalendar()
-        compose.onNodeWithContentDescription(string(R.string.design_add_event)).performClick()
+        clickTopBarAction(string(R.string.design_add_event))
         awaitText(string(R.string.design_add_event))
         openPicker()
         capture("picker_hebrew_led")

@@ -354,6 +354,9 @@ private fun HebrewCalendarContent(
                 gregorianHeader = remember(state.monthDays, locale) {
                     CalendarHeaderFormatter.gregorianRange(state.monthDays, locale)
                 },
+                monthTitles = remember(state.hebrewYearMonth?.year, locale) {
+                    state.hebrewYearMonth?.let { CalendarHeaderFormatter.monthTitles(hebrew = true, it.year, locale) }.orEmpty()
+                },
                 onOpenDrawer = onOpenDrawer,
                 onGoToToday = { onIntent(CalendarIntent.GoToToday) },
                 onGoToDate = { onIntent(CalendarIntent.OpenGoToDateDialog) },
@@ -400,7 +403,10 @@ private fun GregorianMonthHeader(
 ) {
     val locale = LocalConfiguration.current.locales[0]
     CalendarMonthHeader(
-        title = state.currentMonth.month.getDisplayName(TextStyle.FULL, locale) + " " + state.currentMonth.year,
+        title = CalendarHeaderFormatter.gregorianMonthTitle(state.currentMonth, locale),
+        monthTitles = remember(state.currentMonth.year, locale) {
+            CalendarHeaderFormatter.monthTitles(hebrew = false, state.currentMonth.year, locale)
+        },
         subtitle = remember(state.monthDays, locale) { CalendarHeaderFormatter.hebrewMonthRange(state.monthDays, locale) },
         selectedHebrew = false,
         onOpenDrawer = onOpenDrawer, onGoToToday = onGoToToday, onGoToDate = onGoToDate,
@@ -414,6 +420,7 @@ private fun GregorianMonthHeader(
 private fun HebrewMonthHeader(
     hebrewHeader: String,
     gregorianHeader: String,
+    monthTitles: List<String>,
     onOpenDrawer: () -> Unit,
     onGoToToday: () -> Unit,
     onGoToDate: () -> Unit,
@@ -423,7 +430,7 @@ private fun HebrewMonthHeader(
     onAddEvent: () -> Unit
 ) {
     CalendarMonthHeader(
-        title = hebrewHeader, subtitle = gregorianHeader, selectedHebrew = true,
+        title = hebrewHeader, monthTitles = monthTitles, subtitle = gregorianHeader, selectedHebrew = true,
         onOpenDrawer = onOpenDrawer, onGoToToday = onGoToToday, onGoToDate = onGoToDate,
         onSearch = onSearch, todayLabel = todayLabel,
         onSelectMode = onSelectMode, onAddEvent = onAddEvent
@@ -432,23 +439,17 @@ private fun HebrewMonthHeader(
 
 @Composable
 private fun CalendarMonthHeader(
-    title: String, subtitle: String, selectedHebrew: Boolean,
+    title: String, monthTitles: List<String>, subtitle: String, selectedHebrew: Boolean,
     onOpenDrawer: () -> Unit, onGoToToday: () -> Unit, onGoToDate: () -> Unit,
     onSearch: () -> Unit, todayLabel: String,
     onSelectMode: (Boolean) -> Unit, onAddEvent: () -> Unit
 ) {
     Column(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)) {
-        Row(
-            modifier = Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onOpenDrawer) { Icon(Icons.Filled.Menu, stringResource(R.string.design_open_menu), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
-            Row(modifier = Modifier.weight(1f).clickable(onClick = onGoToDate).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(title, modifier = Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Icon(Icons.Filled.ArrowDropDown, stringResource(R.string.calendar_go_to_date), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            CalendarTopBarActions(todayLabel, onSearch = onSearch, onGoToToday = onGoToToday, onAddEvent = onAddEvent)
-        }
+        CalendarTopBar(
+            title = title, monthTitles = monthTitles, todayLabel = todayLabel,
+            onOpenDrawer = onOpenDrawer, onGoToDate = onGoToDate,
+            onSearch = onSearch, onGoToToday = onGoToToday, onAddEvent = onAddEvent,
+        )
         Row(
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically

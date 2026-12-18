@@ -5,8 +5,11 @@ import ninja.doskey.app.levana.domain.model.HebrewDateText
 import ninja.doskey.app.levana.domain.model.HebrewDay
 import ninja.doskey.app.levana.domain.model.HebrewMonth
 import ninja.doskey.app.levana.domain.model.HebrewYearMonth
+import java.time.Month
+import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.time.format.TextStyle
 import java.util.Locale
 
 /**
@@ -46,6 +49,23 @@ object CalendarHeaderFormatter {
         val lastDay = days.last()
         return hebrewMonthRange(firstDay.year, firstDay.month, lastDay.year, lastDay.month, locale)
     }
+
+    /** Title for the Gregorian mode, e.g. "November 2026". */
+    fun gregorianMonthTitle(month: YearMonth, locale: Locale): String =
+        month.month.getDisplayName(TextStyle.FULL, locale) + " " + month.year
+
+    /**
+     * Every month title of [year] in the leading calendar: the Gregorian months of [year], or
+     * when [hebrew] the Hebrew months of Hebrew [year], Adar I and II included. The top bar fits
+     * its actions to the widest of them (TASK-112).
+     */
+    fun monthTitles(hebrew: Boolean, year: Int, locale: Locale): List<String> =
+        if (hebrew) {
+            val yearLabel = yearLabel(year, locale)
+            HebrewMonth.entries.map { "${if (isHebrew(locale)) it.hebrewName else it.englishName} $yearLabel" }
+        } else {
+            Month.entries.map { gregorianMonthTitle(YearMonth.of(year, it), locale) }
+        }
 
     /** The Hebrew month span from [firstMonth] of [firstYear] to [lastMonth] of [lastYear]; see above. */
     fun hebrewMonthRange(

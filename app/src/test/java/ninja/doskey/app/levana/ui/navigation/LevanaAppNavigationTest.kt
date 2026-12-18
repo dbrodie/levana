@@ -54,7 +54,7 @@ class LevanaAppNavigationTest : ScreenshotTest(Variant.EN_LIGHT) {
         clickable(string(R.string.nav_month)).performClick()
         awaitDrawerClosed()
         awaitGone(agendaShabbatCard)
-        await(hasContentDescription(string(R.string.design_add_event)))
+        await(hasContentDescription(string(R.string.calendar_today)))
 
         openDrawer()
         clickable(string(R.string.nav_settings)).performClick()
@@ -67,7 +67,7 @@ class LevanaAppNavigationTest : ScreenshotTest(Variant.EN_LIGHT) {
         compose.onNode(back).performClick()
         awaitRoute(R.string.nav_settings)
         compose.onNode(back).performClick()
-        await(hasContentDescription(string(R.string.design_add_event)))
+        await(hasContentDescription(string(R.string.calendar_today)))
 
         openDrawer()
         clickable(string(R.string.design_manage_cities)).performClick()
@@ -103,7 +103,7 @@ class LevanaAppNavigationTest : ScreenshotTest(Variant.EN_LIGHT) {
         await(back)
         awaitGone(menu)
         compose.onNode(back).performClick()
-        await(hasContentDescription(string(R.string.design_add_event)))
+        await(hasContentDescription(string(R.string.calendar_today)))
         // The day sheet's times card is titled like the Zmanim screen; the back arrow marks the screen
         awaitGone(back)
         await(menu)
@@ -137,7 +137,7 @@ class LevanaAppNavigationTest : ScreenshotTest(Variant.EN_LIGHT) {
                 .putExtra(MainActivity.EXTRA_OPEN_ZMANIM, true)
         )
         compose.onNode(back).performClick()
-        await(hasContentDescription(string(R.string.design_add_event)))
+        await(hasContentDescription(string(R.string.calendar_today)))
         openDrawer()
         clickable(string(R.string.nav_settings)).performClick()
         awaitRoute(R.string.nav_settings)
