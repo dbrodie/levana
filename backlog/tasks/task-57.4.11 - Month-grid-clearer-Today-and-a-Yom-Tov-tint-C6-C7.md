@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-17T15:23:36Z'
-updated_date: '2026-12-17T23:02:01Z'
+updated_date: '2026-12-18T05:06:50Z'
 labels:
   - design-review
 dependencies: []
@@ -29,3 +29,20 @@ Design on a Figma task page first, owner accepts, then implement. Do after the C
 - [ ] #3 Yom Tov days have their own tint distinct from Shabbat
 - [ ] #4 Screenshots re-recorded; Figma updated
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Design: Figma task page 'TASK-57.4.11 — Today and Yom Tov' with the current cell states and 2-3 options covering today alone, today+selected, today on Shabbat / Yom Tov, selected Shabbat / Yom Tov; light, dark and one holiday theme.
+2. Owner picks an option (AskUserQuestion); note what belongs here vs TASK-57.12.
+3. Implement in CalendarScreen DayCell: add HebrewDay.isYomTov (KosherJava isYomTovAssurBemelacha, Israel/Diaspora aware) in CalendarRepository; Today/Selected/Shabbat/Yom Tov colours from M3 roles so holiday themes and Material You follow.
+4. Re-record changed Roborazzi baselines, delete orphans; full gate incl. verifyRoborazziDebug.
+5. Verify on one headless emulator (light/dark, EN/HE, holiday theme); evidence in /Users/daniel/.paseo/evidence/task-57.4.11/.
+6. Update production Figma (Day cell component + month frames) to the accepted design; notes, handover file for TASK-57.12 overlap; store-listing label if store month screenshots change.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Owner decision 2026-12-18: Option C (warm holy days) from Figma page 'TASK-57.4.11 — Today and Yom Tov' (218:73). Today = filled primary circle behind the day number; Selected = 2dp primary outline that keeps the day's tint; Shabbat = light warm tint (tertiaryContainer ~30% over surface); Yom Tov = stronger warm tint (~75%). Shabbat and Yom Tov must stay distinguishable in dark and holiday themes; adjust strengths if needed and note it. Scope: cell colours and Today marker here; 11sp text floor, icon map and Figma hygiene stay in TASK-57.12.
+<!-- SECTION:NOTES:END -->

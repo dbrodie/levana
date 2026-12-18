@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import ninja.doskey.app.levana.ui.calendar.ChipTone
 import ninja.doskey.app.levana.ui.calendar.chipColors
+import ninja.doskey.app.levana.ui.calendar.dayCellTint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -18,6 +19,27 @@ internal fun contrast(a: Color, b: Color): Double {
     fun luminance(c: Color) = 0.2126 * channel(c.red) + 0.7152 * channel(c.green) + 0.0722 * channel(c.blue)
     val (la, lb) = luminance(a) to luminance(b)
     return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+}
+
+private fun shabbatTint(s: ColorScheme) = dayCellTint(isShabbat = true, isYomTov = false, scheme = s)
+private fun yomTovTint(s: ColorScheme) = dayCellTint(isShabbat = true, isYomTov = true, scheme = s)
+
+/** Two fills read as different at a glance: CIE76 ΔE of at least this, the old grey Shabbat fill's distance from a weekday (2.3 is just noticeable). */
+private const val MIN_TINT_DELTA_E = 6.0
+
+/** CIE76 colour difference in CIELAB (D65) between two opaque colours. */
+internal fun deltaE(a: Color, b: Color): Double {
+    fun lab(c: Color): DoubleArray {
+        fun lin(v: Float): Double = if (v <= 0.04045f) v / 12.92 else ((v + 0.055) / 1.055).pow(2.4)
+        val (r, g, bl) = Triple(lin(c.red), lin(c.green), lin(c.blue))
+        val x = (0.4124 * r + 0.3576 * g + 0.1805 * bl) / 0.95047
+        val y = 0.2126 * r + 0.7152 * g + 0.0722 * bl
+        val z = (0.0193 * r + 0.1192 * g + 0.9505 * bl) / 1.08883
+        fun f(t: Double) = if (t > 216.0 / 24389) Math.cbrt(t) else (24389.0 / 27 * t + 16) / 116
+        return doubleArrayOf(116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z)))
+    }
+    val (la, lb) = lab(a) to lab(b)
+    return Math.sqrt((0..2).sumOf { (la[it] - lb[it]).pow(2) })
 }
 
 /** Levana's scheme and every holiday theme, in light and dark. */
@@ -56,7 +78,6 @@ class ThemeContrastTest {
             check(name, "primary on surface", s.primary, s.surface, 4.5)
             // Settings group headers and the Cities "Selected city" overline sit on settings cards
             check(name, "primary on surfaceContainerLow (settings cards)", s.primary, s.surfaceContainerLow, 4.5)
-            check(name, "primary (today) on surfaceContainerHigh (Shabbat)", s.primary, s.surfaceContainerHigh, 4.5)
         }
         assertNoFailures()
     }
@@ -65,8 +86,23 @@ class ThemeContrastTest {
     fun `day-cell secondary date reads on every cell background`() {
         for ((name, s) in allSchemes) {
             check(name, "secondary date on surface", s.onSurfaceVariant, s.surface, 4.5)
-            check(name, "secondary date on Shabbat surfaceContainerHigh", s.onSurfaceVariant, s.surfaceContainerHigh, 4.5)
-            check(name, "selected secondary date onPrimaryContainer on primaryContainer", s.onPrimaryContainer, s.primaryContainer, 4.5)
+            check(name, "day number on Shabbat tint", s.onSurface, shabbatTint(s), 4.5)
+            check(name, "day number on Yom Tov tint", s.onSurface, yomTovTint(s), 4.5)
+            check(name, "secondary date on Shabbat tint", s.onSurfaceVariant, shabbatTint(s), 4.5)
+            check(name, "secondary date on Yom Tov tint", s.onSurfaceVariant, yomTovTint(s), 4.5)
+            check(name, "today's number onPrimary on the primary circle", s.onPrimary, s.primary, 4.5)
+        }
+        assertNoFailures()
+    }
+
+    @Test
+    fun `weekday, Shabbat and Yom Tov cells are told apart in every scheme`() {
+        for ((name, s) in allSchemes) {
+            val weekday = s.surface
+            val shabbat = shabbatTint(s)
+            val yomTov = yomTovTint(s)
+            if (deltaE(weekday, shabbat) < MIN_TINT_DELTA_E) failures += "$name: Shabbat vs weekday ΔE %.1f".format(deltaE(weekday, shabbat))
+            if (deltaE(shabbat, yomTov) < MIN_TINT_DELTA_E) failures += "$name: Yom Tov vs Shabbat ΔE %.1f".format(deltaE(shabbat, yomTov))
         }
         assertNoFailures()
     }
@@ -112,9 +148,10 @@ class ThemeContrastTest {
     fun `outlines and the today ring reach 3 to 1`() {
         for ((name, s) in allSchemes) {
             check(name, "outline on surface", s.outline, s.surface, 3.0)
-            check(name, "today ring (primary) on surface", s.primary, s.surface, 3.0)
-            check(name, "today ring on Shabbat surfaceContainerHigh", s.primary, s.surfaceContainerHigh, 3.0)
-            check(name, "today ring on selected primaryContainer", s.primary, s.primaryContainer, 3.0)
+            // Today's circle and the selected day's outline are both primary (TASK-57.4.11)
+            check(name, "today circle / selected outline (primary) on surface", s.primary, s.surface, 3.0)
+            check(name, "today circle / selected outline on Shabbat tint", s.primary, shabbatTint(s), 3.0)
+            check(name, "today circle / selected outline on Yom Tov tint", s.primary, yomTovTint(s), 3.0)
         }
         assertNoFailures()
     }

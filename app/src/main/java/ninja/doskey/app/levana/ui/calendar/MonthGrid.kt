@@ -2,6 +2,7 @@ package ninja.doskey.app.levana.ui.calendar
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import ninja.doskey.app.levana.domain.model.HebrewDay
 import ninja.doskey.app.levana.domain.model.HolidayCategory
 
@@ -47,4 +48,22 @@ fun holidayChipTone(category: HolidayCategory): ChipTone = when (category) {
     HolidayCategory.FAST -> ChipTone.ERROR
     HolidayCategory.MINOR -> ChipTone.TERTIARY
     HolidayCategory.MODERN_ISRAELI -> ChipTone.PRIMARY
+}
+
+/** How strongly a Shabbat cell is tinted toward [ColorScheme.tertiaryContainer] (TASK-57.4.11, option C). */
+const val SHABBAT_TINT = 0.30f
+
+/** How strongly a Yom Tov cell is tinted toward [ColorScheme.tertiaryContainer]; stronger than [SHABBAT_TINT]. */
+const val YOM_TOV_TINT = 0.75f
+
+/**
+ * A month-grid day cell's fill (TASK-57.4.11): a warm tint on holy days, from the scheme's
+ * tertiary container over the surface, light on Shabbat and stronger on Yom Tov (a Yom Tov on
+ * Shabbat takes the Yom Tov tint). Other days have no fill. Selection and today are drawn on
+ * top (an outline and a circle), so the tint stays visible on those days too.
+ */
+fun dayCellTint(isShabbat: Boolean, isYomTov: Boolean, scheme: ColorScheme): Color = when {
+    isYomTov -> lerp(scheme.surface, scheme.tertiaryContainer, YOM_TOV_TINT)
+    isShabbat -> lerp(scheme.surface, scheme.tertiaryContainer, SHABBAT_TINT)
+    else -> Color.Transparent
 }

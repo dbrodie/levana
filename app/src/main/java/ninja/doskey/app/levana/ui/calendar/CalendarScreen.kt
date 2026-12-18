@@ -18,6 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -44,9 +45,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.semantics.Role
@@ -506,11 +512,37 @@ private fun MonthGrid(
 }
 
 private val DAY_HEADER_HEIGHT = 28.dp
+
+/** The today marker's height at font scale 1; it is a circle, or a pill around a wider Hebrew day number. */
+private val TODAY_MARKER_SIZE = 26.dp
+
+/** A day number's minimum width, so the today marker around a one-digit day is a circle too. */
+private val DAY_NUMBER_MIN_WIDTH = 20.sp
+
+/** How far the today marker reaches past each side of the day number: the cell content's padding. */
+private val TODAY_MARKER_OVERHANG = 3.dp
+
+/**
+ * Draws today's filled [color] circle behind the day number without changing the layout, so
+ * every cell's chips start at the same height. A wide number (Hebrew letters) gets a pill. It
+ * reaches at most [TODAY_MARKER_OVERHANG] past the number, so the cell never clips it.
+ */
+private fun Modifier.todayMarker(color: Color): Modifier = drawBehind {
+    val height = maxOf(TODAY_MARKER_SIZE.toPx(), size.height)
+    val width = maxOf(height, size.width + 2 * TODAY_MARKER_OVERHANG.toPx())
+    drawRoundRect(
+        color = color,
+        topLeft = Offset((size.width - width) / 2, (size.height - height) / 2),
+        size = Size(width, height),
+        cornerRadius = CornerRadius(height / 2)
+    )
+}
+
 /** The day number and two chips at font scale 1 (TASK-57.4.8): about 55dp, plus the cell's padding. */
 private val MIN_ROW_HEIGHT = 58.dp
 
 @Composable
-private fun DayCell(
+internal fun DayCell(
     day: HebrewDay,
     isToday: Boolean,
     isSelected: Boolean,
@@ -520,21 +552,19 @@ private fun DayCell(
     val locale = LocalConfiguration.current.locales[0]
     val isHebrew = locale.language in setOf("he", "iw")
     val dateDescription = day.gregorianDate.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.FULL).withLocale(locale))
-    val backgroundColor = when {
-        isSelected -> MaterialTheme.colorScheme.primaryContainer
-        day.gregorianDate.dayOfWeek == DayOfWeek.SATURDAY -> MaterialTheme.colorScheme.surfaceContainerHigh
-        else -> Color.Transparent
-    }
-
-    val primaryTextColor = when {
-        isToday -> MaterialTheme.colorScheme.primary
-        else -> MaterialTheme.colorScheme.onSurface
-    }
-
-    val secondaryTextColor = when {
-        isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
+    val scheme = MaterialTheme.colorScheme
+    val backgroundColor = dayCellTint(
+        isShabbat = day.gregorianDate.dayOfWeek == DayOfWeek.SATURDAY,
+        isYomTov = day.isYomTov,
+        scheme = scheme
+    )
+    // Today is the strongest mark, a filled primary circle behind the day number; selection is
+    // an outline, so a holy day's tint stays visible when it is selected (TASK-57.4.11)
+    val primaryTextColor = if (isToday) scheme.onPrimary else scheme.onSurface
+    val secondaryTextColor = scheme.onSurfaceVariant
+    // Every day number has the same minimum width, so today's sits where the others do
+    val todayMarker = Modifier.widthIn(min = with(LocalDensity.current) { DAY_NUMBER_MIN_WIDTH.toDp() })
+        .then(if (isToday) Modifier.todayMarker(scheme.primary) else Modifier)
 
     Box(
         modifier = Modifier
@@ -543,9 +573,9 @@ private fun DayCell(
             .clip(RoundedCornerShape(12.dp))
             .background(backgroundColor)
             .then(
-                if (isToday) Modifier.border(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.primary,
+                if (isSelected) Modifier.border(
+                    width = 2.dp,
+                    color = scheme.primary,
                     shape = RoundedCornerShape(12.dp)
                 ) else Modifier
             )
@@ -565,7 +595,9 @@ private fun DayCell(
                     style = MaterialTheme.typography.titleMedium,
                     fontSize = 18.sp,
                     fontWeight = if (isToday || isSelected) FontWeight.Bold else FontWeight.Normal,
-                    color = primaryTextColor
+                    color = primaryTextColor,
+                    textAlign = TextAlign.Center,
+                    modifier = todayMarker
                 )
                 Text(
                     // The Hebrew-primary reference uses the compact Gregorian day;
@@ -583,7 +615,9 @@ private fun DayCell(
                     style = MaterialTheme.typography.titleMedium,
                     fontSize = 18.sp,
                     fontWeight = if (isToday || isSelected) FontWeight.Bold else FontWeight.Normal,
-                    color = primaryTextColor
+                    color = primaryTextColor,
+                    textAlign = TextAlign.Center,
+                    modifier = todayMarker
                 )
                 Text(
                     text = day.hebrewDayOfMonthFormatted,
