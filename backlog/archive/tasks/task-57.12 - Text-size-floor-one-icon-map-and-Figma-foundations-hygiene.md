@@ -4,7 +4,7 @@ title: Text size floor, one icon map and Figma foundations hygiene
 status: To Do
 assignee: []
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-18T07:46:56Z'
+updated_date: '2026-12-18T08:03:14Z'
 labels:
   - design-review
   - store-listing
@@ -93,4 +93,6 @@ TASK-57.4.11 changed the month-grid day cell. When TASK-57.12 starts, adjust it 
 - **Figma restyle in 57.12 (AC #5):** restyle `Day cell` 7:46, which now has 24 variants (Yom Tov added). The `Today marker` ellipse in the Today and Selected-today variants is absolutely positioned around `Primary date`. After changing the text size, re-centre it (width = max(24, text width + 2)).
 
 Coordinator, 2026-12-18: item 2 (icon map) and its AC moved to TASK-57.37 at the owner's request.
+
+Owner, 2026-12-18: archived. The month grid, month widget and date picker keep their small labels as a deliberate exception to Material 3's 11sp labelSmall: the month grid is a glanceable overview like other calendar apps' month views, full names are one tap away in the day sheet and Agenda, and TalkBack reads them. The date picker 'looks good enough'. Item 2 (icons) moved to TASK-57.37 (and TASK-57.38 for Settings row icons). Item 3 (Settings shadows) was done by TASK-57.4.5/TASK-114 (flat lists, SettingsCard deleted). Item 4 (Figma hygiene) dropped: no user-visible effect, and Figma need not be data-perfect.
 <!-- SECTION:NOTES:END -->
