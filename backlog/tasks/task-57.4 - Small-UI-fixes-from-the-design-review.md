@@ -1,10 +1,10 @@
 ---
 id: TASK-57.4
 title: Small UI fixes from the design review
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-17T15:23:38Z'
+updated_date: '2026-12-18T05:53:59Z'
 labels:
   - design-review
 dependencies: []
@@ -46,8 +46,8 @@ Findings (from specs/reviews/2026-11-01-figma-design-review.md):
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Each listed finding is fixed or explicitly rejected with a reason
-- [ ] #2 Figma updated to match
+- [x] #1 Each listed finding is fixed or explicitly rejected with a reason
+- [x] #2 Figma updated to match
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -68,4 +68,6 @@ Owner decisions 2026-12-17 (per finding):
 - Open: A5 (owner asked what it means), C3 and C6/C7 (owner thought fixed; they are not — asked), Z7 (coordinator suggests drop, see archived TASK-57.15).
 
 Owner decisions 2026-12-17 (cont.): A5 -> TASK-57.4.9 (show end times). C3 -> TASK-57.4.10 (candle-lighting time on Friday, Havdalah time with a havdalah glyph on Shabbat, event names on chips). C6/C7 -> TASK-57.4.11 (separate task; relate to TASK-57.12 colours/themes). Z7 dropped (owner), consistent with the archived TASK-57.15.
+
+Closed 2026-12-18: all 12 subtasks (57.4.1–57.4.12) Done with CI green on master. N4, N7, N8 and Z7 rejected or dropped by the owner (see the decisions above). Figma was updated by each subtask.
 <!-- SECTION:NOTES:END -->
