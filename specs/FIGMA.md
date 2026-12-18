@@ -23,3 +23,27 @@ Design work for a task goes on its own page named after the task (e.g. "TASK-57.
 4. Strings go in `values` and `values-iw`; the Hebrew frames show the expected text.
 5. Verify on the emulator (`android-debug` skill) in light, dark and Hebrew against the frames.
 6. If the implementation must deviate, update Figma so it stays accurate.
+
+## Icon map
+
+Every icon the app draws is defined once, by meaning, in `ui/icons/LevanaIcons.kt` (TASK-57.37). `IconMapGuardTest` fails if code under `ui/` or `widget/` names `Icons.*` or `R.drawable.ic_*` directly. Figma uses the matching `icon/*` components on the Components page. Observance and holiday kinds get their icon only through `LevanaIcons.observance()`. Content icons are Outlined. Drawer icons are Outlined, and Filled for the selected destination or city (M3). Personal and device events have no icon; they get a colour bar (TASK-57.4.6).
+
+| Meaning | `LevanaIcons` | Material icon | Figma component |
+|---|---|---|---|
+| Candle lighting (Agenda, month-grid chip, day sheet, Settings offset and notification) | `CandleLighting` | Material Symbols candle (`res/drawable/ic_candle.xml`) | `icon/candle_outlined` |
+| Havdalah (only) | `Havdalah` | `Outlined.LocalFireDepartment` | `icon/local_fire_department_outlined` |
+| Shabbat / parasha | `Shabbat` | `AutoMirrored.Outlined.MenuBook` | `icon/menu_book_outlined` |
+| Tonight preview (day sheet) | `Tonight` | `Outlined.DarkMode` | `icon/dark_mode_outlined` |
+| Rosh Chodesh | `RoshChodesh` | `Outlined.NightsStay` | `icon/nights_stay_outlined` |
+| Any other holiday, incl. Chanukah, Torah and minor days (also the holiday notification setting) | `Holiday` | `Outlined.Celebration` | `icon/celebration_outlined` |
+| Fast | `Fast` | `Outlined.NoFood` | `icon/no_food_outlined` |
+| Omer | `Omer` | `Outlined.Stars` | `icon/stars_outlined` |
+| Modern Israeli holiday (and its setting) | `ModernIsraeliHoliday` | `Outlined.Flag` | `icon/flag_outlined` |
+| Halachic times (Settings) | `HalachicTimes` | `Outlined.Schedule` | `icon/schedule_outlined` |
+| Yahrzeit rules (Settings) and the walkthrough's sample yahrzeit; unchanged until Settings icons are decided | `Yahrzeit` | `Outlined.WbTwilight` | `icon/wb_twilight_outlined` |
+| Personal events notification setting | `PersonalEvents` | `Outlined.Event` | `icon/event_outlined` |
+| Drawer: Month / Agenda / My events / Settings | `Month` / `Agenda` / `MyEvents` / `Settings` | `CalendarViewMonth` / `ViewAgenda` / `Event` / `Settings`, Outlined or Filled when selected | `icon/<name>_outlined` / `icon/<name>` |
+| Drawer: device location / saved city | `CurrentLocationCity` / `City` | `GpsFixed` / `LocationOn`, Outlined or Filled when selected | `icon/gps_fixed(_outlined)` / `icon/location_on(_outlined)` |
+| Drawer: Manage cities | `ManageCities` | `Outlined.Edit` | `icon/edit_outlined` |
+
+The remaining entries (Settings, About, walkthrough, and actions such as back, menu, more options, search, add, previous/next) map one name to one Material icon and are listed in `LevanaIcons.kt`.

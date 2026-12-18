@@ -33,14 +33,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.outlined.Celebration
-import androidx.compose.material.icons.outlined.NightsStay
-import androidx.compose.material.icons.outlined.NoFood
-import androidx.compose.material.icons.outlined.WbTwilight
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -120,6 +112,7 @@ import ninja.doskey.app.levana.ui.panes.ListDetailPanes
 import ninja.doskey.app.levana.ui.panes.PaneLayout
 import ninja.doskey.app.levana.ui.panes.rememberPaneLayout
 import ninja.doskey.app.levana.ui.theme.calendarDisplayColor
+import ninja.doskey.app.levana.ui.icons.LevanaIcons
 
 
 /** Rows from the first loaded day within which the list asks for earlier days, and likewise at the end. */
@@ -689,7 +682,7 @@ private fun cardContent(item: AgendaItem, otherClockCityName: String?): CardCont
             val type = stringResource(if (fast) R.string.agenda_type_fast else R.string.agenda_type_holiday)
             val dayOf = dayOf(item.day)
             CardContent(
-                icon = if (fast) Icons.Outlined.NoFood else Icons.Outlined.Celebration,
+                icon = LevanaIcons.observance(item.holiday),
                 title = name, secondary = dayOf, trailing = null, style = CardStyle.TINTED,
                 description = describe(type, name, dayOf),
                 tint = holidayCategoryColor(item.holiday.category, MaterialTheme.colorScheme),
@@ -697,7 +690,7 @@ private fun cardContent(item: AgendaItem, otherClockCityName: String?): CardCont
         }
         is AgendaItem.CandleLighting -> {
             val title = stringResource(R.string.agenda_candle_lighting)
-            CardContent(Icons.Outlined.WbTwilight, title, cityClock, timeOrMissing(item.time), CardStyle.OUTLINED,
+            CardContent(LevanaIcons.CandleLighting, title, cityClock, timeOrMissing(item.time), CardStyle.OUTLINED,
                 describe(title, timeOrMissing(item.time), cityClock))
         }
         is AgendaItem.Shabbat -> {
@@ -705,12 +698,12 @@ private fun cardContent(item: AgendaItem, otherClockCityName: String?): CardCont
             val havdalah = if (item.hasHavdalah) stringResource(R.string.agenda_havdalah_at, timeOrMissing(item.havdalah)) else null
             val secondary = listOfNotNull(havdalah, cityClock.takeIf { havdalah != null }).joinToString(" · ").ifEmpty { null }
             val mevarchim = item.molad?.let { agendaMevarchimText(context, it) }
-            CardContent(Icons.AutoMirrored.Outlined.MenuBook, title, secondary, null, CardStyle.TONAL,
+            CardContent(LevanaIcons.Shabbat, title, secondary, null, CardStyle.TONAL,
                 describe(stringResource(R.string.agenda_type_shabbat), title, secondary, mevarchim), detail = mevarchim)
         }
         is AgendaItem.Havdalah -> {
             val title = stringResource(R.string.agenda_havdalah)
-            CardContent(Icons.Outlined.NightsStay, title, cityClock, timeOrMissing(item.time), CardStyle.TONAL,
+            CardContent(LevanaIcons.Havdalah, title, cityClock, timeOrMissing(item.time), CardStyle.TONAL,
                 describe(title, timeOrMissing(item.time), cityClock))
         }
         // The title is the event's name alone; yahrzeit rules only move its date (TASK-57.4.6)

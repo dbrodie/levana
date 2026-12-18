@@ -18,17 +18,6 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.outlined.ArrowForwardIos
-import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.outlined.Celebration
-import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.LocalFireDepartment
-import androidx.compose.material.icons.outlined.NightsStay
-import androidx.compose.material.icons.outlined.NoFood
-import androidx.compose.material.icons.outlined.Stars
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -75,7 +64,6 @@ import ninja.doskey.app.levana.ui.moladTimeText
 import ninja.doskey.app.levana.ui.omerCardText
 import ninja.doskey.app.levana.domain.model.DayInfo
 import ninja.doskey.app.levana.domain.model.HebrewMonth
-import ninja.doskey.app.levana.domain.model.Holiday
 import ninja.doskey.app.levana.domain.model.HolidayCategory
 import ninja.doskey.app.levana.domain.model.Molad
 import ninja.doskey.app.levana.domain.model.SystemCalendarEvent
@@ -88,6 +76,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import kotlin.math.roundToInt
+import ninja.doskey.app.levana.ui.icons.LevanaIcons
 
 /**
  * The selected day's details (TASK-57.2), in the phone's day sheet and the wide window's day
@@ -206,7 +195,7 @@ internal fun DaySheetHeader(state: DayDetailState, dayInfo: DayInfo, onStepDay: 
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         if (onStepDay != null) {
             IconButton(onClick = { onStepDay(-1) }) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.sheet_previous_day))
+                Icon(LevanaIcons.Previous, contentDescription = stringResource(R.string.sheet_previous_day))
             }
         }
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -234,7 +223,7 @@ internal fun DaySheetHeader(state: DayDetailState, dayInfo: DayInfo, onStepDay: 
         }
         if (onStepDay != null) {
             IconButton(onClick = { onStepDay(1) }) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.sheet_next_day))
+                Icon(LevanaIcons.Next, contentDescription = stringResource(R.string.sheet_next_day))
             }
         }
     }
@@ -259,7 +248,7 @@ private fun DayCardFor(card: DayCardModel, dayInfo: DayInfo, modifier: Modifier)
     when (card) {
         // On Friday too the card is the coming Shabbat's, with its candle lighting
         is DayCardModel.Shabbat -> DayCard(
-            icon = Icons.AutoMirrored.Outlined.MenuBook,
+            icon = LevanaIcons.Shabbat,
             title = stringResource(R.string.sheet_shabbat),
             subtitles = listOfNotNull(parashaLine(card.parsha, card.parshaHebrew)),
             keyTimes = card.keyTimes,
@@ -283,7 +272,7 @@ private fun DayCardFor(card: DayCardModel, dayInfo: DayInfo, modifier: Modifier)
                 if (card.roshChodeshMonth != null && !hebrewUi) "ראש חודש ${card.roshChodeshMonth.hebrewName}" else null,
             ).joinToString(" · ").takeIf { it.isNotEmpty() }
             DayCard(
-                icon = observanceIcon(holiday),
+                icon = LevanaIcons.observance(holiday),
                 title = title,
                 subtitles = listOfNotNull(subtitle),
                 keyTimes = card.keyTimes,
@@ -291,7 +280,7 @@ private fun DayCardFor(card: DayCardModel, dayInfo: DayInfo, modifier: Modifier)
             )
         }
         is DayCardModel.Omer -> DayCard(
-            icon = Icons.Outlined.Stars,
+            icon = LevanaIcons.Omer,
             title = stringResource(R.string.sefirat_haomer),
             subtitles = listOf(omerCardText(context, card.day)),
             modifier = modifier,
@@ -338,7 +327,7 @@ private fun TonightCard(tonight: TonightModel) {
         next.omerDay?.let { add(omerCardText(context, it)) }
     }
     DayCard(
-        icon = Icons.Outlined.DarkMode,
+        icon = LevanaIcons.Tonight,
         title = names.firstOrNull()?.let { stringResource(R.string.sheet_tonight_of, it) } ?: stringResource(R.string.sheet_tonight),
         subtitles = lines,
         keyTimes = tonight.keyTimes,
@@ -365,13 +354,6 @@ private val CHOL_HAMOED_FESTIVALS = mapOf(
     "Chol HaMoed Pesach" to ("Pesach" to "פסח"),
     "Chol HaMoed Sukkot" to ("Sukkot" to "סוכות"),
 )
-
-private fun observanceIcon(holiday: Holiday): ImageVector = when {
-    holiday.name == "Rosh Chodesh" -> Icons.Outlined.NightsStay
-    holiday.name == "Chanukah" -> Icons.Outlined.LocalFireDepartment
-    holiday.category == HolidayCategory.FAST -> Icons.Outlined.NoFood
-    else -> Icons.Outlined.Celebration
-}
 
 /**
  * A day card (Figma `Day sheet / Day card`): 24dp primary icon beside the title (titleSmall
@@ -535,7 +517,7 @@ internal fun HalachicTimesSection(
                     Text(stringResource(R.string.sheet_more_times))
                     Spacer(modifier = Modifier.width(4.dp))
                     Icon(
-                        Icons.AutoMirrored.Outlined.ArrowForwardIos,
+                        LevanaIcons.OpenDetail,
                         contentDescription = null,
                         modifier = Modifier.size(14.dp)
                     )

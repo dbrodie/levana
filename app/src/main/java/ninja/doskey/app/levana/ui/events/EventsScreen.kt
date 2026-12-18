@@ -23,11 +23,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -82,6 +77,7 @@ import ninja.doskey.app.levana.ui.contentWidth
 import ninja.doskey.app.levana.ui.PermissionBlockedNote
 import ninja.doskey.app.levana.ui.PermissionButton
 import ninja.doskey.app.levana.ui.rememberPermissionRequester
+import ninja.doskey.app.levana.ui.icons.LevanaIcons
 
 @Composable
 fun EventsScreen(
@@ -145,7 +141,7 @@ fun EventsScreen(
     TopBarActionsEffect(onRegisterTopBarActions, onUnregisterTopBarActions) {
         if (pagerState.currentPage == 1) Box {
             IconButton(onClick = { showOverflowMenuState.value = true }) {
-                Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.events_more_options))
+                Icon(LevanaIcons.MoreOptions, contentDescription = stringResource(R.string.events_more_options))
             }
             DropdownMenu(
                 expanded = showOverflowMenuState.value,
@@ -248,7 +244,7 @@ fun EventsScreen(
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer
             ) {
-                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.events_add))
+                Icon(LevanaIcons.Add, contentDescription = stringResource(R.string.events_add))
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -320,7 +316,7 @@ internal fun BirthdaysTab(
                 modifier = Modifier.padding(32.dp)
             ) {
                 Icon(
-                    Icons.Filled.Person,
+                    LevanaIcons.ContactAvatar,
                     contentDescription = null,
                     modifier = Modifier.size(48.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -560,7 +556,7 @@ private fun ShowInCalendarButton(title: String, onClick: (() -> Unit)?) {
     onClick ?: return
     IconButton(onClick = onClick) {
         Icon(
-            Icons.Outlined.CalendarMonth,
+            LevanaIcons.ShowInCalendar,
             contentDescription = targetedLabel(
                 R.string.a11y_show_in_calendar_for,
                 title,

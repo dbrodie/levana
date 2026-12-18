@@ -7,13 +7,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.GpsFixed
-import androidx.compose.material.icons.filled.GpsNotFixed
-import androidx.compose.material.icons.filled.LocationDisabled
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -43,6 +36,7 @@ import org.koin.compose.koinInject
 import org.koin.androidx.compose.koinViewModel
 import ninja.doskey.app.levana.ui.contentWidth
 import ninja.doskey.app.levana.ui.rememberPermissionRequester
+import ninja.doskey.app.levana.ui.icons.LevanaIcons
 
 @Composable
 fun LocationsSettingsScreen(
@@ -133,11 +127,11 @@ internal fun LocationsSettingsContent(
     ) {
         SettingsSection(stringResource(R.string.settings_group_current_location), divider = false) {
             val (statusIcon, status) = when {
-                !hasLocationPermission -> Icons.Filled.LocationDisabled to stringResource(
+                !hasLocationPermission -> LevanaIcons.DeviceLocationDenied to stringResource(
                     if (permissionBlocked) R.string.location_permission_blocked else R.string.location_permission_needed
                 )
-                currentLocationIsFix -> Icons.Filled.GpsFixed to stringResource(R.string.location_from_device)
-                else -> Icons.Filled.GpsNotFixed to stringResource(R.string.location_no_fix_yet)
+                currentLocationIsFix -> LevanaIcons.DeviceLocation to stringResource(R.string.location_from_device)
+                else -> LevanaIcons.DeviceLocationNoFix to stringResource(R.string.location_no_fix_yet)
             }
             ListItem(
                 overlineContent = selectedOverline.takeIf { selectedId == CURRENT_LOCATION_ID },
@@ -167,12 +161,12 @@ internal fun LocationsSettingsContent(
                             { Column { lines.forEach { Text(it) } } }
                         },
                         leadingContent = {
-                            Icon(Icons.Outlined.LocationOn, contentDescription = null)
+                            Icon(LevanaIcons.Location, contentDescription = null)
                         },
                         trailingContent = {
                             IconButton(onClick = { onDelete(saved.id) }) {
                                 Icon(
-                                    Icons.Outlined.Delete,
+                                    LevanaIcons.Delete,
                                     contentDescription = targetedLabel(
                                         R.string.a11y_delete_saved_location,
                                         saved.location.name,
@@ -198,7 +192,7 @@ internal fun LocationsSettingsContent(
             ListItem(
                 headlineContent = { Text(stringResource(R.string.location_add)) },
                 leadingContent = {
-                    Icon(Icons.Filled.Add, contentDescription = null)
+                    Icon(LevanaIcons.Add, contentDescription = null)
                 },
                 modifier = Modifier.clickable(onClick = onAddLocation)
             )

@@ -3,9 +3,6 @@ package ninja.doskey.app.levana.ui.settings
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -26,6 +23,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import ninja.doskey.app.levana.R
+import ninja.doskey.app.levana.ui.icons.LevanaIcons
 
 /**
  * A settings row showing a numeric value with decrease/increase buttons. Each button is
@@ -65,7 +63,7 @@ internal fun SettingsStepperRow(
         trailingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 StepperButton(
-                    icon = Icons.Filled.Remove,
+                    icon = LevanaIcons.Remove,
                     label = stringResource(R.string.settings_stepper_action, decreaseAction, title),
                     valueText = valueText,
                     enabled = value > range.first,
@@ -76,7 +74,7 @@ internal fun SettingsStepperRow(
                     }
                 )
                 StepperButton(
-                    icon = Icons.Filled.Add,
+                    icon = LevanaIcons.Add,
                     label = stringResource(R.string.settings_stepper_action, increaseAction, title),
                     valueText = valueText,
                     enabled = value < range.last,

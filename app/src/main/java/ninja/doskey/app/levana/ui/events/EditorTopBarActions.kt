@@ -2,8 +2,6 @@ package ninja.doskey.app.levana.ui.events
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -20,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
 import ninja.doskey.app.levana.R
+import ninja.doskey.app.levana.ui.icons.LevanaIcons
 
 /**
  * Shows [actions] in the app's top bar while the calling screen is composed. Unregistering
@@ -58,7 +57,7 @@ internal fun EditorTopBarActions(
             var expanded by rememberSaveable { mutableStateOf(false) }
             Box {
                 IconButton(onClick = { expanded = true }) {
-                    Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.events_more_options))
+                    Icon(LevanaIcons.MoreOptions, contentDescription = stringResource(R.string.events_more_options))
                 }
                 DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                     DropdownMenuItem(

@@ -9,10 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.BugReport
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -47,6 +43,7 @@ import java.util.GregorianCalendar
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import ninja.doskey.app.levana.ui.contentWidth
+import ninja.doskey.app.levana.ui.icons.LevanaIcons
 
 @Composable
 fun DeveloperSettingsScreen(
@@ -73,7 +70,7 @@ fun DeveloperSettingsScreen(
                 )
             },
             leadingContent = {
-                Icon(Icons.Outlined.CalendarMonth, contentDescription = null)
+                Icon(LevanaIcons.DateOverride, contentDescription = null)
             },
             modifier = Modifier.clickable { showDateDialog = true }
         )
@@ -97,7 +94,7 @@ fun DeveloperSettingsScreen(
             headlineContent = { Text(stringResource(R.string.dev_reset_walkthrough)) },
             supportingContent = { Text(stringResource(R.string.dev_reset_walkthrough_description)) },
             leadingContent = {
-                Icon(Icons.Outlined.RestartAlt, contentDescription = null)
+                Icon(LevanaIcons.ResetWalkthrough, contentDescription = null)
             },
             modifier = Modifier.clickable {
                 scope.launch {
@@ -111,7 +108,7 @@ fun DeveloperSettingsScreen(
             headlineContent = { Text(stringResource(R.string.dev_test_crash)) },
             supportingContent = { Text(stringResource(R.string.dev_test_crash_description)) },
             leadingContent = {
-                Icon(Icons.Outlined.BugReport, contentDescription = null)
+                Icon(LevanaIcons.TestCrash, contentDescription = null)
             },
             modifier = Modifier.clickable {
                 throw RuntimeException("Test crash from Developer Settings")

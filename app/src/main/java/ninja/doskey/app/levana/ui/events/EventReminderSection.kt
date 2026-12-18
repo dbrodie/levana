@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowForwardIos
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -43,6 +41,7 @@ import ninja.doskey.app.levana.ui.currentClockTimeFormat
 import ninja.doskey.app.levana.ui.rememberPermissionRequester
 import ninja.doskey.app.levana.ui.settings.SettingsStepperRow
 import java.time.LocalTime
+import ninja.doskey.app.levana.ui.icons.LevanaIcons
 
 /**
  * The event editor's Reminder card: the event's own reminder switch and, while it is on, the
@@ -111,7 +110,7 @@ internal fun EventReminderSection(state: AddEditEventState, onIntent: (AddEditEv
                 supportingContent = { Text(reminderTimeText(state.reminderTime)) },
                 leadingContent = { Spacer(modifier = Modifier.padding(start = 16.dp)) },
                 trailingContent = {
-                    Icon(Icons.AutoMirrored.Outlined.ArrowForwardIos, contentDescription = null)
+                    Icon(LevanaIcons.OpenDetail, contentDescription = null)
                 },
                 colors = transparent,
                 modifier = Modifier.clickable(
