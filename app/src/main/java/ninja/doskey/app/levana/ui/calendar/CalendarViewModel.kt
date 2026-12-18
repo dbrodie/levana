@@ -16,6 +16,7 @@ import ninja.doskey.app.levana.domain.model.HebrewYearMonth
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import ninja.doskey.app.levana.domain.model.displayCity
+import ninja.doskey.app.levana.domain.model.inDayOrder
 import ninja.doskey.app.levana.ui.ChangeRefresher
 import java.time.LocalDate
 import java.time.YearMonth
@@ -286,7 +287,8 @@ class CalendarViewModel(
             val date = day.gregorianDate
             val personalTitles = events[date].orEmpty().map { it.event.title } +
                 birthdays[date].orEmpty().map { it.birthday.contactName }
-            val deviceEvents = systemEvents[date].orEmpty()
+            // The Agenda's and day sheet's order (TASK-116), not the provider's start order.
+            val deviceEvents = systemEvents[date].orEmpty().inDayOrder(date)
             day.withEveningTimes(zmanimRepository, city, prefs.candleLightingOffset, prefs.isInIsrael).copy(
                 hasPersonalEvent = personalTitles.isNotEmpty(),
                 personalEventTitles = personalTitles,
