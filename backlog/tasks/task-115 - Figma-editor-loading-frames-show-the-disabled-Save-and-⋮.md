@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-17T23:05:05Z'
-updated_date: '2026-12-18T06:29:55Z'
+updated_date: '2026-12-18T06:33:47Z'
 labels:
   - design-review
   - figma
@@ -20,12 +20,36 @@ The editors register their top-bar actions before the loading return. While an e
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Figma loading-state frames for Edit event and Edit birthday (Light, Dark, Hebrew where they exist) show the disabled Save and ⋮, matching the app
-- [ ] #2 No app code change
+- [x] #1 Figma loading-state frames for Edit event and Edit birthday (Light, Dark, Hebrew where they exist) show the disabled Save and ⋮, matching the app
+- [x] #2 No app code change
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Find every editor loading-state frame on Screens — Light / Dark / Hebrew (RTL). Only the event editor has a loading branch in code (AddEditEventScreen: EventLoading); the birthday editor has none, so there are no birthday loading frames.
+2. Save before screenshots to /Users/daniel/.paseo/evidence/task-115/.
+3. In each frame, swap the old 'Top app bar' instance for an 'Editor top bar' instance (component set 199:29321) at the same position: Direction matching the page (RTL on Hebrew), same title, Show more on, Show delete off, nested Save button State=Disabled. Remove the old instance. No hand-drawn shapes.
+4. Save after screenshots, then record the frame names/ids in the task notes. Docs-only commit of the task file (no Gradle gate).
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 Owner decision (2026-12-18): option 2. Keep the app as is (disabled Save and ⋮ while loading, so the bar doesn't jump). Update the Figma loading frames to match. No code change.
+
+Implementation (2026-12-18, Figma file E1IFrxKcldXbXnvXy5Nzhd):
+
+Scope: only the event editor has a loading branch (AddEditEventScreen → EventLoading). ContactBirthdayScreen has no loading screen, so no birthday loading frames exist or are needed. Searched the Light, Dark and Hebrew pages for loading/editor frames; there are three loading frames:
+- Screens — Light / 05 My events: 'Events / Edit event — loading' (98:6873). Old 'Top app bar' 98:6875 → 'Editor top bar' 221:21203 (Direction=LTR)
+- Screens — Dark / 05 My events — Dark: 'Events / Edit event — loading (Dark)' (98:15728). Old 98:15730 → 221:21223 (LTR; Dark comes from the section's mode, as on the other Dark frames)
+- Screens — Hebrew (RTL) / key screens: 'Events / Edit event — loading (Hebrew UI)' (98:15776). Old 98:15778 → 221:21242 (Direction=RTL, title עריכת אירוע, Save שמירה; ⋮ on the left, mirrored)
+Each new instance sits at the old one's index (412×64, same layout). It has the same title, Show more on and Show delete off, and its nested Save Button is State=Disabled. The old instances were removed.
+
+Components change (needed to show a disabled Save): the Button set (19:46) had Disabled only for Style=Filled, so setting the nested Save to Disabled failed. I added two variants, 'Style=Text, State=Disabled, Direction=LTR' (221:20849) and '…RTL' (221:20852). Each clones Text/Enabled with the Label fill bound to color/state/onSurface-38 (the same token as Filled/Disabled; M3 disabled TextButton). The property bindings Label#19:0, Show icon#19:5 and Icon#19:10 are verified. The Button set description now mentions the Text disabled state. The coordinator/owner should review this Components addition.
+
+Evidence in /Users/daniel/.paseo/evidence/task-115/: before-{light,dark,hebrew}-*.png, after-{light,dark,hebrew}-*.png, after-components-button-set-19-46.png.
+No app code changed. This is a docs-only commit (the task file), so the Gradle gate was not run.
+
+Handover: backlog/handover/TASK-115.md proposes one draft (the empty Add event / Add birthday frames show Save enabled, but the app disables it).
 <!-- SECTION:NOTES:END -->
