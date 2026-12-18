@@ -8,10 +8,6 @@
     <!-- Month-grid chip content descriptions (TASK-57.4.10); %1$s is the full clock time, e.g. 4:33 PM -->
     <string name="calendar_chip_candle_lighting">Candle lighting %1$s</string>
     <string name="calendar_chip_havdalah">Havdalah %1$s</string>
-    <string name="calendar_quick_netz">Netz</string>
-    <string name="calendar_quick_shkia">Shkia</string>
-    <string name="calendar_quick_tzeit">Tzeit</string>
-    <string name="calendar_show_details">Show day details</string>
     <string name="calendar_go_to_date">Go to date</string>
     <string name="calendar_hebrew_date">Hebrew date</string>
     <string name="calendar_clear">Clear</string>

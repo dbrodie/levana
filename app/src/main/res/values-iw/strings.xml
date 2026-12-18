@@ -1,47 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">לבנה</string>
-    <string name="welcome_message">לוח שנה עברי</string>
 
     <!-- Bottom navigation -->
     <string name="nav_calendar">לוח שנה</string>
     <string name="nav_zmanim">זמני היום</string>
     <string name="nav_settings">הגדרות</string>
 
-    <!-- Calendar -->
-    <string name="previous_month">חודש קודם</string>
-    <string name="next_month">חודש הבא</string>
-    <string name="show_zmanim">הצג זמני היום</string>
-
     <!-- Day detail -->
     <string name="holidays">חגים</string>
-    <string name="parsha">פרשה</string>
     <string name="sefirat_haomer">ספירת העומר</string>
     <string name="candle_lighting">הדלקת נרות</string>
-    <string name="candle_lighting_hebrew">הדלקת נרות</string>
     <string name="havdalah">הבדלה</string>
-    <string name="havdalah_hebrew">הבדלה</string>
 
     <!-- Settings -->
-    <string name="settings_location">ערים</string>
-    <string name="settings_change">שנה</string>
-    <string name="settings_israel_diaspora">ארץ ישראל / חו״ל</string>
-    <string name="settings_in_israel">בארץ ישראל</string>
-    <string name="settings_modern_israeli">מועדים לאומיים</string>
-    <string name="settings_modern_israeli_desc">יום השואה, יום הזיכרון, יום העצמאות, יום ירושלים</string>
-    <string name="settings_show_on_calendar">הצג בלוח השנה</string>
-    <string name="settings_hebrew_primary">מצב עברי ראשי</string>
-    <string name="settings_hebrew_primary_desc">לוח שנה מאורגן לפי חודשים עבריים</string>
-    <string name="settings_enable_hebrew">הפעל מצב עברי</string>
-    <string name="settings_candle_lighting">הדלקת נרות</string>
-    <string name="settings_candle_lighting_desc">דקות לפני השקיעה</string>
 
     <!-- Quick Settings tile -->
     <string name="tile_name">תאריך עברי</string>
 
     <!-- General -->
     <string name="back">חזרה</string>
-    <string name="change_location">שנה מיקום</string>
     <string name="not_set">לא נקבע</string>
 
     <!-- Developer settings: Force Holiday Theme options -->
