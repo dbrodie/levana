@@ -18,7 +18,6 @@
     <string name="current_location_fallback">מיקום נוכחי</string>
     <string name="settings_group_current_location">המיקום הנוכחי</string>
     <string name="settings_group_saved_locations">ערים שמורות</string>
-    <string name="settings_group_locations">ערים</string>
     <string name="settings_location_label">ערים</string>
     <string name="settings_system_calendars_label">לוחות שנה במכשיר</string>
     <string name="settings_israel_diaspora_label">ארץ ישראל / חו״ל</string>

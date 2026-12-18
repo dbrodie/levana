@@ -18,7 +18,6 @@
     <!-- The current location's name when the lookup gave none (offline, no geocoder) -->
     <string name="current_location_fallback">Current Location</string>
     <string name="settings_group_saved_locations">Saved cities</string>
-    <string name="settings_group_locations">Cities</string>
     <string name="settings_location_label">Cities</string>
     <string name="settings_system_calendars_label">System calendars</string>
     <string name="settings_israel_diaspora_label">Israel / Diaspora</string>
