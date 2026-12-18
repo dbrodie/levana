@@ -1,11 +1,11 @@
 ---
 id: TASK-57.37
 title: 'One icon map: every icon defined in one place, by meaning'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-18T07:46:44Z'
-updated_date: '2026-12-18T08:45:56Z'
+updated_date: '2026-12-18T09:00:31Z'
 labels:
   - design-review
   - ui
@@ -109,4 +109,6 @@ Owner request (2026-12-18), split out of TASK-57.12 item 2.
   - The `Drawer item` Selected=false variants now default to Outlined, and the component description states the rule.
 
 Store listing: shot 4 (Agenda candle-lighting cards: sunset → candle) and shot 8 (drawer items now Outlined when not selected); shot 7 only if the picked date shows a holiday chip.
+
+CI run 50260900185 passed on master (156d67e2e1aedc0080f0fa7facce5562123d60e2).
 <!-- SECTION:NOTES:END -->
