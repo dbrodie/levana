@@ -207,7 +207,8 @@ class CalendarRepository {
             holidayLabelHebrew = holiday?.hebrewName,
             parshaLabel = parsha,
             parshaLabelHebrew = parshaHebrew,
-            isShabbatMevarchim = jewishCalendar.isShabbosMevorchim
+            isShabbatMevarchim = jewishCalendar.isShabbosMevorchim,
+            isYomTov = jewishCalendar.isYomTovAssurBemelacha
         )
     }
 }
