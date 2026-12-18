@@ -1,11 +1,11 @@
 ---
 id: TASK-114
 title: 'Cities screen: same flat list as Settings (or no card shadow)'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T20:13:32Z'
-updated_date: '2026-12-18T06:38:59Z'
+updated_date: '2026-12-18T06:48:24Z'
 labels:
   - design-review
   - ui
@@ -59,4 +59,6 @@ Verification on f9d0291c (the gate ran on that exact tree before commit):
 - Store listing: 8_cities is the drawer, not this screen, so no store-listing label.
 
 Coordinator at merge: AC #2 met as written. SettingsCard is deleted; the Figma 'Settings / Group header' is still used by the Settings dialog backdrops, so it stays (its description says why). The handover draft about rebuilding those backdrops was dropped: Figma detail behind a scrim, owner doesn't need Figma to be data-perfect.
+
+CI run 50241948572 passed on master (ffa3f2b575ef892817cbaec37a47b96353e82128).
 <!-- SECTION:NOTES:END -->
