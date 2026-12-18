@@ -30,7 +30,6 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
-import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
@@ -169,20 +168,20 @@ class ReminderExpiryTest {
     }
 
     @Test
-    fun `post-midnight candle lighting expires at the lighting on the next civil date`() {
+    fun `a run's post-midnight lighting has no alarm of its own, the erev's expires at its own lighting`() {
         val tartu = Location(58.3780, 26.7290, timezoneId = "Europe/Tallinn", name = "Tartu")
         val tartuZone = ZoneId.of(tartu.timezoneId)
-        // Erev the second day of Shavuot 2028 in the Diaspora: lit at nightfall, 1 Jun 00:08
+        // Shavuot 2028 in the Diaspora: erev Tue 30 May; day 1's lighting is 1 Jun 00:08 (TASK-111)
+        val erev = LocalDate.of(2028, 5, 30)
         val eve = LocalDate.of(2028, 5, 31)
-        val now = ZonedDateTime.of(eve, LocalTime.NOON, tartuZone).toInstant()
-        val alarm = planReminderAlarms(eve, now, tartuZone, tartu, prefs, zmanim, calendar).alarms
-            .filterIsInstance<ReminderAlarm.CandleLighting>().single { it.date == eve }
-        assertEquals(
-            LocalDateTime.of(2028, 6, 1, 0, 8, 25),
-            alarm.expiresAt.truncated()
-        )
-        assertTrue(isExpired(alarm.expiresAt, OffsetDateTime.parse("2028-06-01T00:10:00+03:00").toInstant(), tartuZone))
-        assertFalse(isExpired(alarm.expiresAt, OffsetDateTime.parse("2028-05-31T23:59:00+03:00").toInstant(), tartuZone))
+        val now = ZonedDateTime.of(erev, LocalTime.NOON, tartuZone).toInstant()
+        val candles = planReminderAlarms(erev, now, tartuZone, tartu, prefs, zmanim, calendar).alarms
+            .filterIsInstance<ReminderAlarm.CandleLighting>()
+        assertTrue(candles.none { it.date == eve })
+        val alarm = candles.single { it.date == erev }
+        val erevLighting = zmanim.getCandleLightingInstant(erev, tartu, prefs.candleLightingOffset, false)!!
+        assertEquals(erevLighting.atZone(tartuZone).toLocalDateTime(), alarm.expiresAt)
+        assertEquals(LocalTime.of(0, 8), alarm.laterLightings.single().time.withSecond(0).withNano(0))
     }
 
     @Test

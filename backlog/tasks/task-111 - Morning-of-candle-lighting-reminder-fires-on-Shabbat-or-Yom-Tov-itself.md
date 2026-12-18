@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-17T19:38:53Z'
-updated_date: '2026-12-18T08:12:09Z'
+updated_date: '2026-12-18T08:13:40Z'
 labels:
   - notifications
 dependencies: []
@@ -32,6 +32,17 @@ The time and body are correct ("Candle lighting at 8:58 PM · Yom Tov ends Mon �
 - [ ] #3 Unit tests cover the dates in the description (Shabbat→Yom Tov, two-day Yom Tov, Yom Tov→Shabbat, plain Shabbat unchanged), Israel and Diaspora, both modes
 - [ ] #4 Full gate passes; verified on an emulator with a notification posted for a run's erev
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. ReminderAlarmPlan.candleLightingAlarm(): return null when the date itself is Shabbat/Yom Tov (new ZmanimRepository.isHolyDay), so no reminder is planned on a holy day in either mode, nor as dueCandleLighting/overdue/previousEvening.
+2. For an erev (date not holy, next day holy), collect each later candle lighting of the run: every following evening d while d+1 is holy, with getCandleLightingInstant(d) in the device zone, and whether it waits for nightfall (repository rule: lit from an existing flame unless going into Shabbat). New ReminderAlarm.CandleLighting.laterLightings: List<LaterCandleLighting(date, time, afterNightfall)>.
+3. Carry the list through the alarm Intent (NotificationAlarmScheduler extra, decoded in NotificationAlarmReceiver, old alarms without it decode to empty) and through the late-post path (DailyNotificationWorker / rebuilder -> NotificationPoster.postCandleLighting).
+4. candleLightingNotificationText: one extra ' · ' part per later lighting between candle lighting and the end, e.g. 'Candle lighting Saturday night 8:58 PM' / 'Candle lighting Friday 7:01 PM' (full weekday as in the existing 'Yom Tov ends Monday ...'); Hebrew strings in values-iw. Expanded text shows one per line.
+5. Tests: plan tests for Sat 2026-09-12 (RH), Sat 2029-05-19 (Shavuot), Shemini Atzeret 2026-10-02/03, Pesach 2026-04-01/02, Shavuot Fri 2026-05-22, a 3-day RH Thu/Fri->Shabbat in 2026-2030 if one exists, plain Shabbat and plain one-day Yom Tov; Israel and Diaspora; morning-of and hours-before; assert dates, triggers and later lightings. Text tests EN/HE. Rescheduling tests: Intent round trip, rebuild (boot/time-zone/settings) yields the same plan. Update existing tests that expected holy-day alarms.
+6. Gate incl. verifyRoborazziDebug; emulator check for Fri 2026-09-11 (RH from Saturday night); evidence in /Users/daniel/.paseo/evidence/task-111/.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 

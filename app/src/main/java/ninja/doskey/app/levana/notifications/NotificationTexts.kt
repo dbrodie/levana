@@ -49,22 +49,24 @@ fun holidayDisplayName(context: Context, holiday: Holiday): String =
 /**
  * Candle lighting on [date], with the havdalah of the last consecutive Shabbat / Yom Tov
  * day. The end is labelled Yom Tov when it includes one, and names its weekday when it is
- * not the next day.
+ * not the next day. Each of [laterLightings], the run's later candle lightings, is a part of
+ * its own between the two, naming its evening's weekday (TASK-111).
  */
 fun candleLightingNotificationText(
     context: Context,
     date: LocalDate,
     candleLightingTime: LocalTime,
-    end: ObservanceEnd?
+    end: ObservanceEnd?,
+    laterLightings: List<LaterCandleLighting> = emptyList()
 ): NotificationText {
     val time = notificationTime(context, candleLightingTime)
     val endTime = end?.time
-    val body = if (endTime != null) {
+    val locale = context.resources.configuration.locales[0]
+    val baseBody = if (endTime != null) {
         val endText = if (end.date == date.plusDays(1)) {
             notificationTime(context, endTime)
         } else {
-            val weekday = end.date.dayOfWeek
-                .getDisplayName(TextStyle.FULL, context.resources.configuration.locales[0])
+            val weekday = end.date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
             "$weekday ${notificationTime(context, endTime)}"
         }
         context.getString(
@@ -78,6 +80,24 @@ fun candleLightingNotificationText(
         )
     } else {
         context.getString(R.string.notification_candle_lighting_body, time)
+    }
+    val laterParts = laterLightings.map {
+        context.getString(
+            if (it.afterNightfall) {
+                R.string.notification_candle_lighting_later_night
+            } else {
+                R.string.notification_candle_lighting_later
+            },
+            it.date.dayOfWeek.getDisplayName(TextStyle.FULL, locale),
+            notificationTime(context, it.time)
+        )
+    }
+    // The later lightings come after this evening's and before the end
+    val body = if (laterParts.isEmpty()) {
+        baseBody
+    } else {
+        val parts = baseBody.split(SEPARATOR)
+        (parts.take(1) + laterParts + parts.drop(1)).joinToString(SEPARATOR)
     }
     return NotificationText(context.getString(R.string.notification_candle_lighting_title), body, linePerPart(body))
 }

@@ -8,7 +8,6 @@ import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -308,21 +307,26 @@ class ReminderAlarmPlanTest {
     // --- Holy-day transitions for candle lighting --------------------------------------------
 
     @Test
-    fun `Pesach window - diaspora lights second night from tzait, Israel does not`() {
+    fun `Pesach window - diaspora lists the second night from tzait on the erev reminder, Israel does not`() {
         val erev = firstNightCivil.minusDays(1)
         val dia = run(erev.minusDays(1), LocalTime.of(5, 0), morningCandles)
         val isr = run(erev.minusDays(1), LocalTime.of(5, 0), morningCandles.copy(isInIsrael = true), location = jlm, device = jlmZone)
         // 15 Nisan 5787 is a Thursday, so its evening is Yom Tov into Yom Tov
         assertEquals(DayOfWeek.THURSDAY, firstNightCivil.dayOfWeek)
-        assertTrue(dia.candles().any { it.date == erev })
-        assertTrue(dia.candles().any { it.date == firstNightCivil })
-        assertFalse(isr.candles().any { it.date == firstNightCivil })
+        // No reminder on Yom Tov itself (TASK-111): the erev reminder lists the second night
+        assertTrue(dia.candles().none { zmanim.isHolyDay(it.date) })
+        val erevAlarm = dia.candles().single { it.date == erev }
+        // Pesach 5787 runs Thursday-Friday into Shabbat: Thursday night, then Friday before sunset
+        assertEquals(listOf(firstNightCivil, firstNightCivil.plusDays(1)), erevAlarm.laterLightings.map { it.date })
+        assertFalse(erevAlarm.laterLightings[1].afterNightfall)
+        val second = erevAlarm.laterLightings.first()
+        assertTrue(second.afterNightfall)
         // Second-night lighting (Yom Tov -> Yom Tov) waits for tzait
-        val second = dia.candles().first { it.date == firstNightCivil }
-        assertEquals(zmanim.getTzaitTime(firstNightCivil, ny), second.candleLightingTime)
+        assertEquals(zmanim.getTzaitTime(firstNightCivil, ny), second.time)
+        assertTrue(isr.candles().none { it.date == firstNightCivil })
+        assertTrue(isr.candles().single { it.date == erev }.laterLightings.isEmpty())
         // Every candle date has its own end matching the repository (multi-day observance)
         dia.candles().forEach { assertEquals(zmanim.getObservanceEnd(it.date, ny, false), it.end) }
-        assertNotEquals(dia.candles().size, isr.candles().size)
     }
 
     // --- Zones and DST ---------------------------------------------------------------------

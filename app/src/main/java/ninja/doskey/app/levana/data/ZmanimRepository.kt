@@ -66,6 +66,19 @@ class ZmanimRepository {
     fun hasCandles(date: LocalDate, inIsrael: Boolean = false): Boolean =
         createJewishCalendar(date.plusDays(1), inIsrael).isAssurBemelacha
 
+    /** Whether [date] itself is Shabbat or a Yom Tov on which work is forbidden. */
+    fun isHolyDay(date: LocalDate, inIsrael: Boolean = false): Boolean =
+        createJewishCalendar(date, inIsrael).isAssurBemelacha
+
+    /**
+     * Whether candles on the evening of [date] wait for nightfall: lit from Shabbat or Yom Tov
+     * into another Yom Tov, by the same rule as [getCandleLightingInstant]. False when no
+     * candles are lit that evening.
+     */
+    fun lightsAfterNightfall(date: LocalDate, inIsrael: Boolean = false): Boolean =
+        hasCandles(date, inIsrael) && isHolyDay(date, inIsrael) &&
+            date.plusDays(1).dayOfWeek != DayOfWeek.SATURDAY
+
     /**
      * Candle lighting on the evening of [date] as an absolute instant, by the same rules as
      * [getShabbatInfo]. Lighting at nightfall can fall after the following civil midnight,
@@ -93,7 +106,8 @@ class ZmanimRepository {
         isHolyTomorrow: Boolean
     ): Date? = when {
         !isHolyTomorrow -> null
-        // Lighting on Shabbat, or from Yom Tov into Yom Tov, waits for nightfall
+        // Lighting on Shabbat, or from Yom Tov into Yom Tov, waits for nightfall (see
+        // lightsAfterNightfall)
         isHolyToday && date.plusDays(1).dayOfWeek != DayOfWeek.SATURDAY ->
             createCalendar(date, location).nightfall
         else -> {

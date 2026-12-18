@@ -47,9 +47,10 @@ object NotificationPoster {
         log: NotificationDeliveryLog,
         date: LocalDate,
         candleLightingTime: LocalTime,
-        end: ObservanceEnd?
+        end: ObservanceEnd?,
+        laterLightings: List<LaterCandleLighting> = emptyList()
     ): Boolean {
-        val text = candleLightingNotificationText(context, date, candleLightingTime, end)
+        val text = candleLightingNotificationText(context, date, candleLightingTime, end, laterLightings)
         return post(
             context, log, NotificationChannels.CANDLE_LIGHTING, NotificationKeys.candleLighting(date),
             text.title, text.body, date, text.expanded

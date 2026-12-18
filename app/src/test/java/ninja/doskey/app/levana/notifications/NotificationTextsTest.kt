@@ -123,6 +123,74 @@ class NotificationTextsTest {
         )
     }
 
+    // --- Later candle lightings of a Shabbat / Yom Tov run (TASK-111) -------------------------
+
+    /** Fri 2026-09-11: Shabbat and Rosh Hashanah day 1, lit again Saturday night for day 2. */
+    private val saturdayNight = LaterCandleLighting(friday.plusDays(1), LocalTime.of(19, 58), afterNightfall = true)
+    /** A Yom Tov into Shabbat lighting, before sunset on Friday. */
+    private val fridayBeforeSunset = LaterCandleLighting(LocalDate.of(2026, 5, 22), LocalTime.of(19, 46), afterNightfall = false)
+    private val runEndSunday = ObservanceEnd(friday.plusDays(2), havdalah, includesYomTov = true)
+
+    @Test
+    fun candleLightingLaterLinesEnglish() {
+        val text = candleLightingNotificationText(english(), friday, candles, runEndSunday, listOf(saturdayNight))
+        assertEquals("Candle lighting", text.title)
+        assertEquals(
+            "Candle lighting at 6:06 PM · Candle lighting Saturday night 7:58 PM · Yom Tov ends Sunday 7:12 PM",
+            text.body
+        )
+        assertEquals(
+            "Candle lighting at 6:06 PM\nCandle lighting Saturday night 7:58 PM\nYom Tov ends Sunday 7:12 PM",
+            text.expanded
+        )
+        // Each later lighting is its own line, in order; one before sunset names only the day
+        assertEquals(
+            "Candle lighting at 6:06 PM\nCandle lighting Saturday night 7:58 PM\n" +
+                "Candle lighting Friday 7:46 PM\nYom Tov ends Sunday 7:12 PM",
+            candleLightingNotificationText(
+                english(), friday, candles, runEndSunday, listOf(saturdayNight, fridayBeforeSunset)
+            ).expanded
+        )
+        // Without an end time the later line still follows this evening's
+        assertEquals(
+            "Candle lighting at 6:06 PM · Candle lighting Friday 7:46 PM",
+            candleLightingNotificationText(english(), friday, candles, null, listOf(fridayBeforeSunset)).body
+        )
+        deviceClock("24")
+        assertEquals(
+            "Candle lighting at 18:06 · Candle lighting Saturday night 19:58 · Yom Tov ends Sunday 19:12",
+            candleLightingNotificationText(english(), friday, candles, runEndSunday, listOf(saturdayNight)).body
+        )
+    }
+
+    @Test
+    fun candleLightingLaterLinesHebrew() {
+        val text = candleLightingNotificationText(hebrew(), friday, candles, runEndSunday, listOf(saturdayNight))
+        assertEquals("הדלקת נרות", text.title)
+        assertEquals(
+            "הדלקת נרות בשעה \u206818:06\u2069 · הדלקת נרות יום שבת בלילה בשעה \u206819:58\u2069 · " +
+                "צאת החג יום ראשון \u206819:12\u2069",
+            text.body
+        )
+        assertEquals(text.body.replace(" · ", "\n"), text.expanded)
+        assertEquals(
+            "הדלקת נרות בשעה \u206818:06\u2069 · הדלקת נרות יום שישי בשעה \u206819:46\u2069",
+            candleLightingNotificationText(hebrew(), friday, candles, null, listOf(fridayBeforeSunset)).body
+        )
+    }
+
+    @Test
+    fun candleLightingWithoutLaterLinesIsUnchanged() {
+        assertEquals(
+            candleLightingNotificationText(english(), friday, candles, shabbatEnd),
+            candleLightingNotificationText(english(), friday, candles, shabbatEnd, emptyList())
+        )
+        assertEquals(
+            "Candle lighting at 6:06 PM · Shabbat ends 7:12 PM",
+            candleLightingNotificationText(english(), friday, candles, shabbatEnd, emptyList()).body
+        )
+    }
+
     @Test
     fun candleLightingHebrew() {
         val withEnd = candleLightingNotificationText(hebrew(), friday, candles, shabbatEnd)

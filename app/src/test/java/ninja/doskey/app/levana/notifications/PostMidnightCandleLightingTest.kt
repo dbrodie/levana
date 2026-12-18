@@ -8,7 +8,6 @@ import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -86,61 +85,55 @@ class PostMidnightCandleLightingTest {
         )
     }
 
-    @Test
-    fun `hours-before reminder fires before the next-day lighting, keyed on the source evening`() {
-        val alarm = plan(shavuot2028Eve2, LocalTime.NOON, prefs(hoursBefore = 2)).alarms
-            .filterIsInstance<ReminderAlarm.CandleLighting>()
-            .single { it.date == shavuot2028Eve2 }
+    /** Tue 30 May 2028, Erev Shavuot in the Diaspora: the run's first, sunset lighting. */
+    private val shavuot2028Erev = LocalDate.of(2028, 5, 30)
 
-        // 2 hours before 1 Jun 00:08:25 is 31 May 22:08:25 — not 30 May 22:08:25
-        assertNear(OffsetDateTime.parse("2028-05-31T22:08:25.617+03:00").toInstant(), alarm.triggerAt)
-        assertNotEquals(LocalDate.of(2028, 5, 30), alarm.triggerAt.atZone(tartuZone).toLocalDate())
-        assertNear(shavuot2028Lighting, alarm.candleLightingAt)
-        assertEquals(LocalTime.of(0, 8), alarm.candleLightingTime.withSecond(0).withNano(0))
-        assertEquals(shavuot2028Eve2, alarm.date)
+    @Test
+    fun `the next-day lighting is a line of the erev reminder, not a reminder of its own`() {
+        val candles = plan(shavuot2028Erev, LocalTime.NOON, prefs(hoursBefore = 2)).candles()
+
+        // No reminder on Shavuot itself (TASK-111), so none fires at 31 May 22:08
+        assertTrue(candles.none { it.date == shavuot2028Eve2 })
+        val erev = candles.single { it.date == shavuot2028Erev }
+        val lighting = zmanim.getCandleLightingInstant(shavuot2028Erev, tartu, 18.0, false)!!
+        assertNear(lighting.minus(Duration.ofHours(2)), erev.triggerAt)
+        // The later line keeps the source evening and the after-midnight wall time
+        val later = erev.laterLightings.single()
+        assertEquals(shavuot2028Eve2, later.date)
+        assertEquals(LocalTime.of(0, 8), later.time.withSecond(0).withNano(0))
+        assertEquals(shavuot2028Lighting.atZone(tartuZone).toLocalTime().withNano(0), later.time.withNano(0))
+        assertTrue(later.afterNightfall)
     }
 
     @Test
-    fun `run after midnight keeps the source evening's reminder until the candles are lit`() {
+    fun `run after midnight plans nothing for the holy evening before the candles are lit`() {
         val june1 = LocalDate.of(2028, 6, 1)
-        val hoursBefore1 = prefs(hoursBefore = 1)
-
-        // 22:30 on 31 May: the 1-hour reminder (23:08:25) is still ahead
-        val evening = plan(shavuot2028Eve2, LocalTime.of(22, 30), hoursBefore1)
-        val future = evening.alarms.filterIsInstance<ReminderAlarm.CandleLighting>().single { it.date == shavuot2028Eve2 }
-        assertNear(OffsetDateTime.parse("2028-05-31T23:08:25.617+03:00").toInstant(), future.triggerAt)
-
-        // 00:01 on 1 Jun: source evening is yesterday, lighting not yet — kept as overdue
-        val afterMidnight = plan(june1, LocalTime.of(0, 1), hoursBefore1)
+        // 00:01 on 1 Jun: the previous evening is Shavuot itself, so it has no reminder
+        val afterMidnight = plan(june1, LocalTime.of(0, 1), prefs(hoursBefore = 1))
         assertEquals(shavuot2028Eve2, afterMidnight.previousEvening)
-        val kept = afterMidnight.overdue.filterIsInstance<ReminderAlarm.CandleLighting>().single()
-        assertEquals(shavuot2028Eve2, kept.date)
-        assertNear(future.triggerAt, kept.triggerAt)
-        assertTrue(afterMidnight.alarms.none { it is ReminderAlarm.CandleLighting && it.date == shavuot2028Eve2 })
-
-        // 00:10, after lighting: no longer wanted at all
-        val lit = plan(june1, LocalTime.of(0, 10), hoursBefore1)
-        assertTrue(lit.candles().none { it.date == shavuot2028Eve2 })
+        assertTrue(afterMidnight.candles().none { it.date == shavuot2028Eve2 })
+        assertNull(afterMidnight.dueCandleLighting)
     }
 
     @Test
-    fun `consecutive post-midnight lightings are separate reminders from their own instants`() {
+    fun `consecutive post-midnight lightings are lines of the erev reminder from their own instants`() {
         // Sat 31 May 2036: Shabbat into Shavuot; Sun 1 Jun: Shavuot day 1 into day 2 (Diaspora)
+        val fri = LocalDate.of(2036, 5, 30)
         val sat = LocalDate.of(2036, 5, 31)
         val sun = LocalDate.of(2036, 6, 1)
-        val candles = plan(LocalDate.of(2036, 5, 30), LocalTime.NOON, prefs(hoursBefore = 3)).candles()
-            .filter { it.date == sat || it.date == sun }
-        assertEquals(listOf(sat, sun), candles.map { it.date })
-        assertNear(OffsetDateTime.parse("2036-06-01T00:08:34.473+03:00").toInstant(), candles[0].candleLightingAt)
-        assertNear(OffsetDateTime.parse("2036-06-02T00:12:47.909+03:00").toInstant(), candles[1].candleLightingAt)
-        assertNear(OffsetDateTime.parse("2036-05-31T21:08:34.473+03:00").toInstant(), candles[0].triggerAt)
-        assertNear(OffsetDateTime.parse("2036-06-01T21:12:47.909+03:00").toInstant(), candles[1].triggerAt)
+        val candles = plan(fri, LocalTime.NOON, prefs(hoursBefore = 3)).candles()
+        assertTrue(candles.none { it.date == sat || it.date == sun })
+        val erev = candles.single { it.date == fri }
+        assertEquals(listOf(sat, sun), erev.laterLightings.map { it.date })
+        fun wall(offsetDateTime: String) = OffsetDateTime.parse(offsetDateTime).toInstant().atZone(tartuZone).toLocalTime()
+        assertEquals(wall("2036-06-01T00:08:34+03:00"), erev.laterLightings[0].time.withNano(0))
+        assertEquals(wall("2036-06-02T00:12:47+03:00"), erev.laterLightings[1].time.withNano(0))
 
         // Israel: one-day Shavuot, so only the Saturday-night lighting
-        val israel = plan(LocalDate.of(2036, 5, 30), LocalTime.NOON, prefs(hoursBefore = 3, inIsrael = true)).candles()
-            .filter { it.date == sat || it.date == sun }
-        assertEquals(listOf(sat), israel.map { it.date })
-        assertNear(candles[0].triggerAt, israel.single().triggerAt)
+        val israel = plan(fri, LocalTime.NOON, prefs(hoursBefore = 3, inIsrael = true)).candles()
+        assertTrue(israel.none { it.date == sat || it.date == sun })
+        assertEquals(listOf(sat), israel.single { it.date == fri }.laterLightings.map { it.date })
+        assertEquals(erev.triggerAt, israel.single { it.date == fri }.triggerAt)
     }
 
     @Test
@@ -161,9 +154,11 @@ class PostMidnightCandleLightingTest {
         // EU spring-forward on Sun 29 Mar 2026: Fridays 27 Mar (+02:00) and 3 Apr (+03:00)
         val tallinn = Location(59.4370, 24.7536, timezoneId = "Europe/Tallinn", name = "Tallinn")
         val today = LocalDate.of(2026, 3, 27)
-        val fromDevice = plan(today, LocalTime.of(1, 0), prefs(hoursBefore = 2), location = tallinn,
+        // Israel's calendar: in the Diaspora 3 Apr 2026 is the second day of Pesach, which has
+        // no reminder of its own (TASK-111)
+        val fromDevice = plan(today, LocalTime.of(1, 0), prefs(hoursBefore = 2, inIsrael = true), location = tallinn,
             deviceZone = ZoneId.of("America/New_York")).candles()
-        val local = plan(today, LocalTime.of(6, 0), prefs(hoursBefore = 2), location = tallinn).candles()
+        val local = plan(today, LocalTime.of(6, 0), prefs(hoursBefore = 2, inIsrael = true), location = tallinn).candles()
         for (friday in listOf(LocalDate.of(2026, 3, 27), LocalDate.of(2026, 4, 3))) {
             val expected = kosherJavaCandleLighting(tallinn, friday).minus(Duration.ofHours(2))
             assertEquals(expected, local.single { it.date == friday }.triggerAt)
@@ -172,10 +167,13 @@ class PostMidnightCandleLightingTest {
         assertEquals("+02:00", local.single { it.date == LocalDate.of(2026, 3, 27) }.triggerAt.atZone(ZoneId.of("Europe/Tallinn")).offset.id)
         assertEquals("+03:00", local.single { it.date == LocalDate.of(2026, 4, 3) }.triggerAt.atZone(ZoneId.of("Europe/Tallinn")).offset.id)
 
-        // The post-midnight case planned from a device in New York fires at the same instant
-        val tartuFromNy = plan(LocalDate.of(2028, 5, 31), LocalTime.of(5, 0), prefs(), deviceZone = ZoneId.of("America/New_York"))
-            .candles().single { it.date == shavuot2028Eve2 }
-        assertNear(OffsetDateTime.parse("2028-05-31T22:08:25.617+03:00").toInstant(), tartuFromNy.triggerAt)
+        // The post-midnight line planned from a device in New York shows the New York wall time
+        val tartuFromNy = plan(LocalDate.of(2028, 5, 30), LocalTime.of(5, 0), prefs(), deviceZone = ZoneId.of("America/New_York"))
+            .candles().single { it.date == shavuot2028Erev }
+        assertEquals(
+            shavuot2028Lighting.atZone(ZoneId.of("America/New_York")).toLocalTime().withNano(0),
+            tartuFromNy.laterLightings.single().time.withNano(0)
+        )
     }
 
     @Test
@@ -190,11 +188,12 @@ class PostMidnightCandleLightingTest {
     }
 
     @Test
-    fun `morning mode keeps its morning trigger on the source date`() {
-        val alarm = plan(shavuot2028Eve2, LocalTime.of(6, 0), prefs(mode = CandleLightingNotifyMode.MORNING)).alarms
-            .filterIsInstance<ReminderAlarm.CandleLighting>().single { it.date == shavuot2028Eve2 }
-        assertEquals(ZonedDateTime.of(shavuot2028Eve2, LocalTime.of(9, 0), tartuZone).toInstant(), alarm.triggerAt)
-        assertNear(shavuot2028Lighting, alarm.candleLightingAt)
+    fun `morning mode fires on the erev morning and lists the post-midnight lighting`() {
+        val candles = plan(shavuot2028Erev, LocalTime.of(6, 0), prefs(mode = CandleLightingNotifyMode.MORNING)).candles()
+        assertTrue(candles.none { it.date == shavuot2028Eve2 })
+        val alarm = candles.single { it.date == shavuot2028Erev }
+        assertEquals(ZonedDateTime.of(shavuot2028Erev, LocalTime.of(9, 0), tartuZone).toInstant(), alarm.triggerAt)
+        assertEquals(shavuot2028Eve2, alarm.laterLightings.single().date)
     }
 
     /** Sea-level sunset − 18 min straight from KosherJava, bypassing the repository. */

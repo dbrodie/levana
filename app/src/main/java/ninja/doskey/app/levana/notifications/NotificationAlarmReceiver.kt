@@ -144,7 +144,12 @@ internal suspend fun deliverIfEnabled(
                     lastDay = lastDay
                 )
             }
-            NotificationPoster.postCandleLighting(context, deliveryLog, date, candleLightingTime, end)
+            val laterLightings = intent.getStringArrayListExtra(
+                NotificationAlarmScheduler.EXTRA_LATER_CANDLE_LIGHTINGS
+            ).orEmpty().mapNotNull(LaterCandleLighting::decode)
+            NotificationPoster.postCandleLighting(
+                context, deliveryLog, date, candleLightingTime, end, laterLightings
+            )
         }
         NotificationAlarmScheduler.ACTION_OMER -> {
             val omerDay = intent.getIntExtra(

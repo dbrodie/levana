@@ -51,7 +51,7 @@ class DailyNotificationWorker(
         if (requested == null) {
             alarmRebuilder.rebuild { due ->
                 NotificationPoster.postCandleLighting(
-                    localized, deliveryLog, due.date, due.candleLightingTime, due.end
+                    localized, deliveryLog, due.date, due.candleLightingTime, due.end, due.laterLightings
                 )
             }
         }
