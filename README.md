@@ -33,10 +33,12 @@ The app is built with Gradle (JDK 17 and the Android SDK):
 scripts/dayinfo 2026-09-11 2026-09-12 --city "New York" --all-reminders
 scripts/dayinfo 2026-12-18 --offset 40 --set candleLightingNotifyMode=HOURS_BEFORE --set notifyCandleLighting=true
 scripts/dayinfo 2027-05-09 --lang he --clock 12 --events my-events.json --set notifyPersonalEvents=true
+scripts/dayinfo 2027-06-25 --city Miami --device-city "New York" --set notifyCandleLighting=true
+scripts/dayinfo 2027-01-01 2027-12-31 --city London --brief
 scripts/dayinfo --help
 ```
 
-The settings start from the app's defaults (`UserPreferences()`, with Jerusalem and Israel mode resolved from the city's zone). `--set FIELD=VALUE` (or `--settings FILE`) sets any field by name, with dots for nested fields (`yahrzeitRules.missingDay=BOTH`). An unknown field fails with the list of valid ones. The header lists every setting and marks the changed ones. `--events` reads personal events in the app's JSON export format. The device is assumed to be at the chosen city. Contact birthdays and device-calendar events are not included.
+The settings start from the app's defaults (`UserPreferences()`, with Jerusalem and Israel mode resolved from the city's zone). `--set FIELD=VALUE` (or `--settings FILE`) sets any field by name, with dots for nested fields (`yahrzeitRules.missingDay=BOTH`). An unknown field fails with the list of valid ones. The header lists every setting and marks the changed ones. `--events` reads personal events in the app's JSON export format. The device is assumed to be at the chosen city, unless `--device-city` (or `--device-location`) puts it elsewhere: the chosen city is then the selected city the screens show, while the reminders, the Today widget's times and Israel auto-detect follow the device, as in the app. `--seconds` prints the times as computed (the app shows them cut to the minute), and `--brief` prints one line per day that has a card or a fast, for scanning a year of holidays. Most of a run is Gradle and Robolectric starting up, so `--batch FILE` runs many reports at once, one argument list per line. `--find-city NAME` lists the cities the picker offers for a name, in its order, since `--city` takes the first one (`--city Lakewood` is Lakewood, Colorado). Contact birthdays and device-calendar events are not included.
 
 ## Licence
 
