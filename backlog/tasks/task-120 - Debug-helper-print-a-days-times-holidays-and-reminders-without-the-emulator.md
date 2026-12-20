@@ -1,11 +1,11 @@
 ---
 id: TASK-120
 title: 'Debug helper: print a day''s times, holidays and reminders without the emulator'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-20T21:26:18Z'
-updated_date: '2026-12-20T21:42:09Z'
+updated_date: '2026-12-20T21:52:27Z'
 labels:
   - tooling
   - testing
@@ -232,4 +232,6 @@ Reminders:
 ```
 Note: 2026-12-11 is the Friday (Chanukah day 7, Rosh Chodesh Tevet day 2, erev Shabbat). Shabbat + Chanukah day 8 is 2026-12-12, which is included too. The 2026-12-10/11 run includes events.json (a yahrzeit with a reminder 1 day before at 20:00, and a birthday). An unknown `--set` field fails with the list of fields.
 Discoveries are in backlog/handover/TASK-120.md (Tisha B'Av nidcheh notices on Shabbat / havdalah; contact birthdays not covered).
+
+CI run 50684036597 passed on master (69b6c25535a3c1448758f11f9d15be293786cefb).
 <!-- SECTION:NOTES:END -->
