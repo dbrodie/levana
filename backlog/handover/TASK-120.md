@@ -8,8 +8,3 @@ When Tisha B'Av is nidcheh (9 Av on Shabbat, fast on Sunday; e.g. 2029-07-21/22,
 - The Saturday day card shows "Havdalah 20:23" as on any Shabbat. The fast begins at Shabbat's sunset (19:42), before that havdalah. On motzaei Shabbat Tisha B'Av havdalah over wine is put off to Sunday night, and only the blessing over fire is said on Saturday night. The owner should decide whether the card should say so, and whether Sunday night should show a havdalah.
 
 The same "notice on Shabbat/Yom Tov" question applies to holiday notices, e.g. "Rosh Hashanah begins tomorrow" on a Friday is fine, but holiday notices are posted on Shabbat and Yom Tov days too (e.g. "Today is Rosh Hashanah" on Sat 2026-09-12).
-
-## Draft: dayinfo: contact birthdays and device-calendar events are not covered
-labels: tooling
-
-scripts/dayinfo (TASK-120) reads personal events from the app's JSON export file. It has no input for contact birthdays (Contacts provider) or device-calendar events, so their day-sheet rows and the birthday notices are not shown. If they are needed, an optional file of contact birthdays (name, Hebrew day, month, year) could feed ContactBirthdayRepository's occurrence logic. Low priority.
