@@ -21,6 +21,7 @@ Use full paths for ADB and the JDK. Run Gradle from the current worktree root wi
 
 ## Choose the lightest useful mode
 
+- **Wrong date, time, holiday, parasha or reminder content (not UI):** run `scripts/dayinfo DATE [TO] --city NAME --set field=value` first (README "Day info"). It prints what the app computes, with no emulator. Use the emulator only for layout, delivery or device behaviour.
 - **Crash or startup failure:** inspect recent `AndroidRuntime`, fatal, and app-specific logs first.
 - **Wrong behavior or user flow:** build/install, clear old logs, launch, reproduce with ADB input, then inspect filtered logs and UI state.
 - **Current screen:** capture both a screenshot and UI hierarchy when visual state matters. The screenshot reveals rendering; UI XML reveals text, semantics, IDs, and bounds.

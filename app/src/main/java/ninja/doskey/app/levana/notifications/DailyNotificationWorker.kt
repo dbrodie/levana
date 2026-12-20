@@ -21,6 +21,7 @@ import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.first
 import org.koin.core.component.KoinComponent
@@ -91,22 +92,8 @@ class DailyNotificationWorker(
     private suspend fun handleFasts(
         localized: Context,
         today: LocalDate, devicePosition: Location, prefs: UserPreferences) {
-        // All fasts: notify the day before, with the times at the device position
-        val tomorrow = today.plusDays(1)
-        val tomorrowInfo = calendarRepository.getDayInfo(tomorrow, inIsrael = prefs.isInIsrael)
-
-        for (holiday in tomorrowInfo.holidays) {
-            if (holiday.category != HolidayCategory.FAST) continue
-
-            val fastTimes = zmanimRepository.getFastTimes(tomorrow, devicePosition)
-            NotificationPoster.postFast(
-                localized,
-                deliveryLog,
-                tomorrow,
-                holiday,
-                fastTimes?.first,
-                fastTimes?.second
-            )
+        for (fast in fastReminders(today, devicePosition, prefs.isInIsrael, calendarRepository, zmanimRepository)) {
+            NotificationPoster.postFast(localized, deliveryLog, fast.date, fast.holiday, fast.start, fast.end)
         }
     }
 
@@ -244,6 +231,26 @@ internal fun planOmerReminders(
         null
     }
     return OmerReminderPlan(evening, morningOmerDay)
+}
+
+/** A fast reminder to post: [holiday] is on [date], from [start] to [end] at the device position. */
+internal data class FastReminder(val date: LocalDate, val holiday: Holiday, val start: LocalTime?, val end: LocalTime?)
+
+/** The fasts announced on [today]: all of them, the day before, with the times at [devicePosition]. */
+internal fun fastReminders(
+    today: LocalDate,
+    devicePosition: Location,
+    inIsrael: Boolean,
+    calendarRepository: CalendarRepository,
+    zmanimRepository: ZmanimRepository
+): List<FastReminder> {
+    val tomorrow = today.plusDays(1)
+    return calendarRepository.getDayInfo(tomorrow, inIsrael = inIsrael).holidays
+        .filter { it.category == HolidayCategory.FAST }
+        .map { holiday ->
+            val fastTimes = zmanimRepository.getFastTimes(tomorrow, devicePosition)
+            FastReminder(tomorrow, holiday, fastTimes?.first, fastTimes?.second)
+        }
 }
 
 /** A holiday reminder to post: [holiday] falls on [date], [daysUntil] days from today. */
