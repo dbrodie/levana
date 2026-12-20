@@ -137,8 +137,8 @@ android {
             isIncludeAndroidResources = true
             all {
                 it.systemProperty("robolectric.graphicsMode", "NATIVE")
-                // Opt-in foldable layout audit (ScreenshotTest.Audit) and store screenshots (StoreScreenshotTest)
-                listOf("levana.audit.size", "levana.audit.fontScale", "levana.audit.dir", "levana.store.shots").forEach { key ->
+                // Opt-in foldable layout audit (ScreenshotTest.Audit), store screenshots (StoreScreenshotTest), scripts/dayinfo
+                listOf("levana.audit.size", "levana.audit.fontScale", "levana.audit.dir", "levana.store.shots", "levana.dayinfo").forEach { key ->
                     providers.gradleProperty(key).orNull?.let { value -> it.systemProperty(key, value) }
                 }
             }

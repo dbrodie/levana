@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# What the app shows and reminds for a date or range, without an emulator (TASK-120).
+# Runs the app's own code in a Robolectric test (app/src/test/.../tools/DayInfoTool.kt).
+# Usage: scripts/dayinfo [FROM [TO]] [options]; scripts/dayinfo --help for the options.
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root"
+dir="$root/app/build/dayinfo"
+mkdir -p "$dir"
+rm -f "$dir/report.txt"
+# Relative paths given to --events / --settings are read from the test's working directory (app/)
+args=()
+prev=""
+for a in "$@"; do
+  if [[ "$prev" == "--events" || "$prev" == "--settings" ]] && [[ "$a" != /* ]]; then a="$PWD/$a"; fi
+  args+=("$a"); prev="$a"
+done
+if ((${#args[@]})); then printf '%s\n' "${args[@]}" > "$dir/args.txt"; else : > "$dir/args.txt"; fi
+set -a; . ./.env; set +a
+./gradlew -Dorg.gradle.daemon.registry.base="$PWD/.gradle/daemon" -q \
+  :app:testDebugUnitTest --tests 'ninja.doskey.app.levana.tools.DayInfoTool' --rerun \
+  -Plevana.dayinfo="$dir/args.txt" >&2
+cat "$dir/report.txt"

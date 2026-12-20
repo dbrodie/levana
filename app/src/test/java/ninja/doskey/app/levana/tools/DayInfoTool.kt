@@ -1,0 +1,35 @@
+package ninja.doskey.app.levana.tools
+
+import android.app.Application
+import java.io.File
+import org.junit.Assume.assumeTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+/**
+ * The entry point of scripts/dayinfo (TASK-120), not a regular test: skipped unless the
+ * `levana.dayinfo` Gradle property names a file of arguments, one per line. Writes the report
+ * (or the error and usage) next to it as report.txt.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(application = Application::class)
+class DayInfoTool {
+
+    @Test
+    fun run() {
+        val argsFile = System.getProperty("levana.dayinfo")?.takeIf { it.isNotBlank() }?.let(::File)
+        assumeTrue("Run with scripts/dayinfo", argsFile != null)
+        val out = File(argsFile!!.parentFile, "report.txt")
+        val args = argsFile.readLines().filter { it.isNotEmpty() }
+        out.writeText(
+            try {
+                dayInfoReport(RuntimeEnvironment.getApplication(), args)
+            } catch (e: IllegalArgumentException) {
+                (if (e.message == "help") "" else "dayinfo: ${e.message}\n\n") + DAYINFO_USAGE + "\n"
+            }
+        )
+    }
+}

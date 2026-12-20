@@ -25,6 +25,19 @@ The app is built with Gradle (JDK 17 and the Android SDK):
 ./gradlew :app:assembleDebug
 ```
 
+## Day info (debug helper)
+
+`scripts/dayinfo` prints what the app shows and reminds for a date or a date range, without an emulator: the Gregorian and Hebrew dates, the day sheet's cards (Shabbat and parasha, holidays with "day n of m", Rosh Chodesh, Chanukah, Omer), fast times, candle lighting and havdalah, the day sheet's halachic times, the Tonight card, personal events and the reminders that would fire, with their notification text. It runs the app's own code in a Robolectric unit test (`app/src/test/java/ninja/doskey/app/levana/tools/`), so the output is what the app computes. It needs the `.env` described in AGENTS.md, and a run takes under a minute.
+
+```bash
+scripts/dayinfo 2026-09-11 2026-09-12 --city "New York" --all-reminders
+scripts/dayinfo 2026-12-18 --offset 40 --set candleLightingNotifyMode=HOURS_BEFORE --set notifyCandleLighting=true
+scripts/dayinfo 2027-05-09 --lang he --clock 12 --events my-events.json --set notifyPersonalEvents=true
+scripts/dayinfo --help
+```
+
+The settings start from the app's defaults (`UserPreferences()`, with Jerusalem and Israel mode resolved from the city's zone). `--set FIELD=VALUE` (or `--settings FILE`) sets any field by name, with dots for nested fields (`yahrzeitRules.missingDay=BOTH`). An unknown field fails with the list of valid ones. The header lists every setting and marks the changed ones. `--events` reads personal events in the app's JSON export format. The device is assumed to be at the chosen city. Contact birthdays and device-calendar events are not included.
+
 ## Licence
 
 Levana is licensed under the [MIT License](LICENSE). It bundles third-party libraries under their own licences, including [KosherJava Zmanim](https://github.com/KosherJava/zmanim) (LGPL-2.1); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Regenerate that file with `scripts/generate_third_party_notices.py` whenever dependencies change.
