@@ -1,0 +1,87 @@
+---
+id: TASK-121
+title: Independent halachic review of times, settings and holidays (two reviewers)
+status: In Progress
+assignee:
+  - '@claude'
+created_date: '2026-12-20T21:52:46Z'
+updated_date: '2026-12-20T21:52:46Z'
+labels:
+  - review
+  - halacha
+dependencies: []
+priority: high
+ordinal: 134000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Owner request (2026-12-20). Two independent reviewers (Fable 5.2 and GPT-6.3-Astra, both on high thinking), each in its own worktree, not seeing each other's work, review Levana from an Orthodox halachic perspective around times and holidays.
+
+Scope: settings that change times, the Zmanim screen and day sheet, every derived time (candle lighting, havdalah, fasts, Omer, Agenda, chips, widgets, reminders) and holidays. Check how Levana uses KosherJava's API, without reviewing KosherJava itself. Compare Levana against MyZmanim, Chabad, Hebcal, OU/YWN and city luachs using scripts/dayinfo, classifying each difference as a bug, a configuration gap or a semantic difference. Survey how other apps configure this. Keep the app simple (the basics for about 90% of Orthodox users) and skip exotic edge cases.
+
+The brief given to both is in the notes. Output: one REPORT.md per reviewer. The coordinator then compares the two and brings a combined list to the owner. No app changes and no tasks or drafts until the owner decides.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Two independent reports received
+- [ ] #2 Coordinator's combined comparison presented to the owner
+<!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Brief (identical for both reviewers):
+You are an independent reviewer of Levana, an open-source Android Hebrew calendar app for Orthodox Jewish users in Israel and the Diaspora. Your cwd is a fresh worktree of the repo on its own branch. Read AGENTS.md first for the project's build commands and conventions.
+
+This is a REVIEW. Do not change app behaviour. You may improve the debug tool `scripts/dayinfo` (and its Kotlin under `app/src/test/java/.../tools/`) if you need it for your comparisons; if you do, commit that on your branch and describe it in your report. Stage files by name only (never `git add -A` or `.`). Do not merge or push. Work only inside your own worktree and your own report folder (given at the end); do not read other worktrees or other review folders.
+
+## The question
+
+From an Orthodox halachic perspective, around **times and holidays**: when an ordinary user opens Levana, do they see the times they would expect and understand, and are those times right? The owner wants users to be able to trust that the times are done correctly. Concretely, for example:
+- Will this show people the right time to daven mincha (e.g. mincha gedola, mincha ketana, plag, shkia as the deadline)?
+- Does it show the right time Shabbat comes in and goes out? Yom Tov likewise?
+- Fast start and end, Omer counting time, and the holidays themselves (which day, Israel vs Diaspora, which ones are shown).
+
+## Scope
+
+1. **Settings that change halachic times or holidays**: location (current location vs saved cities, elevation, time zone), Israel/Diaspora (and AUTO), candle-lighting minutes before sunset, which zmanim are shown, modern Israeli holidays, reminder settings that carry times. Look at how each is set, what it affects, and how easy it is to get it wrong.
+2. **The Halachic times (Zmanim) screen and day sheet**: which zmanim exist, which opinion each one uses (e.g. alot 16.1° vs 72 min, sof zman shma MGA vs GRA, tzeit 8.5° vs 3 stars vs 72 min, sunrise/sunset sea-level vs elevation), how they are labelled, and whether the label tells the user which opinion it is.
+3. **Every other time derived from them**: candle lighting, havdalah / Shabbat and Yom Tov end, mid-run Yom Tov candle lighting (after nightfall), fast start/end (incl. Tisha B'Av and nidcheh), Omer, the Agenda, the month-grid chips, widgets, and the reminder notifications.
+4. **Holidays**: correct days and naming in Israel and the Diaspora, Yom Tov Sheni, Chol HaMoed, minor holidays and fasts (incl. postponed fasts), Rosh Chodesh, special Shabbatot if shown, modern Israeli holidays and their postponement rules.
+
+The kind of issues we want, as **examples only (do not fixate on them; find others of the same type across the app)**:
+- A setting that is right in one place silently becomes wrong elsewhere. E.g. a user in Tel Aviv sets 20 minutes before sunset for candle lighting, then travels to Jerusalem where the custom is 40 minutes (or Haifa 30), and the app keeps 20 without making that visible.
+- Holiday-timing logic, e.g. Yom Tov on Sunday: candle lighting that night is after nightfall, not before sunset (already fixed; verify, don't dwell).
+
+**Out of scope**: polar and high-latitude cases, and other exotic edge cases. Focus on what an average Orthodox user in Israel, the US, the UK and other common Diaspora communities experiences week to week. The app should stay simple: the basics that cover about 90% of Orthodox users, not a large set of preferences. Recommend a new setting only when a large group of users clearly needs it, and prefer good defaults, clear labels and per-city behaviour over options.
+
+## KosherJava
+
+Assume KosherJava's astronomy and calendar code is correct; do not hunt for bugs in it. DO verify how Levana uses its API: which calculator and methods it calls (e.g. `getSunset` vs `getSeaLevelSunset`, `getAlos16Point1Degrees` vs `getAlos72`, `getTzais` variants, `getCandleLighting` and `setCandleLightingOffset`, `JewishCalendar.setInIsrael`, `setUseModernHolidays`, `isAssurBemelacha`, `hasCandleLighting`, `isTomorrowShabbosOrYomTov`, elevation handling, `ComplexZmanimCalendar` options). Research what KosherJava already provides (its docs and Javadoc, e.g. https://kosherjava.com and the GitHub repo), so you can say where Levana re-implements or contradicts something KosherJava already handles. There is no point "fixing" what the API already does.
+
+## Method
+
+- Read the code: start at `data/ZmanimRepository.kt`, the calendar/holiday repository, `domain/` models, `UserPreferences`, the Settings and Zmanim screens, the day sheet, the Agenda assembler, `notifications/ReminderAlarmPlan.kt`, and the widgets. Read `specs/PROJECT_SPEC.md` and `specs/ARCHITECTURE_SPEC.md` for intended behaviour.
+- Use the debug tool `scripts/dayinfo` (see README and `scripts/dayinfo --help`; it runs the app's own code; any `UserPreferences` field can be set with `--set`). It takes about a minute per run, so batch date ranges.
+- **Compare with other sources** for several real cities and dates: e.g. Jerusalem, Tel Aviv, Haifa, Bnei Brak, New York, Lakewood, Los Angeles, London, Manchester, Antwerp, Johannesburg, Melbourne. Use a normal Shabbat, a Yom Tov starting on a Sunday or from Shabbat, a two-day Yom Tov in the Diaspora, a fast day, Tisha B'Av, and an Omer day. Sources: MyZmanim, Chabad.org, Hebcal, Yeshiva World / OU, and printed or official city luachs where available (e.g. Jerusalem 40 minutes). For each difference, explain WHY and classify it:
+  - **Bug**: the app is wrong.
+  - **Configuration gap**: the app could be right, but the user can't easily set it, or the default is wrong for them.
+  - **Semantic difference**: a different opinion or definition, legitimately different, but perhaps poorly labelled.
+  Note the source's assumptions (offset, elevation, opinion) when you can tell.
+- **Research how other Jewish calendar apps and websites let users configure these things** (e.g. MyZmanim, Chabad, Hebcal, Luach apps, Zmanim apps based on KosherJava, Outlook/Google Hebrew calendar add-ons): what they expose, the defaults, how they handle per-city candle-lighting customs, and how they label opinions. Draw ideas from them that fit a simple app.
+
+## Report
+
+Write one Markdown report, `REPORT.md`, in your report folder, plus any supporting files (tool outputs, comparison tables). Structure it as:
+1. **Summary**: can an ordinary Orthodox user trust the times today? The top 5 issues.
+2. **Findings**: each with a title; severity (High: a user would daven or light at the wrong time, or miss a holiday / Medium: confusing or misleading / Low: polish); bug / configuration gap / semantic; evidence (code paths with file:line, dayinfo output, source comparisons with URLs and dates); who is affected; and a recommended fix that keeps the app simple.
+3. **Comparison tables**: the app vs the sources, per city and date.
+4. **How other apps configure this**: a short survey and what Levana should borrow.
+5. **KosherJava usage**: what Levana uses, what it could use instead of its own code, and any misuse.
+6. **What is already right**: so we don't change it.
+
+Be concrete and verifiable. Do not pad. When you are unsure, say so and say what would settle it.
+<!-- SECTION:NOTES:END -->
