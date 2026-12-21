@@ -3,11 +3,11 @@ id: TASK-125.2
 title: >-
   Candle-lighting setting, migration and engine (local custom or own number,
   plag clamp)
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T13:41:50Z'
-updated_date: '2026-12-21T19:45:28Z'
+updated_date: '2026-12-21T19:56:30Z'
 labels:
   - zmanim
   - candle-lighting
@@ -82,4 +82,6 @@ Fix both with coordinate overrides in the GeoNames build (scripts/geonames/, ste
 - Limitations: no emulator run (none needed: no widget/alarm timing change beyond the computed instant, which the plan tests cover). Rounding untouched (TASK-124).
 
 Store listing: Jerusalem Friday candle-lighting time changes (about 22 minutes earlier) on the Shabbat card, month chips and agenda in the store screenshots and walkthrough.
+
+CI run 50884515156 passed on master (2f9013a50ce732a77ff1ffad21f38fcedc08839c).
 <!-- SECTION:NOTES:END -->
