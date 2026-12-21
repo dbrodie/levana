@@ -86,9 +86,18 @@ const val DAYINFO_USAGE = """Usage: scripts/dayinfo [FROM [TO]] [options]
                         coordinates and zone each would be saved with, and nothing else
   --batch FILE          many reports in one run (a run costs about as much as fifty reports): each
                         line of FILE is one argument list ("quotes" for values with spaces, # comments);
-                        each report follows a "##### dayinfo <line>" header
+                        each report follows a "##### dayinfo <line>" header; --render options given
+                        beside --batch apply to every line
 Reminders are planned with the settings as given; turn them on with --set notifyCandleLighting=true etc.,
-or --all-reminders for every reminder switch on."""
+or --all-reminders for every reminder switch on.
+
+$DAYINFO_RENDER_USAGE"""
+
+/** The options that take no value; every other option takes one (see [renderDayCount]). */
+internal val DAYINFO_SWITCHES = setOf(
+    "--israel", "--diaspora", "--all-zmanim", "--seconds", "--brief", "--no-reminders", "--all-reminders",
+    "--render-only", "-h", "--help",
+)
 
 /** Parsed command line; [prefs] already carries every --set, the location and the resolved Israel mode. */
 data class DayInfoOptions(
@@ -192,12 +201,15 @@ fun parseDayInfoOptions(context: Context, args: List<String>): DayInfoOptions {
 }
 
 /** The report for [args] (see [DAYINFO_USAGE]). [context] is the Robolectric application. */
-fun dayInfoReport(context: Context, args: List<String>): String {
+fun dayInfoReport(context: Context, allArgs: List<String>): String {
+    // The --render options are DayInfoRender's (TASK-127); the report checks them and leaves them out
+    val (args, render) = splitRenderOptions(allArgs)
     args.indexOf("--find-city").takeIf { it >= 0 }?.let { i ->
         require(i + 1 < args.size) { "--find-city needs a value" }
         return findCities(context, args[i + 1], hebrew = args.windowed(2).any { it == listOf("--lang", "he") })
     }
     val options = parseDayInfoOptions(context, args)
+    if (render?.renderOnly == true) return ""
     val localeManager = context.getSystemService(LocaleManager::class.java)
     localeManager.applicationLocales = LocaleList.forLanguageTags(if (options.language == "he") "iw" else "en-US")
     Settings.System.putString(context.contentResolver, Settings.System.TIME_12_24, if (options.use24Hour) "24" else "12")
@@ -213,11 +225,12 @@ fun dayInfoReport(context: Context, args: List<String>): String {
  * the other under a "##### dayinfo <line>" header. A line that fails reports its error and the
  * rest still run.
  */
-fun dayInfoBatch(context: Context, lines: List<String>): String = buildString {
-    lines.map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }.forEach { line ->
+fun dayInfoBatch(context: Context, lines: List<String>, defaults: List<String> = emptyList()): String = buildString {
+    val shown = lines.map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }
+    batchRuns(lines, defaults).zip(shown).forEach { (run, line) ->
         appendLine("##### dayinfo $line")
         try {
-            append(dayInfoReport(context, splitArguments(line)))
+            append(dayInfoReport(context, run))
         } catch (e: IllegalArgumentException) {
             appendLine("dayinfo: ${e.message}")
         }
@@ -557,7 +570,7 @@ private fun parseLocation(raw: String): Location {
 }
 
 /** Every setting of [obj] as dotted name and value, nested data classes (except Location) expanded. */
-private fun settingLines(obj: Any, prefix: String): List<Pair<String, String>> = instanceFields(obj.javaClass).flatMap { f ->
+internal fun settingLines(obj: Any, prefix: String): List<Pair<String, String>> = instanceFields(obj.javaClass).flatMap { f ->
     val v = f.get(obj)
     if (v != null && v !is Location && isDataClass(v)) settingLines(v, "$prefix${f.name}.") else listOf("$prefix${f.name}" to describe(v))
 }

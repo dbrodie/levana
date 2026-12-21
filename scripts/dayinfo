@@ -1,23 +1,29 @@
 #!/usr/bin/env bash
 # What the app shows and reminds for a date or range, without an emulator (TASK-120).
-# Runs the app's own code in a Robolectric test (app/src/test/.../tools/DayInfoTool.kt).
+# Runs the app's own code in a Robolectric test (app/src/test/.../tools/DayInfoTool.kt);
+# --render draws the app's screens to PNG in the same run (tools/DayInfoRender.kt, TASK-127).
 # Usage: scripts/dayinfo [FROM [TO]] [options]; scripts/dayinfo --help for the options.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 dir="$root/app/build/dayinfo"
 mkdir -p "$dir"
-rm -f "$dir/report.txt"
-# Relative paths given to --events / --settings / --batch are read from the test's working directory (app/)
+rm -f "$dir/report.txt" "$dir/rendered.txt"
+# Relative paths given to --events / --settings / --batch / --out are resolved by the test from its working directory (app/)
 args=()
 prev=""
 for a in "$@"; do
-  if [[ "$prev" == "--events" || "$prev" == "--settings" || "$prev" == "--batch" ]] && [[ "$a" != /* ]]; then a="$PWD/$a"; fi
+  if [[ "$prev" == "--events" || "$prev" == "--settings" || "$prev" == "--batch" || "$prev" == "--out" ]] && [[ "$a" != /* ]]; then a="$PWD/$a"; fi
   args+=("$a"); prev="$a"
 done
 if ((${#args[@]})); then printf '%s\n' "${args[@]}" > "$dir/args.txt"; else : > "$dir/args.txt"; fi
 set -a; . ./.env; set +a
+# DayInfoRender has no tests unless the arguments (or a --batch line) ask for --render
+status=0
 ./gradlew -Dorg.gradle.daemon.registry.base="$PWD/.gradle/daemon" -q \
-  :app:testDebugUnitTest --tests 'ninja.doskey.app.levana.tools.DayInfoTool' --rerun \
-  -Plevana.dayinfo="$dir/args.txt" >&2
-cat "$dir/report.txt"
+  :app:testDebugUnitTest --tests 'ninja.doskey.app.levana.tools.DayInfoTool' \
+  --tests 'ninja.doskey.app.levana.tools.DayInfoRender' --rerun \
+  -Plevana.dayinfo="$dir/args.txt" >&2 || status=$?
+[[ -f "$dir/report.txt" ]] && cat "$dir/report.txt"
+if [[ -f "$dir/rendered.txt" ]]; then echo "Rendered:"; sed 's/^/  /' "$dir/rendered.txt"; fi
+exit "$status"
