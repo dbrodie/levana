@@ -45,7 +45,7 @@ class HolidayRemindersTest {
         // The Tonight card and the notices share it: Shkia of 1 April 2026 in New York
         val start = zmanim.getObservanceStart(LocalDate.of(2026, 4, 2), newYork)!!.atZone(zone)
         assertEquals(LocalDate.of(2026, 4, 1), start.toLocalDate())
-        val shkia = zmanim.getZmanim(LocalDate.of(2026, 4, 1), newYork, 18.0, false)
+        val shkia = zmanim.getZmanim(LocalDate.of(2026, 4, 1), newYork)
             .first { it.name == ZmanimRepository.SUNSET.english }.time
         assertEquals(shkia, start.toLocalTime())
     }

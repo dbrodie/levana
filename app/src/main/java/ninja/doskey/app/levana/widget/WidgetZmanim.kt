@@ -25,7 +25,7 @@ internal fun ZmanimRepository.selectedZmanimOn(
     date: LocalDate,
 ): List<DatedZman> {
     val zone = ZoneId.of(location.timezoneId)
-    return getZmanim(date, location, prefs.candleLightingOffset, prefs.isInIsrael)
+    return getZmanim(date, location)
         .filter { it.name in prefs.selectedZmanim }
         .map { zman ->
             val at = zman.time?.let { time ->

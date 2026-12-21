@@ -192,19 +192,13 @@ class ZmanimRepository {
         )
     }
 
-    fun getZmanim(
-        date: LocalDate,
-        location: Location,
-        candleLightingOffset: Double = 18.0,
-        inIsrael: Boolean = false
-    ): List<ZmanTime> {
+    /**
+     * [date]'s zmanim at [location] for the Zmanim screen, the day sheet and the widget.
+     * Candle lighting and havdalah aren't among them (TASK-125.4): they are on the Shabbat /
+     * Yom Tov card from [getShabbatInfo], and havdalah would repeat the Tzeit hakochavim row.
+     */
+    fun getZmanim(date: LocalDate, location: Location): List<ZmanTime> {
         val czc = createCalendar(date, location)
-        val shabbatInfo = getShabbatInfo(
-            date,
-            location,
-            candleLightingOffset,
-            inIsrael
-        )
         // Added in their fixed chronological order, matching ZMAN_NAMES, so no sort is needed.
         // One known exception: Tefillah (MGA) is sunrise + day/3 - 24 min and Shema (GRA) is
         // sunrise + day/4, so Tefillah (MGA) comes first when the day is shorter than 4.8
@@ -221,14 +215,8 @@ class ZmanimRepository {
             add(zman(MINCHA_GEDOLAH, czc.minchaGedola, ZmanCategory.AFTERNOON, location))
             add(zman(MINCHA_KETANAH, czc.minchaKetana, ZmanCategory.AFTERNOON, location))
             add(zman(PLAG_HAMINCHA, czc.plagHamincha, ZmanCategory.AFTERNOON, location))
-            if (shabbatInfo.showCandleLighting) {
-                add(zmanTime(CANDLE_LIGHTING, shabbatInfo.candleLightingTime, ZmanCategory.EVENING))
-            }
             add(zman(SUNSET, czc.seaLevelSunset, ZmanCategory.EVENING, location))
             add(zman(NIGHTFALL, czc.nightfall, ZmanCategory.EVENING, location))
-            if (shabbatInfo.showHavdalah) {
-                add(zmanTime(HAVDALAH, shabbatInfo.havdalahTime, ZmanCategory.EVENING))
-            }
             add(zman(CHATZOT_HALAYLAH, czc.solarMidnight, ZmanCategory.NIGHT, location))
         }
     }
@@ -347,6 +335,7 @@ class ZmanimRepository {
         val MINCHA_GEDOLAH = ZmanName("Mincha gedolah", "מנחה גדולה")
         val MINCHA_KETANAH = ZmanName("Mincha ketanah", "מנחה קטנה")
         val PLAG_HAMINCHA = ZmanName("Plag hamincha", "פלג המנחה")
+        /** Key times on the Shabbat / Yom Tov card, never a zman row (TASK-57.2, TASK-125.4). */
         val CANDLE_LIGHTING = ZmanName("Candle lighting", "הדלקת נרות")
         val SUNSET = ZmanName("Shkia", "שקיעה")
         val NIGHTFALL = ZmanName("Tzeit hakochavim", "צאת הכוכבים")
@@ -372,24 +361,25 @@ class ZmanimRepository {
             kotlin.math.abs(latitude) > INCALCULABLE_TIMES_LATITUDE
 
         /**
-         * Every zman name, in display order. The single source for zman names: the zmanim
-         * screen, the day panel and Settings → Halachic Times all read from here.
+         * Every zman row, in display order. The single source for zman names: the zmanim
+         * screen, the day panel and Settings → Halachic Times all read from here. Candle
+         * lighting and havdalah aren't rows; they are key times on the day card.
          */
         val ZMAN_NAMES: List<ZmanName> = listOf(
             ALOT_HASHACHAR, MISHEYAKIR, SUNRISE,
             SOF_ZMAN_SHEMA_MGA, SOF_ZMAN_SHEMA_GRA, SOF_ZMAN_TEFILLAH_MGA, SOF_ZMAN_TEFILLAH_GRA,
             CHATZOT, MINCHA_GEDOLAH, MINCHA_KETANAH, PLAG_HAMINCHA,
-            CANDLE_LIGHTING, SUNSET, NIGHTFALL, HAVDALAH, CHATZOT_HALAYLAH
+            SUNSET, NIGHTFALL, CHATZOT_HALAYLAH
         )
 
         /**
-         * Shown only in the Shabbat / Yom Tov day card, never as a selectable zman row
-         * (TASK-57.2); a saved selection drops them on read.
+         * Shown only in the Shabbat / Yom Tov day card, never as a zman row (TASK-57.2); a
+         * saved selection that still has them drops them on read.
          */
         val DAY_CARD_TIMES: Set<String> = setOf(CANDLE_LIGHTING.english, HAVDALAH.english)
 
         /** The zmanim Settings → Halachic times offers for the day panel, in display order. */
-        val SELECTABLE_ZMAN_NAMES: List<ZmanName> = ZMAN_NAMES.filter { it.english !in DAY_CARD_TIMES }
+        val SELECTABLE_ZMAN_NAMES: List<ZmanName> = ZMAN_NAMES
 
         /**
          * Persisted `selectedZmanim` keys of zmanim that were renamed, mapped to their

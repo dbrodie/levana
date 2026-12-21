@@ -110,7 +110,7 @@ class DayChipsTest {
     }
 
     private fun sunset(date: LocalDate, israel: Boolean = false): LocalTime =
-        zmanim.getZmanim(date, if (israel) Location.JERUSALEM else newYork, 18.0, israel)
+        zmanim.getZmanim(date, if (israel) Location.JERUSALEM else newYork)
             .first { it.name == ZmanimRepository.SUNSET.english }.time!!
 
     private fun nightfall(date: LocalDate, israel: Boolean = false): LocalTime =

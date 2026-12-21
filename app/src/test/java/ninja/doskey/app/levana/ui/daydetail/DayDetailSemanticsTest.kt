@@ -45,7 +45,7 @@ class DayDetailSemanticsTest {
         val date = LocalDate.of(2026, 12, 4)
         fun info(d: LocalDate) = calendar.getDayInfo(d, false, true).copy(shabbatInfo = zmanim.getShabbatInfo(d, newYork, 18.0, false))
         val dayInfoOn = { d: LocalDate -> calendar.getDayInfo(d, false, true) }
-        val times = zmanim.getZmanim(date, newYork, 18.0, false).filter { it.name in setOf("Netz hachama", "Shkia", "Tzeit hakochavim") }
+        val times = zmanim.getZmanim(date, newYork).filter { it.name in setOf("Netz hachama", "Shkia", "Tzeit hakochavim") }
         val now = ZonedDateTime.of(date, LocalTime.of(18, 30), ZoneId.of(newYork.timezoneId)).toInstant()
         return DayDetailState(
             dayInfo = info(date),

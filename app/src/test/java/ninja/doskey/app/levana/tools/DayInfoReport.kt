@@ -310,7 +310,7 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
             appendLine("Fast: begins ${t(fast.start)}${if (fast.startsDayBefore) " (previous evening)" else ""} · ends ${t(fast.end)}")
         }
 
-        val all = zmanim.getZmanim(date, city, prefs.candleLightingOffset, prefs.isInIsrael)
+        val all = zmanim.getZmanim(date, city)
         val shown = if (o.allZmanim) all else all.filter { it.name in prefs.selectedZmanim }
         appendLine(if (o.allZmanim) "Times (all):" else "Times (day sheet):")
         shown.forEach { appendLine("  ${zmanName(it).padEnd(26)} ${t(it.time)}") }

@@ -126,12 +126,7 @@ class DayDetailViewModel(
                 emptyList()
             }
 
-            val allZmanim = zmanimRepository.getZmanim(
-                date,
-                location,
-                prefs.candleLightingOffset,
-                prefs.isInIsrael
-            )
+            val allZmanim = zmanimRepository.getZmanim(date, location)
             val halachicTimes = allZmanim.filter { it.name in prefs.selectedZmanim }
 
             val dayInfoOn = { d: LocalDate -> calendarRepository.getDayInfo(d, prefs.isInIsrael, prefs.showModernIsraeliHolidays) }
@@ -151,7 +146,7 @@ class DayDetailViewModel(
 
             // In the evening, once today's rows are all past, Tonight names tomorrow's first one
             val nextZman = if (evening && rows.none { it.status == ZmanRowStatus.NEXT }) {
-                zmanimRepository.getZmanim(nextDate, location, prefs.candleLightingOffset, prefs.isInIsrael)
+                zmanimRepository.getZmanim(nextDate, location)
                     .filter { it.name in prefs.selectedZmanim }
                     .minByOrNull { zmanInstant(it, nextDate, zone) ?: Instant.MAX }
                     ?.takeIf { it.time != null }
