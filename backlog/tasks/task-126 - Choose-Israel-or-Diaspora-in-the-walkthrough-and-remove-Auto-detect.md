@@ -1,11 +1,11 @@
 ---
 id: TASK-126
 title: Choose Israel or Diaspora in the walkthrough and remove Auto-detect
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T13:42:16Z'
-updated_date: '2026-12-21T19:44:17Z'
+updated_date: '2026-12-21T20:11:06Z'
 labels:
   - holidays
   - walkthrough
@@ -129,4 +129,6 @@ Store listing: the walkthrough gains an "Where do you keep the holidays?" page (
 1. Existing users see the new page once after the update (new ID). Alternative: mark it seen for upgraded users so only new installs see it.
 2. A full first run now shows "n of 10" instead of dots (spec rule). Raise PageIndicator.MAX_DOTS to 10 if dots are preferred.
 3. Hebrew wording above, including ישראל / חו״ל on the day sheet vs ארץ ישראל / חוץ לארץ in Settings.
+
+CI run 50887251786 passed on master (896fd0f8ab0ac682ae222f734f431422755c2f43).
 <!-- SECTION:NOTES:END -->
