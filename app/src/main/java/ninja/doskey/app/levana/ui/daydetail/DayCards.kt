@@ -108,7 +108,8 @@ internal fun buildDayCards(
 }
 
 /**
- * The Tonight card: [nextDay] (with its Shabbat info) begins at today's sunset. [nextZman] is
+ * The Tonight card: [nextDay] (with its Shabbat info) begins at today's sunset
+ * ([ZmanimRepository.getObservanceStart], shared with the holiday notices). [nextZman] is
  * tomorrow's first selected zman, given once none of today's remain. Every key time here is on
  * the next civil day, so each says "tomorrow" (Friday evening's havdalah is Saturday's).
  */

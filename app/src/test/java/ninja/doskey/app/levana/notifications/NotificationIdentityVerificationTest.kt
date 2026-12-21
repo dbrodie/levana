@@ -29,6 +29,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -98,7 +99,7 @@ class NotificationIdentityVerificationTest {
         val fast = HolidayMapper.mapHoliday(JewishCalendar.TENTH_OF_TEVES)!!
         for (d in listOf(a, b, leapShift)) {
             NotificationPoster.postCandleLighting(app, fresh(), d, LocalTime.of(18, 0), null)
-            NotificationPoster.postHoliday(app, fresh(), d, chanukah, 0)
+            NotificationPoster.postHoliday(app, fresh(), HolidayReminder(d, chanukah, HolidayTiming.Today))
             NotificationPoster.postFast(app, fresh(), d, fast, null, null)
             NotificationPoster.postPersonalEvent(app, fresh(), d, 7, "Anniversary", null)
             NotificationPoster.postBirthday(app, fresh(), d, "lk", "Sarah", null)
@@ -113,8 +114,8 @@ class NotificationIdentityVerificationTest {
     fun `reposting the same reminder replaces it, also after a language change`() = runBlocking<Unit> {
         val pesach = HolidayMapper.mapHoliday(JewishCalendar.PESACH)!!
         // Days-before reminder reposted each day until the holiday
-        NotificationPoster.postHoliday(app, fresh(), day, pesach, daysUntil = 2)
-        NotificationPoster.postHoliday(app, fresh(), day, pesach, daysUntil = 1)
+        NotificationPoster.postHoliday(app, fresh(), HolidayReminder(day, pesach, HolidayTiming.Ahead(2, DayOfWeek.WEDNESDAY)))
+        NotificationPoster.postHoliday(app, fresh(), HolidayReminder(day, pesach, HolidayTiming.Ahead(1, DayOfWeek.THURSDAY)))
         NotificationPoster.postPersonalEvent(app, fresh(), day, 3, "Old title", null)
         NotificationPoster.postPersonalEvent(app, fresh(), day, 3, "New title", null)
         NotificationPoster.postBirthday(app, fresh(), day, "key-1", "David", null)
@@ -123,7 +124,7 @@ class NotificationIdentityVerificationTest {
         val englishTitles = titles()
 
         val hebrew = hebrew()
-        NotificationPoster.postHoliday(hebrew, fresh(), day, pesach, daysUntil = 1)
+        NotificationPoster.postHoliday(hebrew, fresh(), HolidayReminder(day, pesach, HolidayTiming.Ahead(1, DayOfWeek.THURSDAY)))
         NotificationPoster.postPersonalEvent(hebrew, fresh(), day, 3, "New title", null)
         NotificationPoster.postBirthday(hebrew, fresh(), day, "key-1", "David", null)
         NotificationPoster.postOmerMorning(hebrew, fresh(), day, 5)

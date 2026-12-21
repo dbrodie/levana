@@ -245,6 +245,16 @@ class ZmanimRepository {
     fun getTzaitInstant(date: LocalDate, location: Location): Instant? =
         createCalendar(date, location).nightfall?.toInstant()
 
+    /**
+     * When an observance whose civil date is [date] begins at [location]: the sea-level sunset
+     * shown as Shkia on the previous day, since a Hebrew day begins at the sunset before it.
+     * The one rule for "tonight" in the app: the Tonight card shows tomorrow from it, and the
+     * holiday notices say "begins tonight" / "has begun" by it (TASK-123). Null where the sun
+     * does not set.
+     */
+    fun getObservanceStart(date: LocalDate, location: Location): Instant? =
+        createCalendar(date.minusDays(1), location).seaLevelSunset?.toInstant()
+
     /** Sea-level sunrise of [date] as an absolute instant; null where the sun does not rise. */
     fun getSunriseInstant(date: LocalDate, location: Location): Instant? =
         createCalendar(date, location).seaLevelSunrise?.toInstant()

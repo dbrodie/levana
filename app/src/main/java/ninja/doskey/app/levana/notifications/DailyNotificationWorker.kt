@@ -19,6 +19,7 @@ import ninja.doskey.app.levana.domain.model.Holiday
 import ninja.doskey.app.levana.domain.model.HolidayCategory
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.UserPreferences
+import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -64,7 +65,7 @@ class DailyNotificationWorker(
             val device = deviceContext.now(prefs)
             val today = device.today
             when (category) {
-                DailyCategory.HOLIDAYS -> handleHolidays(localized, today, prefs)
+                DailyCategory.HOLIDAYS -> handleHolidays(localized, device, prefs)
                 DailyCategory.FASTS -> handleFasts(localized, today, device.position, prefs)
                 DailyCategory.PERSONAL_EVENTS -> handlePersonalEvents(localized, today, device, prefs)
             }
@@ -73,19 +74,19 @@ class DailyNotificationWorker(
         return Result.success()
     }
 
-    private suspend fun handleHolidays(localized: Context, today: LocalDate, prefs: UserPreferences) {
-        val reminders = holidayReminders(today, prefs.holidayNotifyDaysBefore) { date ->
-            calendarRepository.getDayInfo(date, prefs.isInIsrael, showModernIsraeli = false)
-                .holidays
-        }
+    private suspend fun handleHolidays(localized: Context, device: DeviceNow, prefs: UserPreferences) {
+        val reminders = holidayReminders(
+            device.instant,
+            device.today,
+            prefs.holidayNotifyDaysBefore,
+            holidaysOn = { date ->
+                calendarRepository.getDayInfo(date, prefs.isInIsrael, showModernIsraeli = false).holidays
+            },
+            // Where the device is, like the other reminders
+            startOf = { date -> zmanimRepository.getObservanceStart(date, device.position) }
+        )
         for (reminder in reminders) {
-            NotificationPoster.postHoliday(
-                localized,
-                deliveryLog,
-                reminder.date,
-                reminder.holiday,
-                reminder.daysUntil
-            )
+            NotificationPoster.postHoliday(localized, deliveryLog, reminder)
         }
     }
 
@@ -253,33 +254,92 @@ internal fun fastReminders(
         }
 }
 
-/** A holiday reminder to post: [holiday] falls on [date], [daysUntil] days from today. */
-internal data class HolidayReminder(val date: LocalDate, val holiday: Holiday, val daysUntil: Int)
+/** When a holiday notice is posted relative to the holiday's start, which decides its wording. */
+internal sealed interface HolidayTiming {
+    /** Key of the notice's text in the delivery log: the eve's two cases share one. */
+    val key: String
+
+    /** The holiday's civil day is today: "Today is Pesach". */
+    data object Today : HolidayTiming {
+        override val key = "today"
+    }
+
+    /** The eve, before the start (sunset): "Pesach begins tonight". */
+    data object Tonight : HolidayTiming {
+        override val key = "eve"
+    }
+
+    /** The eve, after the start: "Pesach has begun", e.g. when the daily run is late. */
+    data object HasBegun : HolidayTiming {
+        override val key = "eve"
+    }
+
+    /** [evenings] (1 or more) evenings before the start, which is on [startEvening]'s evening. */
+    data class Ahead(val evenings: Int, val startEvening: DayOfWeek) : HolidayTiming {
+        override val key = "e$evenings"
+    }
+}
 
 /**
- * The Torah and rabbinic holidays from [today] through [daysBefore] days ahead. Today's are
- * all included ("Today is …"); a later day is announced only when it starts an occurrence,
- * so Chanukah day 2 or Chol HaMoed is never said to begin.
+ * A holiday notice to post: [holiday] falls on [date], posted at [timing]. [erev] is the erev
+ * day before it (Erev Pesach), named in the same notice when it is today or tomorrow.
+ */
+internal data class HolidayReminder(
+    val date: LocalDate,
+    val holiday: Holiday,
+    val timing: HolidayTiming,
+    val erev: Holiday? = null
+)
+
+/**
+ * The Torah and rabbinic holiday notices posted at [now], on the civil date [today] (TASK-123).
+ *
+ * A holiday whose civil date is D begins at [startOf] D, the sunset of D−1
+ * ([ninja.doskey.app.levana.data.ZmanimRepository.getObservanceStart]). It is announced from
+ * [daysBefore] evenings before that start: "begins in n days (Wednesday evening)", "begins
+ * tomorrow evening", then on the eve "begins tonight" or, after the sunset, "has begun". Only a
+ * day that starts an occurrence is announced, so Chanukah day 2 or Chol HaMoed never "begins".
+ * Today's holidays are still named ("Today is Pesach").
+ *
+ * Erev days are daytime days that never "begin": they are not a notice of their own, but are
+ * named in their holiday's ("Today is Erev Pesach · Pesach begins tonight"), so the eve has one
+ * notice.
  */
 internal fun holidayReminders(
+    now: Instant,
     today: LocalDate,
     daysBefore: Int,
-    holidaysOn: (LocalDate) -> List<Holiday>
-): List<HolidayReminder> = (0..daysBefore).flatMap { offset ->
-    val date = today.plusDays(offset.toLong())
-    val holidays = holidaysOn(date).filter { it.isNotified() }
-    val continued = if (offset == 0) {
-        emptySet()
-    } else {
-        holidaysOn(date.minusDays(1)).filter { it.isNotified() }.map { it.occurrenceName() }
-            .toSet()
+    holidaysOn: (LocalDate) -> List<Holiday>,
+    startOf: (LocalDate) -> Instant?
+): List<HolidayReminder> {
+    val notified = { date: LocalDate -> holidaysOn(date).filter { it.isNotified() } }
+    val todays = notified(today).filterNot { it.isErev() }.map { HolidayReminder(today, it, HolidayTiming.Today) }
+    val ahead = (0..daysBefore).flatMap { evenings ->
+        val eve = today.plusDays(evenings.toLong())
+        val date = eve.plusDays(1)
+        val continued = notified(eve).map { it.occurrenceName() }.toSet()
+        val starting = notified(date).filter { !it.isErev() && it.occurrenceName() !in continued }
+        if (starting.isEmpty()) return@flatMap emptyList()
+        val timing = when {
+            evenings > 0 -> HolidayTiming.Ahead(evenings, eve.dayOfWeek)
+            startOf(date)?.let { now >= it } == true -> HolidayTiming.HasBegun
+            else -> HolidayTiming.Tonight
+        }
+        // The erev is over once the holiday has begun, and further ahead the weekday says it
+        val erev = if (timing == HolidayTiming.Tonight || evenings == 1) {
+            notified(eve).firstOrNull { it.isErev() }
+        } else {
+            null
+        }
+        starting.map { HolidayReminder(date, it, timing, erev) }
     }
-    holidays.filter { it.occurrenceName() !in continued }
-        .map { HolidayReminder(date, it, offset) }
+    return todays + ahead
 }
 
 private fun Holiday.isNotified() =
     category == HolidayCategory.TORAH || category == HolidayCategory.RABBINIC
+
+private fun Holiday.isErev() = name.startsWith("Erev ")
 
 /** Chol HaMoed belongs to the festival around it, so it continues the same occurrence. */
 private fun Holiday.occurrenceName() = name.removePrefix("Chol HaMoed ")

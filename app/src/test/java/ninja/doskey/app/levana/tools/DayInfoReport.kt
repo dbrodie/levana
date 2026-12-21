@@ -400,10 +400,7 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
                 val at = alarm.triggerAt.atZone(deviceZone).toLocalTime()
                 add("${time(at)} ${alarmKind(alarm)}: ${text(alarmText(alarm, events))}")
             }
-            if (prefs.notifyHolidays) {
-                holidayReminders(date, prefs.holidayNotifyDaysBefore) { calendar.getDayInfo(it, prefs.isInIsrael, showModernIsraeli = false).holidays }
-                    .forEach { add("daily run, holiday: ${text(holidayNotificationText(ctx, it.holiday, it.daysUntil))}") }
-            }
+            if (prefs.notifyHolidays) addAll(holidayNotices(date))
             if (prefs.notifyFasts) {
                 fastReminders(date, device, prefs.isInIsrael, calendar, zmanim)
                     .forEach { add("daily run, fast: ${text(fastNotificationText(ctx, it.holiday, it.start, it.end))}") }
@@ -412,6 +409,29 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
         val where = if (deviceElsewhere) " (device at ${device.name})" else ""
         appendLine(if (lines.isEmpty()) "Reminders$where: (none with these settings)" else "Reminders$where:")
         lines.forEach { appendLine("  $it") }
+    }
+
+    /**
+     * The daily run's holiday notices on [date]. The run has no fixed time, and the eve's text
+     * changes at sunset (the observance start at the device), so both are listed when they differ.
+     */
+    private fun holidayNotices(date: LocalDate): List<String> {
+        val notices = { at: java.time.Instant ->
+            holidayReminders(
+                at, date, prefs.holidayNotifyDaysBefore,
+                holidaysOn = { calendar.getDayInfo(it, prefs.isInIsrael, showModernIsraeli = false).holidays },
+                startOf = { zmanim.getObservanceStart(it, device) }
+            ).map { text(holidayNotificationText(ctx, it)) }
+        }
+        val morning = notices(date.atStartOfDay(deviceZone).toInstant())
+        val sunset = zmanim.getObservanceStart(date.plusDays(1), device)
+        val evening = sunset?.let { notices(it) }
+        return if (evening == null || evening == morning) {
+            morning.map { "daily run, holiday: $it" }
+        } else {
+            val at = t(sunset.atZone(deviceZone).toLocalTime())
+            morning.map { "daily run before sunset, holiday: $it" } + evening.map { "daily run from sunset ($at), holiday: $it" }
+        }
     }
 
     private fun alarmKind(alarm: ReminderAlarm) = when (alarm) {
