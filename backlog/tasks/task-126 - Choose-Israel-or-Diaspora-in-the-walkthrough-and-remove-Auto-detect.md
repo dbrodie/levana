@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-21T13:42:16Z'
-updated_date: '2026-12-21T19:16:51Z'
+updated_date: '2026-12-21T19:44:17Z'
 labels:
   - holidays
   - walkthrough
@@ -60,13 +60,13 @@ Store listing: the walkthrough gains an Israel/Diaspora choice and its text abou
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The walkthrough asks Israel or Diaspora, preselected from the phone's time zone; leaving or skipping it saves the choice
-- [ ] #2 IsraelMode has only ISRAEL and DIASPORA; a time-zone change never changes the mode
-- [ ] #3 Migration: AUTO or unset is saved once as what it resolves to on the phone; explicit values kept; legacy is_in_israel still migrates; tested
-- [ ] #4 Settings offers only Israel and Diaspora; the AUTO strings are removed in English and Hebrew
-- [ ] #5 The walkthrough text no longer says the app follows Israel or the Diaspora automatically (English and Hebrew)
-- [ ] #6 The Yom Tov day count shows the mode, or the notes record why not
-- [ ] #7 dayinfo default documented; IsraelModeTest and the specs updated; emulator screenshots of the walkthrough page in English and Hebrew
+- [x] #1 The walkthrough asks Israel or Diaspora, preselected from the phone's time zone; leaving or skipping it saves the choice
+- [x] #2 IsraelMode has only ISRAEL and DIASPORA; a time-zone change never changes the mode
+- [x] #3 Migration: AUTO or unset is saved once as what it resolves to on the phone; explicit values kept; legacy is_in_israel still migrates; tested
+- [x] #4 Settings offers only Israel and Diaspora; the AUTO strings are removed in English and Hebrew
+- [x] #5 The walkthrough text no longer says the app follows Israel or the Diaspora automatically (English and Hebrew)
+- [x] #6 The Yom Tov day count shows the mode, or the notes record why not
+- [x] #7 dayinfo default documented; IsraelModeTest and the specs updated; emulator screenshots of the walkthrough page in English and Hebrew
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -115,4 +115,18 @@ Store listing: the walkthrough gains an Israel/Diaspora choice and its text abou
 
 ## Store listing
 Store listing: the walkthrough gains an "Where do you keep the holidays?" page (Israel / Diaspora), the days page loses its "detected automatically" chip and its body no longer says "automatically", and a full first run's indicator is now "n of 10" instead of dots.
+
+## Verification (commit 7b4c5508)
+- Full gate `:app:assembleDebug :app:testDebugUnitTest --rerun :app:lintDebug :app:verifyRoborazziDebug`: BUILD SUCCESSFUL, 1313 tests, 0 failures, 9 skipped; lint and checkScreenshotBaselines pass. Log: /tmp/TASK-126/gate-final.log.
+- New/updated tests: IsraelModeTest (forZone; zone change never moves the choice; selected city never decides; Auto/unset migrated once in both zones; explicit kept; legacy chain), WalkthroughViewModelTest (preselected from the setting, saved on Next/Back/Skip/Finish, Skip before the page saves the preselection to the store, replay), WalkthroughSelectionTest (order; updated users get the page alone), WalkthroughLaunchTest (labelled radio rows), DayCardsTest (which counts are labelled), DayInfoReportTest (default mode, label text).
+- Roborazzi baselines re-recorded only for WalkthroughScreenshotTest, SettingsScreenshotTest and FoldableScreenshotTest.settings (46 PNGs: 6 new walkthrough_israel_diaspora*, the rest only the indicator dots→"n of 10", the removed chip/text on the days page, and the Settings summary "Diaspora" instead of "Auto-detect (Diaspora)", which also shows behind the app-language dialog). Before/after copies: /tmp/TASK-126/baselines/{old,new}/. Looked at: walkthrough_israel_diaspora_en_light, _israel_he_dark, days page old/new, run_12, settings_dialog_israel_mode_he_dark, settings_dialog_app_language_en_light.
+- WalkthroughScreenshotTest: walkThrough() now presses Next until the next page shows (pages that scroll with the counter), and runOfTwelve captures its 3rd page (it captured nothing once days moved to 4th, which checkScreenshotBaselines caught).
+- dayinfo text: /tmp/TASK-126/before-brief.txt (before) and /tmp/TASK-126/dayinfo-render.txt (after): New York 2027-04-22 "Pesach · Day 1 of 8 · Diaspora | Candle lighting 20:25"; Jerusalem "Pesach · Day 1 of 7 · Israel | Havdalah 19:50", 04-23 "Chol HaMoed Pesach · Day 2 of 7 · Israel"; New York --israel "Day 1 of 7 · Israel".
+- dayinfo --render day sheets: /tmp/TASK-126/render/ (EN/HE, Jerusalem/New York, 2027-04-22/23) and /tmp/TASK-126/render-ny-israel/.
+- AC7 "emulator screenshots": per the coordinator's instruction no emulator was used; the walkthrough page in English and Hebrew is shown by the Roborazzi baselines walkthrough_israel_diaspora*_en_light / _he_dark (Robolectric native graphics). Not checked on a real device: fonts/insets and the DataStore migration on a real upgrade (covered by unit tests on the migration objects).
+
+## Open questions for the owner
+1. Existing users see the new page once after the update (new ID). Alternative: mark it seen for upgraded users so only new installs see it.
+2. A full first run now shows "n of 10" instead of dots (spec rule). Raise PageIndicator.MAX_DOTS to 10 if dots are preferred.
+3. Hebrew wording above, including ישראל / חו״ל on the day sheet vs ארץ ישראל / חוץ לארץ in Settings.
 <!-- SECTION:NOTES:END -->
