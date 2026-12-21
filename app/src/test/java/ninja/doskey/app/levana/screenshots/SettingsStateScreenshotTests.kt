@@ -31,7 +31,10 @@ abstract class SettingsStateScreenshotTest(variant: Variant) : ScreenshotTest(va
     }
 }
 
-/** Candle lighting in hours-before mode, the other branch of the notification sub-rows. */
+/**
+ * Candle lighting in hours-before mode, the other branch of the notification sub-rows, with
+ * holiday notices at 0 days before, which reads "On the eve" (TASK-129).
+ */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @Config(application = android.app.Application::class, qualifiers = ScreenshotTest.DEVICE)
 class SettingsHoursBeforeScreenshotTest(variant: Variant) : SettingsStateScreenshotTest(variant) {
@@ -45,6 +48,8 @@ class SettingsHoursBeforeScreenshotTest(variant: Variant) : SettingsStateScreens
         preferences.saveNotifyCandleLighting(true)
         preferences.saveCandleLightingNotifyMode(CandleLightingNotifyMode.HOURS_BEFORE)
         preferences.saveCandleLightingHoursBefore(3)
+        preferences.saveNotifyHolidays(true)
+        preferences.saveHolidayNotifyDaysBefore(0)
     }
 
     @Test
