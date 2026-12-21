@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-21T13:41:50Z'
-updated_date: '2026-12-21T20:17:59Z'
+updated_date: '2026-12-21T20:18:21Z'
 labels:
   - zmanim
   - candle-lighting
@@ -90,4 +90,6 @@ The two radio labels in Hebrew were not given in the parent; "לפי מנהג ה
 - AC #3 "emulator screenshots": not taken; the brief ruled out the emulator, and the Roborazzi and dayinfo renders above stand in for them.
 - Figma: page "TASK-125.3 — Candle lighting time setting and basis line" (226:9229) with the Key time building block (Basis property, EN/HE examples), the Settings top frame and both dialog frames. Promoting them into Components/Screens awaits the owner (handover draft).
 - Limitation: the walkthrough's English agenda illustration cuts the basis to "40 min before sun…" (handover draft).
+
+Tested commit: aefbf055 (the gate ran on this tree before the commit; only the task notes changed after).
 <!-- SECTION:NOTES:END -->
