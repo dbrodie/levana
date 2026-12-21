@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-10-21T11:19:29Z'
-updated_date: '2026-10-29T20:19:00Z'
+updated_date: '2026-12-21T19:06:19Z'
 labels:
   - curated-import
   - source-specs
@@ -114,6 +114,8 @@ Emulator (fresh read-only session, emulator-5584, location denied; evidence /tmp
 - Asia/Dubai: current location 'Moscow' (13), Israel 'Auto-detect (Diaspora)' (14). Europe/Dublin live: Diaspora; Asia/Tel_Aviv live: 'Auto-detect (Israel)'.
 - Widget placed on the Pixel launcher home screen (Levana · Today 4x2), device in Dublin (fallback London), New York selected in the sidebar: '18 Cheshvan, 5787 / Thursday, October 29, 2026 · London', candle lighting Fri 4:19 PM, havdalah Sat 5:26 PM (London's times) (16).
 - Override 26 Cheshvan (Fri 6 Nov) with morning candle reminders: icon Day26; the past as-if 08:00 had no pending alarm and the real-Friday alarm was cancelled. Clock set to 23:59 (Dublin), app backgrounded: after the real midnight the icon stayed Day26, the candle alarm was re-planned for real Fri 30 Oct 08:00, the next roll-over set for 31 Oct; the widget still showed 26 Cheshvan / Friday, November 6 (17) and the app's today stayed 6 Nov (18).
+
+Superseded by TASK-126 (2026-12-21): Auto-detect is removed. F1's rule (Israel exactly when the device zone has Asia/Jerusalem's rules) now only preselects the walkthrough's Israel / Diaspora choice (IsraelMode.forZone) and migrates Auto once; the device zone no longer decides Israel/Diaspora.
 <!-- SECTION:NOTES:END -->
 
 ## Comments

@@ -29,7 +29,7 @@ class DayInfoReportTest {
     @Test
     fun roshHashanahFromShabbatInNewYorkMatchesTheEmulatorNotice() {
         val out = report("2026-09-11", "2026-09-12", "--city", "New York", "--clock", "12", "--set", "notifyCandleLighting=true")
-        assertTrue(out, out.contains("Israel mode AUTO → Diaspora"))
+        assertTrue(out, out.contains("Israel mode DIASPORA → Diaspora"))
         // The text TASK-111 saw posted on the emulator
         assertTrue(
             out,
@@ -109,12 +109,16 @@ class DayInfoReportTest {
         assertTrue(friday, friday.contains("Candle lighting at 20:13 · Shabbat ends 21:21"))
     }
 
+    /** TASK-126: the default is the walkthrough's preselection on the device, not the selected city. */
     @Test
-    fun israelAutoDetectFollowsTheDeviceNotTheSelectedCity() {
+    fun theDefaultIsraelModeFollowsTheDeviceNotTheSelectedCity() {
         val out = report("2027-04-23", "--city", "Jerusalem", "--device-city", "New York")
-        assertTrue(out, out.contains("Israel mode AUTO → Diaspora"))
-        // The second day of Pesach, on Jerusalem's screen
-        assertTrue(out, out.day("2027-04-23").contains("Pesach [TORAH] · Day 2 of 8"))
+        assertTrue(out, out.contains("Israel mode DIASPORA → Diaspora"))
+        // The second day of Pesach, on Jerusalem's screen, labelled with the calendar
+        assertTrue(out, out.day("2027-04-23").contains("Pesach [TORAH] · Day 2 of 8 · Diaspora"))
+        val israel = report("2027-04-23", "--city", "New York", "--israel")
+        assertTrue(israel, israel.contains("Israel mode ISRAEL → Israel"))
+        assertTrue(israel, israel.day("2027-04-23").contains("Chol HaMoed Pesach [TORAH] · Day 2 of 7 · Israel"))
     }
 
     @Test

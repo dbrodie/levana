@@ -33,16 +33,32 @@ internal fun keyTimes(info: ShabbatInfo?): List<KeyTime> = buildList {
 }
 
 /**
+ * The festivals whose days are counted differently in Israel and the Diaspora, by their
+ * festival key (see [DaySpan.ofHoliday]): Pesach 7 or 8 days, Sukkot's Yom Tov days, Shavuot 1
+ * or 2. Rosh Hashana is two days everywhere.
+ */
+private val PILGRIM_FESTIVALS = setOf(
+    "Pesach", "Chol HaMoed Pesach", "Sukkot", "Chol HaMoed Sukkot", "Hoshana Rabba", "Shavuot",
+)
+
+/**
  * [day]'s cards, in order: Shabbat (on Friday the coming one, from [nextDay]), Yom Tov / Chol
  * Hamoed and other Torah-festival days, then the other observances (Rosh Chodesh, Chanukah,
  * fasts, …) and the Omer. Candle lighting and havdalah go on the first of the Shabbat and
- * Yom Tov cards, so the collapsed sheet shows them. An ordinary weekday has none.
+ * Yom Tov cards, so the collapsed sheet shows them. An ordinary weekday has none. With
+ * [isInIsrael] given, a Pesach, Sukkot or Shavuot day count also names the calendar it follows.
  */
-internal fun buildDayCards(day: DayInfo, nextDay: DayInfo, dayInfoOn: (LocalDate) -> DayInfo): List<DayCardModel> {
+internal fun buildDayCards(
+    day: DayInfo,
+    nextDay: DayInfo,
+    dayInfoOn: (LocalDate) -> DayInfo,
+    isInIsrael: Boolean? = null,
+): List<DayCardModel> {
     val observances = day.holidays.map { holiday ->
         val (n, m) = festivalSpan(holiday, day.gregorianDate, dayInfoOn)
         val roshChodeshMonth = if (holiday.name == ROSH_CHODESH) roshChodeshMonth(day, dayInfoOn) else null
-        DayCardModel.Observance(holiday, n, m, roshChodeshMonth)
+        val countsInIsrael = isInIsrael?.takeIf { m > 1 && holiday.name in PILGRIM_FESTIVALS }
+        DayCardModel.Observance(holiday, n, m, roshChodeshMonth, countsInIsrael = countsInIsrael)
     }
     val shabbat = when (day.dayOfWeek) {
         DayOfWeek.SATURDAY -> DayCardModel.Shabbat(

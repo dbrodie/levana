@@ -16,6 +16,9 @@
     <string name="sheet_tomorrow_time">%1$s, tomorrow</string>
     <string name="sheet_chol_hamoed">Chol Hamoed</string>
     <string name="sheet_day_of">Day %1$d of %2$d</string>
+    <!-- After a festival's day count: the calendar it follows (TASK-126) -->
+    <string name="sheet_count_israel">Israel</string>
+    <string name="sheet_count_diaspora">Diaspora</string>
     <string name="sheet_rosh_chodesh">Rosh Chodesh %1$s</string>
     <string name="sheet_chanukah_night">Chanukah, night %1$d</string>
     <!-- A timed device event over several days: its start on the first day, its end on the last (TASK-57.4.9) -->

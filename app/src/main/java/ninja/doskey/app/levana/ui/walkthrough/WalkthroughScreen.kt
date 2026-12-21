@@ -49,6 +49,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import ninja.doskey.app.levana.R
+import ninja.doskey.app.levana.domain.model.IsraelMode
 import ninja.doskey.app.levana.ui.location.CityPickerScreen
 import ninja.doskey.app.levana.ui.contentWidth
 import ninja.doskey.app.levana.ui.CappedFontScale
@@ -108,7 +109,10 @@ fun WalkthroughContent(
     val count = state.screens.size
     val pagerState = rememberPagerState(initialPage = state.page) { count }
     PagerSync(pagerState, state.page, reducedMotion) { onIntent(WalkthroughIntent.PageShown(it)) }
-    val actions = remember(onIntent) { WalkthroughActions(onAddCity = { onIntent(WalkthroughIntent.AddCity) }) }
+    val israelMode = state.israelMode ?: IsraelMode.DIASPORA
+    val actions = remember(onIntent, israelMode) {
+        WalkthroughActions(onAddCity = { onIntent(WalkthroughIntent.AddCity) }, israelMode = israelMode)
+    }
     // Each composed page's scroll, by screen id, so the bottom bar can see the current one's
     val pageScrolls = remember { mutableStateMapOf<String, ScrollState>() }
     val currentScroll = state.screens.getOrNull(state.page)?.let { pageScrolls[it.id] }
@@ -153,9 +157,11 @@ fun WalkthroughContent(
                     pageLabel = stringResource(R.string.walkthrough_page_of, index + 1, count),
                     permissionStatus = screen.permission?.let(state::status),
                     permissionBlocked = screen.permission in blockedPermissions,
+                    israelMode = state.israelMode,
                     actions = actions,
                     onAllow = onRequestPermission,
                     onNotNow = { onIntent(WalkthroughIntent.NotNow) },
+                    onChooseIsraelMode = { onIntent(WalkthroughIntent.ChooseIsraelMode(it)) },
                 )
             }
             WalkthroughBottomBar(
@@ -211,9 +217,11 @@ private fun WalkthroughPage(
     pageLabel: String,
     permissionStatus: PermissionStatus?,
     permissionBlocked: Boolean,
+    israelMode: IsraelMode?,
     actions: WalkthroughActions,
     onAllow: (WalkthroughPermission) -> Unit,
     onNotNow: () -> Unit,
+    onChooseIsraelMode: (IsraelMode) -> Unit,
 ) {
     val title = stringResource(screen.title)
     Column(
@@ -252,6 +260,10 @@ private fun WalkthroughPage(
                 onAllow = { onAllow(screen.permission) },
                 onNotNow = onNotNow,
             )
+        }
+        if (screen.asksIsraelMode && israelMode != null) {
+            Spacer(Modifier.height(20.dp))
+            IsraelModePanel(selected = israelMode, onSelect = onChooseIsraelMode)
         }
         Spacer(Modifier.height(24.dp))
     }

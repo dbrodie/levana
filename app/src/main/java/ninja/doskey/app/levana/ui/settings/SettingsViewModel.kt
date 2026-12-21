@@ -115,7 +115,6 @@ class SettingsViewModel(
                     savedLocations = prefs.savedLocations,
                     activeLocationId = prefs.activeLocationId,
                     israelMode = prefs.israelMode,
-                    isInIsrael = prefs.isInIsrael,
                     showModernIsraeliHolidays = prefs.showModernIsraeliHolidays,
                     candleLightingOffset = prefs.candleLightingOffset,
                     dynamicHolidayTheme = prefs.dynamicHolidayTheme,

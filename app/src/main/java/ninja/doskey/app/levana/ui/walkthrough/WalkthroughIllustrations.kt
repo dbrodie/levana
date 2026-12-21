@@ -61,6 +61,9 @@ import ninja.doskey.app.levana.domain.model.ZmanCategory
 import ninja.doskey.app.levana.domain.model.ZmanName
 import ninja.doskey.app.levana.domain.model.ZmanTime
 import ninja.doskey.app.levana.ui.daydetail.DayCard
+import ninja.doskey.app.levana.ui.daydetail.festivalSpan
+import ninja.doskey.app.levana.domain.model.HolidayCategory
+import ninja.doskey.app.levana.domain.model.IsraelMode
 import ninja.doskey.app.levana.ui.daydetail.HalachicTimesSection
 import ninja.doskey.app.levana.ui.daydetail.KeyTime
 import ninja.doskey.app.levana.ui.daydetail.ZmanRow
@@ -324,12 +327,54 @@ private fun CityRow(name: Int, detail: Int, time: String) {
     }
 }
 
+// ── Israel or Diaspora: the first day of Pesach by the chosen calendar (TASK-126) ─────────
+
+/** 15 Nisan 5787: Yom Tov in both, then Chol Hamoed in Israel and the second day abroad. */
+private val SAMPLE_PESACH: LocalDate = LocalDate.of(2027, 4, 22)
+private val SAMPLE_PESACH_NIGHTFALL: LocalTime = LocalTime.of(19, 50)
+
+/**
+ * The day sheet's Pesach card as [israelMode] has it: "Day 1 of 7 · Israel" ending in
+ * havdalah, or "Day 1 of 8 · Diaspora" with the second night's candle lighting. It follows the
+ * page's choice as it is made.
+ */
+@Composable
+internal fun HolidaysIllustration(israelMode: IsraelMode) {
+    val hebrew = locale().isHebrew()
+    val inIsrael = israelMode == IsraelMode.ISRAEL
+    val calendar = remember { CalendarRepository() }
+    val (pesach, count) = remember(inIsrael) {
+        val holidaysOn = { d: LocalDate -> calendar.getDayInfo(d, inIsrael, showModernIsraeli = false) }
+        val holiday = holidaysOn(SAMPLE_PESACH).holidays.first { it.category == HolidayCategory.TORAH }
+        holiday to festivalSpan(holiday, SAMPLE_PESACH, holidaysOn).second
+    }
+    Decorative {
+        SheetScale {
+            SampleSheetHeader(SAMPLE_PESACH)
+            Spacer(Modifier.height(8.dp))
+            DayCard(
+                icon = LevanaIcons.observance(pesach),
+                title = if (hebrew) pesach.hebrewName else pesach.name,
+                subtitles = listOf(
+                    stringResource(R.string.sheet_day_of, 1, count) + " · " +
+                        stringResource(if (inIsrael) R.string.sheet_count_israel else R.string.sheet_count_diaspora)
+                ),
+                keyTimes = listOf(
+                    KeyTime(
+                        if (inIsrael) ZmanimRepository.HAVDALAH else ZmanimRepository.CANDLE_LIGHTING,
+                        SAMPLE_PESACH_NIGHTFALL,
+                    )
+                ),
+            )
+        }
+    }
+}
+
 // ── 3 Every day, Shabbat and holiday: a day's panel and the chosen zmanim ─────────────────
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun DaysIllustration() {
-    val colors = MaterialTheme.colorScheme
     Decorative {
         // The expanded day sheet on Shabbat: its header and the Shabbat card with havdalah
         SheetScale {
@@ -348,19 +393,6 @@ internal fun DaysIllustration() {
             ZmanChip(stringResource(R.string.walkthrough_sample_sunrise), selected = true)
             ZmanChip(stringResource(R.string.walkthrough_sample_sunset), selected = true)
             ZmanChip(stringResource(R.string.walkthrough_sample_nightfall), selected = true)
-        }
-        Spacer(Modifier.height(12.dp))
-        Row(
-            Modifier.clip(CircleShape).background(colors.tertiaryContainer).padding(horizontal = 12.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(LevanaIcons.IsraelDiaspora, contentDescription = null, tint = colors.onTertiaryContainer, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(
-                stringResource(R.string.walkthrough_sample_auto_detect),
-                style = MaterialTheme.typography.labelMedium,
-                color = colors.onTertiaryContainer,
-            )
         }
     }
 }

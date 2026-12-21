@@ -15,7 +15,6 @@ import androidx.datastore.preferences.preferencesDataStore
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.device.DeviceContext
 import ninja.doskey.app.levana.device.localeChanges
-import ninja.doskey.app.levana.device.resolveIsInIsrael
 import ninja.doskey.app.levana.device.systemTimeChanges
 import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import ninja.doskey.app.levana.domain.model.IsraelMode
@@ -30,6 +29,7 @@ import ninja.doskey.app.levana.domain.model.UserPreferences
 import ninja.doskey.app.levana.notifications.isHebrewLanguage
 import ninja.doskey.app.levana.notifications.withAppLocale
 import java.time.LocalDate
+import java.time.ZoneId
 import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -44,7 +44,8 @@ import kotlinx.serialization.json.jsonPrimitive
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
     name = "user_preferences",
-    produceMigrations = { listOf(LocationModeMigration, IsraelModeMigration) }
+    // IsraelModeChoiceMigration after IsraelModeMigration: the legacy switch first, then Auto goes
+    produceMigrations = { listOf(LocationModeMigration, IsraelModeMigration, IsraelModeChoiceMigration()) }
 )
 
 class PreferencesRepository(
@@ -161,8 +162,8 @@ class PreferencesRepository(
 
         val activeLocationId = prefs[Keys.ACTIVE_LOCATION_ID]
 
-        val israelMode = IsraelMode.entries.firstOrNull { it.name == prefs[Keys.ISRAEL_MODE] }
-            ?: IsraelMode.AUTO
+        // Always stored after IsraelModeChoiceMigration; unset reads as the walkthrough's preselection
+        val israelMode = parseIsraelMode(prefs[Keys.ISRAEL_MODE]) ?: IsraelMode.forZone(DeviceContext.realZone())
 
         UserPreferences(
             currentLocation = currentLocation,
@@ -171,8 +172,7 @@ class PreferencesRepository(
             activeLocationId = activeLocationId,
             candleLightingOffset = candleOffset,
             israelMode = israelMode,
-            // Auto-detect follows the device position, never the selected city
-            isInIsrael = resolveIsInIsrael(israelMode, DeviceContext.realZone()),
+            isInIsrael = israelMode == IsraelMode.ISRAEL,
             showModernIsraeliHolidays = prefs[Keys.SHOW_MODERN_ISRAELI] ?: true,
             calendarHebrewMode = prefs[Keys.CALENDAR_HEBREW_MODE] ?: false,
             dynamicHolidayTheme = prefs[Keys.DYNAMIC_HOLIDAY_THEME] ?: true,
@@ -517,8 +517,8 @@ private const val ISRAEL_MODE_KEY = "israel_mode"
 
 /**
  * Replaces the old "In Israel" switch (`is_in_israel`, made manual for good by
- * `is_in_israel_manual`) with the three-way setting: a manual choice is kept as Israel or
- * Diaspora; everyone else gets Auto-detect.
+ * `is_in_israel_manual`) with the Israel / Diaspora setting: a manual choice is kept as Israel
+ * or Diaspora; everyone else is left unset, which [IsraelModeChoiceMigration] then decides.
  */
 internal object IsraelModeMigration : DataMigration<Preferences> {
     private val inIsrael = booleanPreferencesKey("is_in_israel")
@@ -540,6 +540,32 @@ internal object IsraelModeMigration : DataMigration<Preferences> {
 
     override suspend fun cleanUp() = Unit
 }
+
+/**
+ * TASK-126: Auto-detect is gone. A user on Auto (`israel_mode` = "AUTO"), or with no value at
+ * all (a new install, or the legacy switch never set by hand), gets what Auto resolved to on
+ * this device at migration time, saved once: nothing changes on the day of the upgrade, and no
+ * later time-zone change moves it. An explicit Israel or Diaspora is kept. Runs after
+ * [IsraelModeMigration], so the legacy switch also ends in one of the two values.
+ */
+internal class IsraelModeChoiceMigration(
+    private val deviceZone: () -> ZoneId = DeviceContext::realZone,
+) : DataMigration<Preferences> {
+    private val mode = stringPreferencesKey(ISRAEL_MODE_KEY)
+
+    override suspend fun shouldMigrate(currentData: Preferences) = parseIsraelMode(currentData[mode]) == null
+
+    override suspend fun migrate(currentData: Preferences): Preferences {
+        val prefs = currentData.toMutablePreferences()
+        prefs[mode] = IsraelMode.forZone(deviceZone()).name
+        return prefs.toPreferences()
+    }
+
+    override suspend fun cleanUp() = Unit
+}
+
+/** The stored Israel / Diaspora setting; null when unset or the retired "AUTO". */
+internal fun parseIsraelMode(value: String?): IsraelMode? = IsraelMode.entries.firstOrNull { it.name == value }
 
 /**
  * Saved zman keys, with renamed zmanim mapped to their current names. Candle lighting and

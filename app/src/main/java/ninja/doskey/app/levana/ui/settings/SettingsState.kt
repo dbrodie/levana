@@ -15,9 +15,7 @@ data class SettingsState(
     val currentLocationIsFix: Boolean = false,
     val savedLocations: List<SavedLocation> = emptyList(),
     val activeLocationId: String? = null,
-    val israelMode: IsraelMode = IsraelMode.AUTO,
-    /** What [israelMode] resolves to on this device. */
-    val isInIsrael: Boolean = false,
+    val israelMode: IsraelMode = IsraelMode.DIASPORA,
     val showModernIsraeliHolidays: Boolean = true,
     val appLanguage: AppLanguage = AppLanguage.SYSTEM,
     val candleLightingOffset: Double = 18.0,

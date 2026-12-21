@@ -6,7 +6,6 @@ import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import ninja.doskey.app.levana.device.resolveIsInIsrael
 import ninja.doskey.app.levana.domain.model.IsraelMode
 import ninja.doskey.app.levana.domain.model.Location
 import java.time.ZoneId
@@ -23,7 +22,11 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
-/** TASK-5 case 6: Auto-detect (default) / Israel / Diaspora; Auto follows the device. */
+/**
+ * TASK-126: Israel / Diaspora is the user's choice. The device's time zone only preselects it
+ * ([IsraelMode.forZone]) and migrates the retired Auto-detect once; after that no zone change
+ * moves it. TASK-5 case 6's legacy switch still migrates.
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)
 class IsraelModeTest {
@@ -38,7 +41,9 @@ class IsraelModeTest {
 
     private val savedZone = TimeZone.getDefault()
 
-    // Auto-detect reads the device zone; start every test in New York
+    private val jerusalemPhone = IsraelModeChoiceMigration { ZoneId.of("Asia/Jerusalem") }
+    private val newYorkPhone = IsraelModeChoiceMigration { ZoneId.of("America/New_York") }
+
     @Before
     fun setUp() = TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"))
 
@@ -46,27 +51,25 @@ class IsraelModeTest {
     fun tearDown() = runBlocking {
         TimeZone.setDefault(savedZone)
         // DataStore is shared by the whole JVM
-        repository.saveIsraelMode(IsraelMode.AUTO)
+        repository.saveIsraelMode(IsraelMode.DIASPORA)
         repository.preferences.first().savedLocations.forEach { repository.removeSavedLocation(it.id) }
         repository.updateCurrentLocation(Location.JERUSALEM)
     }
 
     @Test
-    fun autoFollowsTheDeviceZoneOnly() {
+    fun thePreselectionFollowsTheZoneOnly() {
+        assertEquals(listOf(IsraelMode.ISRAEL, IsraelMode.DIASPORA), IsraelMode.entries)
         for (israel in listOf("Asia/Jerusalem", "Asia/Tel_Aviv", "Israel")) {
-            assertTrue(israel, resolveIsInIsrael(IsraelMode.AUTO, ZoneId.of(israel)))
+            assertEquals(israel, IsraelMode.ISRAEL, IsraelMode.forZone(ZoneId.of(israel)))
         }
-        for (zone in listOf("America/New_York", "Europe/Dublin", "Australia/Perth", "Asia/Dubai", "Asia/Amman")) {
-            assertFalse(zone, resolveIsInIsrael(IsraelMode.AUTO, ZoneId.of(zone)))
+        for (zone in listOf("America/New_York", "Europe/Dublin", "Australia/Perth", "Asia/Dubai", "Asia/Amman", "Africa/Cairo")) {
+            assertEquals(zone, IsraelMode.DIASPORA, IsraelMode.forZone(ZoneId.of(zone)))
         }
-        assertTrue(resolveIsInIsrael(IsraelMode.ISRAEL, ZoneId.of("America/New_York")))
-        assertFalse(resolveIsInIsrael(IsraelMode.DIASPORA, ZoneId.of("Asia/Jerusalem")))
     }
 
-    // Without a location fix the position is a bundled stand-in city; it must be a sensible
-    // one and must never make the device Israeli
+    // Without a location fix the position is a bundled stand-in city; it must be a sensible one
     @Test
-    fun foreignZonesGetTheirOwnCityAndStayDiaspora() {
+    fun foreignZonesGetTheirOwnCity() {
         val cities = CityRepository(app)
         val now = java.time.Instant.parse("2026-10-29T12:00:00Z")
         fun fallback(zone: String) = cities.defaultForTimeZone(ZoneId.of(zone), now)
@@ -80,44 +83,59 @@ class IsraelModeTest {
         assertEquals("Europe/Kyiv", fallback("Europe/Kiev").timezoneId)
         assertEquals("Asia/Jerusalem", fallback("Asia/Tel_Aviv").timezoneId)
         assertEquals("New York", fallback("America/New_York").name)
-        for (zone in listOf("Europe/Dublin", "Australia/Perth", "Asia/Dubai")) {
-            assertFalse(zone, resolveIsInIsrael(IsraelMode.AUTO, ZoneId.of(zone)))
-        }
     }
 
     @Test
-    fun aNewYorkDeviceWithJerusalemSelectedIsDiasporaUnderAuto() = runBlocking {
-        repository.saveIsraelMode(IsraelMode.AUTO)
+    fun aZoneChangeNeverChangesTheChoice() = runBlocking {
+        repository.saveIsraelMode(IsraelMode.DIASPORA)
+        repository.updateCurrentLocation(newYork)
+        TimeZone.setDefault(TimeZone.getTimeZone("Asia/Jerusalem"))
+        // A Diaspora visitor whose phone switches to Israel time keeps the second day
+        assertEquals(IsraelMode.DIASPORA, repository.preferences.first().israelMode)
+        assertFalse(repository.preferences.first().isInIsrael)
+
+        repository.saveIsraelMode(IsraelMode.ISRAEL)
+        TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"))
+        // An Israeli abroad keeps one day
+        assertEquals(IsraelMode.ISRAEL, repository.preferences.first().israelMode)
+        assertTrue(repository.preferences.first().isInIsrael)
+    }
+
+    @Test
+    fun theSelectedCityNeverDecides() = runBlocking {
+        repository.saveIsraelMode(IsraelMode.DIASPORA)
         repository.updateCurrentLocation(newYork)
         repository.addSavedLocation(Location.JERUSALEM)
         val id = repository.preferences.first().savedLocations.single().id
         repository.setActiveLocation(id)
-        val prefs = repository.preferences.first()
-        assertEquals(IsraelMode.AUTO, prefs.israelMode)
-        assertFalse(prefs.isInIsrael)
-
-        // A Jerusalem position alone does not (the zone decides); the device zone does
+        assertFalse(repository.preferences.first().isInIsrael)
         repository.updateCurrentLocation(Location.JERUSALEM)
         assertFalse(repository.preferences.first().isInIsrael)
-        TimeZone.setDefault(TimeZone.getTimeZone("Asia/Jerusalem"))
-        assertTrue(repository.preferences.first().isInIsrael)
     }
 
     @Test
-    fun theChoicePersists() = runBlocking {
-        repository.updateCurrentLocation(newYork)
-        repository.saveIsraelMode(IsraelMode.ISRAEL)
-        assertEquals(IsraelMode.ISRAEL, repository.preferences.first().israelMode)
-        assertTrue(repository.preferences.first().isInIsrael)
-        repository.saveIsraelMode(IsraelMode.DIASPORA)
-        assertFalse(repository.preferences.first().isInIsrael)
-        repository.saveIsraelMode(IsraelMode.AUTO)
-        assertEquals(IsraelMode.AUTO, repository.preferences.first().israelMode)
-        assertFalse(repository.preferences.first().isInIsrael)
+    fun autoAndUnsetAreSavedOnceAsTheyResolveOnThePhone() = runBlocking {
+        for (before in listOf(mutablePreferencesOf(mode to "AUTO"), mutablePreferencesOf())) {
+            assertTrue(newYorkPhone.shouldMigrate(before))
+            assertEquals("ISRAEL", jerusalemPhone.migrate(before)[mode])
+            val migrated = newYorkPhone.migrate(before)
+            assertEquals("DIASPORA", migrated[mode])
+            // Saved once: no later run (in any zone) touches it again
+            assertFalse(jerusalemPhone.shouldMigrate(migrated))
+        }
     }
 
     @Test
-    fun manualChoicesMigrateAsTheyWere() = runBlocking {
+    fun explicitChoicesAreKept() = runBlocking {
+        for (choice in listOf("ISRAEL", "DIASPORA")) {
+            val prefs = mutablePreferencesOf(mode to choice)
+            assertFalse(jerusalemPhone.shouldMigrate(prefs))
+            assertFalse(newYorkPhone.shouldMigrate(prefs))
+        }
+    }
+
+    @Test
+    fun manualLegacyChoicesMigrateAsTheyWere() = runBlocking {
         val israel = IsraelModeMigration.migrate(mutablePreferencesOf(inIsrael to true, manual to true))
         assertEquals("ISRAEL", israel[mode])
         val diaspora = IsraelModeMigration.migrate(mutablePreferencesOf(inIsrael to false, manual to true))
@@ -126,17 +144,35 @@ class IsraelModeTest {
             assertNull(migrated[inIsrael])
             assertNull(migrated[manual])
             assertFalse(IsraelModeMigration.shouldMigrate(migrated))
+            // The Auto migration then keeps it, wherever the phone is
+            assertFalse(jerusalemPhone.shouldMigrate(migrated))
+            assertFalse(newYorkPhone.shouldMigrate(migrated))
         }
+        // An Israeli by hand on a New York phone stays Israeli
+        assertEquals("ISRAEL", chain(mutablePreferencesOf(inIsrael to true, manual to true), newYorkPhone)[mode])
     }
 
     @Test
-    fun untouchedUsersGetAutoDetect() = runBlocking {
-        // An automatic value was stored, but never chosen by the user
+    fun automaticLegacyValuesEndInThePhonesZone() = runBlocking {
+        // An automatic value was stored, but never chosen by the user: the legacy migration
+        // leaves it unset, and the Auto migration decides by the phone's zone
         val automatic = IsraelModeMigration.migrate(mutablePreferencesOf(inIsrael to true, manual to false))
         assertNull(automatic[mode])
         assertNull(automatic[inIsrael])
-        val onlyValue = IsraelModeMigration.migrate(mutablePreferencesOf(inIsrael to true))
-        assertNull(onlyValue[mode])
         assertFalse(IsraelModeMigration.shouldMigrate(mutablePreferencesOf()))
+        assertEquals("DIASPORA", chain(mutablePreferencesOf(inIsrael to true, manual to false), newYorkPhone)[mode])
+        assertEquals("ISRAEL", chain(mutablePreferencesOf(inIsrael to false), jerusalemPhone)[mode])
+    }
+
+    /** The migrations in the DataStore's order. */
+    private suspend fun chain(
+        prefs: androidx.datastore.preferences.core.Preferences,
+        choice: IsraelModeChoiceMigration,
+    ): androidx.datastore.preferences.core.Preferences {
+        var current = prefs
+        for (migration in listOf(IsraelModeMigration, choice)) {
+            if (migration.shouldMigrate(current)) current = migration.migrate(current)
+        }
+        return current
     }
 }

@@ -1,5 +1,7 @@
 package ninja.doskey.app.levana.ui.walkthrough
 
+import ninja.doskey.app.levana.domain.model.IsraelMode
+
 /**
  * The walkthrough for this activity. [decided] is false until the launch check has read the
  * seen screens; the app shell waits for it. [screens] is the current run, empty when no
@@ -16,6 +18,12 @@ data class WalkthroughState(
     val addingCity: Boolean = false,
     /** A run opened by itself at this launch; the shell then skips its own location ask. */
     val shownOnLaunch: Boolean = false,
+    /**
+     * The Israel / Diaspora choice on its screen: the stored setting (a new install's is the
+     * time zone's, saved by the migration) until changed. Saved when that screen is left.
+     * Null until read.
+     */
+    val israelMode: IsraelMode? = null,
 ) {
     val showing: Boolean get() = screens.isNotEmpty()
     val indicator: PageIndicator get() = PageIndicator.forCount(screens.size)
@@ -46,5 +54,8 @@ sealed interface WalkthroughIntent {
     /** Back from the system dialog or settings: a permission may have changed. */
     data object RefreshPermissions : WalkthroughIntent
     data object AddCity : WalkthroughIntent
+
+    /** Israel or Diaspora picked on its screen; saved when the screen is left. */
+    data class ChooseIsraelMode(val mode: IsraelMode) : WalkthroughIntent
     data object CloseCityPicker : WalkthroughIntent
 }

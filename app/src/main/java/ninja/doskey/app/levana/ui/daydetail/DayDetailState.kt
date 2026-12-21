@@ -60,7 +60,9 @@ sealed interface DayCardModel {
 
     /**
      * A holiday, fast, Chol Hamoed or Rosh Chodesh: day [dayNumber] of [dayCount] of the
-     * festival. [roshChodeshMonth] names the month a Rosh Chodesh begins.
+     * festival. [roshChodeshMonth] names the month a Rosh Chodesh begins. [countsInIsrael] is
+     * the calendar a Pesach, Sukkot or Shavuot count follows (true Israel, false Diaspora), shown
+     * beside it (TASK-126); null for every other day.
      */
     data class Observance(
         val holiday: Holiday,
@@ -68,6 +70,7 @@ sealed interface DayCardModel {
         val dayCount: Int = 1,
         val roshChodeshMonth: HebrewMonth? = null,
         val keyTimes: List<KeyTime> = emptyList(),
+        val countsInIsrael: Boolean? = null,
     ) : DayCardModel
 
     data class Omer(val day: Int) : DayCardModel
