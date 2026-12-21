@@ -3,10 +3,11 @@ id: TASK-125.2
 title: >-
   Candle-lighting setting, migration and engine (local custom or own number,
   plag clamp)
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T13:41:50Z'
-updated_date: '2026-12-21T19:16:50Z'
+updated_date: '2026-12-21T19:24:06Z'
 labels:
   - zmanim
   - candle-lighting
