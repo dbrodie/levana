@@ -1,11 +1,11 @@
 ---
 id: TASK-125.3
 title: Candle-lighting settings UI and basis label on the Shabbat card and agenda
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T13:41:50Z'
-updated_date: '2026-12-21T20:36:22Z'
+updated_date: '2026-12-21T20:47:45Z'
 labels:
   - zmanim
   - candle-lighting
@@ -101,4 +101,6 @@ Tested commit: aefbf055 (the gate ran on this tree before the commit; only the t
 - Reviewed: settings_main_1_top_en_light, settings_main_2_middle_he_dark, settings_dialog_israel_mode_he_dark, walkthrough_israel_diaspora_en_light, walkthrough_agenda_en_light — candle row and 126's Israel/Diaspora row without Auto-detect together.
 - Full gate (assembleDebug, testDebugUnitTest, lintDebug, verifyRoborazziDebug) passed on the merged tree: /tmp/TASK-125.3/merge/gate.log.
 - AC #3: per AGENTS.md, renders are the evidence for how a screen looks: the Roborazzi baselines in app/src/test/screenshots (listed above and in /tmp/TASK-125.3/accepted_sorted.txt) and the dayinfo renders in /tmp/TASK-125.3/dayinfo/. No emulator screenshots.
+
+CI run 50894322152 passed on master (68778cc0b80d2618539562b63411747bec1e5fc0).
 <!-- SECTION:NOTES:END -->
