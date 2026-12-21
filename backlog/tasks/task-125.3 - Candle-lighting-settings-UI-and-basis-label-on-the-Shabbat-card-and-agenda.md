@@ -1,10 +1,11 @@
 ---
 id: TASK-125.3
 title: Candle-lighting settings UI and basis label on the Shabbat card and agenda
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T13:41:50Z'
-updated_date: '2026-12-21T19:16:50Z'
+updated_date: '2026-12-21T19:56:53Z'
 labels:
   - zmanim
   - candle-lighting
