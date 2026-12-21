@@ -92,6 +92,79 @@ class DayInfoReportTest {
     }
 
     @Test
+    fun deviceElsewhereMovesRemindersAndWidgetButNotTheScreens() {
+        // Miami selected, the device on New York (the America/New_York fallback city without a fix)
+        val out = report(
+            "2027-06-25", "--city", "Miami", "--device-city", "New York", "--set", "notifyCandleLighting=true"
+        )
+        assertTrue(out, out.contains("Device at New York"))
+        assertTrue(out, out.contains("the screens show Miami"))
+        val friday = out.day("2027-06-25")
+        // The day sheet is Miami's ...
+        assertTrue(friday, friday.contains("Candle lighting 19:57"))
+        assertTrue(friday, friday.contains("Shkia                      20:15"))
+        // ... the reminder and the widget are New York's
+        assertTrue(friday, friday.contains("Today widget (at New York): candle lighting 2027-06-25 20:13 · havdalah 2027-06-26 21:21"))
+        assertTrue(friday, friday.contains("Reminders (device at New York):"))
+        assertTrue(friday, friday.contains("Candle lighting at 20:13 · Shabbat ends 21:21"))
+    }
+
+    @Test
+    fun israelAutoDetectFollowsTheDeviceNotTheSelectedCity() {
+        val out = report("2027-04-23", "--city", "Jerusalem", "--device-city", "New York")
+        assertTrue(out, out.contains("Israel mode AUTO → Diaspora"))
+        // The second day of Pesach, on Jerusalem's screen
+        assertTrue(out, out.day("2027-04-23").contains("Pesach [TORAH] · Day 2 of 8"))
+    }
+
+    @Test
+    fun secondsShowTheComputedTimes() {
+        val friday = report("2026-12-18", "--seconds", "--all-zmanim").day("2026-12-18")
+        assertTrue(friday, friday.contains("Shkia                      16:38:03"))
+        assertTrue(friday, friday.contains("Tzeit hakochavim           17:17:47"))
+        assertTrue(friday, friday.contains("Candle lighting 16:20:03"))
+    }
+
+    @Test
+    fun briefIsOneLinePerDayWithACardOrFast() {
+        val out = report("2026-12-13", "2026-12-20", "--brief")
+        val days = out.lines().filter { it.startsWith("2026-") }
+        assertEquals(
+            listOf(
+                "2026-12-18 Fri 8 Tevet 5787 · Shabbat (coming, erev) · Parashat Vayigash | Candle lighting 16:20",
+                "2026-12-19 Sat 9 Tevet 5787 · Shabbat · Parashat Vayigash | Havdalah 17:18",
+                "2026-12-20 Sun 10 Tevet 5787 · 10 of Tevet [FAST] ; Fast 05:16–17:18"
+            ),
+            days
+        )
+    }
+
+    @Test
+    fun batchRunsEachLineAndKeepsGoingAfterABadOne() {
+        val out = dayInfoBatch(
+            app,
+            listOf(
+                "# a comment",
+                "2026-12-18 --city \"New York\" --no-reminders",
+                "2026-12-18 --no-such-option",
+                "2026-12-18 --brief"
+            )
+        )
+        assertEquals(listOf("2026-12-18", "--city", "New York", "--no-reminders"), splitArguments("2026-12-18 --city \"New York\" --no-reminders"))
+        val reports = out.split("##### dayinfo ").drop(1)
+        assertEquals(3, reports.size)
+        assertTrue(reports[0], reports[0].contains("Levana day info · New York"))
+        assertTrue(reports[1], reports[1].contains("dayinfo: Unknown option --no-such-option"))
+        assertTrue(reports[2], reports[2].contains("2026-12-18 Fri 8 Tevet 5787"))
+    }
+
+    @Test
+    fun findCityListsThePickersMatchesInOrder() {
+        val out = report("--find-city", "Jerusalem")
+        assertTrue(out, out.lines()[1].contains("1. Jerusalem · Jerusalem, Israel (31.769, 35.216, Asia/Jerusalem, geoname 281184)"))
+    }
+
+    @Test
     fun anySettingByNameAndUnknownOnesFail() {
         val out = report("2026-12-18", "--set", "yahrzeitRules.missingDay=BOTH", "--set", "selectedZmanim=Chatzot hayom")
         assertTrue(out, out.contains("* yahrzeitRules.missingDay = BOTH"))

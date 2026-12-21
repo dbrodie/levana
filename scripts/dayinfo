@@ -8,11 +8,11 @@ cd "$root"
 dir="$root/app/build/dayinfo"
 mkdir -p "$dir"
 rm -f "$dir/report.txt"
-# Relative paths given to --events / --settings are read from the test's working directory (app/)
+# Relative paths given to --events / --settings / --batch are read from the test's working directory (app/)
 args=()
 prev=""
 for a in "$@"; do
-  if [[ "$prev" == "--events" || "$prev" == "--settings" ]] && [[ "$a" != /* ]]; then a="$PWD/$a"; fi
+  if [[ "$prev" == "--events" || "$prev" == "--settings" || "$prev" == "--batch" ]] && [[ "$a" != /* ]]; then a="$PWD/$a"; fi
   args+=("$a"); prev="$a"
 done
 if ((${#args[@]})); then printf '%s\n' "${args[@]}" > "$dir/args.txt"; else : > "$dir/args.txt"; fi

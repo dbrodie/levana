@@ -26,7 +26,13 @@ class DayInfoTool {
         val args = argsFile.readLines().filter { it.isNotEmpty() }
         out.writeText(
             try {
-                dayInfoReport(RuntimeEnvironment.getApplication(), args)
+                val batch = args.indexOf("--batch")
+                if (batch >= 0) {
+                    require(batch + 1 < args.size) { "--batch needs a file" }
+                    dayInfoBatch(RuntimeEnvironment.getApplication(), File(args[batch + 1]).readLines())
+                } else {
+                    dayInfoReport(RuntimeEnvironment.getApplication(), args)
+                }
             } catch (e: IllegalArgumentException) {
                 (if (e.message == "help") "" else "dayinfo: ${e.message}\n\n") + DAYINFO_USAGE + "\n"
             }

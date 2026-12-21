@@ -28,6 +28,7 @@ import ninja.doskey.app.levana.device.DeviceNow
 import ninja.doskey.app.levana.device.resolveIsInIsrael
 import ninja.doskey.app.levana.domain.model.HolidayCategory
 import ninja.doskey.app.levana.domain.model.Location
+import ninja.doskey.app.levana.domain.model.SavedLocation
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import ninja.doskey.app.levana.domain.model.ZmanTime
 import ninja.doskey.app.levana.domain.model.displayCity
@@ -52,6 +53,7 @@ import ninja.doskey.app.levana.ui.events.occurrenceTitle
 import ninja.doskey.app.levana.ui.moladMonthName
 import ninja.doskey.app.levana.ui.moladTimeText
 import ninja.doskey.app.levana.ui.omerCardText
+import ninja.doskey.app.levana.widget.TodayWidgetSnapshots
 
 /*
  * The day-info debug helper (TASK-120): what the app shows and reminds for a date or date
@@ -64,16 +66,27 @@ const val DAYINFO_USAGE = """Usage: scripts/dayinfo [FROM [TO]] [options]
   FROM, TO              yyyy-mm-dd or "today" (default: today in the city's zone)
   --city NAME           a bundled city (the first search match)
   --location LAT,LON,ELEV,ZONE[,NAME]
+  --device-city NAME    the device is at another bundled city: --city (or --location) is then the
+                        selected city the screens show; reminders, widgets and Israel auto-detect
+                        follow the device
+  --device-location LAT,LON,ELEV,ZONE[,NAME]
   --israel | --diaspora israelMode=ISRAEL / DIASPORA (default AUTO: from the city's zone)
   --offset MINUTES      candleLightingOffset
   --lang en|he          app language (default en)
   --clock 12|24         device 12/24-hour setting (default 24)
   --all-zmanim          every zman (the Zmanim screen), not only selectedZmanim
+  --seconds             times as computed, HH:mm:ss (the app shows them cut to the minute)
+  --brief               one line per day with a card or a fast: cards, fast and key times only
   --events FILE         personal events in the app's JSON export format
   --set FIELD=VALUE     any UserPreferences field; nested with dots (yahrzeitRules.missingDay=BOTH);
                         sets comma-separated, Location as LAT,LON,ELEV,ZONE[,NAME], null for nullable
   --settings FILE       FIELD=VALUE lines (# comments)
   --no-reminders        leave the reminders out
+  --find-city NAME      list the bundled cities matching NAME in the city picker's order, with the
+                        coordinates and zone each would be saved with, and nothing else
+  --batch FILE          many reports in one run (a run costs about as much as fifty reports): each
+                        line of FILE is one argument list ("quotes" for values with spaces, # comments);
+                        each report follows a "##### dayinfo <line>" header
 Reminders are planned with the settings as given; turn them on with --set notifyCandleLighting=true etc.,
 or --all-reminders for every reminder switch on."""
 
@@ -89,6 +102,10 @@ data class DayInfoOptions(
     val allZmanim: Boolean,
     val reminders: Boolean,
     val events: List<PersonalEvent>,
+    /** Times with their seconds, as computed, instead of the app's minute format. */
+    val seconds: Boolean = false,
+    /** One line per day that has a card or a fast. */
+    val brief: Boolean = false,
 )
 
 /** Parses [args]; bundled city names are looked up with [context]. Throws [IllegalArgumentException] on bad input. */
@@ -100,6 +117,9 @@ fun parseDayInfoOptions(context: Context, args: List<String>): DayInfoOptions {
     var allZmanim = false
     var reminders = true
     var eventsFile: String? = null
+    var deviceRaw: String? = null
+    var seconds = false
+    var brief = false
     val it = args.iterator()
     fun value(flag: String): String {
         require(it.hasNext()) { "$flag needs a value" }
@@ -119,6 +139,10 @@ fun parseDayInfoOptions(context: Context, args: List<String>): DayInfoOptions {
                 else -> throw IllegalArgumentException("--clock is 12 or 24")
             }
             "--all-zmanim" -> allZmanim = true
+            "--device-city" -> deviceRaw = "city:" + value(arg)
+            "--device-location" -> deviceRaw = value(arg)
+            "--seconds" -> seconds = true
+            "--brief" -> brief = true
             "--events" -> eventsFile = value(arg)
             "--no-reminders" -> reminders = false
             "--all-reminders" -> ALL_REMINDER_SWITCHES.forEach { sets += it to "true" }
@@ -142,11 +166,21 @@ fun parseDayInfoOptions(context: Context, args: List<String>): DayInfoOptions {
         prefs = setField(prefs, path, resolved)
         changed += path
     }
-    // The device resolves Israel mode against its zone; here the device is at the city
-    if ("isInIsrael" !in changed) {
-        prefs = prefs.copy(isInIsrael = resolveIsInIsrael(prefs.israelMode, ZoneId.of(prefs.displayCity.timezoneId)))
+    // A device elsewhere: the city chosen so far becomes the selected saved city, as in the app
+    deviceRaw?.let { raw ->
+        val device = parseLocation(if (raw.startsWith("city:")) cityLocation(context, raw.removePrefix("city:")) else raw)
+        prefs = prefs.copy(
+            currentLocation = device,
+            savedLocations = listOf(SavedLocation(SELECTED_CITY_ID, prefs.currentLocation)),
+            activeLocationId = SELECTED_CITY_ID
+        )
+        changed += listOf("currentLocation", "savedLocations", "activeLocationId")
     }
-    val today = LocalDate.now(ZoneId.of(prefs.displayCity.timezoneId))
+    // The device resolves Israel mode against its zone; the device is at the city unless --device-* says otherwise
+    if ("isInIsrael" !in changed) {
+        prefs = prefs.copy(isInIsrael = resolveIsInIsrael(prefs.israelMode, ZoneId.of(prefs.currentLocation.timezoneId)))
+    }
+    val today = LocalDate.now(ZoneId.of(prefs.currentLocation.timezoneId))
     fun date(s: String) = if (s == "today") today else LocalDate.parse(s)
     val from = dates.getOrNull(0)?.let(::date) ?: today
     val to = dates.getOrNull(1)?.let(::date) ?: from
@@ -154,11 +188,15 @@ fun parseDayInfoOptions(context: Context, args: List<String>): DayInfoOptions {
     val events = eventsFile?.let { EventSerializer.fromJson(File(it).readText()) }.orEmpty()
         // Room ids, as the import gives them; the reminder plan tells events apart by id
         .mapIndexed { i, e -> e.copy(id = i + 1L) }
-    return DayInfoOptions(from, to, prefs, changed, language, use24Hour, allZmanim, reminders, events)
+    return DayInfoOptions(from, to, prefs, changed, language, use24Hour, allZmanim, reminders, events, seconds, brief)
 }
 
 /** The report for [args] (see [DAYINFO_USAGE]). [context] is the Robolectric application. */
 fun dayInfoReport(context: Context, args: List<String>): String {
+    args.indexOf("--find-city").takeIf { it >= 0 }?.let { i ->
+        require(i + 1 < args.size) { "--find-city needs a value" }
+        return findCities(context, args[i + 1], hebrew = args.windowed(2).any { it == listOf("--lang", "he") })
+    }
     val options = parseDayInfoOptions(context, args)
     val localeManager = context.getSystemService(LocaleManager::class.java)
     localeManager.applicationLocales = LocaleList.forLanguageTags(if (options.language == "he") "iw" else "en-US")
@@ -170,10 +208,35 @@ fun dayInfoReport(context: Context, args: List<String>): String {
     }
 }
 
+/**
+ * The reports for each of [lines], an argument list per line as on the command line, one after
+ * the other under a "##### dayinfo <line>" header. A line that fails reports its error and the
+ * rest still run.
+ */
+fun dayInfoBatch(context: Context, lines: List<String>): String = buildString {
+    lines.map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }.forEach { line ->
+        appendLine("##### dayinfo $line")
+        try {
+            append(dayInfoReport(context, splitArguments(line)))
+        } catch (e: IllegalArgumentException) {
+            appendLine("dayinfo: ${e.message}")
+        }
+        appendLine()
+    }
+}
+
+/** [line] split on spaces, keeping "double-quoted" parts whole. */
+internal fun splitArguments(line: String): List<String> =
+    Regex("""\"([^\"]*)\"|(\S+)""").findAll(line).map { it.groupValues[1].ifEmpty { it.groupValues[2] } }.toList()
+
 private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOptions) {
     private val prefs = o.prefs
     private val city = prefs.displayCity
     private val zone = ZoneId.of(city.timezoneId)
+    /** The device position: the city itself unless --device-city / --device-location moved it. */
+    private val device = prefs.currentLocation
+    private val deviceZone = ZoneId.of(device.timezoneId)
+    private val deviceElsewhere = device != city
     private val hebrew = o.language == "he"
     private val calendar = CalendarRepository()
     private val zmanim = ZmanimRepository()
@@ -183,7 +246,8 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
     fun render(): String = buildString {
         header()
         withEvents { events ->
-            generateSequence(o.from) { it.plusDays(1) }.takeWhile { !it.isAfter(o.to) }.forEach { day(it, events) }
+            generateSequence(o.from) { it.plusDays(1) }.takeWhile { !it.isAfter(o.to) }
+                .forEach { if (o.brief) briefDay(it) else day(it, events) }
         }
     }
 
@@ -195,7 +259,12 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
             (if (o.events.isNotEmpty()) " · ${o.events.size} personal events" else ""))
         appendLine("Settings (* = changed from the app default):")
         settingLines(prefs, "").forEach { (name, value) -> appendLine("  ${if (name in o.changed || o.changed.any { name.startsWith("$it.") }) "*" else " "} $name = $value") }
-        appendLine("Not modelled: contact birthdays (Contacts provider), device-calendar events; the device is at the city.")
+        if (deviceElsewhere) {
+            appendLine("Device at ${device.name} (${device.latitude}, ${device.longitude}, ${device.elevation} m, ${device.timezoneId}): " +
+                "reminders, widgets and Israel auto-detect follow it; the screens show ${city.name}.")
+        }
+        appendLine("Not modelled: contact birthdays (Contacts provider), device-calendar events" +
+            if (deviceElsewhere) "." else "; the device is at the city.")
     }
 
     private fun withEvents(block: (PersonalEventRepository) -> Unit) {
@@ -247,7 +316,33 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
             appendLine("Personal events:")
             occurrences.forEach { appendLine("  ${occurrenceTitle(ctx, it.event.title, it.label)}${if (it.event.useYahrzeitRules) " (yahrzeit)" else ""}") }
         }
+        if (deviceElsewhere) widget(date)
         if (o.reminders) reminders(date, runBlocking { events.getAllOnce() })
+    }
+
+    /** One line for [date] when it has a card or a fast: the cards, the fast and their key times. */
+    private fun StringBuilder.briefDay(date: LocalDate) {
+        val info = dayInfoOn(date).copy(shabbatInfo = zmanim.getShabbatInfo(date, city, prefs.candleLightingOffset, prefs.isInIsrael))
+        val next = dayInfoOn(date.plusDays(1)).copy(
+            shabbatInfo = zmanim.getShabbatInfo(date.plusDays(1), city, prefs.candleLightingOffset, prefs.isInIsrael)
+        )
+        val cards = StringBuilder().apply { buildDayCards(info, next, dayInfoOn).forEach { card(it) } }
+            .lines().map { it.trim() }.filter { it.isNotEmpty() }
+        val fast = zmanim.getFastTimes(date, city)?.let { (start, end) -> "Fast ${t(start)}–${t(end)}" }
+        if (cards.isEmpty() && fast == null) return
+        val h = info.hebrewDay
+        appendLine("$date ${date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)} " +
+            "${if (hebrew) h.hebrewFormatted else h.transliterated} · " + (cards + listOfNotNull(fast)).joinToString(" ; "))
+    }
+
+    /**
+     * The Today widget's Shabbat / Yom Tov times on [date]. They are the device position's,
+     * so they are printed only when the device is not at the selected city.
+     */
+    private fun StringBuilder.widget(date: LocalDate) {
+        val times = TodayWidgetSnapshots(zmanim, calendar).shabbatTimes(prefs, device, date) ?: return
+        appendLine("Today widget (at ${device.name}): candle lighting ${times.candleLightingDate} ${t(times.candleLighting?.toLocalTime())}" +
+            " · havdalah ${times.havdalahDate} ${t(times.havdalah?.toLocalTime())}")
     }
 
     private fun StringBuilder.card(card: DayCardModel) {
@@ -278,16 +373,16 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
      * fast notices, each with its notification text.
      */
     private fun StringBuilder.reminders(date: LocalDate, events: List<PersonalEvent>) {
-        val device = DeviceNow(date.atStartOfDay(zone).toInstant(), zone, city)
-        val plan = planReminderAlarms(device, prefs, zmanim, calendar, lookaheadDays = 0)
-        val personal = planPersonalEventAlarms(device, prefs, events, lookaheadDays = 0)
+        val now = DeviceNow(date.atStartOfDay(deviceZone).toInstant(), deviceZone, device)
+        val plan = planReminderAlarms(now, prefs, zmanim, calendar, lookaheadDays = 0)
+        val personal = planPersonalEventAlarms(now, prefs, events, lookaheadDays = 0)
         val alarms = (plan.alarms + plan.overdue + listOfNotNull(plan.dueCandleLighting) + personal.alarms + personal.overdue)
-            .filter { it.triggerAt.atZone(zone).toLocalDate() == date }
+            .filter { it.triggerAt.atZone(deviceZone).toLocalDate() == date }
             .distinct()
             .sortedBy { it.triggerAt }
         val lines = buildList {
             alarms.forEach { alarm ->
-                val at = alarm.triggerAt.atZone(zone).toLocalTime()
+                val at = alarm.triggerAt.atZone(deviceZone).toLocalTime()
                 add("${time(at)} ${alarmKind(alarm)}: ${text(alarmText(alarm, events))}")
             }
             if (prefs.notifyHolidays) {
@@ -295,11 +390,12 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
                     .forEach { add("daily run, holiday: ${text(holidayNotificationText(ctx, it.holiday, it.daysUntil))}") }
             }
             if (prefs.notifyFasts) {
-                fastReminders(date, city, prefs.isInIsrael, calendar, zmanim)
+                fastReminders(date, device, prefs.isInIsrael, calendar, zmanim)
                     .forEach { add("daily run, fast: ${text(fastNotificationText(ctx, it.holiday, it.start, it.end))}") }
             }
         }
-        appendLine(if (lines.isEmpty()) "Reminders: (none with these settings)" else "Reminders:")
+        val where = if (deviceElsewhere) " (device at ${device.name})" else ""
+        appendLine(if (lines.isEmpty()) "Reminders$where: (none with these settings)" else "Reminders$where:")
         lines.forEach { appendLine("  $it") }
     }
 
@@ -334,8 +430,17 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
 
     private fun name(english: String, hebrewName: String) = if (hebrew) hebrewName else english
 
-    private fun t(time: LocalTime?) = time?.let(this.time) ?: "--:--"
+    private fun t(time: LocalTime?) = when {
+        time == null -> "--:--"
+        o.seconds -> time.format(WITH_SECONDS)
+        else -> this.time(time)
+    }
 }
+
+private val WITH_SECONDS = java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss")
+
+/** The id of the selected saved city when the device is elsewhere (--device-city). */
+private const val SELECTED_CITY_ID = "selected"
 
 private val TONIGHT_CATEGORIES = setOf(HolidayCategory.TORAH, HolidayCategory.FAST, HolidayCategory.MODERN_ISRAELI)
 
@@ -348,6 +453,18 @@ private fun splitSetting(s: String): Pair<String, String> {
     val i = s.indexOf('=')
     require(i > 0) { "Expected FIELD=VALUE, got \"$s\"" }
     return s.substring(0, i).trim() to s.substring(i + 1).trim()
+}
+
+/** The city picker's results for [name], in its order: what --city NAME would pick first. */
+private fun findCities(context: Context, name: String, hebrew: Boolean): String {
+    val found = runBlocking { CityRepository(context).search(name, hebrew, if (hebrew) Locale("iw") else Locale.ENGLISH) }
+    return buildString {
+        appendLine("Cities matching \"$name\" (${found.size}), in the picker's order:")
+        found.forEachIndexed { i, r ->
+            appendLine("${(i + 1).toString().padStart(3)}. ${r.display.name} · ${r.place} " +
+                "(${r.city.latitude}, ${r.city.longitude}, ${r.city.timezoneId}, geoname ${r.city.geonameId})")
+        }
+    }
 }
 
 private fun cityLocation(context: Context, name: String): String {
@@ -447,6 +564,8 @@ private fun settingLines(obj: Any, prefix: String): List<Pair<String, String>> =
 
 private fun describe(v: Any?): String = when (v) {
     is Location -> "${v.name} (${v.latitude},${v.longitude},${v.elevation},${v.timezoneId})"
+    is SavedLocation -> describe(v.location)
     is Set<*> -> v.joinToString(",", "[", "]")
+    is List<*> -> v.joinToString(",", "[", "]") { describe(it) }
     else -> v.toString()
 }
