@@ -173,7 +173,7 @@ class DayDetailViewModel(
                 allZmanim = allZmanim,
                 halachicTimes = halachicTimes,
                 zmanRows = rows,
-                dayCards = buildDayCards(day, nextDay, dayInfoOn),
+                dayCards = buildDayCards(day, nextDay, dayInfoOn) { zmanimRepository.getFastTimes(it, location) },
                 tonight = if (evening) buildTonight(nextDay, dayInfoOn, nextZman) else null,
                 isToday = isToday,
                 cityName = location.name,

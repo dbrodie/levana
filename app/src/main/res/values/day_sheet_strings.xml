@@ -14,6 +14,8 @@
     <string name="sheet_tonight">Tonight</string>
     <string name="sheet_tonight_of">Tonight: %1$s</string>
     <string name="sheet_tomorrow_time">%1$s, tomorrow</string>
+    <!-- A key time on an earlier day: "Fast began, Wednesday" (TASK-122) -->
+    <string name="sheet_weekday_time">%1$s, %2$s</string>
     <string name="sheet_chol_hamoed">Chol Hamoed</string>
     <string name="sheet_day_of">Day %1$d of %2$d</string>
     <string name="sheet_rosh_chodesh">Rosh Chodesh %1$s</string>

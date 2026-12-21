@@ -77,7 +77,7 @@ class DayPanelScreenshotTest(private val variant: ScreenshotTest.Variant) {
             allZmanim = all,
             halachicTimes = times,
             zmanRows = rows,
-            dayCards = buildDayCards(day, next, dayInfoOn),
+            dayCards = buildDayCards(day, next, dayInfoOn) { zmanim.getFastTimes(it, NEW_YORK) },
             tonight = if (now != null && now >= sunset) buildTonight(next, dayInfoOn, nextZman) else null,
             isToday = now != null,
             cityName = NEW_YORK.name,
@@ -134,6 +134,18 @@ class DayPanelScreenshotTest(private val variant: ScreenshotTest.Variant) {
                 allDay = false, calendarId = 4, calendarColor = 0xFF3F6FB5.toInt()),
         ))
     )
+
+    /** 10 Tevet 5787, Sunday 20 December 2026: the fast card with its begin and end (TASK-122). */
+    @Test
+    fun minorFast() = capture("fast_day", state(LocalDate.of(2026, 12, 20)))
+
+    /** 8 Av 5787, Wednesday 11 August 2027: Erev Tisha B'Av, the fast begins at sunset. */
+    @Test
+    fun tishaBavEve() = capture("tisha_bav_eve", state(LocalDate.of(2027, 8, 11)))
+
+    /** 9 Av 5787, Thursday 12 August 2027: the fast began Wednesday evening. */
+    @Test
+    fun tishaBav() = capture("tisha_bav", state(LocalDate.of(2027, 8, 12)))
 
     @Test
     fun eveningBeforeShabbatChanukah() = capture("evening", state(LocalDate.of(2026, 12, 4), LocalTime.of(18, 30)))
