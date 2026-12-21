@@ -1,9 +1,11 @@
 ---
 id: TASK-125.4
 title: Remove candle lighting and havdalah from the Zmanim screen list
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T13:41:51Z'
+updated_date: '2026-12-21T19:07:14Z'
 labels:
   - zmanim
   - candle-lighting
