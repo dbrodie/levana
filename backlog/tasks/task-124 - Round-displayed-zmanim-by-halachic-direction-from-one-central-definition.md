@@ -1,11 +1,11 @@
 ---
 id: TASK-124
 title: Round displayed zmanim by halachic direction from one central definition
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T13:35:26Z'
-updated_date: '2026-12-21T21:20:08Z'
+updated_date: '2026-12-21T21:30:53Z'
 labels:
   - zmanim
   - halacha
@@ -159,4 +159,6 @@ Verification (tested commit recorded at the end of these notes):
 - Limitations: no emulator run. Today and Zmanim widgets on a launcher, and posted notifications, are covered by unit tests of their snapshot and text code, not by renders (dayinfo renders only the Month widget). A candle-lighting alarm set by the previous version still shows its truncated minute until the alarms are rebuilt.
 
 Tested commit: 9cb64f18 on task-124-rounding (the gate, verifyRoborazziDebug and the dayinfo runs above ran on this tree before it was committed; no code changed after).
+
+CI run 50902319996 passed on master (2512ab5006b1d58a6852a39df994a4495152539d).
 <!-- SECTION:NOTES:END -->
