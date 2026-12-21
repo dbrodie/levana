@@ -1,7 +1,6 @@
 package ninja.doskey.app.levana.domain.model
 
 import java.time.LocalDate
-import java.time.LocalTime
 
 data class HebrewDay(
     val day: Int,
@@ -24,11 +23,11 @@ data class HebrewDay(
     val hasPersonalEvent: Boolean = false,
     val systemEventColors: List<Int> = emptyList(),
     /** This evening's candle lighting in the displayed city ([hasCandles]); null if it can't be computed. */
-    val candleLightingTime: LocalTime? = null,
+    val candleLightingTime: ZmanClock? = null,
     /** Havdalah is made this evening: the last of consecutive Shabbat / Yom Tov days. */
     val hasHavdalah: Boolean = false,
     /** This evening's havdalah ([hasHavdalah]); null if it can't be computed. */
-    val havdalahTime: LocalTime? = null,
+    val havdalahTime: ZmanClock? = null,
     /** Titles of the personal events and contact birthdays observed this day, as entered. */
     val personalEventTitles: List<String> = emptyList(),
     /** Titles of the selected device-calendar events on this day, in start order. */

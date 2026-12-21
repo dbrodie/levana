@@ -25,17 +25,17 @@ class CandleLightingEngineTest {
     private val london = Location(51.5085, -0.1257, 0.0, "Europe/London", "London", "United Kingdom", countryCode = "GB")
 
     private fun sunset(date: LocalDate, location: Location): LocalTime =
-        repo.getZmanim(date, location).single { it.name == ZmanimRepository.SUNSET.english }.time!!
+        repo.getZmanim(date, location).single { it.name == ZmanimRepository.SUNSET.english }.time!!.exactTime
 
     private fun plag(date: LocalDate, location: Location): LocalTime =
-        repo.getZmanim(date, location).single { it.name == ZmanimRepository.PLAG_HAMINCHA.english }.time!!
+        repo.getZmanim(date, location).single { it.name == ZmanimRepository.PLAG_HAMINCHA.english }.time!!.exactTime
 
     private fun minute(t: LocalTime?) = t?.truncatedTo(ChronoUnit.MINUTES)
 
     @Test
     fun jerusalemLightsAt1601ByDefault() {
         val info = repo.getShabbatInfo(friday, Location.JERUSALEM)
-        assertEquals(LocalTime.of(16, 1), minute(info.candleLightingTime))
+        assertEquals(LocalTime.of(16, 1), minute(info.candleLightingTime?.exactTime))
         assertEquals(40, info.candleLightingMinutes)
         assertEquals(CandleLightingBasis.BeforeSunset(40), info.candleLightingBasis)
     }
@@ -44,11 +44,11 @@ class CandleLightingEngineTest {
     fun eachPlaceGetsItsCustomByDefault() {
         for ((place, minutes) in listOf(Location.JERUSALEM to 40L, haifa to 30L, telAviv to 20L, beerSheva to 20L, newYork to 18L)) {
             val info = repo.getShabbatInfo(friday, place)
-            assertEquals(place.name, sunset(friday, place).minusMinutes(minutes), info.candleLightingTime)
+            assertEquals(place.name, sunset(friday, place).minusMinutes(minutes), info.candleLightingTime?.exactTime)
             assertEquals(place.name, minutes.toInt(), info.candleLightingMinutes)
             assertEquals(place.name, CandleLightingBasis.BeforeSunset(minutes.toInt()), info.candleLightingBasis)
             val instant = repo.getCandleLightingInstant(friday, place)!!
-            assertEquals(place.name, info.candleLightingTime, instant.atZone(ZoneId.of(place.timezoneId)).toLocalTime())
+            assertEquals(place.name, info.candleLightingTime?.exactTime, instant.atZone(ZoneId.of(place.timezoneId)).toLocalTime())
         }
     }
 
@@ -63,7 +63,7 @@ class CandleLightingEngineTest {
     fun anOwnNumberAppliesEverywhere() {
         for (place in listOf(Location.JERUSALEM, haifa, telAviv, newYork)) {
             val info = repo.getShabbatInfo(friday, place, CandleLightingSetting.Own(22))
-            assertEquals(place.name, sunset(friday, place).minusMinutes(22), info.candleLightingTime)
+            assertEquals(place.name, sunset(friday, place).minusMinutes(22), info.candleLightingTime?.exactTime)
             assertEquals(place.name, CandleLightingBasis.BeforeSunset(22), info.candleLightingBasis)
         }
     }
@@ -73,11 +73,11 @@ class CandleLightingEngineTest {
         val winterFriday = LocalDate.of(2026, 12, 18)
         val info = repo.getShabbatInfo(winterFriday, london, CandleLightingSetting.Own(60))
         assertTrue(sunset(winterFriday, london).minusMinutes(60) < plag(winterFriday, london))
-        assertEquals(plag(winterFriday, london), info.candleLightingTime)
+        assertEquals(plag(winterFriday, london), info.candleLightingTime?.exactTime)
         assertEquals(CandleLightingBasis.AtPlag, info.candleLightingBasis)
         assertEquals(60, info.candleLightingMinutes)
         assertEquals(
-            info.candleLightingTime,
+            info.candleLightingTime?.exactTime,
             repo.getCandleLightingInstant(winterFriday, london, CandleLightingSetting.Own(60))!!.atZone(ZoneId.of("Europe/London")).toLocalTime()
         )
         // London's default (18) is after plag
@@ -97,7 +97,7 @@ class CandleLightingEngineTest {
             for (place in listOf(london, newYork, Location.JERUSALEM)) {
                 val info = repo.getShabbatInfo(date, place, CandleLightingSetting.Own(60))
                 if (info.candleLightingBasis != CandleLightingBasis.AfterNightfall) {
-                    assertTrue("$date ${place.name}", info.candleLightingTime!! >= plag(date, place))
+                    assertTrue("$date ${place.name}", info.candleLightingTime!!.exactTime >= plag(date, place))
                 }
             }
             date = date.plusWeeks(1)
@@ -110,8 +110,8 @@ class CandleLightingEngineTest {
         val info = repo.getShabbatInfo(LocalDate.of(2026, 9, 12), Location.JERUSALEM, inIsrael = true)
         assertEquals(CandleLightingBasis.AfterNightfall, info.candleLightingBasis)
         assertEquals(40, info.candleLightingMinutes)
-        val tzeit = repo.getZmanim(LocalDate.of(2026, 9, 12), Location.JERUSALEM).single { it.name == ZmanimRepository.NIGHTFALL.english }.time
-        assertEquals(tzeit, info.candleLightingTime)
+        val tzeit = repo.getZmanim(LocalDate.of(2026, 9, 12), Location.JERUSALEM).single { it.name == ZmanimRepository.NIGHTFALL.english }.time?.exactTime
+        assertEquals(tzeit, info.candleLightingTime?.exactTime)
     }
 
     @Test

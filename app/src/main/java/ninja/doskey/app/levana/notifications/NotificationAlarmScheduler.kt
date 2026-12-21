@@ -30,6 +30,10 @@ class NotificationAlarmScheduler internal constructor(
         const val ACTION_PERSONAL_EVENT = "ninja.doskey.app.levana.PERSONAL_EVENT_ALARM"
 
         const val EXTRA_DATE_EPOCH_DAY = "date_epoch_day"
+        /**
+         * Candle lighting and havdalah as [ninja.doskey.app.levana.domain.model.ZmanClock.encode]d,
+         * exact with their rounding; alarms set by previous versions carry only a wall time.
+         */
         const val EXTRA_CANDLE_LIGHTING_TIME = "candle_lighting_time"
         const val EXTRA_END_TIME = "end_time"
         /** The last holy day; also the end's date for alarms set by previous versions. */
@@ -94,8 +98,8 @@ class NotificationAlarmScheduler internal constructor(
             putExtra(EXTRA_EXPIRES_AT, alarm.expiresAt.toString())
             when (alarm) {
                 is ReminderAlarm.CandleLighting -> {
-                    putExtra(EXTRA_CANDLE_LIGHTING_TIME, alarm.candleLightingTime.toString())
-                    putExtra(EXTRA_END_TIME, alarm.end?.time?.toString())
+                    putExtra(EXTRA_CANDLE_LIGHTING_TIME, alarm.candleLightingTime.encode())
+                    putExtra(EXTRA_END_TIME, alarm.end?.time?.encode())
                     alarm.end?.let {
                         putExtra(EXTRA_END_DATE_EPOCH_DAY, it.lastDay.toEpochDay())
                         putExtra(EXTRA_END_CIVIL_DATE_EPOCH_DAY, it.date.toEpochDay())

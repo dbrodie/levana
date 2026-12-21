@@ -107,7 +107,7 @@ class AgendaRepositoryTest {
         val zmanim = ZmanimRepository()
         val jerusalem = load(friday, friday.plusDays(1))
         val candles = jerusalem.days.on(friday).filterIsInstance<AgendaItem.CandleLighting>().single()
-        assertEquals(zmanim.getShabbatInfo(friday, Location.JERUSALEM).candleLightingTime, candles.time)
+        assertEquals(zmanim.getShabbatInfo(friday, Location.JERUSALEM).candleLightingTime?.exactTime, candles.time)
         val shabbat = jerusalem.days.on(friday.plusDays(1)).filterIsInstance<AgendaItem.Shabbat>().single()
         assertEquals("Vayera", shabbat.parsha)
         assertEquals(zmanim.getShabbatInfo(friday.plusDays(1), Location.JERUSALEM).havdalahTime, shabbat.havdalah)

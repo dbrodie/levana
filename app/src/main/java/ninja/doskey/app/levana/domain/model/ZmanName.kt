@@ -5,8 +5,11 @@ package ninja.doskey.app.levana.domain.model
  * `selectedZmanim`, so a rename needs an entry in
  * [ninja.doskey.app.levana.data.ZmanimRepository.RENAMED_ZMAN_KEYS]. The full list is
  * [ninja.doskey.app.levana.data.ZmanimRepository.ZMAN_NAMES].
+ *
+ * [rounding] is how its time is shown to the minute (TASK-124). It has no default, so every
+ * zman chooses one.
  */
-data class ZmanName(val english: String, val hebrew: String)
+data class ZmanName(val english: String, val hebrew: String, val rounding: TimeRounding)
 
 /** A zman name as shown: [primary] is the main line, [secondary] the smaller line under it. */
 data class ZmanDisplayName(val primary: String, val secondary: String)

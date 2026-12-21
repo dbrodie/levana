@@ -11,6 +11,7 @@ import ninja.doskey.app.levana.domain.model.Holiday
 import ninja.doskey.app.levana.domain.model.Molad
 import ninja.doskey.app.levana.domain.model.OccurrenceLabel
 import ninja.doskey.app.levana.domain.model.SystemCalendarEvent
+import ninja.doskey.app.levana.domain.model.ZmanClock
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -36,13 +37,15 @@ sealed interface AgendaItem {
     }
 
     /**
-     * Candle lighting on the evening that begins Shabbat or Yom Tov; [time] null if it can't be
+     * Candle lighting on the evening that begins Shabbat or Yom Tov; [clock] null if it can't be
      * computed. [basis] is what the time is based on, shown with it (TASK-125.3).
      */
     data class CandleLighting(
-        override val time: LocalTime?,
+        val clock: ZmanClock?,
         val basis: CandleLightingBasis? = null,
-    ) : AgendaItem
+    ) : AgendaItem {
+        override val time: LocalTime? get() = clock?.exactTime
+    }
 
     /**
      * A Shabbat with its weekly reading, and havdalah when it ends that evening
@@ -53,7 +56,7 @@ sealed interface AgendaItem {
         val parsha: String,
         val parshaHebrew: String?,
         val specialShabbat: String?,
-        val havdalah: LocalTime?,
+        val havdalah: ZmanClock?,
         val molad: Molad? = null,
         val hasHavdalah: Boolean = havdalah != null
     ) : AgendaItem {
@@ -61,7 +64,9 @@ sealed interface AgendaItem {
     }
 
     /** Havdalah at the end of Yom Tov (or a Shabbat without a weekly reading); [time] null if it can't be computed. */
-    data class Havdalah(override val time: LocalTime?) : AgendaItem
+    data class Havdalah(val clock: ZmanClock?) : AgendaItem {
+        override val time: LocalTime? get() = clock?.exactTime
+    }
 
     /** A local personal event; a yahrzeit when [PersonalEvent.useYahrzeitRules]. */
     data class PersonalEventItem(val event: PersonalEvent, val label: OccurrenceLabel?) : AgendaItem {

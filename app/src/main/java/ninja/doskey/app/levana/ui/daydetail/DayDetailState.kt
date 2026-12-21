@@ -10,7 +10,7 @@ import ninja.doskey.app.levana.domain.model.SystemCalendarEvent
 import ninja.doskey.app.levana.domain.model.ZmanName
 import ninja.doskey.app.levana.domain.model.ZmanTime
 import java.time.DayOfWeek
-import java.time.LocalTime
+import ninja.doskey.app.levana.domain.model.ZmanClock
 
 data class DayDetailState(
     val dayInfo: DayInfo? = null,
@@ -49,7 +49,7 @@ data class ZmanRow(val zman: ZmanTime, val status: ZmanRowStatus = ZmanRowStatus
  */
 data class KeyTime(
     val name: ZmanName,
-    val time: LocalTime?,
+    val time: ZmanClock?,
     val tomorrow: Boolean = false,
     val weekday: DayOfWeek? = null,
     val basis: CandleLightingBasis? = null,

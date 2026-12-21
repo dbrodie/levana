@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.asZman
 import android.Manifest
 import android.app.AlarmManager
 import android.app.Application
@@ -98,7 +99,7 @@ class NotificationIdentityVerificationTest {
         val chanukah = HolidayMapper.mapHoliday(JewishCalendar.CHANUKAH)!!
         val fast = HolidayMapper.mapHoliday(JewishCalendar.TENTH_OF_TEVES)!!
         for (d in listOf(a, b, leapShift)) {
-            NotificationPoster.postCandleLighting(app, fresh(), d, LocalTime.of(18, 0), null)
+            NotificationPoster.postCandleLighting(app, fresh(), d, LocalTime.of(18, 0).asZman(), null)
             NotificationPoster.postHoliday(app, fresh(), HolidayReminder(d, chanukah, HolidayTiming.Today))
             NotificationPoster.postFast(app, fresh(), d, fast, null, null)
             NotificationPoster.postPersonalEvent(app, fresh(), d, 7, "Anniversary", null)
@@ -149,7 +150,7 @@ class NotificationIdentityVerificationTest {
         legacyNotification(4 * 10000 + day.dayOfYear + 1) // omer morning
         legacyNotification(9001) // update available
 
-        NotificationPoster.postCandleLighting(app, fresh(), day, LocalTime.of(18, 0), null)
+        NotificationPoster.postCandleLighting(app, fresh(), day, LocalTime.of(18, 0).asZman(), null)
         NotificationPoster.postPersonalEvent(app, fresh(), day, 5, "Yahrzeit", null)
         NotificationPoster.postOmerMorning(app, fresh(), day, 4)
 
@@ -194,7 +195,7 @@ class NotificationIdentityVerificationTest {
         assertEquals(future.dayOfYear, next.dayOfYear)
         val planned = listOf(future, next).flatMap { d ->
             listOf(
-                ReminderAlarm.CandleLighting(d, at(d, 10, 0), LocalTime.of(18, 0), null, d.atTime(18, 0)),
+                ReminderAlarm.CandleLighting(d, at(d, 10, 0), LocalTime.of(18, 0).asZman(), null, d.atTime(18, 0)),
                 ReminderAlarm.OmerEvening(d, at(d, 19, 45), 3, d.plusDays(1).atTime(6, 0)),
                 ReminderAlarm.OmerMorning(d, at(d, 7, 0), 2, d.atTime(19, 45))
             )

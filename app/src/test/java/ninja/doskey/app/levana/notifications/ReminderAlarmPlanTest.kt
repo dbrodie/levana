@@ -102,7 +102,7 @@ class ReminderAlarmPlanTest {
         val next = result.of<ReminderAlarm.CandleLighting>().single()
         val nextFriday = friday.plusWeeks(1)
         assertEquals(nextFriday, next.date)
-        val candle = zmanim.getShabbatInfo(nextFriday, newYork).candleLightingTime!!
+        val candle = zmanim.getShabbatInfo(nextFriday, newYork).candleLightingTime!!.exactTime
         assertEquals(ZonedDateTime.of(nextFriday, candle, nyZone).minusHours(2).toInstant(), next.triggerAt)
     }
 
@@ -322,7 +322,7 @@ class ReminderAlarmPlanTest {
         val second = erevAlarm.laterLightings.first()
         assertTrue(second.afterNightfall)
         // Second-night lighting (Yom Tov -> Yom Tov) waits for tzait
-        assertEquals(zmanim.getTzaitTime(firstNightCivil, ny), second.time)
+        assertEquals(zmanim.getTzaitTime(firstNightCivil, ny), second.time.exactTime)
         assertTrue(isr.candles().none { it.date == firstNightCivil })
         assertTrue(isr.candles().single { it.date == erev }.laterLightings.isEmpty())
         // Every candle date has its own end matching the repository (multi-day observance)
@@ -371,13 +371,14 @@ class ReminderAlarmPlanTest {
         for (h in listOf(1, 6, 12, 18, 20)) {
             val p = run(israelFri.minusDays(2), LocalTime.of(5, 0), isr(h), location = jlm, device = jlmZone)
             val c = p.candles().single { it.date == israelFri }
-            val candleInstant = ZonedDateTime.of(israelFri, c.candleLightingTime, jlmZone).toInstant()
+            val candleInstant = c.candleLightingTime.exact.toInstant()
             assertEquals("h=$h", Duration.ofHours(h.toLong()), Duration.between(c.triggerAt, candleInstant))
             if (h >= 18) {
                 val wall = c.triggerAt.atZone(jlmZone)
                 assertEquals("h=$h crosses civil midnight", israelFri.minusDays(1), wall.toLocalDate())
                 // Wall-clock subtraction would be one hour later (gap skipped)
-                assertEquals(c.candleLightingTime.minusHours(h.toLong()).minusHours(1), wall.toLocalTime().withSecond(c.candleLightingTime.second).withNano(c.candleLightingTime.nano))
+                val candle = c.candleLightingTime.exactTime
+                assertEquals(candle.minusHours(h.toLong()).minusHours(1), wall.toLocalTime().withSecond(candle.second).withNano(candle.nano))
             }
         }
     }

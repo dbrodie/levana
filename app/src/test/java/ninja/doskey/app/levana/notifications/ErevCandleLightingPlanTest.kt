@@ -103,14 +103,14 @@ class ErevCandleLightingPlanTest {
             assertEquals(what, expectedTrigger, alarm.triggerAt)
             assertEquals(what, erev, alarm.triggerAt.atZone(place.zone).toLocalDate())
             assertEquals(what, erevLighting, alarm.candleLightingAt)
-            assertEquals(what, erevLighting.atZone(place.zone).toLocalTime(), alarm.candleLightingTime)
+            assertEquals(what, erevLighting.atZone(place.zone).toLocalTime(), alarm.candleLightingTime.exactTime)
             assertEquals(what, end, alarm.end)
 
             // The extra lines: each later evening, its wall time and whether it waits for nightfall
             assertEquals(what, later.map { it.first }, alarm.laterLightings.map { it.date })
             assertEquals(what, later.map { it.second }, alarm.laterLightings.map { it.afterNightfall })
             alarm.laterLightings.forEach {
-                assertEquals(what, lighting(it.date, place).atZone(place.zone).toLocalTime(), it.time)
+                assertEquals(what, lighting(it.date, place).atZone(place.zone).toLocalTime(), it.time.exactTime)
             }
 
             // Nothing for a holy day, planned from any time on the erev or during the run

@@ -8,15 +8,12 @@ import ninja.doskey.app.levana.domain.model.HebrewMonth
 import ninja.doskey.app.levana.domain.model.Holiday
 import ninja.doskey.app.levana.domain.model.HolidayCategory
 import ninja.doskey.app.levana.domain.model.ShabbatInfo
-import ninja.doskey.app.levana.domain.model.ZmanCategory
+import ninja.doskey.app.levana.domain.model.TimeRounding
 import ninja.doskey.app.levana.domain.model.ZmanName
 import ninja.doskey.app.levana.domain.model.ZmanTime
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
-import java.time.ZonedDateTime
 
 /*
  * The day panel's content decisions (TASK-57.2), kept out of the view model so they can be
@@ -136,7 +133,7 @@ internal fun buildTonight(nextDay: DayInfo, dayInfoOn: (LocalDate) -> DayInfo, n
         // Night n is lit on the evening before Chanukah's day n
         chanukahNight = chanukah?.let { festivalSpan(it, nextDay.gregorianDate, dayInfoOn).first },
         roshChodeshMonth = if (nextDay.holidays.any { it.name == ROSH_CHODESH }) roshChodeshMonth(nextDay, dayInfoOn) else null,
-        keyTimes = (listOfNotNull(nextZman?.let { KeyTime(ZmanName(it.name, it.hebrewName), it.time) }) +
+        keyTimes = (listOfNotNull(nextZman?.let { KeyTime(ZmanName(it.name, it.hebrewName, it.time?.rounding ?: TimeRounding.EARLIER), it.time) }) +
             keyTimes(nextDay.shabbatInfo)).map { it.copy(tomorrow = true) },
     )
 }
@@ -145,19 +142,16 @@ internal fun buildTonight(nextDay: DayInfo, dayInfoOn: (LocalDate) -> DayInfo, n
 private fun roshChodeshMonth(day: DayInfo, dayInfoOn: (LocalDate) -> DayInfo): HebrewMonth =
     if (day.hebrewDay.day == 30) dayInfoOn(day.gregorianDate.plusDays(1)).hebrewDay.month else day.hebrewDay.month
 
-/** When [zman] on [date] happens; a night zman before noon is after civil midnight. */
-internal fun zmanInstant(zman: ZmanTime, date: LocalDate, zone: ZoneId): Instant? = zman.time?.let { time ->
-    val day = if (zman.category == ZmanCategory.NIGHT && time < LocalTime.NOON) date.plusDays(1) else date
-    ZonedDateTime.of(day, time, zone).toInstant()
-}
+/** When [zman] happens, exactly (a night zman can be after civil midnight); not its shown minute. */
+internal fun zmanInstant(zman: ZmanTime): Instant? = zman.time?.exact?.toInstant()
 
 /**
  * The times card's rows. With [now] (today only), rows already past are dimmed and the first
  * one still ahead is Next, the rule `nextSelectedZman` applies to the day's own rows.
  */
-internal fun zmanRows(times: List<ZmanTime>, date: LocalDate, zone: ZoneId, now: Instant?): List<ZmanRow> {
+internal fun zmanRows(times: List<ZmanTime>, now: Instant?): List<ZmanRow> {
     if (now == null) return times.map { ZmanRow(it) }
-    val at = times.map { zmanInstant(it, date, zone) }
+    val at = times.map { zmanInstant(it) }
     val next = at.withIndex().filter { (_, t) -> t != null && t > now }.minByOrNull { it.value!! }?.index
     return times.mapIndexed { i, zman ->
         val status = when {

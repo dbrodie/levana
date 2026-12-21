@@ -15,6 +15,7 @@ import ninja.doskey.app.levana.data.PreferencesRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.device.DeviceContext
 import ninja.doskey.app.levana.device.DeviceNow
+import ninja.doskey.app.levana.domain.model.ZmanClock
 import ninja.doskey.app.levana.domain.model.Holiday
 import ninja.doskey.app.levana.domain.model.HolidayCategory
 import ninja.doskey.app.levana.domain.model.Location
@@ -22,7 +23,6 @@ import ninja.doskey.app.levana.domain.model.UserPreferences
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalTime
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.first
 import org.koin.core.component.KoinComponent
@@ -235,7 +235,7 @@ internal fun planOmerReminders(
 }
 
 /** A fast reminder to post: [holiday] is on [date], from [start] to [end] at the device position. */
-internal data class FastReminder(val date: LocalDate, val holiday: Holiday, val start: LocalTime?, val end: LocalTime?)
+internal data class FastReminder(val date: LocalDate, val holiday: Holiday, val start: ZmanClock?, val end: ZmanClock?)
 
 /** The fasts announced on [today]: all of them, the day before, with the times at [devicePosition]. */
 internal fun fastReminders(

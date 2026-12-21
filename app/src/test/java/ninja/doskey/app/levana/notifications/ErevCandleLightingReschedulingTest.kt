@@ -118,7 +118,7 @@ class ErevCandleLightingReschedulingTest {
 
     private fun saturdayNight(location: Location, zone: ZoneId, inIsrael: Boolean = false) = LaterCandleLighting(
         saturday,
-        zmanim.getCandleLightingInstant(saturday, location, CandleLightingSetting.LocalCustom, inIsrael)!!.atZone(zone).toLocalTime(),
+        zmanim.getCandleLighting(saturday, location, CandleLightingSetting.LocalCustom, inIsrael)!!.inZone(zone),
         afterNightfall = true
     )
 

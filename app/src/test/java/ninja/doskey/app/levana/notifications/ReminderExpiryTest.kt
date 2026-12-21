@@ -181,7 +181,7 @@ class ReminderExpiryTest {
         val alarm = candles.single { it.date == erev }
         val erevLighting = zmanim.getCandleLightingInstant(erev, tartu, prefs.candleLighting, false)!!
         assertEquals(erevLighting.atZone(tartuZone).toLocalDateTime(), alarm.expiresAt)
-        assertEquals(LocalTime.of(0, 8), alarm.laterLightings.single().time.withSecond(0).withNano(0))
+        assertEquals(LocalTime.of(0, 8), alarm.laterLightings.single().time.exactTime.withSecond(0).withNano(0))
     }
 
     @Test

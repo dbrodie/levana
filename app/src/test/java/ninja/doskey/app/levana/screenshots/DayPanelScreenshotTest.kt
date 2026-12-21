@@ -68,8 +68,8 @@ class DayPanelScreenshotTest(private val variant: ScreenshotTest.Variant) {
         val all = zmanim.getZmanim(date, NEW_YORK)
         val times = all.filter { it.name in selected }
         val instant = now?.let { ZonedDateTime.of(date, it, zone).toInstant() }
-        val sunset = all.first { it.name == ZmanimRepository.SUNSET.english }.time!!
-        val rows = zmanRows(times, date, zone, instant)
+        val sunset = all.first { it.name == ZmanimRepository.SUNSET.english }.time!!.exactTime
+        val rows = zmanRows(times, instant)
         // As the view model does: once today's rows are all past, Tonight names tomorrow's first
         val nextZman = zmanim.getZmanim(date.plusDays(1), NEW_YORK).firstOrNull { it.name in selected }
             .takeIf { rows.none { it.status == ZmanRowStatus.NEXT } }

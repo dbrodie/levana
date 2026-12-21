@@ -203,7 +203,7 @@ class VerifyReschedulingEndToEndTest {
     @Test
     fun persistedSettingChangesRebuildAndCancelAlarms() {
         assertTrue("nothing enabled yet", alarms.isEmpty())
-        val candle = zmanim.getShabbatInfo(date, newYork, CandleLightingSetting.Own(18)).candleLightingTime!!
+        val candle = zmanim.getShabbatInfo(date, newYork, CandleLightingSetting.Own(18)).candleLightingTime!!.exactTime
 
         // Enable candle lighting (morning mode, 08:00 NY)
         save { saveNotifyCandleLighting(true) }
@@ -236,7 +236,7 @@ class VerifyReschedulingEndToEndTest {
 
         // Candle-lighting offset (minutes before sunset) changes candle time and thus trigger
         save { saveCandleLightingSetting(CandleLightingSetting.Own(40)) }
-        val candle40 = zmanim.getShabbatInfo(date, newYork, CandleLightingSetting.Own(40)).candleLightingTime!!
+        val candle40 = zmanim.getShabbatInfo(date, newYork, CandleLightingSetting.Own(40)).candleLightingTime!!.exactTime
         awaitCondition("candle alarm follows offset") {
             alarmFor(NotificationAlarmScheduler.ACTION_CANDLE_LIGHTING)?.triggerAtTime ==
                 millis(candle40.minusHours(4), newYork.timezoneId)

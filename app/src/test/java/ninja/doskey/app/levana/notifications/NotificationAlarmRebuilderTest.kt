@@ -79,7 +79,7 @@ class NotificationAlarmRebuilderTest {
         ZonedDateTime.of(date, time, ZoneId.of(location.timezoneId)).toInstant().toEpochMilli()
 
     private fun candleLighting(location: Location): LocalTime =
-        zmanim.getShabbatInfo(friday, location, CandleLightingSetting.LocalCustom).candleLightingTime!!
+        zmanim.getShabbatInfo(friday, location, CandleLightingSetting.LocalCustom).candleLightingTime!!.exactTime
 
     @Test
     fun enablingCandleLightingSchedulesItsAlarm() {

@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-21T13:35:26Z'
-updated_date: '2026-12-21T20:48:39Z'
+updated_date: '2026-12-21T21:20:08Z'
 labels:
   - zmanim
   - halacha
@@ -109,18 +109,54 @@ The investigation's scratch files are in /tmp/rounding/: the KosherJava and Hebc
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Every ZmanName declares a TimeRounding (no default); candle lighting's direction depends on whether it waits for nightfall
-- [ ] #2 Zmanim screen, day sheet, Tonight card, month chips, agenda, all widgets, notifications and dayinfo format zmanim through the single central function in ClockTime.kt
-- [ ] #3 LATER times with non-zero seconds show the next minute, EARLIER times truncate, times exactly on :00 never move
-- [ ] #4 Rounding is done on the zoned instant; DST gaps and 23:59:30 -> 00:00 are pinned by tests
-- [ ] #5 Alarm instants and Next/past logic still use exact times; existing alarm tests pass unchanged
-- [ ] #6 ClockFormatGuardTest fails on any HH:mm-style formatter outside ClockTime.kt
-- [ ] #7 12/24-hour, Hebrew-locale and RTL output unchanged apart from the minute; affected Roborazzi baselines re-recorded and reviewed
-- [ ] #8 The owner has confirmed or changed the * rows of the rounding table before implementation
+- [x] #1 Every ZmanName declares a TimeRounding (no default); candle lighting's direction depends on whether it waits for nightfall
+- [x] #2 Zmanim screen, day sheet, Tonight card, month chips, agenda, all widgets, notifications and dayinfo format zmanim through the single central function in ClockTime.kt
+- [x] #3 LATER times with non-zero seconds show the next minute, EARLIER times truncate, times exactly on :00 never move
+- [x] #4 Rounding is done on the zoned instant; DST gaps and 23:59:30 -> 00:00 are pinned by tests
+- [x] #5 Alarm instants and Next/past logic still use exact times; existing alarm tests pass unchanged
+- [x] #6 ClockFormatGuardTest fails on any HH:mm-style formatter outside ClockTime.kt
+- [x] #7 12/24-hour, Hebrew-locale and RTL output unchanged apart from the minute; affected Roborazzi baselines re-recorded and reviewed
+- [x] #8 The owner has confirmed or changed the * rows of the rounding table before implementation
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Re-surveyed on master 8c29f3c2 (after TASK-122/123/125.x/126).
+
+1. domain/model/ZmanClock.kt: enum TimeRounding { EARLIER, LATER }; data class ZmanClock(exact: ZonedDateTime, rounding) with exactTime (LocalTime, for ordering/Next-past only), inZone(zone), encode()/decode() for alarm extras (decode also accepts a bare LocalTime from alarms set by older versions -> EARLIER, the old truncation).
+2. ZmanName(english, hebrew, rounding) with no default; every constant in ZmanimRepository's companion sets it (table below). CandleLightingBasis.rounding: BeforeSunset EARLIER, AtPlag LATER (earliest time to light, like plag itself), AfterNightfall LATER.
+3. Producers in ZmanimRepository keep the exact zoned instant (seconds and nanos): getZmanim (ZmanTime.time: ZmanClock?), getShabbatInfo (candleLightingTime/havdalahTime: ZmanClock?; candle direction from its basis), getObservanceEnd (ObservanceEnd.time: ZmanClock?), getFastTimes (start EARLIER: alot or Tisha B'Av sunset; end LATER), getTzaitTime. Instants for alarms (getCandleLightingInstant, getTzaitInstant, getObservanceStart, getSunriseInstant) unchanged. New getCandleLighting(date, ...) : ZmanClock? for the reminder plan.
+4. Carriers switched from LocalTime/ZonedDateTime to ZmanClock: KeyTime.time, DayChip.Time.time, HebrewDay candle/havdalah, AgendaItem CandleLighting/Shabbat.havdalah/Havdalah (sort still by exact time), widget DatedZman/NextZman/ShabbatTimes/Zmanim widget rows, ReminderAlarm.CandleLighting.candleLightingTime, LaterCandleLighting.time, FastReminder start/end, Intent extras (ZmanClock.encode). zmanInstant and the widget's selectedZmanimOn use the exact instant instead of the NIGHT-before-noon heuristic.
+5. ui/ClockTime.kt: ZmanClock.shown() (the one rounding function, on the zoned instant: EARLIER truncates, LATER adds a minute unless sec and nanos are 0, via plusMinutes on the instant time-line so DST gaps and 23:59:30 -> 00:00 work), formatZmanTime/zmanTimeFormat(context)/currentZmanTimeFormat() and the compact chip variant, wrapping formatClockTime. formatClockTime(LocalTime) stays for exact civil times (events, settings, molad, alarm triggers in dayinfo).
+6. Every surface formats zmanim through those: Zmanim screen, day sheet key times and rows, Tonight card, month chips, agenda, Zmanim and Today widgets (day labels from the shown date), notification texts (havdalah weekday from the shown date), dayinfo (--seconds still prints exact).
+7. Tests: TimeRoundingTest, ZmanRoundingTableTest, repository/notification tests (Jerusalem havdalah 17:22, NY 2026-09-12 lighting 19:51), ClockFormatGuardTest (+ self-test), update existing tests for the type change; Roborazzi re-record only failing baselines and review.
+8. Verify: assembleDebug testDebugUnitTest lintDebug verifyRoborazziDebug; dayinfo evidence in /tmp/TASK-124/.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 Owner said 'do TASK-124' on 2026-12-21 after the recommended directions were presented, so the starred rows go ahead as recommended. Queued after TASK-122, 123 and 125.2 so it adapts to their new times rather than conflicting.
+
+AC #8: the owner said 'do TASK-124' after the recommended directions were presented, so the starred rows go ahead as recommended. Candle lighting at plag rounds LATER (the earliest time to light, like plag itself); before sunset EARLIER; after nightfall LATER.
+
+Implementation (TASK-124):
+- domain/model/ZmanClock.kt: TimeRounding { EARLIER, LATER } and ZmanClock(exact: ZonedDateTime, rounding), with exactTime (ordering only), inZone, encode/decode for alarm extras (an old alarm's bare wall time decodes as EARLIER, the old truncation).
+- ZmanName(english, hebrew, rounding) with no default; every constant in ZmanimRepository's companion sets it per the table. CandleLightingBasis.rounding: BeforeSunset EARLIER, AtPlag LATER (earliest time to light, like plag itself), AfterNightfall LATER. CANDLE_LIGHTING's own EARLIER is only the usual case; its clocks take the basis's direction.
+- ZmanimRepository keeps the exact instant (seconds, nanos, civil date) in every ZmanClock it returns: getZmanim, getShabbatInfo, getObservanceEnd, getFastTimes (start EARLIER: alot / Tisha B'Av sunset; end LATER), new getCandleLighting (for the reminder plan and the Today widget). Alarm instants (getCandleLightingInstant, getTzaitInstant, getObservanceStart, getSunriseInstant) unchanged; getTzaitTime stays an exact LocalTime (only tests use it).
+- Carriers now ZmanClock: ZmanTime.time, KeyTime.time, DayChip.Time, HebrewDay candle/havdalah, AgendaItem CandleLighting/Havdalah (.clock) and Shabbat.havdalah (agenda sort still by exact time), widget DatedZman/NextZman/ShabbatTimes/ZmanimWidgetRow, ReminderAlarm.CandleLighting.candleLightingTime (device zone), LaterCandleLighting.time, FastReminder, ObservanceEnd.time, the candle/end Intent extras.
+- ui/ClockTime.kt: ZmanClock.shown() is the one rounding (on the zoned instant; LATER adds a minute via plusMinutes on the instant time-line); formatZmanTime / zmanTimeFormat / currentZmanTimeFormat / formatCompactZmanTime / currentCompactZmanTimeFormat wrap formatClockTime. formatClockTime(LocalTime) remains for exact civil times (device events, settings, molad, alarm triggers in dayinfo).
+- Surfaces: Zmanim screen, day sheet key times and rows, Tonight card, month chips (compact and content description), agenda, Zmanim and Today widgets (the day label is the shown minute's day), notifications (a havdalah rounded past midnight names the day it is shown on), dayinfo (--seconds still prints exact).
+- Next/past and the widget's next zman use the exact instant (zmanInstant now reads it directly, replacing the night-before-noon heuristic). A LATER row therefore turns past up to 59 s before its shown minute, and an EARLIER one stays Next up to 59 s after, as the design accepts.
+
+Verification (tested commit recorded at the end of these notes):
+- set -a && . ./.env && set +a && ./gradlew ... :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug: BUILD SUCCESSFUL; 1381 unit tests, 0 failed, 9 skipped (log /tmp/TASK-124/gate.txt).
+- New tests: ui/TimeRoundingTest (:00 never moves; 17:21:52 LATER 17:22 / EARLIER 17:21; 19:50:55 -> 19:51; 23:59:30 -> 00:00 next day; New York DST gap 01:59:30 -> 03:00 and fall-back overlap; nanosecond-only remainder; 12/24-hour, Hebrew isolates and compact format; ZmanClock encode/decode incl. legacy extra), data/ZmanRoundingTableTest (every ZMAN_NAMES entry and the day-card names pinned to the table; repository carries each direction; Jerusalem havdalah 26 Dec 2026 17:21:52 -> 17:22, NY 12 Sep 2026 lighting 19:50:5x -> 19:51, London 10 Tevet fast end 16:41:xx -> 16:42), ui/ClockFormatGuardTest (HH:mm-style patterns, ofLocalized(Date)Time, DateFormat.getTimeFormat etc. outside ClockTime.kt in ui/, widget/, notifications/, with a self-test), NotificationTextsTest additions (havdalah 17:22 and Saturday-night lighting 19:51 from the repository; fast begins earlier / ends later; havdalah rounded past midnight names Sunday).
+- Existing tests: alarm instants, triggers and expiries unchanged; tests were only adapted to the type (exactTime / exact accessors, asZman() for hand-built times). Expected text changed only where a LATER time moved a minute: DayInfoReportTest (Jerusalem havdalah 17:18 -> 17:19, 10 Tevet end 17:11 -> 17:12, Tisha B'Av 2029 end 20:15 -> 20:16 and tzeit 20:22 -> 20:23, NY Rosh Hashanah lighting 7:50 -> 7:51 PM and end 7:49 -> 7:50 PM, NY havdalah 21:21 -> 21:22), PostMidnightHavdalahTest (St Petersburg 12:13 -> 12:14 AM), ReminderAlarmSchedulingTest (extras now ZmanClock.encode()).
+- Roborazzi: 93 baselines re-recorded, all in AgendaScreenshotTest, AppShellScreenshotTest, DatePickerScreenshotTest, DayPanelScreenshotTest, FoldableLargeTextScreenshotTest, FoldableScreenshotTest, ForcedThemeScreenshotTest, ListDetailScreenshotTest and SixRowMonthScreenshotTest. Each was pixel-diffed against master's PNG: every one differs only in 1-7 digit-sized regions (max 18x22 px), no layout shift, none unchanged (list with regions: /tmp/TASK-124/baselines-changed.txt). Reviewed compare images: day_panel_friday (Netz 7:20->7:21, Tzeit 5:24->5:25; candle 4:21, Shema, Shkia unchanged), app_zmanim_he_dark (Misheyakir, Netz, Mincha gedolah, Plag +1; Alot, Shema, Tefillah, Chatzot, Mincha ketanah unchanged; RTL layout identical), day_panel_tisha_bav_eve (fast begins 7:59 unchanged, ends 8:34->8:35), app_calendar_en_light (havdalah chips 5:22->5:23 etc., candle chips unchanged). Only 66 failed on the first verify: tests that capture several images stop at their first mismatch, so 27 more surfaced after recording (see handover).
+- dayinfo (/tmp/TASK-124/dayinfo-evidence.txt, seconds in /tmp/TASK-124/seconds-evidence.txt, renders in /tmp/TASK-124/render/): Jerusalem 2026-12-26 Havdalah 17:22 (17:21:52), Tzeit 17:22; New York 2026-09-12 "Shabbat | Candle lighting 19:51", basis after nightfall (19:50:55), and Friday's reminder "Candle lighting at 18:53 · Candle lighting Saturday night 19:51 · Yom Tov ends Sunday 19:50"; London 2026-12-20 10 Tevet "Fast begins 06:11 | Fast ends 16:42". Renders daysheet_2026-12-26_jerusalem_en.png, daysheet_2026-09-12_new-york_en.png, daysheet_2026-12-20_london_en.png show the same.
+- Limitations: no emulator run. Today and Zmanim widgets on a launcher, and posted notifications, are covered by unit tests of their snapshot and text code, not by renders (dayinfo renders only the Month widget). A candle-lighting alarm set by the previous version still shows its truncated minute until the alarms are rebuilt.
+
+Tested commit: 9cb64f18 on task-124-rounding (the gate, verifyRoborazziDebug and the dayinfo runs above ran on this tree before it was committed; no code changed after).
 <!-- SECTION:NOTES:END -->

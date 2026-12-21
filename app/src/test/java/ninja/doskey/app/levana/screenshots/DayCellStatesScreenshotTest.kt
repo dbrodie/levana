@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.screenshots
 
+import ninja.doskey.app.levana.asZman
 import android.app.Application
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -101,7 +102,7 @@ class DayCellStatesScreenshotTest {
         /** Shabbat Shuva, 7 Tishrei 5787, with its parasha and havdalah. */
         val SHABBAT = day(LocalDate.of(2026, 9, 19), 7, "ז׳").copy(
             parshaLabel = "Ha'azinu", parshaLabelHebrew = "האזינו",
-            hasHavdalah = true, havdalahTime = LocalTime.of(19, 39),
+            hasHavdalah = true, havdalahTime = LocalTime.of(19, 39).asZman(),
         )
 
         /** Sukkot, 15 Tishrei 5787, with a personal event (the tertiary chip on the tertiary tint). */

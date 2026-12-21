@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.ui.agenda
 
+import ninja.doskey.app.levana.asZman
 import android.app.Application
 import android.content.Intent
 import android.provider.CalendarContract
@@ -69,14 +70,14 @@ abstract class AgendaTapFixture(protected val twoPanes: Boolean) {
             AgendaItem.HolidayItem(Holiday("Test holiday", "חג", HolidayCategory.MINOR)),
             AgendaItem.PersonalEventItem(PersonalEvent(id = 7, title = "Anniversary", hebrewDay = 10, hebrewMonth = JewishDate.KISLEV, hebrewYear = 5770), null),
             AgendaItem.BirthdayItem(ContactBirthday("sarah", "Sarah Cohen", null, 10, JewishDate.KISLEV, 5750), null),
-            AgendaItem.CandleLighting(LocalTime.of(16, 13)),
+            AgendaItem.CandleLighting(LocalTime.of(16, 13).asZman()),
             AgendaItem.DeviceEventItem(
                 SystemCalendarEvent(3, "Dinner at the Levis", friday.atTime(19, 0), friday.atTime(21, 0), false, 4, 0xFF3F6FB5.toInt()),
                 LocalTime.of(19, 0),
             ),
         ),
         // Havdalah is in the Shabbat card's text; a card of its own here keeps them apart
-        day(shabbat, AgendaItem.Shabbat("Vayetzei", "ויצא", null, havdalah = null), AgendaItem.Havdalah(LocalTime.of(17, 20))),
+        day(shabbat, AgendaItem.Shabbat("Vayetzei", "ויצא", null, havdalah = null), AgendaItem.Havdalah(LocalTime.of(17, 20).asZman())),
     )
 
     protected fun show(state: AgendaState) {

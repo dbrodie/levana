@@ -88,7 +88,7 @@ class DeviceVsDisplayCityTest {
         val candle = plan(jerusalemSelected, friday).candle(friday)
         val nyCandles = zmanim.getCandleLightingInstant(friday, newYork, CandleLightingSetting.LocalCustom, false)!!
         assertEquals(nyCandles.minus(Duration.ofHours(2)), candle.triggerAt)
-        assertEquals(nyCandles.atZone(nyZone).toLocalTime(), candle.candleLightingTime)
+        assertEquals(nyCandles.atZone(nyZone).toLocalTime(), candle.candleLightingTime.exactTime)
         assertNotEquals(zmanim.getShabbatInfo(friday, Location.JERUSALEM, CandleLightingSetting.LocalCustom).candleLightingTime, candle.candleLightingTime)
         assertEquals(zmanim.getObservanceEnd(friday, newYork, false), candle.end)
     }

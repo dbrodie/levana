@@ -1,5 +1,8 @@
 package ninja.doskey.app.levana.ui.calendar
 
+import ninja.doskey.app.levana.asZman
+import ninja.doskey.app.levana.domain.model.TimeRounding
+import ninja.doskey.app.levana.ui.formatCompactZmanTime
 import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -36,15 +39,15 @@ class DayChipsTest {
         day = 1, month = HebrewMonth.CHESHVAN, year = 5787,
         hebrewFormatted = "", transliterated = "", hebrewDayOfMonthFormatted = "",
         gregorianDate = date,
-        hasCandles = hasCandles, candleLightingTime = candles,
-        hasHavdalah = hasHavdalah, havdalahTime = havdalah,
+        hasCandles = hasCandles, candleLightingTime = candles?.asZman(),
+        hasHavdalah = hasHavdalah, havdalahTime = havdalah?.asZman(),
         personalEventTitles = personal, systemEventTitles = device,
     )
 
     private val chanukah = DayChip.Label("Chanukah", ChipTone.SECONDARY)
     private fun label(text: String, tone: ChipTone) = DayChip.Label(text, tone)
-    private fun candles(time: LocalTime?) = DayChip.Time(TimeKind.CANDLE_LIGHTING, time)
-    private fun havdalah(time: LocalTime?) = DayChip.Time(TimeKind.HAVDALAH, time)
+    private fun candles(time: LocalTime?) = DayChip.Time(TimeKind.CANDLE_LIGHTING, time?.asZman())
+    private fun havdalah(time: LocalTime?) = DayChip.Time(TimeKind.HAVDALAH, time?.asZman())
 
     @Test
     fun `ordinary Friday shows candle lighting, then an event`() {
@@ -87,10 +90,14 @@ class DayChipsTest {
     }
 
     @Test
-    fun `chip times drop the AM-PM marker`() {
-        assertEquals("4:33", ninja.doskey.app.levana.ui.formatCompactClockTime(LocalTime.of(16, 33, 40), use24Hour = false))
-        assertEquals("16:33", ninja.doskey.app.levana.ui.formatCompactClockTime(LocalTime.of(16, 33, 40), use24Hour = true))
-        assertEquals("09:05", ninja.doskey.app.levana.ui.formatCompactClockTime(LocalTime.of(9, 5), use24Hour = true))
+    fun `chip times drop the AM-PM marker and round like the full time`() {
+        val candles = LocalTime.of(16, 33, 40).asZman(TimeRounding.EARLIER)
+        val havdalah = LocalTime.of(16, 33, 40).asZman(TimeRounding.LATER)
+        assertEquals("4:33", formatCompactZmanTime(candles, use24Hour = false))
+        assertEquals("16:33", formatCompactZmanTime(candles, use24Hour = true))
+        assertEquals("4:34", formatCompactZmanTime(havdalah, use24Hour = false))
+        assertEquals("16:34", formatCompactZmanTime(havdalah, use24Hour = true))
+        assertEquals("09:05", formatCompactZmanTime(LocalTime.of(9, 5).asZman(TimeRounding.LATER), use24Hour = true))
     }
 
     @Test
@@ -112,7 +119,7 @@ class DayChipsTest {
 
     private fun sunset(date: LocalDate, israel: Boolean = false): LocalTime =
         zmanim.getZmanim(date, if (israel) Location.JERUSALEM else newYork)
-            .first { it.name == ZmanimRepository.SUNSET.english }.time!!
+            .first { it.name == ZmanimRepository.SUNSET.english }.time!!.exactTime
 
     private fun nightfall(date: LocalDate, israel: Boolean = false): LocalTime =
         zmanim.getTzaitTime(date, if (israel) Location.JERUSALEM else newYork)!!
@@ -121,7 +128,7 @@ class DayChipsTest {
         assertEquals(1, chips.size)
         val chip = chips.single() as DayChip.Time
         assertEquals(TimeKind.CANDLE_LIGHTING, chip.kind)
-        assertEquals(expected, chip.time)
+        assertEquals(expected, chip.time?.exactTime)
     }
 
     @Test
@@ -135,7 +142,7 @@ class DayChipsTest {
             assertEquals(DayOfWeek.SATURDAY, date.dayOfWeek)
             val chips = chipsOn(date, israel)
             assertCandles(chips, nightfall(date, israel))
-            assertTrue("$date israel=$israel lights after sunset", (chips.single() as DayChip.Time).time!! > sunset(date, israel))
+            assertTrue("$date israel=$israel lights after sunset", (chips.single() as DayChip.Time).time!!.exactTime > sunset(date, israel))
         }
     }
 
@@ -148,7 +155,7 @@ class DayChipsTest {
         )) {
             val chip = chipsOn(date, israel).single() as DayChip.Time
             assertEquals(TimeKind.CANDLE_LIGHTING, chip.kind)
-            assertEquals(sunset(date, israel).minusMinutes(if (israel) 40 else 18).withSecond(0).withNano(0), chip.time!!.withSecond(0).withNano(0))
+            assertEquals(sunset(date, israel).minusMinutes(if (israel) 40 else 18).withSecond(0).withNano(0), chip.time!!.exactTime.withSecond(0).withNano(0))
         }
     }
 
@@ -168,7 +175,7 @@ class DayChipsTest {
         // Simchat Torah 2026-10-04 (Diaspora) ends the run; in Israel Shemini Atzeret 2026-10-03 does
         val diaspora = chipsOn(LocalDate.of(2026, 10, 4)).single() as DayChip.Time
         assertEquals(TimeKind.HAVDALAH, diaspora.kind)
-        assertEquals(nightfall(LocalDate.of(2026, 10, 4)), diaspora.time)
+        assertEquals(nightfall(LocalDate.of(2026, 10, 4)), diaspora.time?.exactTime)
         val israel = chipsOn(LocalDate.of(2026, 10, 3), israel = true).single() as DayChip.Time
         assertEquals(TimeKind.HAVDALAH, israel.kind)
         assertNotNull(israel.time)
@@ -181,9 +188,9 @@ class DayChipsTest {
         val friday = LocalDate.of(2026, 10, 30)
         val chip = chipsOn(friday).single() as DayChip.Time
         assertEquals(TimeKind.CANDLE_LIGHTING, chip.kind)
-        assertTrue(chip.time!! < sunset(friday))
+        assertTrue(chip.time!!.exactTime < sunset(friday))
         val shabbat = chipsOn(friday.plusDays(1)).single() as DayChip.Time
         assertEquals(TimeKind.HAVDALAH, shabbat.kind)
-        assertEquals(nightfall(friday.plusDays(1)), shabbat.time)
+        assertEquals(nightfall(friday.plusDays(1)), shabbat.time?.exactTime)
     }
 }

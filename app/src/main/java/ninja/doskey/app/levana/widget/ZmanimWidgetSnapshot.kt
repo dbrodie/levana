@@ -9,7 +9,7 @@ import ninja.doskey.app.levana.ui.theme.HolidayTheme
 import ninja.doskey.app.levana.ui.theme.activeHolidayTheme
 import java.time.Instant
 import java.time.LocalDate
-import java.time.ZonedDateTime
+import ninja.doskey.app.levana.domain.model.ZmanClock
 
 /** Where a zman stands against now: passed (dimmed), the next one (highlighted), or later. */
 enum class ZmanState { PAST, NEXT, UPCOMING }
@@ -18,7 +18,7 @@ enum class ZmanState { PAST, NEXT, UPCOMING }
 data class ZmanimWidgetRow(
     val name: String,
     val hebrewName: String,
-    val at: ZonedDateTime?,
+    val at: ZmanClock?,
     val state: ZmanState,
 )
 
@@ -52,7 +52,7 @@ class ZmanimWidgetSnapshots(
             val state = when {
                 zman.at == null -> ZmanState.UPCOMING
                 next != null && zman.name == next.name && zman.at == next.at -> ZmanState.NEXT
-                zman.at.toInstant() <= now -> ZmanState.PAST
+                zman.at.exact.toInstant() <= now -> ZmanState.PAST
                 else -> ZmanState.UPCOMING
             }
             ZmanimWidgetRow(zman.name, zman.hebrewName, zman.at, state)

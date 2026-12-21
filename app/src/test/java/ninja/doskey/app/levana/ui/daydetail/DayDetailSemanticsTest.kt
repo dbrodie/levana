@@ -51,7 +51,7 @@ class DayDetailSemanticsTest {
         return DayDetailState(
             dayInfo = info(date),
             halachicTimes = times,
-            zmanRows = zmanRows(times, date, ZoneId.of(newYork.timezoneId), now),
+            zmanRows = zmanRows(times, now),
             dayCards = buildDayCards(info(date), info(date.plusDays(1)), dayInfoOn) { zmanim.getFastTimes(it, newYork) },
             tonight = buildTonight(info(date.plusDays(1)), dayInfoOn),
             isToday = true,

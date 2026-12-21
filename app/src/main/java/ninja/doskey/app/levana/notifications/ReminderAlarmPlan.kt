@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.domain.model.ZmanClock
 import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import ninja.doskey.app.levana.data.CalendarRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
@@ -37,7 +38,8 @@ internal sealed interface ReminderAlarm {
 
     /**
      * Candle lighting on the evening of [date], at [candleLightingAt], which may be after the
-     * following civil midnight; [candleLightingTime] is its wall time in the device zone.
+     * following civil midnight; [candleLightingTime] is that moment in the device zone, with
+     * its rounding, for the text.
      * Expires at candle lighting itself.
      *
      * [date] is always an erev: no reminder is planned on Shabbat or Yom Tov itself (TASK-111).
@@ -47,7 +49,7 @@ internal sealed interface ReminderAlarm {
     data class CandleLighting(
         override val date: LocalDate,
         override val triggerAt: Instant,
-        val candleLightingTime: LocalTime,
+        val candleLightingTime: ZmanClock,
         val end: ObservanceEnd?,
         override val expiresAt: LocalDateTime,
         val candleLightingAt: Instant = triggerAt,
@@ -98,17 +100,21 @@ internal sealed interface ReminderAlarm {
  */
 data class LaterCandleLighting(
     val date: LocalDate,
-    val time: LocalTime,
+    val time: ZmanClock,
     val afterNightfall: Boolean
 ) {
     /** This lighting as one Intent extra entry; see [decode]. */
-    fun encode(): String = "$date,$time,$afterNightfall"
+    fun encode(): String = "$date,${time.encode()},$afterNightfall"
 
     companion object {
-        /** The entry [encode] made, or null if it is malformed. */
-        fun decode(value: String): LaterCandleLighting? = runCatching {
+        /**
+         * The entry [encode] made, or null if it is malformed. An entry from a previous version
+         * has only the wall time, read on [date] in [zone] (see [ZmanClock.decode]).
+         */
+        fun decode(value: String, zone: ZoneId = ZoneId.systemDefault()): LaterCandleLighting? = runCatching {
             val (date, time, afterNightfall) = value.split(',')
-            LaterCandleLighting(LocalDate.parse(date), LocalTime.parse(time), afterNightfall.toBooleanStrict())
+            val day = LocalDate.parse(date)
+            LaterCandleLighting(day, requireNotNull(ZmanClock.decode(time, day, zone)), afterNightfall.toBooleanStrict())
         }.getOrNull()
     }
 }
@@ -242,12 +248,13 @@ private fun candleLightingAlarm(
     // Never on Shabbat or Yom Tov itself: the erev reminder lists the run's later lightings
     if (zmanimRepository.isHolyDay(date, prefs.isInIsrael)) return null
     // The actual instant: at nightfall it can be after midnight, on the next civil date
-    val candleLightingAt = zmanimRepository.getCandleLightingInstant(
+    val candleLighting = zmanimRepository.getCandleLighting(
         date,
         location,
         prefs.candleLighting,
         prefs.isInIsrael
-    ) ?: return null
+    )?.inZone(deviceZone) ?: return null
+    val candleLightingAt = candleLighting.exact.toInstant()
 
     // Havdalah after the last of consecutive Shabbat / Yom Tov days
     val end = zmanimRepository.getObservanceEnd(date, location, prefs.isInIsrael)
@@ -264,7 +271,7 @@ private fun candleLightingAlarm(
     return ReminderAlarm.CandleLighting(
         date,
         trigger.toInstant(),
-        candleLightingAt.atZone(deviceZone).toLocalTime(),
+        candleLighting,
         end,
         expiresAt = candleLightingAt.atZone(deviceZone).toLocalDateTime(),
         candleLightingAt = candleLightingAt,
@@ -286,7 +293,7 @@ private fun laterCandleLightings(
 ): List<LaterCandleLighting> = generateSequence(date.plusDays(1)) { it.plusDays(1) }
     .takeWhile { zmanimRepository.hasCandles(it, prefs.isInIsrael) }
     .mapNotNull { evening ->
-        zmanimRepository.getCandleLightingInstant(
+        zmanimRepository.getCandleLighting(
             evening,
             location,
             prefs.candleLighting,
@@ -294,7 +301,7 @@ private fun laterCandleLightings(
         )?.let {
             LaterCandleLighting(
                 evening,
-                it.atZone(deviceZone).toLocalTime(),
+                it.inZone(deviceZone),
                 afterNightfall = zmanimRepository.lightsAfterNightfall(evening, prefs.isInIsrael)
             )
         }

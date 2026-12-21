@@ -32,14 +32,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.domain.model.ZmanCategory
+import ninja.doskey.app.levana.domain.model.ZmanClock
 import ninja.doskey.app.levana.domain.model.ZmanTime
 import ninja.doskey.app.levana.ui.MISSING_TIME
-import ninja.doskey.app.levana.ui.currentClockTimeFormat
+import ninja.doskey.app.levana.ui.currentZmanTimeFormat
 import ninja.doskey.app.levana.domain.model.displayName
 import ninja.doskey.app.levana.ui.daydetail.CityClockLabel
 import org.koin.androidx.compose.koinViewModel
 import java.time.LocalDate
-import java.time.LocalTime
 import ninja.doskey.app.levana.ui.ContentWidthBox
 
 @Composable
@@ -55,7 +55,7 @@ private fun ZmanimContent(state: ZmanimState, modifier: Modifier = Modifier) {
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         return
     }
-    val time = currentClockTimeFormat()
+    val time = currentZmanTimeFormat()
     val grouped = state.zmanim.groupBy { it.category }
     ContentWidthBox(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { gutter ->
         LazyColumn(
@@ -74,7 +74,7 @@ private fun ZmanimContent(state: ZmanimState, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun ZmanGroup(category: ZmanCategory, zmanim: List<ZmanTime>, time: (LocalTime) -> String) {
+private fun ZmanGroup(category: ZmanCategory, zmanim: List<ZmanTime>, time: (ZmanClock) -> String) {
     val label = stringResource(
         when (category) {
             ZmanCategory.MORNING -> R.string.zmanim_category_morning

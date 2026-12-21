@@ -37,7 +37,7 @@ class TodayWidgetSnapshotsTest {
         val today = LocalDate.of(2026, 10, 29)
         val next = snapshots.nextZman(jerusalem, jerusalem.currentLocation, today, at(today, "12:00", jerusalem))
         assertEquals("Shkia", next?.name)
-        assertEquals(today, next?.at?.toLocalDate())
+        assertEquals(today, next?.at?.exact?.toLocalDate())
     }
 
     @Test
@@ -45,7 +45,7 @@ class TodayWidgetSnapshotsTest {
         val today = LocalDate.of(2026, 10, 29)
         val next = snapshots.nextZman(jerusalem, jerusalem.currentLocation, today, at(today, "23:00", jerusalem))
         assertEquals("Netz hachama", next?.name)
-        assertEquals(today.plusDays(1), next?.at?.toLocalDate())
+        assertEquals(today.plusDays(1), next?.at?.exact?.toLocalDate())
     }
 
     @Test
@@ -120,7 +120,7 @@ class TodayWidgetSnapshotsTest {
         val today = LocalDate.of(2026, 10, 29)
         val zone = ZoneId.of("Asia/Jerusalem")
         val noon = snapshots.build(jerusalem, device(at(today, "12:00", jerusalem), zone, jerusalem))
-        assertEquals(noon.nextZman!!.at.toInstant(), noon.refreshAt)
+        assertEquals(noon.nextZman!!.at.exact.toInstant(), noon.refreshAt)
 
         val late = snapshots.build(jerusalem, device(at(today, "23:00", jerusalem), zone, jerusalem))
         assertEquals(today.plusDays(1).atStartOfDay(zone).toInstant(), late.refreshAt)

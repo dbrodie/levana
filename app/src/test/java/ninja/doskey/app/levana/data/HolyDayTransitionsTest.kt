@@ -4,6 +4,8 @@ import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import com.kosherjava.zmanim.ComplexZmanimCalendar
 import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import com.kosherjava.zmanim.util.GeoLocation
+import ninja.doskey.app.levana.domain.model.TimeRounding
+import ninja.doskey.app.levana.domain.model.ZmanClock
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -44,10 +46,10 @@ class HolyDayTransitionsTest {
 
         for ((location, inIsrael) in listOf(newYork to false, jerusalem to true)) {
             assertBeforeSunset(info(friday, location, inIsrael), friday, location)
-            assertNull(info(friday, location, inIsrael).havdalahTime)
+            assertNull(info(friday, location, inIsrael).havdalahTime?.exactTime)
             assertHavdalahOnly(info(saturday, location, inIsrael), saturday, location)
             assertEquals(
-                ObservanceEnd(saturday, tzeit(saturday, location), includesYomTov = false),
+                ObservanceEnd(saturday, tzeitClock(saturday, location), includesYomTov = false),
                 repo.getObservanceEnd(friday, location, inIsrael)
             )
         }
@@ -67,7 +69,7 @@ class HolyDayTransitionsTest {
             assertAfterNightfall(info(day1, location, inIsrael), day1, location)
             assertHavdalahOnly(info(day2, location, inIsrael), day2, location)
             assertEquals(
-                ObservanceEnd(day2, tzeit(day2, location), includesYomTov = true),
+                ObservanceEnd(day2, tzeitClock(day2, location), includesYomTov = true),
                 repo.getObservanceEnd(erev, location, inIsrael)
             )
         }
@@ -88,14 +90,14 @@ class HolyDayTransitionsTest {
         assertAfterNightfall(info(thursday, newYork, false), thursday, newYork)
         // Yom Tov into Shabbat: Shabbat candles before sunset, still no havdalah
         assertBeforeSunset(info(friday, newYork, false), friday, newYork)
-        assertNull(info(friday, newYork, false).havdalahTime)
+        assertNull(info(friday, newYork, false).havdalahTime?.exactTime)
         assertHavdalahOnly(info(saturday, newYork, false), saturday, newYork)
         assertEquals(
-            ObservanceEnd(saturday, tzeit(saturday, newYork), includesYomTov = true),
+            ObservanceEnd(saturday, tzeitClock(saturday, newYork), includesYomTov = true),
             repo.getObservanceEnd(erev, newYork, inIsrael = false)
         )
         assertEquals(
-            ObservanceEnd(saturday, tzeit(saturday, newYork), includesYomTov = true),
+            ObservanceEnd(saturday, tzeitClock(saturday, newYork), includesYomTov = true),
             repo.getObservanceEnd(thursday, newYork, inIsrael = false)
         )
     }
@@ -111,7 +113,7 @@ class HolyDayTransitionsTest {
         assertHavdalahOnly(info(thursday, jerusalem, true), thursday, jerusalem)
         assertBeforeSunset(info(friday, jerusalem, true), friday, jerusalem)
         assertEquals(
-            ObservanceEnd(thursday, tzeit(thursday, jerusalem), includesYomTov = true),
+            ObservanceEnd(thursday, tzeitClock(thursday, jerusalem), includesYomTov = true),
             repo.getObservanceEnd(erev, jerusalem, inIsrael = true)
         )
         assertFalse(repo.hasCandles(thursday, inIsrael = true))
@@ -182,13 +184,13 @@ class HolyDayTransitionsTest {
         val thursday = LocalDate.of(2026, 4, 2)
         val diaspora = info(thursday, newYork, false)
         assertTrue(diaspora.showCandleLighting)
-        assertEquals(tzeit(thursday, newYork), diaspora.candleLightingTime)
+        assertEquals(tzeit(thursday, newYork), diaspora.candleLightingTime?.exactTime)
         assertFalse(diaspora.showHavdalah)
 
         val israel = info(thursday, jerusalem, true)
         assertFalse(israel.showCandleLighting)
         assertTrue(israel.showHavdalah)
-        assertEquals(tzeit(thursday, jerusalem), israel.havdalahTime)
+        assertEquals(tzeit(thursday, jerusalem), israel.havdalahTime?.exactTime)
     }
 
     @Test
@@ -207,26 +209,26 @@ class HolyDayTransitionsTest {
         repo.getShabbatInfo(date, location, CandleLightingSetting.Own(offset.toInt()), inIsrael)
 
     private fun assertBeforeSunset(info: ShabbatInfo, date: LocalDate, location: Location) {
-        assertEquals(candlesBeforeSunset(date, location), info.candleLightingTime)
+        assertEquals(candlesBeforeSunset(date, location), info.candleLightingTime?.exactTime)
         assertTrue(info.showCandleLighting)
     }
 
     private fun assertAfterNightfall(info: ShabbatInfo, date: LocalDate, location: Location) {
-        assertEquals(tzeit(date, location), info.candleLightingTime)
-        assertNull(info.havdalahTime)
+        assertEquals(tzeit(date, location), info.candleLightingTime?.exactTime)
+        assertNull(info.havdalahTime?.exactTime)
         assertFalse(info.showHavdalah)
     }
 
     private fun assertHavdalahOnly(info: ShabbatInfo, date: LocalDate, location: Location) {
-        assertNull(info.candleLightingTime)
+        assertNull(info.candleLightingTime?.exactTime)
         assertFalse(info.showCandleLighting)
-        assertEquals(tzeit(date, location), info.havdalahTime)
+        assertEquals(tzeit(date, location), info.havdalahTime?.exactTime)
         assertTrue(info.showHavdalah)
     }
 
     private fun assertNoTimes(info: ShabbatInfo) {
-        assertNull(info.candleLightingTime)
-        assertNull(info.havdalahTime)
+        assertNull(info.candleLightingTime?.exactTime)
+        assertNull(info.havdalahTime?.exactTime)
     }
 
     private fun assertYomTovIndex(expected: Int, date: LocalDate, inIsrael: Boolean) {
@@ -241,6 +243,11 @@ class HolyDayTransitionsTest {
 
     private fun tzeit(date: LocalDate, location: Location): LocalTime =
         calendarFor(location, date).tzais.toLocalTime(location)
+
+    /** Nightfall as the repository carries havdalah: exact, rounded later. */
+    private fun tzeitClock(date: LocalDate, location: Location): ZmanClock = ZmanClock(
+        calendarFor(location, date).tzais.toInstant().atZone(ZoneId.of(location.timezoneId)), TimeRounding.LATER
+    )
 
     private fun calendarFor(location: Location, date: LocalDate): ComplexZmanimCalendar {
         val timezone = TimeZone.getTimeZone(location.timezoneId)

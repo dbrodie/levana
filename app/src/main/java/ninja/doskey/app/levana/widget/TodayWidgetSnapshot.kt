@@ -7,15 +7,14 @@ import ninja.doskey.app.levana.domain.model.Holiday
 import ninja.doskey.app.levana.domain.model.HebrewDay
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import ninja.doskey.app.levana.domain.model.Location
+import ninja.doskey.app.levana.domain.model.ZmanClock
 import ninja.doskey.app.levana.ui.theme.HolidayTheme
 import ninja.doskey.app.levana.ui.theme.activeHolidayTheme
 import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
-import java.time.ZonedDateTime
 
 /** The next of the user's selected zmanim, in the location's zone. */
-data class NextZman(val name: String, val hebrewName: String, val at: ZonedDateTime)
+data class NextZman(val name: String, val hebrewName: String, val at: ZmanClock)
 
 /**
  * Candle lighting and havdalah of one run of consecutive Shabbat / Yom Tov days. A time is
@@ -23,9 +22,9 @@ data class NextZman(val name: String, val hebrewName: String, val at: ZonedDateT
  */
 data class ShabbatTimes(
     val candleLightingDate: LocalDate,
-    val candleLighting: ZonedDateTime?,
+    val candleLighting: ZmanClock?,
     val havdalahDate: LocalDate,
-    val havdalah: ZonedDateTime?,
+    val havdalah: ZmanClock?,
 )
 
 /** Everything the Today widget shows, computed once per update. */
@@ -77,7 +76,6 @@ class TodayWidgetSnapshots(
      * [today] or later, so it stays through the civil day of havdalah and then rolls on.
      */
     internal fun shabbatTimes(prefs: UserPreferences, location: Location, today: LocalDate): ShabbatTimes? {
-        val zone = ZoneId.of(location.timezoneId)
         val inIsrael = prefs.isInIsrael
         // A run starts on an evening with candles that isn't itself a holy day's evening
         // continuing an earlier run. Runs are at most a few days, so a week back suffices.
@@ -89,7 +87,7 @@ class TodayWidgetSnapshots(
             ) {
                 val end = zmanimRepository.getObservanceEnd(date, location, inIsrael)
                 if (end != null && end.date >= today) {
-                    val candles = zmanimRepository.getCandleLightingInstant(
+                    val candles = zmanimRepository.getCandleLighting(
                         date,
                         location,
                         prefs.candleLighting,
@@ -97,9 +95,9 @@ class TodayWidgetSnapshots(
                     )
                     return ShabbatTimes(
                         candleLightingDate = date,
-                        candleLighting = candles?.atZone(zone),
+                        candleLighting = candles,
                         havdalahDate = end.date,
-                        havdalah = end.time?.let { end.date.atTime(it).atZone(zone) },
+                        havdalah = end.time,
                     )
                 }
             }

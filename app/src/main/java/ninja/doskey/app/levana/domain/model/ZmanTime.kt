@@ -1,10 +1,9 @@
 package ninja.doskey.app.levana.domain.model
 
-import java.time.LocalTime
-
+/** A zman on a day; [time] is null when it can't be computed, and carries its rounding. */
 data class ZmanTime(
     val name: String,
     val hebrewName: String,
-    val time: LocalTime?,
+    val time: ZmanClock?,
     val category: ZmanCategory
 )

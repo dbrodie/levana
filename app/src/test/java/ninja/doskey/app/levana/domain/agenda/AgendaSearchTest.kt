@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.domain.agenda
 
+import ninja.doskey.app.levana.asZman
 import java.time.LocalDate
 import java.time.LocalTime
 import ninja.doskey.app.levana.data.CalendarRepository
@@ -17,7 +18,7 @@ class AgendaSearchTest {
     private val calendar = CalendarRepository()
     private fun day(date: LocalDate, vararg items: AgendaItem) = AgendaDay(date, calendar.getHebrewDay(date), items.toList())
 
-    private val shabbat = AgendaItem.Shabbat("Chayei Sara", "חיי שרה", null, LocalTime.of(17, 29))
+    private val shabbat = AgendaItem.Shabbat("Chayei Sara", "חיי שרה", null, LocalTime.of(17, 29).asZman())
     private val roshChodesh = AgendaItem.HolidayItem(Holiday("Rosh Chodesh", "ראש חודש", HolidayCategory.MINOR), HebrewMonth.KISLEV)
     private val yahrzeit = AgendaItem.PersonalEventItem(
         PersonalEvent(id = 1, title = "Moshe ben Avraham", hebrewDay = 23, hebrewMonth = 8, hebrewYear = 5770,
@@ -29,7 +30,7 @@ class AgendaSearchTest {
             LocalDate.of(2026, 10, 31).atTime(13, 0), false, 1, 0, location = "Yeshurun Synagogue"),
         LocalTime.of(11, 30)
     )
-    private val candles = AgendaItem.CandleLighting(LocalTime.of(16, 21))
+    private val candles = AgendaItem.CandleLighting(LocalTime.of(16, 21).asZman())
 
     private val days = listOf(
         day(LocalDate.of(2026, 10, 30), candles),

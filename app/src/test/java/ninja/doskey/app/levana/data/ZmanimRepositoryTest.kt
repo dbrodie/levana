@@ -28,19 +28,19 @@ class ZmanimRepositoryTest {
 
         assertEquals(
             calendar.seaLevelSunrise.toLocalTime(location.timezoneId),
-            zmanim.single { it.name == "Netz hachama" }.time
+            zmanim.single { it.name == "Netz hachama" }.time?.exactTime
         )
         assertEquals(
             calendar.seaLevelSunset.toLocalTime(location.timezoneId),
-            zmanim.single { it.name == "Shkia" }.time
+            zmanim.single { it.name == "Shkia" }.time?.exactTime
         )
         assertNotEquals(
             calendar.sunrise.toLocalTime(location.timezoneId),
-            zmanim.single { it.name == "Netz hachama" }.time
+            zmanim.single { it.name == "Netz hachama" }.time?.exactTime
         )
         assertNotEquals(
             calendar.sunset.toLocalTime(location.timezoneId),
-            zmanim.single { it.name == "Shkia" }.time
+            zmanim.single { it.name == "Shkia" }.time?.exactTime
         )
     }
 
@@ -64,7 +64,7 @@ class ZmanimRepositoryTest {
             for (day in dates) {
                 val zmanim = repo.getZmanim(day, city)
                 val minutes = zmanim.map { zman ->
-                    val time = requireNotNull(zman.time) { "${city.name} $day ${zman.name} has no time" }
+                    val time = requireNotNull(zman.time) { "${city.name} $day ${zman.name} has no time" }.exactTime
                     // Chatzot HaLaylah (and only it) may fall after civil midnight
                     val wraps = zman.name == ZmanimRepository.CHATZOT_HALAYLAH.english &&
                         time < LocalTime.NOON
@@ -118,12 +118,12 @@ class ZmanimRepositoryTest {
             assertEquals(
                 "${city.name} start",
                 calendar.alosHashachar.toMinute(city.timezoneId),
-                start?.truncatedTo(ChronoUnit.MINUTES)
+                start?.exactTime?.truncatedTo(ChronoUnit.MINUTES)
             )
             assertEquals(
                 "${city.name} end",
                 calendar.tzaisGeonim7Point083Degrees.toMinute(city.timezoneId),
-                end?.truncatedTo(ChronoUnit.MINUTES)
+                end?.exactTime?.truncatedTo(ChronoUnit.MINUTES)
             )
         }
     }
@@ -136,12 +136,12 @@ class ZmanimRepositoryTest {
                 assertEquals(
                     "${city.name} $fastDay start",
                     calendarFor(city, fastDay.minusDays(1)).seaLevelSunset.toMinute(city.timezoneId),
-                    start?.truncatedTo(ChronoUnit.MINUTES)
+                    start?.exactTime?.truncatedTo(ChronoUnit.MINUTES)
                 )
                 assertEquals(
                     "${city.name} $fastDay end",
                     calendarFor(city, fastDay).tzaisGeonim7Point083Degrees.toMinute(city.timezoneId),
-                    end?.truncatedTo(ChronoUnit.MINUTES)
+                    end?.exactTime?.truncatedTo(ChronoUnit.MINUTES)
                 )
             }
         }
@@ -159,7 +159,7 @@ class ZmanimRepositoryTest {
             assertNotEquals(
                 "$fastDay",
                 calendarFor(location, eve).sunset.toMinute(location.timezoneId),
-                start?.truncatedTo(ChronoUnit.MINUTES)
+                start?.exactTime?.truncatedTo(ChronoUnit.MINUTES)
             )
         }
     }
@@ -170,8 +170,8 @@ class ZmanimRepositoryTest {
         for (fastDay in listOf(seventeenTammuz, tishaBav, tishaBavNidcheh)) {
             val end = requireNotNull(requireNotNull(repo.getFastTimes(fastDay, location)).end)
             val tzeit = requireNotNull(repo.getTzaitTime(fastDay, location))
-            assertTrue("$fastDay", end < tzeit)
-            assertEquals("$fastDay", tzeit, repo.getZmanim(fastDay, location).single { it.name == ZmanimRepository.NIGHTFALL.english }.time)
+            assertTrue("$fastDay", end.exactTime < tzeit)
+            assertEquals("$fastDay", tzeit, repo.getZmanim(fastDay, location).single { it.name == ZmanimRepository.NIGHTFALL.english }.time?.exactTime)
         }
     }
 
@@ -182,8 +182,8 @@ class ZmanimRepositoryTest {
         val london = Location(51.5074, -0.1278, 0.0, "Europe/London", "London", "United Kingdom")
         val manchester = Location(53.4808, -2.2426, 0.0, "Europe/London", "Manchester", "United Kingdom")
         val repo = ZmanimRepository()
-        assertEquals(LocalTime.of(16, 41), requireNotNull(repo.getFastTimes(tevet10, london)?.end).truncatedTo(ChronoUnit.MINUTES))
-        assertEquals(LocalTime.of(16, 42), requireNotNull(repo.getFastTimes(tevet10, manchester)?.end).truncatedTo(ChronoUnit.MINUTES))
+        assertEquals(LocalTime.of(16, 41), requireNotNull(repo.getFastTimes(tevet10, london)?.end).exactTime.truncatedTo(ChronoUnit.MINUTES))
+        assertEquals(LocalTime.of(16, 42), requireNotNull(repo.getFastTimes(tevet10, manchester)?.end).exactTime.truncatedTo(ChronoUnit.MINUTES))
     }
 
     private fun calendarFor(location: Location, date: LocalDate): ComplexZmanimCalendar {

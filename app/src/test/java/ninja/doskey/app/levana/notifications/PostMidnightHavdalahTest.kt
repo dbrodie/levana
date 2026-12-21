@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.asZman
 import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import android.Manifest
 import android.app.AlarmManager
@@ -77,7 +78,7 @@ class PostMidnightHavdalahTest {
     fun `post-midnight havdalah keeps its civil date`() {
         val end = zmanim.getObservanceEnd(friday, stPetersburg, inIsrael = false)!!
         assertEquals(LocalDate.of(2026, 7, 19), end.date)
-        assertEquals(LocalTime.of(0, 13), hm(end.time))
+        assertEquals(LocalTime.of(0, 13), hm(end.time?.exactTime))
         assertEquals(LocalDate.of(2026, 7, 18), end.lastDay)
         assertFalse(end.includesYomTov)
     }
@@ -88,7 +89,7 @@ class PostMidnightHavdalahTest {
         for (source in listOf(LocalDate.of(2027, 6, 10), LocalDate.of(2027, 6, 11))) {
             val end = zmanim.getObservanceEnd(source, riga, inIsrael = false)!!
             assertEquals(LocalDate.of(2027, 6, 13), end.date)
-            assertEquals(LocalTime.of(0, 12), hm(end.time))
+            assertEquals(LocalTime.of(0, 12), hm(end.time?.exactTime))
             assertEquals(LocalDate.of(2027, 6, 12), end.lastDay)
             assertTrue(end.includesYomTov)
         }
@@ -96,18 +97,18 @@ class PostMidnightHavdalahTest {
 
     @Test
     fun `wording names the civil day of a post-midnight end`() {
-        val end = ObservanceEnd(LocalDate.of(2026, 7, 19), LocalTime.of(0, 13), false, lastDay = LocalDate.of(2026, 7, 18))
-        val english = candleLightingNotificationText(app.withAppLocale(), friday, LocalTime.of(21, 40), end)
+        val end = ObservanceEnd(LocalDate.of(2026, 7, 19), LocalTime.of(0, 13).asZman(), false, lastDay = LocalDate.of(2026, 7, 18))
+        val english = candleLightingNotificationText(app.withAppLocale(), friday, LocalTime.of(21, 40).asZman(), end)
         assertEquals("Candle lighting at 9:40 PM · Shabbat ends Sunday 12:13 AM", english.body)
 
         // Ordinary next-day end: time only
-        val ordinary = ObservanceEnd(friday.plusDays(1), LocalTime.of(22, 50), false)
+        val ordinary = ObservanceEnd(friday.plusDays(1), LocalTime.of(22, 50).asZman(), false)
         assertEquals(
             "Candle lighting at 9:40 PM · Shabbat ends 10:50 PM",
-            candleLightingNotificationText(app.withAppLocale(), friday, LocalTime.of(21, 40), ordinary).body
+            candleLightingNotificationText(app.withAppLocale(), friday, LocalTime.of(21, 40).asZman(), ordinary).body
         )
 
-        val hebrewBody = candleLightingNotificationText(hebrew(), friday, LocalTime.of(21, 40), end).body
+        val hebrewBody = candleLightingNotificationText(hebrew(), friday, LocalTime.of(21, 40).asZman(), end).body
         assertTrue(hebrewBody, hebrewBody.contains("יום ראשון \u206800:13\u2069"))
         assertFalse(hebrewBody, hebrewBody.contains("יום שבת"))
     }
@@ -140,7 +141,8 @@ class PostMidnightHavdalahTest {
         assertTrue(deliver(intent, prefs))
         val posted = shadowOf(app.getSystemService(NotificationManager::class.java)).allNotifications.single()
         val body = posted.extras.getCharSequence("android.text").toString()
-        assertTrue(body, body.endsWith("Shabbat ends Sunday 12:13 AM"))
+        // Havdalah at 00:13:xx rounds later (TASK-124)
+        assertTrue(body, body.endsWith("Shabbat ends Sunday 12:14 AM"))
     }
 
     @Test
