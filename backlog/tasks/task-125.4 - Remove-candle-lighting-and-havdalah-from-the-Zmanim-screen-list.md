@@ -1,11 +1,11 @@
 ---
 id: TASK-125.4
 title: Remove candle lighting and havdalah from the Zmanim screen list
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T13:41:51Z'
-updated_date: '2026-12-21T19:18:34Z'
+updated_date: '2026-12-21T19:30:40Z'
 labels:
   - zmanim
   - candle-lighting
@@ -66,4 +66,6 @@ Verification:
 - Full gate (assembleDebug, testDebugUnitTest, lintDebug, verifyRoborazziDebug): BUILD SUCCESSFUL, 1317 tests, 0 failures. Log /tmp/TASK-125.4/gate.log.
 
 Handover: backlog/handover/TASK-125.4.md (one draft: dayinfo zmanim render cropped).
+
+CI run 50879897399 passed on master (39e9f14d2213920cb461d46b553b981d533f87da).
 <!-- SECTION:NOTES:END -->
