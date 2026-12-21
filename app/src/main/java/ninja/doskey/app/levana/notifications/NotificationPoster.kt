@@ -57,20 +57,19 @@ object NotificationPoster {
         )
     }
 
-    suspend fun postHoliday(
+    internal suspend fun postHoliday(
         context: Context,
         log: NotificationDeliveryLog,
-        date: LocalDate,
-        holiday: Holiday,
-        daysUntil: Int
+        reminder: HolidayReminder
     ): Boolean {
-        val text = holidayNotificationText(context, holiday, daysUntil)
-        val key = NotificationKeys.holiday(date, holiday)
-        // One notice per holiday counts down ("in 2 days", "tomorrow", "today"): each day's
-        // text is posted once, replacing the previous day's
+        val text = holidayNotificationText(context, reminder)
+        val key = NotificationKeys.holiday(reminder.date, reminder.holiday)
+        // One notice per holiday counts down ("in 2 days", "tomorrow evening", "tonight",
+        // "today"): each step's text is posted once, replacing the previous one. The eve's
+        // "begins tonight" and "has begun" are one step, so a later run that evening is quiet.
         return post(
-            context, log, NotificationChannels.HOLIDAYS, key, text.title, text.body, date,
-            deliveredAs = "${key.tag}/$daysUntil"
+            context, log, NotificationChannels.HOLIDAYS, key, text.title, text.body, reminder.date,
+            text.expanded, deliveredAs = "${key.tag}/${reminder.timing.key}"
         )
     }
 

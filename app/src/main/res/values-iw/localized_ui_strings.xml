@@ -169,13 +169,18 @@
     <string name="notification_candle_lighting_later">הדלקת נרות %1$s בשעה %2$s</string>
     <string name="notification_holiday_title">חג</string>
     <string name="notification_holiday_today">היום %1$s</string>
-    <string name="notification_holiday_tomorrow">מחר: %1$s</string>
+    <string name="notification_holiday_tomorrow_is">מחר %1$s</string>
+    <string name="notification_holiday_tonight">הערב: %1$s</string>
+    <string name="notification_holiday_begun">הערב: %1$s</string>
+    <string name="notification_holiday_tomorrow_evening">מחר בערב: %1$s</string>
     <plurals name="notification_holiday_in_days">
-        <item quantity="one">בעוד יום אחד: %1$s</item>
-        <item quantity="two">בעוד יומיים: %1$s</item>
-        <item quantity="many">בעוד %2$d ימים: %1$s</item>
-        <item quantity="other">בעוד %2$d ימים: %1$s</item>
+        <item quantity="one">בעוד יום אחד: %1$s (%3$s)</item>
+        <item quantity="two">בעוד יומיים: %1$s (%3$s)</item>
+        <item quantity="many">בעוד %2$d ימים: %1$s (%3$s)</item>
+        <item quantity="other">בעוד %2$d ימים: %1$s (%3$s)</item>
     </plurals>
+    <string name="notification_holiday_weekday_evening">ב%1$s בערב</string>
+    <string name="notification_holiday_saturday_evening">במוצאי שבת</string>
     <string name="notification_fast_title">יום צום</string>
     <string name="notification_fast_begins">התחלה %1$s</string>
     <string name="notification_fast_ends">סיום %1$s</string>

@@ -161,11 +161,17 @@
     <string name="notification_candle_lighting_later">Candle lighting %1$s %2$s</string>
     <string name="notification_holiday_title">Holiday</string>
     <string name="notification_holiday_today">Today is %1$s</string>
-    <string name="notification_holiday_tomorrow">%1$s begins tomorrow</string>
+    <string name="notification_holiday_tomorrow_is">Tomorrow is %1$s</string>
+    <string name="notification_holiday_tonight">%1$s begins tonight</string>
+    <string name="notification_holiday_begun">%1$s has begun</string>
+    <string name="notification_holiday_tomorrow_evening">%1$s begins tomorrow evening</string>
+    <!-- %2$d evenings until the holiday begins (2 or more); %3$s is that evening, e.g. "Wednesday evening" -->
     <plurals name="notification_holiday_in_days">
-        <item quantity="one">%1$s begins in %2$d day</item>
-        <item quantity="other">%1$s begins in %2$d days</item>
+        <item quantity="one">%1$s begins in %2$d day (%3$s)</item>
+        <item quantity="other">%1$s begins in %2$d days (%3$s)</item>
     </plurals>
+    <string name="notification_holiday_weekday_evening">%1$s evening</string>
+    <string name="notification_holiday_saturday_evening">Saturday evening</string>
     <string name="notification_fast_title">Fast day</string>
     <string name="notification_fast_begins">Begins %1$s</string>
     <string name="notification_fast_ends">Ends %1$s</string>

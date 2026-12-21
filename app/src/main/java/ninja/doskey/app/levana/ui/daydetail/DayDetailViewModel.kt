@@ -27,8 +27,6 @@ import kotlinx.coroutines.delay
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
-import java.time.ZonedDateTime
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.SUNSET
 
 class DayDetailViewModel(
     private val calendarRepository: CalendarRepository,
@@ -146,8 +144,8 @@ class DayDetailViewModel(
             val isToday = date == deviceNow.today
             val zone = ZoneId.of(location.timezoneId)
             val now = deviceNow.instant.takeIf { isToday }
-            val sunset = allZmanim.firstOrNull { it.name == SUNSET.english }?.time
-                ?.let { ZonedDateTime.of(date, it, zone).toInstant() }
+            // Tomorrow begins at today's sunset, the rule the holiday notices use too
+            val sunset = zmanimRepository.getObservanceStart(nextDate, location)
             val evening = now != null && sunset != null && now >= sunset
             val rows = zmanRows(halachicTimes, date, zone, now)
 
