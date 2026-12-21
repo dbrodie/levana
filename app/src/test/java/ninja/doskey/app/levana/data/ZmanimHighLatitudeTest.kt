@@ -188,6 +188,22 @@ class ZmanimHighLatitudeTest {
     }
 
     @Test
+    fun `a fast in a white night has no 7_083 degree end, like the 8_5 degree nightfall`() {
+        // 17 Tammuz 5786, Thursday 2 July 2026, in Reykjavik: the sun sets but stays above 7.083°
+        val reykjavik = Location(64.1466, -21.9426, 0.0, "Atlantic/Reykjavik", "Reykjavik", "Iceland")
+        val tammuz17 = LocalDate.of(2026, 7, 2)
+        assertTrue(calendar.getDayInfo(tammuz17).holidays.any { it.category == HolidayCategory.FAST })
+        val crossings = raw(reykjavik, tammuz17)
+        assertNotNull(crossings.seaLevelSunset)
+        assertNull(crossings.tzaisGeonim7Point083Degrees)
+
+        val (start, end) = requireNotNull(repo.getFastTimes(tammuz17, reykjavik))
+        assertNull(start)
+        assertNull(end)
+        assertNull(repo.getTzaitTime(tammuz17, reykjavik))
+    }
+
+    @Test
     fun `Omer nightfall reminder isn't scheduled in the polar night`() {
         val date = LocalDate.of(2027, 5, 5) // in the Omer; Antarctic polar night
         val crossings = raw(mcMurdo, date)

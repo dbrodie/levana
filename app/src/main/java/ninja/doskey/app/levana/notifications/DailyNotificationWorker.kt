@@ -249,7 +249,7 @@ internal fun fastReminders(
         .filter { it.category == HolidayCategory.FAST }
         .map { holiday ->
             val fastTimes = zmanimRepository.getFastTimes(tomorrow, devicePosition)
-            FastReminder(tomorrow, holiday, fastTimes?.first, fastTimes?.second)
+            FastReminder(tomorrow, holiday, fastTimes?.start, fastTimes?.end)
         }
 }
 

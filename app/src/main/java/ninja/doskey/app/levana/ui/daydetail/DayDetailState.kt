@@ -8,6 +8,7 @@ import ninja.doskey.app.levana.domain.model.Molad
 import ninja.doskey.app.levana.domain.model.SystemCalendarEvent
 import ninja.doskey.app.levana.domain.model.ZmanName
 import ninja.doskey.app.levana.domain.model.ZmanTime
+import java.time.DayOfWeek
 import java.time.LocalTime
 
 data class DayDetailState(
@@ -40,10 +41,16 @@ enum class ZmanRowStatus { DEFAULT, NEXT, PAST }
 data class ZmanRow(val zman: ZmanTime, val status: ZmanRowStatus = ZmanRowStatus.DEFAULT)
 
 /**
- * Candle lighting or havdalah in a day card, or the next zman in the Tonight card; null [time]
- * when it can't be computed. [tomorrow] labels a time on the next civil day ("Havdalah, tomorrow").
+ * Candle lighting, havdalah or a fast's times in a day card, or the next zman in the Tonight
+ * card; null [time] when it can't be computed. [tomorrow] labels a time on the next civil day
+ * ("Havdalah, tomorrow"); [weekday] one on an earlier day ("Fast began, Wednesday").
  */
-data class KeyTime(val name: ZmanName, val time: LocalTime?, val tomorrow: Boolean = false)
+data class KeyTime(
+    val name: ZmanName,
+    val time: LocalTime?,
+    val tomorrow: Boolean = false,
+    val weekday: DayOfWeek? = null,
+)
 
 /** A day card's content, decided by the view model; the UI only lays it out. */
 sealed interface DayCardModel {
@@ -60,7 +67,8 @@ sealed interface DayCardModel {
 
     /**
      * A holiday, fast, Chol Hamoed or Rosh Chodesh: day [dayNumber] of [dayCount] of the
-     * festival. [roshChodeshMonth] names the month a Rosh Chodesh begins.
+     * festival. [roshChodeshMonth] names the month a Rosh Chodesh begins. A fast's card, and
+     * the Erev Tisha B'Av card of the day before, carry the fast's times as [keyTimes].
      */
     data class Observance(
         val holiday: Holiday,

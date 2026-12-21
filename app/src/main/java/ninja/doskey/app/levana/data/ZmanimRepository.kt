@@ -3,6 +3,7 @@ package ninja.doskey.app.levana.data
 import com.kosherjava.zmanim.ComplexZmanimCalendar
 import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import com.kosherjava.zmanim.util.GeoLocation
+import ninja.doskey.app.levana.domain.model.FastTimes
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.ObservanceEnd
 import ninja.doskey.app.levana.domain.model.ShabbatInfo
@@ -153,6 +154,14 @@ class ZmanimRepository {
         get() = if (isPolarDay) null else tzais
 
     /**
+     * A fast's end: 7.083° below the horizon (owner decision, TASK-122), as Hebcal's Diaspora
+     * minor fasts and the United Synagogue and Manchester Beth Din luachs have it. Null like
+     * [nightfall]: on a polar day, and in a white night when the sun doesn't reach 7.083°.
+     */
+    private val ComplexZmanimCalendar.fastEnd: Date?
+        get() = if (isPolarDay) null else tzaisGeonim7Point083Degrees
+
+    /**
      * When the holy days that begin on the evening of [date] end: the havdalah of the last
      * of the consecutive Shabbat / Yom Tov days. Null if no holy day begins that evening.
      * The end keeps the civil date havdalah actually falls on, which is the day after the
@@ -240,7 +249,13 @@ class ZmanimRepository {
     fun getSunriseInstant(date: LocalDate, location: Location): Instant? =
         createCalendar(date, location).seaLevelSunrise?.toInstant()
 
-    fun getFastTimes(date: LocalDate, location: Location): Pair<LocalTime?, LocalTime?>? {
+    /**
+     * When the fast on [date] begins and ends at [location]; null when [date] isn't a fast day.
+     * Minor fasts begin at dawn (Alot, 16.1°); Tisha B'Av, also when postponed to Sunday, at the
+     * previous evening's sunset. Every fast ends at 7.083° ([fastEnd]), not the 8.5° nightfall.
+     * Yom Kippur isn't one: its Yom Tov candle lighting and havdalah stand for it.
+     */
+    fun getFastTimes(date: LocalDate, location: Location): FastTimes? {
         val jc = createJewishCalendar(date)
         val yomTovIndex = jc.yomTovIndex
         if (yomTovIndex < 0) return null
@@ -266,9 +281,7 @@ class ZmanimRepository {
             toLocalTime(czc.alot, location)
         }
 
-        val endTime = toLocalTime(czc.nightfall, location)
-
-        return Pair(startTime, endTime)
+        return FastTimes(startTime, toLocalTime(czc.fastEnd, location), startsDayBefore = isTishaBav)
     }
 
     private fun createJewishCalendar(date: LocalDate, inIsrael: Boolean = false): JewishCalendar {
@@ -328,6 +341,10 @@ class ZmanimRepository {
         val SUNSET = ZmanName("Shkia", "שקיעה")
         val NIGHTFALL = ZmanName("Tzeit hakochavim", "צאת הכוכבים")
         val HAVDALAH = ZmanName("Havdalah", "הבדלה")
+        /** A fast's times on its day card (TASK-122); like [CANDLE_LIGHTING], never a zman row. */
+        val FAST_BEGINS = ZmanName("Fast begins", "תחילת הצום")
+        val FAST_BEGAN = ZmanName("Fast began", "תחילת הצום")
+        val FAST_ENDS = ZmanName("Fast ends", "סוף הצום")
         val CHATZOT_HALAYLAH = ZmanName("Chatzot halaylah", "חצות הלילה")
 
         /**

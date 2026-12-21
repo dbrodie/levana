@@ -3,6 +3,7 @@ package ninja.doskey.app.levana.ui.daydetail
 import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.domain.model.DayInfo
 import ninja.doskey.app.levana.domain.model.DaySpan
+import ninja.doskey.app.levana.domain.model.FastTimes
 import ninja.doskey.app.levana.domain.model.HebrewMonth
 import ninja.doskey.app.levana.domain.model.Holiday
 import ninja.doskey.app.levana.domain.model.HolidayCategory
@@ -33,16 +34,47 @@ internal fun keyTimes(info: ShabbatInfo?): List<KeyTime> = buildList {
 }
 
 /**
+ * A fast's times on its own card: "Fast begins · Fast ends", or for Tisha B'Av, which began at
+ * the previous evening's sunset, "Fast began, <weekday> · Fast ends" (TASK-122).
+ */
+internal fun fastKeyTimes(fast: FastTimes, date: LocalDate): List<KeyTime> = listOf(
+    if (fast.startsDayBefore) KeyTime(ZmanimRepository.FAST_BEGAN, fast.start, weekday = date.minusDays(1).dayOfWeek)
+    else KeyTime(ZmanimRepository.FAST_BEGINS, fast.start),
+    KeyTime(ZmanimRepository.FAST_ENDS, fast.end),
+)
+
+/**
  * [day]'s cards, in order: Shabbat (on Friday the coming one, from [nextDay]), Yom Tov / Chol
  * Hamoed and other Torah-festival days, then the other observances (Rosh Chodesh, Chanukah,
  * fasts, …) and the Omer. Candle lighting and havdalah go on the first of the Shabbat and
  * Yom Tov cards, so the collapsed sheet shows them. An ordinary weekday has none.
+ *
+ * A fast's card carries its times from [fastTimesOn] (the selected city's). On the day before a
+ * fast that begins at sunset (Tisha B'Av, also postponed), an Erev card leads the non-Torah
+ * cards with tonight's start and tomorrow's end, as Friday's card leads with Shabbat's candles:
+ * Tonight only appears after sunset, too late for the start.
  */
-internal fun buildDayCards(day: DayInfo, nextDay: DayInfo, dayInfoOn: (LocalDate) -> DayInfo): List<DayCardModel> {
+internal fun buildDayCards(
+    day: DayInfo,
+    nextDay: DayInfo,
+    dayInfoOn: (LocalDate) -> DayInfo,
+    fastTimesOn: (LocalDate) -> FastTimes?,
+): List<DayCardModel> {
+    val date = day.gregorianDate
+    val fastTimes = if (day.holidays.any { it.category == HolidayCategory.FAST }) fastTimesOn(date) else null
     val observances = day.holidays.map { holiday ->
-        val (n, m) = festivalSpan(holiday, day.gregorianDate, dayInfoOn)
+        val (n, m) = festivalSpan(holiday, date, dayInfoOn)
         val roshChodeshMonth = if (holiday.name == ROSH_CHODESH) roshChodeshMonth(day, dayInfoOn) else null
-        DayCardModel.Observance(holiday, n, m, roshChodeshMonth)
+        val keyTimes = if (holiday.category == HolidayCategory.FAST && fastTimes != null) fastKeyTimes(fastTimes, date) else emptyList()
+        DayCardModel.Observance(holiday, n, m, roshChodeshMonth, keyTimes)
+    }
+    val eve = nextDay.holidays.firstOrNull { it.category == HolidayCategory.FAST }?.let { fast ->
+        fastTimesOn(nextDay.gregorianDate)?.takeIf { it.startsDayBefore }?.let { times ->
+            DayCardModel.Observance(
+                Holiday("Erev ${fast.name}", "ערב ${fast.hebrewName}", HolidayCategory.FAST),
+                keyTimes = listOf(KeyTime(ZmanimRepository.FAST_BEGINS, times.start), KeyTime(ZmanimRepository.FAST_ENDS, times.end, tomorrow = true)),
+            )
+        }
     }
     val shabbat = when (day.dayOfWeek) {
         DayOfWeek.SATURDAY -> DayCardModel.Shabbat(
@@ -71,7 +103,7 @@ internal fun buildDayCards(day: DayInfo, nextDay: DayInfo, dayInfoOn: (LocalDate
             is DayCardModel.Omer -> first
         }
     }
-    val others = observances.filter { it.holiday.category != HolidayCategory.TORAH }
+    val others = listOfNotNull(eve) + observances.filter { it.holiday.category != HolidayCategory.TORAH }
     return holy + others + listOfNotNull(day.omerDay?.let { DayCardModel.Omer(it) })
 }
 

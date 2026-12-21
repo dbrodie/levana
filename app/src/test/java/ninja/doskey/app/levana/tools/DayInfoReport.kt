@@ -49,6 +49,7 @@ import ninja.doskey.app.levana.ui.daydetail.DayCardModel
 import ninja.doskey.app.levana.ui.daydetail.KeyTime
 import ninja.doskey.app.levana.ui.daydetail.buildDayCards
 import ninja.doskey.app.levana.ui.daydetail.buildTonight
+import ninja.doskey.app.levana.ui.daydetail.keyTimeLabel
 import ninja.doskey.app.levana.ui.events.occurrenceTitle
 import ninja.doskey.app.levana.ui.moladMonthName
 import ninja.doskey.app.levana.ui.moladTimeText
@@ -255,6 +256,7 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
     private val zmanim = ZmanimRepository()
     private val time = clockTimeFormat(ctx)
     private val dayInfoOn = { d: LocalDate -> calendar.getDayInfo(d, prefs.isInIsrael, prefs.showModernIsraeliHolidays) }
+    private val fastTimesOn = { d: LocalDate -> zmanim.getFastTimes(d, city) }
 
     fun render(): String = buildString {
         header()
@@ -300,12 +302,12 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
         val h = info.hebrewDay
         appendLine()
         appendLine("== ${date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)} $date · ${h.transliterated} · ${h.hebrewFormatted} ==")
-        val cards = buildDayCards(info, next, dayInfoOn)
+        val cards = buildDayCards(info, next, dayInfoOn, fastTimesOn)
         if (cards.isEmpty()) appendLine("Cards: (none)") else appendLine("Cards:")
         cards.forEach { card(it) }
 
-        zmanim.getFastTimes(date, city)?.let { (start, end) ->
-            appendLine("Fast: begins ${t(start)}${if (start != null && info.holidays.any { it.name == "Tisha B'Av" }) " (previous evening)" else ""} · ends ${t(end)}")
+        zmanim.getFastTimes(date, city)?.let { fast ->
+            appendLine("Fast: begins ${t(fast.start)}${if (fast.startsDayBefore) " (previous evening)" else ""} · ends ${t(fast.end)}")
         }
 
         val all = zmanim.getZmanim(date, city, prefs.candleLightingOffset, prefs.isInIsrael)
@@ -339,9 +341,9 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
         val next = dayInfoOn(date.plusDays(1)).copy(
             shabbatInfo = zmanim.getShabbatInfo(date.plusDays(1), city, prefs.candleLightingOffset, prefs.isInIsrael)
         )
-        val cards = StringBuilder().apply { buildDayCards(info, next, dayInfoOn).forEach { card(it) } }
+        val cards = StringBuilder().apply { buildDayCards(info, next, dayInfoOn, fastTimesOn).forEach { card(it) } }
             .lines().map { it.trim() }.filter { it.isNotEmpty() }
-        val fast = zmanim.getFastTimes(date, city)?.let { (start, end) -> "Fast ${t(start)}–${t(end)}" }
+        val fast = zmanim.getFastTimes(date, city)?.let { "Fast ${t(it.start)}–${t(it.end)}" }
         if (cards.isEmpty() && fast == null) return
         val h = info.hebrewDay
         appendLine("$date ${date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)} " +
@@ -436,7 +438,7 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
 
     private fun keyTime(k: KeyTime): String {
         val n = if (hebrew) k.name.hebrew else k.name.english
-        return "${if (k.tomorrow) ctx.getString(R.string.sheet_tomorrow_time, n) else n} ${t(k.time)}"
+        return "${keyTimeLabel(ctx, n, k)} ${t(k.time)}"
     }
 
     private fun zmanName(z: ZmanTime) = if (hebrew) z.hebrewName else z.name
