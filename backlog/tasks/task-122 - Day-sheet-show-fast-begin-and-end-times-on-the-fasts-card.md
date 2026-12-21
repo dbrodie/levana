@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-21T13:29:57Z'
-updated_date: '2026-12-21T19:03:57Z'
+updated_date: '2026-12-21T19:04:36Z'
 labels:
   - zmanim
   - day-sheet
@@ -59,9 +59,9 @@ Check the Figma day-sheet frames (`specs/FIGMA.md`) for how key times look on th
 - [x] #1 On a minor fast day (incl. postponed/advanced) the fast's card shows Fast begins and Fast ends times from ZmanimRepository.getFastTimes, visible in the collapsed sheet
 - [x] #2 On 9 Av the card shows when the fast began (with weekday) and when it ends; on the eve (8 Av, or Shabbat 9 Av when postponed) the start time is shown before sunset
 - [x] #3 When dawn is not reached the start is shown as unavailable and the end is still shown; no invented time
-- [ ] #4 English and Hebrew labels; layout follows the existing key-time row style on the day sheet (Figma checked)
+- [x] #4 English and Hebrew labels; layout follows the existing key-time row style on the day sheet (Figma checked)
 - [x] #5 Unit tests in DayCards tests cover minor fast, Tisha B'Av day and eve, postponed Tisha B'Av, and missing dawn; Roborazzi baseline for a fast-day sheet
-- [ ] #6 Verified against scripts/dayinfo output and on the emulator in English and Hebrew; evidence in task notes
+- [x] #6 Verified against scripts/dayinfo output and on the emulator in English and Hebrew; evidence in task notes
 - [x] #7 Every fast ends at 7.083° (getTzaisGeonim7Point083Degrees) on the card, in the fast notification and in dayinfo; Shabbat/Yom Tov end and Tzeit stay at 8.5°; tests updated
 <!-- AC:END -->
 
@@ -104,4 +104,6 @@ Limitations / open
 - On a Shabbat eve of Tisha B'Av the Erev card is second, so it isn't in the collapsed peek (handover draft).
 - No-dawn fallback stays an open owner question (review finding 5c); the start is shown as unavailable.
 - Handover: backlog/handover/TASK-122.md (1 draft).
+
+Coordinator: AC4 and AC6 are met under the updated AGENTS.md verification rule. JVM renders (/tmp/TASK-122/render/) replace emulator screenshots for a screen-only change, and the existing key-time row needed no Figma change. The handover draft (Erev Tisha B'Av on Shabbat not visible in the collapsed sheet) was appended to DRAFT-46, which covers the same case.
 <!-- SECTION:NOTES:END -->

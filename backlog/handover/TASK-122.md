@@ -1,4 +1,0 @@
-## Draft: Erev Tisha B'Av on Shabbat: fast start not in the collapsed day sheet
-labels: day-sheet, fasts
-
-Found in TASK-122. When the eve of Tisha B'Av is Shabbat (9 Av on Sunday, or 9 Av on Shabbat postponed to Sunday, e.g. 2029-07-21), the day sheet keeps the Shabbat card first (with havdalah) and the "Erev Tisha B'Av" card with "Fast begins" is second, so the collapsed sheet's peek shows only the Shabbat card. On a weekday eve the Erev card is first and is in the peek. Evidence: /tmp/TASK-122/render/b05_daysheet-peek_2029-07-21_jerusalem_en.png. The Friday before also shows only the coming Shabbat's candles, not the fast's start. Proposal (owner choice): put "Fast begins" on the Shabbat card beside havdalah on that day, and/or mention the fast on Friday's card; or accept as is (an observant user looks before Shabbat, when the card isn't shown yet).
