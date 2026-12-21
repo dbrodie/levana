@@ -1,10 +1,11 @@
 ---
 id: TASK-124
 title: Round displayed zmanim by halachic direction from one central definition
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T13:35:26Z'
-updated_date: '2026-12-21T18:52:12Z'
+updated_date: '2026-12-21T20:48:39Z'
 labels:
   - zmanim
   - halacha
