@@ -1,11 +1,11 @@
 ---
 id: TASK-125.1
 title: Candle-lighting customs resolver with municipal boundaries
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T13:41:49Z'
-updated_date: '2026-12-21T19:16:07Z'
+updated_date: '2026-12-21T19:26:26Z'
 labels:
   - zmanim
   - candle-lighting
@@ -73,4 +73,6 @@ New pure `domain/candle/CandleLightingCustoms.kt`: `minutesFor(location)` return
 - GeoNames puts Ir Gannim (294649) about 2 km west of the neighbourhood, outside Jerusalem, and Qiryat HaTekhniyyon (293839) about 260 m outside Haifa. Both are in the handover as drafts.
 - Places labelled PS (Bethlehem, Abu Dis) get 18, per the 'Israel means IL' rule (Hebcal does the same).
 - Handover: backlog/handover/TASK-125.1.md (3 drafts: Ir Gannim, Technion point, OSM credit on the About screen).
+
+CI run 50879016438 passed on master (b89a8ae00d7276cd5d2b7bdd48aeeef9e1a4c7f3).
 <!-- SECTION:NOTES:END -->
