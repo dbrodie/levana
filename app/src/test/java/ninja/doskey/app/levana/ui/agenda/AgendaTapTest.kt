@@ -152,7 +152,8 @@ class AgendaTapTest : AgendaTapFixture(twoPanes = true) {
     }
 
     @Test
-    fun candleLightingShabbatAndHavdalahCardsOpenZmanim() {
+    fun candleLightingShabbatAndHavdalahCardsOpenTheirDay() {
+        // Their times are on the day's Shabbat card, no longer on the Zmanim screen (TASK-125.4)
         showAgenda(selected = today)
         card(string(R.string.agenda_candle_lighting)).performClick()
         card("Vayetzei").performClick()
@@ -160,7 +161,7 @@ class AgendaTapTest : AgendaTapFixture(twoPanes = true) {
             hasContentDescription(string(R.string.agenda_havdalah), substring = true) and hasClickAction() and isRail().not() and
                 hasContentDescription("Vayetzei", substring = true).not()
         ).performClick()
-        assertEquals(listOf("zmanim $friday", "zmanim $shabbat", "zmanim $shabbat"), opened)
+        assertEquals(listOf("month $friday", "month $shabbat", "month $shabbat"), opened)
         assertNoSelection()
     }
 

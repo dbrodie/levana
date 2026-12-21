@@ -64,13 +64,13 @@ class DayPanelScreenshotTest(private val variant: ScreenshotTest.Variant) {
         val dayInfoOn = { d: LocalDate -> calendar.getDayInfo(d, false, true) }
         val day = info(date)
         val next = info(date.plusDays(1))
-        val all = zmanim.getZmanim(date, NEW_YORK, 18.0, false)
+        val all = zmanim.getZmanim(date, NEW_YORK)
         val times = all.filter { it.name in selected }
         val instant = now?.let { ZonedDateTime.of(date, it, zone).toInstant() }
         val sunset = all.first { it.name == ZmanimRepository.SUNSET.english }.time!!
         val rows = zmanRows(times, date, zone, instant)
         // As the view model does: once today's rows are all past, Tonight names tomorrow's first
-        val nextZman = zmanim.getZmanim(date.plusDays(1), NEW_YORK, 18.0, false).firstOrNull { it.name in selected }
+        val nextZman = zmanim.getZmanim(date.plusDays(1), NEW_YORK).firstOrNull { it.name in selected }
             .takeIf { rows.none { it.status == ZmanRowStatus.NEXT } }
         return DayDetailState(
             dayInfo = day,

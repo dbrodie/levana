@@ -32,7 +32,7 @@ class ZmanNamesTest {
 
     @Test
     fun `every zman comes from the single name list, in its order`() {
-        // A Friday and a Shabbat, so candle lighting and havdalah are both included
+        // A Friday and a Shabbat: candle lighting and havdalah are day-card times, in neither
         val repo = ZmanimRepository()
         val friday = repo.getZmanim(LocalDate.of(2026, 7, 24), Location.JERUSALEM)
         val shabbat = repo.getZmanim(LocalDate.of(2026, 7, 25), Location.JERUSALEM)
@@ -40,7 +40,8 @@ class ZmanNamesTest {
         val names = ZmanimRepository.ZMAN_NAMES.map { it.english to it.hebrew }
 
         assertEquals(names.toSet(), shown)
-        assertEquals(names.map { it.first }.filter { it != "Havdalah" }, friday.map { it.name })
+        assertEquals(names.map { it.first }, friday.map { it.name })
+        assertEquals(names.map { it.first }, shabbat.map { it.name })
 
         val zman = shabbat.first { it.name == "Netz hachama" }
         assertEquals(ZmanDisplayName("הנץ החמה", ""), zman.displayName(hebrewUi = true))

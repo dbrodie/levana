@@ -129,7 +129,7 @@ class DisplayCityZmanimTest {
         assertEquals("Jerusalem", state.locationName)
         assertEquals("Jerusalem", state.otherClockCityName)
         assertEquals(
-            ZmanimRepository().getZmanim(thursday, Location.JERUSALEM, 18.0, false),
+            ZmanimRepository().getZmanim(thursday, Location.JERUSALEM),
             state.zmanim
         )
     }

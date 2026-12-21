@@ -176,21 +176,30 @@ class HolyDayTransitionsTest {
     }
 
     @Test
-    fun `zmanim list follows the transition rules`() {
+    fun `the second day of Pesach follows the transition rules in each mode`() {
+        // Diaspora: candles at nightfall into the second day, no havdalah; Israel: havdalah only
         val thursday = LocalDate.of(2026, 4, 2)
-        val diaspora = repo.getZmanim(thursday, newYork, offset, inIsrael = false)
-        assertEquals(
-            tzeit(thursday, newYork),
-            diaspora.single { it.name == ZmanimRepository.CANDLE_LIGHTING.english }.time
-        )
-        assertTrue(diaspora.none { it.name == ZmanimRepository.HAVDALAH.english })
+        val diaspora = info(thursday, newYork, false)
+        assertTrue(diaspora.showCandleLighting)
+        assertEquals(tzeit(thursday, newYork), diaspora.candleLightingTime)
+        assertFalse(diaspora.showHavdalah)
 
-        val israel = repo.getZmanim(thursday, jerusalem, offset, inIsrael = true)
-        assertTrue(israel.none { it.name == ZmanimRepository.CANDLE_LIGHTING.english })
-        assertEquals(
-            tzeit(thursday, jerusalem),
-            israel.single { it.name == ZmanimRepository.HAVDALAH.english }.time
-        )
+        val israel = info(thursday, jerusalem, true)
+        assertFalse(israel.showCandleLighting)
+        assertTrue(israel.showHavdalah)
+        assertEquals(tzeit(thursday, jerusalem), israel.havdalahTime)
+    }
+
+    @Test
+    fun `the zmanim list never has candle lighting or havdalah`() {
+        // They are on the Shabbat / Yom Tov card only (TASK-125.4)
+        val dayCardTimes = setOf(ZmanimRepository.CANDLE_LIGHTING.english, ZmanimRepository.HAVDALAH.english)
+        val start = LocalDate.of(2026, 9, 1)
+        (0L until 400L).map(start::plusDays).forEach { date ->
+            listOf(newYork, jerusalem).forEach { city ->
+                assertTrue("$date ${city.name}", repo.getZmanim(date, city).none { it.name in dayCardTimes })
+            }
+        }
     }
 
     private fun info(date: LocalDate, location: Location, inIsrael: Boolean): ShabbatInfo =

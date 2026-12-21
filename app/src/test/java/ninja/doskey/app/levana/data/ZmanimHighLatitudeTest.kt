@@ -49,9 +49,6 @@ class ZmanimHighLatitudeTest {
 
     private fun List<ZmanTime>.time(name: ZmanName) = single { it.name == name.english }.time
 
-    private fun List<ZmanTime>.has(name: ZmanName) =
-        any { it.name == name.english }
-
     // --- White night: St. Petersburg ---------------------------------------------------
 
     private val stPeteFriday = LocalDate.of(2027, 6, 25)
@@ -74,8 +71,6 @@ class ZmanimHighLatitudeTest {
         assertTrue(info.showHavdalah)
 
         val zmanim = repo.getZmanim(stPeteShabbat, stPetersburg)
-        assertTrue(zmanim.has(ZmanimRepository.HAVDALAH))
-        assertNull(zmanim.time(ZmanimRepository.HAVDALAH))
         assertNull(zmanim.time(ZmanimRepository.NIGHTFALL))
         assertNull(zmanim.time(ZmanimRepository.ALOT_HASHACHAR))
         assertNotNull(zmanim.time(ZmanimRepository.SUNRISE))
@@ -117,10 +112,6 @@ class ZmanimHighLatitudeTest {
             .items.filterIsInstance<AgendaItem.Shabbat>().single()
         assertTrue(card.hasHavdalah)
         assertNull(card.havdalah)
-
-        val zmanim = repo.getZmanim(polarFriday, longyearbyen)
-        assertTrue(zmanim.has(ZmanimRepository.CANDLE_LIGHTING))
-        assertNull(zmanim.time(ZmanimRepository.CANDLE_LIGHTING))
     }
 
     @Test

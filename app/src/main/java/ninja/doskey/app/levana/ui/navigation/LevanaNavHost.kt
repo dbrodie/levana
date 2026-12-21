@@ -63,7 +63,7 @@ internal fun LevanaNavHost(
         }
 
         composable<CalendarRoute> { backStack ->
-            // A day another screen asked to show (the agenda's holidays)
+            // A day another screen asked to show (the agenda's holidays, candle lighting, Shabbat and havdalah)
             val showDay by backStack.savedStateHandle.getStateFlow(CALENDAR_SHOW_DAY, 0L).collectAsState()
             CalendarScreen(
                 initialDate = deepLinkEpochDay.takeIf { it != 0L }?.let(LocalDate::ofEpochDay),
