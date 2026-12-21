@@ -15,7 +15,7 @@ object HebrewDateText {
     private val transliterated = HebrewDateFormatter().apply {
         isHebrewFormat = false
         // Override the library's Ashkenazi spellings, including combined readings.
-        transliteratedParshiosList = java.util.EnumMap<JewishCalendar.Parsha, String>(JewishCalendar.Parsha::class.java).apply {
+        transliteratedParshiyosList = java.util.EnumMap<JewishCalendar.Parshah, String>(JewishCalendar.Parshah::class.java).apply {
             putAll(ParashaNames.english)
         }
     }
@@ -44,9 +44,9 @@ object HebrewDateText {
 
     /** The parasha read on [calendar]'s day, in Hebrew when [hebrew], else transliterated. */
     fun parsha(calendar: JewishCalendar, hebrew: Boolean): String =
-        (if (hebrew) this.hebrew else transliterated).formatParsha(calendar)
+        (if (hebrew) this.hebrew else transliterated).formatParshah(calendar)
 
-    fun specialParsha(calendar: JewishCalendar): String = hebrew.formatSpecialParsha(calendar)
+    fun specialParsha(calendar: JewishCalendar): String = hebrew.formatSpecialParshah(calendar)
 
     /** The Omer count of [calendar]'s day in Hebrew, e.g. "ל״ג בעומר". */
     fun hebrewOmer(calendar: JewishCalendar): String = hebrew.formatOmer(calendar)

@@ -27,8 +27,8 @@ object SupportedHebrewYears {
      * (1840..2239), for the Gregorian side of the date pickers.
      */
     val gregorianYears: IntRange by lazy {
-        val first = JewishDate(FIRST, JewishDate.TISHREI, 1).gregorianYear
+        val first = JewishDate(FIRST, JewishDate.TISHREI, 1).localDate.year
         val lastTishrei = JewishDate(LAST + 1, JewishDate.TISHREI, 1)
-        first + 1..lastTishrei.gregorianYear - 1
+        first + 1..lastTishrei.localDate.year - 1
     }
 }

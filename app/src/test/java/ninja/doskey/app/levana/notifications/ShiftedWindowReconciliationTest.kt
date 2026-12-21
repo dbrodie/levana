@@ -25,6 +25,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import java.time.temporal.ChronoUnit
 import java.util.TimeZone
 
 /**
@@ -94,6 +95,8 @@ class ShiftedWindowReconciliationTest {
         return alarmScheduler
     }
 
+    // AlarmManager keeps milliseconds; KosherJava's instants have nanoseconds, so expected
+    // trigger times are compared truncated to the millisecond
     private data class Pending(val action: String, val date: LocalDate, val triggerAt: Instant)
 
     private fun pending(): List<Pending> = shadowOf(alarmManager).scheduledAlarms.map {
@@ -135,7 +138,7 @@ class ShiftedWindowReconciliationTest {
         assertEquals((3..9).map(::may), mornings.map { it.date }.sorted())
         mornings.forEach { assertEquals(sevenAm(it.date, honoluluZone), it.triggerAt) }
         pending(evening).filter { it.triggerAt.isAfter(instant) }.forEach {
-            assertEquals(zmanim.getTzaitInstant(it.date, honolulu), it.triggerAt)
+            assertEquals(zmanim.getTzaitInstant(it.date, honolulu)?.truncatedTo(ChronoUnit.MILLIS), it.triggerAt)
         }
         assertNoDuplicates()
     }
@@ -193,7 +196,7 @@ class ShiftedWindowReconciliationTest {
         assertTrue(pending(evening).isEmpty())
         val friday = pending(candles).single { it.date == may(7) }
         val expected = zmanim.getCandleLightingInstant(may(7), honolulu, CandleLightingSetting.LocalCustom, false)!!.minusSeconds(2 * 3600)
-        assertEquals(expected, friday.triggerAt)
+        assertEquals(expected.truncatedTo(ChronoUnit.MILLIS), friday.triggerAt)
     }
 
     @Test
@@ -215,7 +218,7 @@ class ShiftedWindowReconciliationTest {
         )
         val friday = pending(candles).single { it.date == may(7) }
         assertEquals(
-            zmanim.getCandleLightingInstant(may(7), honolulu, CandleLightingSetting.LocalCustom, false)!!.minusSeconds(2 * 3600),
+            zmanim.getCandleLightingInstant(may(7), honolulu, CandleLightingSetting.LocalCustom, false)!!.minusSeconds(2 * 3600).truncatedTo(ChronoUnit.MILLIS),
             friday.triggerAt
         )
         assertTrue(friday.triggerAt.isAfter(instant))

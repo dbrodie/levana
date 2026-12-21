@@ -38,9 +38,9 @@ class TerminologyTest {
 
     @Test
     fun calendarNamesUseOneSchemeIncludingCombinedReadings() {
-        assertEquals(JewishCalendar.Parsha.entries.toSet(), ParashaNames.english.keys)
-        assertEquals("Bereshit", ParashaNames.english[JewishCalendar.Parsha.BERESHIS])
-        assertEquals("Achrei Mot Kedoshim", ParashaNames.english[JewishCalendar.Parsha.ACHREI_MOS_KEDOSHIM])
+        assertEquals(JewishCalendar.Parshah.entries.toSet(), ParashaNames.english.keys)
+        assertEquals("Bereshit", ParashaNames.english[JewishCalendar.Parshah.BERESHIS])
+        assertEquals("Achrei Mot Kedoshim", ParashaNames.english[JewishCalendar.Parshah.ACHREI_MOS_KEDOSHIM])
         assertEquals("1 Nisan 5787", HebrewDateText.transliteratedDate(JewishDate(5787, JewishDate.NISSAN, 1)))
         assertEquals("1 Tevet 5787", HebrewDateText.transliteratedDate(JewishDate(5787, JewishDate.TEVES, 1)))
     }

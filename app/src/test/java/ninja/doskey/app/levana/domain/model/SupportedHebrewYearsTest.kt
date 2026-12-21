@@ -1,14 +1,13 @@
 package ninja.doskey.app.levana.domain.model
 
 import com.kosherjava.zmanim.hebrewcalendar.JewishDate
-import java.util.GregorianCalendar
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class SupportedHebrewYearsTest {
 
     private fun hebrewYear(year: Int, month: Int, day: Int) =
-        JewishDate(GregorianCalendar(year, month - 1, day)).jewishYear
+        JewishDate(java.time.LocalDate.of(year, month, day)).jewishYear
 
     @Test
     fun gregorianYearsLieWhollyInsideTheSupportedHebrewYears() {

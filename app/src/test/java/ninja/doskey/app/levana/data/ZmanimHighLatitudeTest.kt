@@ -1,7 +1,7 @@
 package ninja.doskey.app.levana.data
 
 import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
-import com.kosherjava.zmanim.ComplexZmanimCalendar
+import com.kosherjava.zmanim.ComprehensiveZmanimCalendar
 import com.kosherjava.zmanim.util.GeoLocation
 import ninja.doskey.app.levana.domain.agenda.AgendaAssembler
 import ninja.doskey.app.levana.domain.agenda.AgendaItem
@@ -25,8 +25,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
-import java.util.GregorianCalendar
-import java.util.TimeZone
 import kotlin.math.abs
 
 /**
@@ -89,7 +87,7 @@ class ZmanimHighLatitudeTest {
     @Test
     fun `polar night has neither candle lighting nor a midday havdalah`() {
         // The sun still crosses 8.5° below the horizon around midday; that isn't havdalah
-        assertNotNull(raw(longyearbyen, polarShabbat).tzais)
+        assertNotNull(raw(longyearbyen, polarShabbat).tzaisGeonim8Point5Degrees)
         assertNull(repo.getZmanim(polarFriday, longyearbyen).time(ZmanimRepository.SUNSET))
 
         val friday = repo.getShabbatInfo(polarFriday, longyearbyen)
@@ -139,9 +137,9 @@ class ZmanimHighLatitudeTest {
     fun `polar night drops the midday twilight crossings but keeps chatzot`() {
         val crossings = raw(longyearbyen, polarShabbat)
         assertNull(crossings.seaLevelSunrise)
-        assertNotNull(crossings.alosHashachar)
+        assertNotNull(crossings.alos16Point1Degrees)
         assertNotNull(crossings.misheyakir11Degrees)
-        assertNotNull(crossings.tzais)
+        assertNotNull(crossings.tzaisGeonim8Point5Degrees)
 
         val zmanim = repo.getZmanim(polarShabbat, longyearbyen)
         assertNull(zmanim.time(ZmanimRepository.ALOT_HASHACHAR))
@@ -170,8 +168,8 @@ class ZmanimHighLatitudeTest {
         assertTrue(calendar.getDayInfo(tevet10).holidays.any { it.category == HolidayCategory.FAST })
         val crossings = raw(tromso, tevet10)
         assertNull(crossings.seaLevelSunset)
-        assertNotNull(crossings.alosHashachar)
-        assertNotNull(crossings.tzais)
+        assertNotNull(crossings.alos16Point1Degrees)
+        assertNotNull(crossings.tzaisGeonim8Point5Degrees)
 
         val (start, end) = requireNotNull(repo.getFastTimes(tevet10, tromso))
         assertNull(start)
@@ -199,7 +197,7 @@ class ZmanimHighLatitudeTest {
         val date = LocalDate.of(2027, 5, 5) // in the Omer; Antarctic polar night
         val crossings = raw(mcMurdo, date)
         assertNull(crossings.seaLevelSunset)
-        assertNotNull(crossings.tzais)
+        assertNotNull(crossings.tzaisGeonim8Point5Degrees)
 
         val zone = ZoneId.of(mcMurdo.timezoneId)
         val prefs = UserPreferences(notifyOmer = true, notifyOmerTzait = true, notifyOmerMorning = true)
@@ -219,12 +217,12 @@ class ZmanimHighLatitudeTest {
             dates.forEach { date ->
                 val czc = raw(location, date)
                 val zone = ZoneId.of(location.timezoneId)
-                fun local(d: java.util.Date?) = d?.toInstant()?.atZone(zone)?.toLocalTime()
+                fun local(d: java.time.Instant?) = d?.atZone(zone)?.toLocalTime()
                 val zmanim = repo.getZmanim(date, location)
-                assertEquals("$date", local(czc.alosHashachar), zmanim.time(ZmanimRepository.ALOT_HASHACHAR))
+                assertEquals("$date", local(czc.alos16Point1Degrees), zmanim.time(ZmanimRepository.ALOT_HASHACHAR))
                 assertEquals("$date", local(czc.misheyakir11Degrees), zmanim.time(ZmanimRepository.MISHEYAKIR))
-                assertEquals("$date", local(czc.tzais), zmanim.time(ZmanimRepository.NIGHTFALL))
-                assertEquals("$date", czc.tzais?.toInstant(), repo.getTzaitInstant(date, location))
+                assertEquals("$date", local(czc.tzaisGeonim8Point5Degrees), zmanim.time(ZmanimRepository.NIGHTFALL))
+                assertEquals("$date", czc.tzaisGeonim8Point5Degrees, repo.getTzaitInstant(date, location))
             }
         }
         // St. Petersburg's white night is still missing nightfall and Alot, Misheyakir in mid-June
@@ -237,10 +235,14 @@ class ZmanimHighLatitudeTest {
     }
 
     /** KosherJava's own values, as the repository computes them before any rule. */
-    private fun raw(location: Location, date: LocalDate): ComplexZmanimCalendar {
-        val tz = TimeZone.getTimeZone(location.timezoneId)
-        return ComplexZmanimCalendar(GeoLocation(location.name, location.latitude, location.longitude, location.elevation, tz))
-            .apply { calendar = GregorianCalendar(date.year, date.monthValue - 1, date.dayOfMonth).also { it.timeZone = tz } }
+    private fun raw(location: Location, date: LocalDate): ComprehensiveZmanimCalendar {
+        val tz = ZoneId.of(location.timezoneId)
+        return ComprehensiveZmanimCalendar(GeoLocation(location.name, location.latitude, location.longitude, location.elevation, tz))
+            .apply {
+                localDate = date
+                // The fixed 16′ solar radius ZmanimRepository keeps (TASK-130)
+                astronomicalCalculator.isUseApparentSolarRadius = false
+            }
     }
 
     // --- Midnight sun: Longyearbyen, June 2027 ------------------------------------------
@@ -323,11 +325,12 @@ class ZmanimHighLatitudeTest {
 
     /** The same check straight from KosherJava, cheaper for the latitude sweep. */
     private fun scanYear(location: Location): Boolean {
-        val tz = TimeZone.getTimeZone(location.timezoneId)
-        val czc = ComplexZmanimCalendar(GeoLocation(location.name, location.latitude, location.longitude, 0.0, tz))
+        val tz = ZoneId.of(location.timezoneId)
+        val czc = ComprehensiveZmanimCalendar(GeoLocation(location.name, location.latitude, location.longitude, 0.0, tz))
+        czc.astronomicalCalculator.isUseApparentSolarRadius = false // The fixed 16′ solar radius ZmanimRepository keeps (TASK-130)
         return generateSequence(LocalDate.of(2027, 1, 1)) { it.plusDays(1) }.takeWhile { it.year == 2027 }.any { date ->
-            czc.calendar = GregorianCalendar(date.year, date.monthValue - 1, date.dayOfMonth).also { it.timeZone = tz }
-            czc.seaLevelSunrise == null || czc.seaLevelSunset == null || czc.tzais == null
+            czc.localDate = date
+            czc.seaLevelSunrise == null || czc.seaLevelSunset == null || czc.tzaisGeonim8Point5Degrees == null
         }
     }
 }

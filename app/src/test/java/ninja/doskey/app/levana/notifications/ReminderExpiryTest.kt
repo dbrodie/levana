@@ -108,6 +108,8 @@ class ReminderExpiryTest {
         return plan(now, zone, position).also { runBlocking { scheduler.scheduleAll(it) } }
     }
 
+    // AlarmManager keeps milliseconds; KosherJava's instants have nanoseconds, so expected
+    // trigger times are compared truncated to the millisecond
     private class Fired(val intent: Intent, val triggerAt: Instant)
 
     private fun pending(action: String, date: LocalDate): Fired {
@@ -156,7 +158,7 @@ class ReminderExpiryTest {
         val nightfall = zmanim.getTzaitInstant(may25, newYork)!!
         assertEquals(nightfall.atZone(nyZone).toLocalDateTime(), expiryOf(omerMorning().intent))
         // ... the same moment the evening notice of that date fires
-        assertEquals(nightfall, omerEvening(may25).triggerAt)
+        assertEquals(nightfall.truncatedTo(ChronoUnit.MILLIS), omerEvening(may25).triggerAt)
 
         assertEquals(may25.plusDays(1).atStartOfDay(), expiryOf(eventReminder().intent))
         assertEquals(at(may24, 8), eventReminder().triggerAt)

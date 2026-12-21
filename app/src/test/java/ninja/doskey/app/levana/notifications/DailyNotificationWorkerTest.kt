@@ -46,7 +46,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.LocalDate
 import java.time.LocalTime
-import java.util.GregorianCalendar
 import java.util.UUID
 import java.util.concurrent.Executor
 import kotlinx.coroutines.Dispatchers
@@ -79,7 +78,7 @@ class DailyNotificationWorkerTest {
                 calendar.getDayInfo(day.plusDays(1), inIsrael = false).holidays.any { it.category == HolidayCategory.FAST }
         }
 
-    private val anniversary = JewishDate(GregorianCalendar(date.year, date.monthValue - 1, date.dayOfMonth))
+    private val anniversary = JewishDate(date)
         .let { PersonalEvent(1, "Anniversary", it.jewishDayOfMonth, it.jewishMonth, it.jewishYear - 10) }
 
     private val dao = object : PersonalEventDao {

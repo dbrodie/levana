@@ -11,7 +11,6 @@ import com.kosherjava.zmanim.hebrewcalendar.JewishDate
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
-import java.util.GregorianCalendar
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
 import ninja.doskey.app.levana.data.ContactBirthdayRepository
@@ -21,7 +20,7 @@ import ninja.doskey.app.levana.data.db.PersonalEventDao
 /** Verifier fixtures; deliberately only uses APIs that exist on the baseline too. */
 
 fun jewish(date: LocalDate) =
-    JewishDate(GregorianCalendar(date.year, date.monthValue - 1, date.dayOfMonth))
+    JewishDate(date)
 
 fun personalEventOn(title: String, date: LocalDate, id: Long = 0): PersonalEvent {
     val jd = jewish(date)

@@ -1,15 +1,13 @@
 package ninja.doskey.app.levana.data
 
 import ninja.doskey.app.levana.domain.model.CandleLightingSetting
-import com.kosherjava.zmanim.ComplexZmanimCalendar
+import com.kosherjava.zmanim.ComprehensiveZmanimCalendar
 import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import com.kosherjava.zmanim.util.GeoLocation
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
-import java.util.GregorianCalendar
-import java.util.TimeZone
 import ninja.doskey.app.levana.domain.model.Location
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -32,7 +30,7 @@ class VerifyHolyDayTransitionsTest {
 
     /** Is the civil daytime of [date] a Yom Tov on which melacha is forbidden (whatever the weekday)? */
     private fun oracleYomTov(date: LocalDate, inIsrael: Boolean): Boolean {
-        val jc = JewishCalendar(GregorianCalendar(date.year, date.monthValue - 1, date.dayOfMonth))
+        val jc = JewishCalendar(date)
         val m = jc.jewishMonth
         val d = jc.jewishDayOfMonth
         val diaspora = !inIsrael
@@ -127,17 +125,18 @@ class VerifyHolyDayTransitionsTest {
     private fun beforeSunset(date: LocalDate, loc: Location): LocalTime =
         cal(date, loc).apply { candleLightingOffset = 18.0 }.candleLighting.toLocal(loc)
 
-    private fun tzeit(date: LocalDate, loc: Location): LocalTime = cal(date, loc).tzais.toLocal(loc)
+    private fun tzeit(date: LocalDate, loc: Location): LocalTime = cal(date, loc).tzaisGeonim8Point5Degrees.toLocal(loc)
 
-    private fun cal(date: LocalDate, loc: Location): ComplexZmanimCalendar {
-        val tz = TimeZone.getTimeZone(loc.timezoneId)
-        return ComplexZmanimCalendar(GeoLocation(loc.name, loc.latitude, loc.longitude, loc.elevation, tz))
+    private fun cal(date: LocalDate, loc: Location): ComprehensiveZmanimCalendar {
+        val tz = ZoneId.of(loc.timezoneId)
+        return ComprehensiveZmanimCalendar(GeoLocation(loc.name, loc.latitude, loc.longitude, loc.elevation, tz))
             .apply {
-                calendar = GregorianCalendar(date.year, date.monthValue - 1, date.dayOfMonth)
-                    .also { it.timeZone = tz }
+                localDate = date
+                // The fixed 16′ solar radius ZmanimRepository keeps (TASK-130)
+                astronomicalCalculator.isUseApparentSolarRadius = false
             }
     }
 
-    private fun java.util.Date.toLocal(loc: Location): LocalTime =
-        toInstant().atZone(ZoneId.of(loc.timezoneId)).toLocalTime()
+    private fun java.time.Instant.toLocal(loc: Location): LocalTime =
+        atZone(ZoneId.of(loc.timezoneId)).toLocalTime()
 }

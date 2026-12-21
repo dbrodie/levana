@@ -87,7 +87,7 @@ class VerifyCandidateIoTest {
     @Test
     fun repositoryReadsCalledFromMainRunOnAnotherThread() {
         val date = LocalDate.of(2026, 3, 10)
-        val jd = com.kosherjava.zmanim.hebrewcalendar.JewishDate(java.util.GregorianCalendar(2026, 2, 10))
+        val jd = com.kosherjava.zmanim.hebrewcalendar.JewishDate(date)
         contacts.add(7, "k7", "Rivka", Triple(jd.jewishDayOfMonth, jd.jewishMonth, 5750))
         val begin = date.atTime(9, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
         calendar.instances += CalendarWorld.Instance(1, "Dentist", begin, begin + 3_600_000, false, 1, 0xFF)
