@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.ui.daydetail
 
+import ninja.doskey.app.levana.domain.model.CandleLightingBasis
 import ninja.doskey.app.levana.domain.model.CalendarEvent
 import ninja.doskey.app.levana.domain.model.DayInfo
 import ninja.doskey.app.levana.domain.model.Holiday
@@ -44,12 +45,14 @@ data class ZmanRow(val zman: ZmanTime, val status: ZmanRowStatus = ZmanRowStatus
  * Candle lighting, havdalah or a fast's times in a day card, or the next zman in the Tonight
  * card; null [time] when it can't be computed. [tomorrow] labels a time on the next civil day
  * ("Havdalah, tomorrow"); [weekday] one on an earlier day ("Fast began, Wednesday").
+ * [basis] is what a candle-lighting time is based on, shown under its name (TASK-125.3).
  */
 data class KeyTime(
     val name: ZmanName,
     val time: LocalTime?,
     val tomorrow: Boolean = false,
     val weekday: DayOfWeek? = null,
+    val basis: CandleLightingBasis? = null,
 )
 
 /** A day card's content, decided by the view model; the UI only lays it out. */

@@ -21,8 +21,11 @@
     <string name="settings_israel_diaspora_description">משפיע על יום טוב שני ועל הפרשות</string>
     <string name="settings_modern_holidays_label">מועדים לאומיים</string>
     <string name="settings_modern_holidays_description">יום השואה, יום הזיכרון, יום העצמאות ויום ירושלים</string>
-    <string name="settings_candle_offset_label">הקדמת הדלקת נרות</string>
-    <string name="settings_candle_offset_description">%1$d דקות לפני השקיעה</string>
+    <string name="settings_candle_lighting_label">זמן הדלקת נרות</string>
+    <string name="settings_candle_lighting_local_summary">מנהג המקום: ירושלים %1$d דק׳, חיפה %2$d, ישראל %3$d, חו״ל %4$d</string>
+    <string name="settings_candle_lighting_own_summary">מספר משלי: %1$d דק׳ לפני השקיעה בכל מקום</string>
+    <string name="settings_candle_lighting_follow_local">לפי מנהג המקום</string>
+    <string name="settings_candle_lighting_use_own">מספר משלי</string>
     <string name="settings_app_language_label">שפת האפליקציה</string>
     <string name="settings_language_system">ברירת מחדל של המערכת</string>
     <string name="settings_language_hebrew">עברית</string>

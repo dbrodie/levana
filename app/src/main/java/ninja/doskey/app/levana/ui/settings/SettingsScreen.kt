@@ -70,7 +70,7 @@ fun SettingsContent(
     var showAppLanguageDialog by rememberSaveable { mutableStateOf(false) }
     var showThemeModeDialog by rememberSaveable { mutableStateOf(false) }
     var showIsraelModeDialog by rememberSaveable { mutableStateOf(false) }
-    var showCandleLightingOffsetDialog by rememberSaveable { mutableStateOf(false) }
+    var showCandleLightingDialog by rememberSaveable { mutableStateOf(false) }
     var showCandleLightingModeDialog by rememberSaveable { mutableStateOf(false) }
 
     Column(
@@ -142,15 +142,15 @@ fun SettingsContent(
             onCheckedChange = { onIntent(SettingsIntent.SetShowModernIsraeli(it)) }
         )
         ListItem(
-            headlineContent = { Text(stringResource(R.string.settings_candle_offset_label)) },
-            supportingContent = { Text(stringResource(R.string.settings_candle_offset_description, state.candleLightingOffset.toInt())) },
+            headlineContent = { Text(stringResource(R.string.settings_candle_lighting_label)) },
+            supportingContent = { Text(candleLightingSummary(state.candleLighting)) },
             leadingContent = {
                 Icon(LevanaIcons.CandleLighting, contentDescription = null)
             },
             trailingContent = {
                 Icon(LevanaIcons.OpenDetail, contentDescription = null)
             },
-            modifier = Modifier.clickable { showCandleLightingOffsetDialog = true }
+            modifier = Modifier.clickable { showCandleLightingDialog = true }
         )
         }
 
@@ -364,11 +364,11 @@ fun SettingsContent(
         )
     }
 
-    if (showCandleLightingOffsetDialog) {
-        CandleLightingOffsetDialog(
-            offset = state.candleLightingOffset,
-            onOffsetChange = { onIntent(SettingsIntent.SetCandleLightingOffset(it)) },
-            onDismiss = { showCandleLightingOffsetDialog = false }
+    if (showCandleLightingDialog) {
+        CandleLightingDialog(
+            setting = state.candleLighting,
+            onConfirm = { onIntent(SettingsIntent.SetCandleLighting(it)) },
+            onDismiss = { showCandleLightingDialog = false }
         )
     }
 

@@ -1,6 +1,8 @@
 package ninja.doskey.app.levana.ui.settings
 
+import ninja.doskey.app.levana.domain.candle.CandleLightingCustom
 import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
+import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,6 +20,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -210,34 +213,82 @@ internal fun AppLanguageDialog(
     )
 }
 
+/**
+ * The candle-lighting row's summary (TASK-125.3): the customs it follows, from
+ * [CandleLightingCustom], or the user's own number, which applies everywhere.
+ */
 @Composable
-internal fun CandleLightingOffsetDialog(
-    offset: Double,
-    onOffsetChange: (Double) -> Unit,
+internal fun candleLightingSummary(setting: CandleLightingSetting): String = when (setting) {
+    CandleLightingSetting.LocalCustom -> stringResource(
+        R.string.settings_candle_lighting_local_summary,
+        CandleLightingCustom.JERUSALEM.minutes, CandleLightingCustom.HAIFA.minutes,
+        CandleLightingCustom.ISRAEL.minutes, CandleLightingCustom.DIASPORA.minutes,
+    )
+    is CandleLightingSetting.Own -> stringResource(R.string.settings_candle_lighting_own_summary, setting.minutes)
+}
+
+/**
+ * Candle lighting time (TASK-125.3): follow the local custom, or use my own number, set on a
+ * 10–60 minute slider shown only for that choice. Applied on OK; the own number starts at 18
+ * when switching from the local custom.
+ */
+@Composable
+internal fun CandleLightingDialog(
+    setting: CandleLightingSetting,
+    onConfirm: (CandleLightingSetting) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var sliderValue by rememberSaveable(offset) { mutableFloatStateOf(offset.toFloat()) }
+    var own by rememberSaveable(setting) { mutableStateOf(setting is CandleLightingSetting.Own) }
+    var minutes by rememberSaveable(setting) {
+        mutableFloatStateOf(
+            ((setting as? CandleLightingSetting.Own)?.minutes?.toDouble() ?: CandleLightingSetting.LEGACY_DEFAULT_MINUTES)
+                .toFloat()
+        )
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.settings_candle_offset_dialog_title)) },
+        title = { Text(stringResource(R.string.settings_candle_lighting_label)) },
         text = {
             Column {
-                Text(
-                    text = stringResource(R.string.settings_candle_offset_description, sliderValue.roundToInt()),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Slider(
-                    value = sliderValue,
-                    onValueChange = { sliderValue = it },
-                    valueRange = 10f..60f,
-                    steps = 49
-                )
+                Column(modifier = Modifier.selectableGroup()) {
+                    listOf(
+                        false to stringResource(R.string.settings_candle_lighting_follow_local),
+                        true to stringResource(R.string.settings_candle_lighting_use_own),
+                    ).forEach { (value, label) ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .selectable(selected = own == value, onClick = { own = value }, role = Role.RadioButton)
+                                .padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(selected = own == value, onClick = null)
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.bodyLarge,
+                                modifier = Modifier.padding(start = 12.dp)
+                            )
+                        }
+                    }
+                }
+                if (own) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.candle_basis_before_sunset, minutes.roundToInt()),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Slider(
+                        value = minutes,
+                        onValueChange = { minutes = it },
+                        valueRange = 10f..60f,
+                        steps = 49
+                    )
+                }
             }
         },
         confirmButton = {
             TextButton(onClick = {
-                onOffsetChange(sliderValue.roundToInt().toDouble())
+                onConfirm(if (own) CandleLightingSetting.Own(minutes.roundToInt()) else CandleLightingSetting.LocalCustom)
                 onDismiss()
             }) { Text(stringResource(R.string.common_ok)) }
         },

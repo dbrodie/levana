@@ -71,7 +71,6 @@
     <string name="settings_developer_settings">Developer settings</string>
     <string name="settings_about">About</string>
     <string name="settings_app_language_dialog_title">App language</string>
-    <string name="settings_candle_offset_dialog_title">Candle lighting offset</string>
     <string name="settings_notification_mode_title">Notification mode</string>
     <string name="settings_notify_mode_morning">Morning of erev</string>
     <string name="settings_notify_mode_hours_before">Hours before</string>
@@ -114,7 +113,7 @@
     <string name="about_licenses">Open-source licenses</string>
     <string name="about_licenses_summary">Levana is MIT-licensed. View the third-party licenses</string>
     <string name="about_city_data">City data</string>
-    <string name="about_city_data_summary">GeoNames (geonames.org), CC BY 4.0</string>
+    <string name="about_city_data_summary">GeoNames (geonames.org), CC BY 4.0\n© OpenStreetMap contributors, ODbL</string>
 
     <!-- Yahrzeit options -->
     <string name="settings_yahrzeit_leap_label">Yahrzeit for Adar in a leap year</string>

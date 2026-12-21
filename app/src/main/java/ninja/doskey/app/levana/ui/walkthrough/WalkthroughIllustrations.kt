@@ -69,6 +69,8 @@ import ninja.doskey.app.levana.ui.daydetail.parashaLine
 import ninja.doskey.app.levana.ui.currentClockTimeFormat
 import java.util.Locale
 import ninja.doskey.app.levana.R
+import ninja.doskey.app.levana.domain.candle.CandleLightingCustom
+import ninja.doskey.app.levana.domain.model.CandleLightingBasis
 import ninja.doskey.app.levana.ui.theme.DarkColorScheme
 import ninja.doskey.app.levana.ui.theme.HolidayTheme
 import ninja.doskey.app.levana.ui.theme.LightColorScheme
@@ -80,9 +82,12 @@ import ninja.doskey.app.levana.ui.icons.LevanaIcons
 // look the same on every device and day.
 
 private val SAMPLE_DAY: LocalDate = LocalDate.of(2026, 10, 30)
-private val SAMPLE_CANDLES: LocalTime = LocalTime.of(16, 23)
 private val SAMPLE_SUNRISE: LocalTime = LocalTime.of(6, 12)
 private val SAMPLE_SUNSET: LocalTime = LocalTime.of(16, 41)
+
+// Jerusalem's custom, 40 minutes before the sample sunset (TASK-125.3)
+private val SAMPLE_CANDLE_BASIS = CandleLightingBasis.BeforeSunset(CandleLightingCustom.JERUSALEM.minutes)
+private val SAMPLE_CANDLES: LocalTime = SAMPLE_SUNSET.minusMinutes(SAMPLE_CANDLE_BASIS.minutes.toLong())
 private val SAMPLE_NIGHTFALL: LocalTime = LocalTime.of(17, 13)
 private val SAMPLE_HAVDALAH: LocalTime = LocalTime.of(17, 34)
 
@@ -141,7 +146,7 @@ private fun SampleShabbatCard(erev: Boolean) {
         title = stringResource(R.string.sheet_shabbat),
         subtitles = listOfNotNull(parashaLine(parasha(shabbat, hebrew = false), parasha(shabbat, hebrew = true))),
         keyTimes = listOf(
-            if (erev) KeyTime(ZmanimRepository.CANDLE_LIGHTING, SAMPLE_CANDLES)
+            if (erev) KeyTime(ZmanimRepository.CANDLE_LIGHTING, SAMPLE_CANDLES, basis = SAMPLE_CANDLE_BASIS)
             else KeyTime(ZmanimRepository.HAVDALAH, SAMPLE_HAVDALAH)
         ),
     )
@@ -819,7 +824,7 @@ internal fun AgendaIllustration() {
         AgendaDay(
             SAMPLE_DAY,
             calendar.getHebrewDay(SAMPLE_DAY),
-            listOf(AgendaItem.CandleLighting(SAMPLE_CANDLES), AgendaItem.DeviceEventItem(dinner, dinnerStart.toLocalTime())),
+            listOf(AgendaItem.CandleLighting(SAMPLE_CANDLES, SAMPLE_CANDLE_BASIS), AgendaItem.DeviceEventItem(dinner, dinnerStart.toLocalTime())),
         ),
         AgendaDay(
             shabbat,

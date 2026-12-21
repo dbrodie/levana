@@ -6,6 +6,7 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import ninja.doskey.app.levana.data.CalendarRepository
 import ninja.doskey.app.levana.data.db.PersonalEvent
+import ninja.doskey.app.levana.domain.model.CandleLightingBasis
 import ninja.doskey.app.levana.domain.model.BirthdayOccurrence
 import ninja.doskey.app.levana.domain.model.ContactBirthday
 import ninja.doskey.app.levana.domain.model.DaySpan
@@ -104,6 +105,13 @@ class AgendaAssemblerTest {
         assertEquals(HebrewMonth.TEVES, firstOfTeves.items.filterIsInstance<AgendaItem.HolidayItem>()
             .single { it.holiday == roshChodesh }.roshChodeshOf)
         assertEquals(AgendaItem.CandleLighting(LocalTime.of(16, 0)), day.items.last())
+    }
+
+    @Test
+    fun `candle lighting carries its basis (TASK-125_3)`() {
+        val info = shabbat(candles = LocalTime.of(16, 0)).copy(candleLightingBasis = CandleLightingBasis.AtPlag)
+        val day = AgendaAssembler.day(calendar.getDayInfo(LocalDate.of(2026, 12, 18)), info)!!
+        assertEquals(AgendaItem.CandleLighting(LocalTime.of(16, 0), CandleLightingBasis.AtPlag), day.items.last())
     }
 
     @Test

@@ -21,8 +21,12 @@
     <string name="settings_israel_diaspora_description">Affects Yom Tov Sheni and Torah readings</string>
     <string name="settings_modern_holidays_label">Modern Israeli holidays</string>
     <string name="settings_modern_holidays_description">Yom HaShoah, Yom HaZikaron, Yom HaAtzmaut, Yom Yerushalayim</string>
-    <string name="settings_candle_offset_label">Candle lighting offset</string>
-    <string name="settings_candle_offset_description">%1$d min before sunset</string>
+    <string name="settings_candle_lighting_label">Candle lighting time</string>
+    <!-- The local-custom summary (TASK-125.3); the numbers are the customs' minutes: Jerusalem, Haifa, the rest of Israel, outside Israel -->
+    <string name="settings_candle_lighting_local_summary">Local custom: Jerusalem %1$d min, Haifa %2$d, Israel %3$d, elsewhere %4$d</string>
+    <string name="settings_candle_lighting_own_summary">My own: %1$d min before sunset, everywhere</string>
+    <string name="settings_candle_lighting_follow_local">Follow local custom</string>
+    <string name="settings_candle_lighting_use_own">Use my own number</string>
     <string name="settings_app_language_label">App language</string>
     <string name="settings_language_system">System default</string>
     <string name="settings_language_hebrew">Hebrew (עברית)</string>

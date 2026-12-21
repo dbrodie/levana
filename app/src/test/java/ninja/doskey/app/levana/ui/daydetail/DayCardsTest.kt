@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.ui.daydetail
 
+import ninja.doskey.app.levana.domain.model.CandleLightingBasis
 import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import com.kosherjava.zmanim.hebrewcalendar.JewishDate
 import ninja.doskey.app.levana.data.CalendarRepository
@@ -48,6 +49,17 @@ class DayCardsTest {
         assertEquals("Shemot", card.parsha)
         assertEquals(listOf(ZmanimRepository.CANDLE_LIGHTING), card.keyTimes.map { it.name })
         assertNotNull(card.keyTimes.single().time)
+        // New York's custom, shown under the time (TASK-125.3)
+        assertEquals(CandleLightingBasis.BeforeSunset(18), card.keyTimes.single().basis)
+    }
+
+    @Test
+    fun `havdalah carries no basis, and a second-day evening lights after nightfall`() {
+        val havdalah = (cards(LocalDate.of(2027, 1, 2)).first() as DayCardModel.Shabbat).keyTimes.single()
+        assertNull(havdalah.basis)
+        val info = zmanim.getShabbatInfo(LocalDate.of(2026, 9, 12), newYork, CandleLightingSetting.LocalCustom, false)
+        // Rosh Hashanah's second evening lights after nightfall
+        assertEquals(listOf(CandleLightingBasis.AfterNightfall), keyTimes(info).mapNotNull { it.basis })
     }
 
     @Test

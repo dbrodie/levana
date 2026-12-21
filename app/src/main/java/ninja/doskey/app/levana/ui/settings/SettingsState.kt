@@ -22,8 +22,6 @@ data class SettingsState(
     val showModernIsraeliHolidays: Boolean = true,
     val appLanguage: AppLanguage = AppLanguage.SYSTEM,
     val candleLighting: CandleLightingSetting = CandleLightingSetting.LocalCustom,
-    /** The interim slider's value (TASK-125.3 replaces it): the own number, else 18. */
-    val candleLightingOffset: Double = CandleLightingSetting.LEGACY_DEFAULT_MINUTES,
     val dynamicHolidayTheme: Boolean = true,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val materialYou: Boolean = false,

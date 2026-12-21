@@ -77,7 +77,6 @@
     <string name="settings_developer_settings">הגדרות מפתחים</string>
     <string name="settings_about">אודות</string>
     <string name="settings_app_language_dialog_title">שפת האפליקציה</string>
-    <string name="settings_candle_offset_dialog_title">זמן הדלקת נרות</string>
     <string name="settings_notification_mode_title">אופן ההתראה</string>
     <string name="settings_notify_mode_morning">בבוקר של ערב שבת או חג</string>
     <string name="settings_notify_mode_hours_before">מספר שעות לפני</string>
@@ -122,7 +121,7 @@
     <string name="about_licenses">רישיונות קוד פתוח</string>
     <string name="about_licenses_summary">לבנה מופצת ברישיון MIT. הצגת הרישיונות של צד שלישי</string>
     <string name="about_city_data">נתוני הערים</string>
-    <string name="about_city_data_summary">GeoNames (geonames.org), CC BY 4.0</string>
+    <string name="about_city_data_summary">GeoNames (geonames.org), CC BY 4.0\n© תורמי OpenStreetMap, ODbL</string>
 
     <!-- Yahrzeit options -->
     <string name="settings_yahrzeit_leap_label">יארצייט של אדר בשנה מעוברת</string>
