@@ -60,8 +60,8 @@ import org.robolectric.annotation.Config
  * arguments file.
  *
  * The device is on the date at noon (--time), in the time zone of dayinfo's device position (the
- * city, or --device-city), with a location fix there and dayinfo's settings stored, so Israel
- * auto-detect, today's highlight and the selected city are the app's own decisions.
+ * city, or --device-city), with a location fix there and dayinfo's settings stored (Israel mode
+ * included), so today's highlight and the selected city are the app's own decisions.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @Config(application = Application::class, qualifiers = ScreenshotTest.DEVICE)
@@ -243,8 +243,7 @@ class DayInfoRender(private val job: RenderJob) : ScreenshotTest(job.variant, jo
         }
 
         val stored = preferences.preferences.first()
-        // Places are compared by position (the app names them in its language); Israel mode is
-        // resolved by the app from the device zone, as dayinfo resolves it
+        // Places are compared by position (the app names them in its language)
         fun UserPreferences.settings() = copy(
             currentLocation = Location.JERUSALEM, currentLocationIsFix = false,
             savedLocations = emptyList(), activeLocationId = null,

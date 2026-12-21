@@ -19,8 +19,12 @@
     <string name="walkthrough_welcome_body">תאריכים עבריים, חגים וזמנים, לצד הלוח הלועזי.</string>
     <string name="walkthrough_location_title">זמנים לפי המקום שלכם</string>
     <string name="walkthrough_location_body">לפי המיקום שלכם, או לפי הערים שחשובות לכם. המעבר ביניהן נעשה מהתפריט.</string>
+    <string name="walkthrough_holidays_title">איך לנהוג בחגים?</string>
+    <string name="walkthrough_holidays_body">ימים טובים, הדלקת נרות, הבדלה, קריאת התורה והתזכורות נקבעים לפי הבחירה. אפשר לשנות אותה בהגדרות.</string>
+    <string name="walkthrough_holidays_israel_detail">יום טוב אחד וקריאת התורה של ארץ ישראל</string>
+    <string name="walkthrough_holidays_diaspora_detail">יום טוב שני של גלויות</string>
     <string name="walkthrough_days_title">כל יום, שבת וחג</string>
-    <string name="walkthrough_days_body">בהקשה על יום מופיעים הזמנים, הפרשה, ספירת העומר והאירועים, ואפשר לבחור אילו זמנים להציג. הדלקת נרות, הבדלה, ימים טובים וצומות מותאמים אוטומטית לארץ או לחו״ל.</string>
+    <string name="walkthrough_days_body">בהקשה על יום מופיעים הזמנים, הפרשה, ספירת העומר והאירועים, ואפשר לבחור אילו זמנים להציג. הדלקת נרות, הבדלה, ימים טובים וצומות מותאמים לארץ או לחו״ל, לפי הבחירה שלכם.</string>
     <string name="walkthrough_agenda_title">כל מה שלפניכם, ברשימה אחת</string>
     <string name="walkthrough_agenda_body">סדר היום מציג חגים, זמני שבת, ימי הולדת, יארצייט והאירועים שלכם, יום אחר יום. פותחים אותו מהתפריט, מחפשים שנה אחורה וקדימה, או קופצים לכל תאריך.</string>
     <string name="walkthrough_events_title">לזכור כל תאריך</string>
@@ -57,7 +61,6 @@
     <string name="walkthrough_sample_candles">נרות</string>
     <string name="walkthrough_sample_yahrzeit">יארצייט</string>
     <string name="walkthrough_sample_shabbat">שבת %1$s</string>
-    <string name="walkthrough_sample_auto_detect">ארץ ישראל · זוהה אוטומטית</string>
     <string name="walkthrough_sample_current_location">המיקום הנוכחי</string>
     <string name="walkthrough_sample_jerusalem">ירושלים, ישראל</string>
     <string name="walkthrough_sample_tel_aviv">תל אביב-יפו</string>

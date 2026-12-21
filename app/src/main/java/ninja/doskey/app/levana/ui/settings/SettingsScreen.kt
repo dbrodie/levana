@@ -120,7 +120,7 @@ fun SettingsContent(
             headlineContent = { Text(stringResource(R.string.settings_israel_diaspora_label)) },
             supportingContent = {
                 Column {
-                    Text(israelModeSummary(state.israelMode, state.isInIsrael))
+                    Text(israelModeLabel(state.israelMode))
                     Text(stringResource(R.string.settings_israel_diaspora_description))
                 }
             },

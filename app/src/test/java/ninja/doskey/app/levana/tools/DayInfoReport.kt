@@ -29,7 +29,7 @@ import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.data.db.LevanaDatabase
 import ninja.doskey.app.levana.data.db.PersonalEvent
 import ninja.doskey.app.levana.device.DeviceNow
-import ninja.doskey.app.levana.device.resolveIsInIsrael
+import ninja.doskey.app.levana.domain.model.IsraelMode
 import ninja.doskey.app.levana.domain.model.HolidayCategory
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.SavedLocation
@@ -72,10 +72,11 @@ const val DAYINFO_USAGE = """Usage: scripts/dayinfo [FROM [TO]] [options]
   --city NAME           a bundled city (the first search match)
   --location LAT,LON,ELEV,ZONE[,NAME]
   --device-city NAME    the device is at another bundled city: --city (or --location) is then the
-                        selected city the screens show; reminders, widgets and Israel auto-detect
-                        follow the device
+                        selected city the screens show; reminders and widgets follow the device,
+                        and so does the default Israel mode
   --device-location LAT,LON,ELEV,ZONE[,NAME]
-  --israel | --diaspora israelMode=ISRAEL / DIASPORA (default AUTO: from the city's zone)
+  --israel | --diaspora israelMode=ISRAEL / DIASPORA (default: ISRAEL when the device's zone,
+                        the city's unless --device-*, is Israel's: the walkthrough's preselection)
   --offset MINUTES      candleLighting=MINUTES: the user's own number, everywhere (default
                         local: each place's custom, TASK-125)
   --lang en|he          app language (default en)
@@ -191,10 +192,12 @@ fun parseDayInfoOptions(context: Context, args: List<String>): DayInfoOptions {
         )
         changed += listOf("currentLocation", "savedLocations", "activeLocationId")
     }
-    // The device resolves Israel mode against its zone; the device is at the city unless --device-* says otherwise
-    if ("isInIsrael" !in changed) {
-        prefs = prefs.copy(isInIsrael = resolveIsInIsrael(prefs.israelMode, ZoneId.of(prefs.currentLocation.timezoneId)))
+    // Unless given, Israel mode is what the walkthrough preselects on the device (TASK-126): the
+    // device is at the city unless --device-* says otherwise
+    if ("israelMode" !in changed) {
+        prefs = prefs.copy(israelMode = IsraelMode.forZone(ZoneId.of(prefs.currentLocation.timezoneId)))
     }
+    if ("isInIsrael" !in changed) prefs = prefs.copy(isInIsrael = prefs.israelMode == IsraelMode.ISRAEL)
     val today = LocalDate.now(ZoneId.of(prefs.currentLocation.timezoneId))
     fun date(s: String) = if (s == "today") today else LocalDate.parse(s)
     val from = dates.getOrNull(0)?.let(::date) ?: today
@@ -281,7 +284,7 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
         settingLines(prefs, "").forEach { (name, value) -> appendLine("  ${if (name in o.changed || o.changed.any { name.startsWith("$it.") }) "*" else " "} $name = $value") }
         if (deviceElsewhere) {
             appendLine("Device at ${device.name} (${device.latitude}, ${device.longitude}, ${device.elevation} m, ${device.timezoneId}): " +
-                "reminders, widgets and Israel auto-detect follow it; the screens show ${city.name}.")
+                "reminders and widgets follow it; the screens show ${city.name}.")
         }
         appendLine("Not modelled: contact birthdays (Contacts provider), device-calendar events" +
             if (deviceElsewhere) "." else "; the device is at the city.")
@@ -307,7 +310,7 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
         val h = info.hebrewDay
         appendLine()
         appendLine("== ${date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)} $date · ${h.transliterated} · ${h.hebrewFormatted} ==")
-        val cards = buildDayCards(info, next, dayInfoOn, fastTimesOn)
+        val cards = buildDayCards(info, next, dayInfoOn, prefs.isInIsrael, fastTimesOn)
         if (cards.isEmpty()) appendLine("Cards: (none)") else appendLine("Cards:")
         cards.forEach { card(it) }
         info.shabbatInfo?.candleLightingBasis?.let { appendLine("Candle lighting basis: ${basis(it)}") }
@@ -347,7 +350,7 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
         val next = dayInfoOn(date.plusDays(1)).copy(
             shabbatInfo = zmanim.getShabbatInfo(date.plusDays(1), city, prefs.candleLighting, prefs.isInIsrael)
         )
-        val cards = StringBuilder().apply { buildDayCards(info, next, dayInfoOn, fastTimesOn).forEach { card(it) } }
+        val cards = StringBuilder().apply { buildDayCards(info, next, dayInfoOn, prefs.isInIsrael, fastTimesOn).forEach { card(it) } }
             .lines().map { it.trim() }.filter { it.isNotEmpty() }
         val fast = zmanim.getFastTimes(date, city)?.let { "Fast ${t(it.start)}–${t(it.end)}" }
         if (cards.isEmpty() && fast == null) return
@@ -382,7 +385,9 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
                 val title = card.roshChodeshMonth?.let { ctx.getString(R.string.sheet_rosh_chodesh, name(it.englishName, it.hebrewName)) }
                     ?: name(card.holiday.name, card.holiday.hebrewName)
                 val dayOf = if (card.dayCount > 1) " · " + ctx.getString(R.string.sheet_day_of, card.dayNumber, card.dayCount) else ""
-                appendLine("  $title [${card.holiday.category}]$dayOf${keyTimes(card.keyTimes)}")
+                val countedBy = card.countsInIsrael
+                    ?.let { " · " + ctx.getString(if (it) R.string.sheet_count_israel else R.string.sheet_count_diaspora) }.orEmpty()
+                appendLine("  $title [${card.holiday.category}]$dayOf$countedBy${keyTimes(card.keyTimes)}")
             }
             is DayCardModel.Omer -> appendLine("  ${ctx.getString(R.string.sefirat_haomer)}: ${omerCardText(ctx, card.day)}")
         }

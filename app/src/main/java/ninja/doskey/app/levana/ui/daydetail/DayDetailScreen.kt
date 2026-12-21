@@ -266,9 +266,14 @@ private fun DayCardFor(card: DayCardModel, dayInfo: DayInfo, modifier: Modifier)
                 else -> if (hebrewUi) holiday.hebrewName else holiday.name
             }
             val dayOf = if (card.dayCount > 1) stringResource(R.string.sheet_day_of, card.dayNumber, card.dayCount) else null
+            // Pesach, Sukkot and Shavuot say which calendar they count by (TASK-126)
+            val countedBy = card.countsInIsrael?.let {
+                stringResource(if (it) R.string.sheet_count_israel else R.string.sheet_count_diaspora)
+            }
             val subtitle = listOfNotNull(
                 if (cholHamoedOf != null) stringResource(R.string.sheet_chol_hamoed) else null,
                 dayOf,
+                countedBy,
                 // The Hebrew name beside the transliteration, as the parasha has it
                 if (card.roshChodeshMonth != null && !hebrewUi) "ראש חודש ${card.roshChodeshMonth.hebrewName}" else null,
             ).joinToString(" · ").takeIf { it.isNotEmpty() }

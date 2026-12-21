@@ -1,6 +1,5 @@
 package ninja.doskey.app.levana.domain.candle
 
-import ninja.doskey.app.levana.device.resolveIsInIsrael
 import ninja.doskey.app.levana.domain.model.IsraelMode
 import ninja.doskey.app.levana.domain.model.Location
 import java.time.DateTimeException
@@ -38,7 +37,7 @@ enum class CandleLightingCustom(val minutes: Int) {
  * without a GeoNames id resolve alike. Any other place is [CandleLightingCustom.ISRAEL] when it is
  * in Israel, else [CandleLightingCustom.DIASPORA]. In Israel means the country code is IL, or, for
  * a place with no country code (a fix, an older saved city), that its time zone is Israel's, the
- * rule [resolveIsInIsrael] applies to the device.
+ * rule [IsraelMode.forZone] uses to preselect the walkthrough's choice.
  *
  * The custom follows the place, never the user's Israel or Diaspora mode.
  */
@@ -65,7 +64,7 @@ object CandleLightingCustoms {
 
     private fun isInIsrael(countryCode: String, timezoneId: String): Boolean = when {
         countryCode.isNotEmpty() -> countryCode.equals(ISRAEL_COUNTRY_CODE, ignoreCase = true)
-        else -> zoneOrNull(timezoneId)?.let { resolveIsInIsrael(IsraelMode.AUTO, it) } ?: false
+        else -> zoneOrNull(timezoneId)?.let { IsraelMode.forZone(it) == IsraelMode.ISRAEL } ?: false
     }
 
     private fun zoneOrNull(id: String): ZoneId? =

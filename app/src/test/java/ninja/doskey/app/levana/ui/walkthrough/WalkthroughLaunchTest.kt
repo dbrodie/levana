@@ -98,7 +98,10 @@ class WalkthroughLaunchTest : ScreenshotTest(Variant.EN_LIGHT) {
         // The zmanim screen asks for location with a reason, and never blocks
         await(hasText(string(R.string.walkthrough_permission_location)))
         clickable(string(R.string.walkthrough_not_now)).performClick()
-        await(hasText(string(R.string.walkthrough_days_title)) and onScreen())
+        // Then Israel or Diaspora, as two labelled radio rows (TASK-126)
+        await(hasText(string(R.string.walkthrough_holidays_title)) and onScreen())
+        clickable(string(R.string.settings_israel_mode_israel))
+        clickable(string(R.string.settings_israel_mode_diaspora))
     }
 
     @Test

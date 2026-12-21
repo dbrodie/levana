@@ -13,10 +13,10 @@ data class UserPreferences(
     val activeLocationId: String? = null,
     /** How many minutes before sunset candles are lit (TASK-125.2). */
     val candleLighting: CandleLightingSetting = CandleLightingSetting.LocalCustom,
-    /** The Israel / Diaspora setting; [isInIsrael] is its result for the device. */
-    val israelMode: IsraelMode = IsraelMode.AUTO,
-    /** Whether Israel's calendar applies, resolved by [ninja.doskey.app.levana.device.resolveIsInIsrael]. */
-    val isInIsrael: Boolean = false,
+    /** The Israel / Diaspora setting, chosen in the walkthrough or Settings (TASK-126). */
+    val israelMode: IsraelMode = IsraelMode.DIASPORA,
+    /** Whether Israel's calendar applies: [israelMode] is [IsraelMode.ISRAEL]. */
+    val isInIsrael: Boolean = israelMode == IsraelMode.ISRAEL,
     val showModernIsraeliHolidays: Boolean = true,
     val calendarHebrewMode: Boolean = false,
     val dynamicHolidayTheme: Boolean = true,

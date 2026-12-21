@@ -22,7 +22,8 @@ import org.robolectric.annotation.Config
 /**
  * The feature walkthrough (TASK-43) as it opens in [ninja.doskey.app.levana.MainActivity]:
  * each screen with its permission asks, the granted states, and runs of 1, 3 and 12 screens
- * for the page indicator (the run of 1 is the agenda screen after an update).
+ * for the page indicator (the run of 1 is the agenda screen after an update). The full run is
+ * ten screens since TASK-126, so it counts "n of 10".
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @Config(application = android.app.Application::class, qualifiers = ScreenshotTest.DEVICE)
@@ -66,6 +67,20 @@ class WalkthroughScreenshotTest(variant: Variant) : ScreenshotTest(variant) {
         capture("walkthrough_agenda_update")
     }
 
+    /**
+     * TASK-126: after the update, the Israel / Diaspora screen alone, preselected from the
+     * setting (Diaspora on the New York device), then with Israel chosen: the card follows.
+     */
+    @Test
+    fun israelDiasporaAfterUpdate() {
+        runBlocking { preferences.markWalkthroughSeen(ids - "israel-diaspora") }
+        launch(hasText(string(R.string.walkthrough_holidays_title)))
+        capture("walkthrough_israel_diaspora_update")
+        clickable(string(R.string.settings_israel_mode_israel)).performClick()
+        compose.waitForIdle()
+        capture("walkthrough_israel_diaspora_israel")
+    }
+
     @Test
     fun runOfThree() {
         runBlocking { preferences.markWalkthroughSeen(ids.dropLast(3)) }
@@ -87,17 +102,26 @@ class WalkthroughScreenshotTest(variant: Variant) : ScreenshotTest(variant) {
             listOf(module { viewModel { WalkthroughViewModel(get(), get(), get(), get(), twelve) } }),
             allowOverride = true,
         )
+        // The third page, "3 of 12"
         walkThrough(twelve.take(3)) { screen ->
-            if (screen.id == "days-shabbat-holidays") capture("walkthrough_run_12")
+            if (screen.id == twelve[2].id) capture("walkthrough_run_12")
         }
     }
 
-    /** Opens the app on [run]'s first screen and pages through it with Next. */
+    /**
+     * Opens the app on [run]'s first screen and pages through it with Next. On a page taller
+     * than the screen, Next scrolls first (TASK-65), so it is pressed until the next page shows.
+     */
     private fun walkThrough(run: List<FeatureScreen>, atEach: (FeatureScreen) -> Unit) {
         launch(hasText(string(run.first().title)))
         run.forEachIndexed { index, screen ->
             if (index > 0) {
-                clickable(string(R.string.walkthrough_next)).performClick()
+                val next = hasText(string(screen.title)) and onScreen()
+                for (press in 1..MAX_NEXT_PRESSES) {
+                    clickable(string(R.string.walkthrough_next)).performClick()
+                    compose.waitForIdle()
+                    if (compose.onAllNodes(next).fetchSemanticsNodes().isNotEmpty()) break
+                }
                 awaitText(string(screen.title))
                 awaitGone(hasText(string(run[index - 1].title)))
             }
@@ -106,6 +130,9 @@ class WalkthroughScreenshotTest(variant: Variant) : ScreenshotTest(variant) {
     }
 
     companion object {
+        /** Enough for the tallest page's scrolls plus the move on. */
+        private const val MAX_NEXT_PRESSES = 6
+
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
         fun params() = variants()

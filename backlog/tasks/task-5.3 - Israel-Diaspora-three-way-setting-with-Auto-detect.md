@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-10-29T18:47:00Z'
-updated_date: '2026-10-29T20:19:00Z'
+updated_date: '2026-12-21T19:06:19Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-5
@@ -47,6 +47,8 @@ Implementation (5.3):
 - PROJECT_SPEC.md Calendar bullet updated.
 Tests: data/IsraelModeTest (resolution; NY device + Jerusalem selected = Diaspora under AUTO, device move to Jerusalem = Israel; persistence; manual Israel/Diaspora migration; untouched/automatic users -> AUTO). Tests that set saveIsInIsrael(x) now set the equivalent manual mode (mechanical).
 Verification: assembleDebug + testDebugUnitTest (690, 0 failures) + lintDebug. Emulator/TalkBack: see TASK-5 notes.
+
+Superseded by TASK-126 (2026-12-21): IsraelMode is ISRAEL or DIASPORA only; AUTO and resolveIsInIsrael are gone. Auto users were migrated once to what Auto resolved to on their phone (IsraelModeChoiceMigration); the choice is asked in the walkthrough.
 <!-- SECTION:NOTES:END -->
 
 ## Comments

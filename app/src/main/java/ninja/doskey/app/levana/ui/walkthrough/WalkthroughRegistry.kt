@@ -23,6 +23,14 @@ object WalkthroughRegistry {
             permission = WalkthroughPermission.LOCATION,
             illustration = { actions -> LocationIllustration(onAddCity = actions.onAddCity) },
         ),
+        // Its own screen: the location screen already has its permission ask and Add city
+        FeatureScreen(
+            id = "israel-diaspora",
+            title = R.string.walkthrough_holidays_title,
+            body = R.string.walkthrough_holidays_body,
+            asksIsraelMode = true,
+            illustration = { actions -> HolidaysIllustration(actions.israelMode) },
+        ),
         FeatureScreen(
             id = "days-shabbat-holidays",
             title = R.string.walkthrough_days_title,

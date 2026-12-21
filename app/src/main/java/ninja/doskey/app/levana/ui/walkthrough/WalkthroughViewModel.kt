@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ninja.doskey.app.levana.data.LocationService
 import ninja.doskey.app.levana.data.PreferencesRepository
+import ninja.doskey.app.levana.domain.model.IsraelMode
 import org.koin.androidx.compose.koinViewModel
 
 /**
@@ -51,6 +52,7 @@ class WalkthroughViewModel(
             WalkthroughIntent.RefreshPermissions -> _state.update { it.copy(permissions = permissions(it.permissions)) }
             WalkthroughIntent.AddCity -> _state.update { it.copy(addingCity = true) }
             WalkthroughIntent.CloseCityPicker -> _state.update { it.copy(addingCity = false) }
+            is WalkthroughIntent.ChooseIsraelMode -> _state.update { it.copy(israelMode = intent.mode) }
         }
     }
 
@@ -67,6 +69,7 @@ class WalkthroughViewModel(
                 screens = run,
                 permissions = permissions(emptyMap()),
                 shownOnLaunch = run.isNotEmpty(),
+                israelMode = storedIsraelMode(),
             )
             markSeen(run.take(1))
         }
@@ -80,13 +83,30 @@ class WalkthroughViewModel(
                 page = 0,
                 permissions = permissions(it.permissions),
                 addingCity = false,
+                // Read afresh: Settings may have changed it since an earlier run
+                israelMode = null,
             )
         }
+        viewModelScope.launch {
+            val mode = storedIsraelMode()
+            // A choice made before the read lands is kept
+            _state.update { it.copy(israelMode = it.israelMode ?: mode) }
+        }
+    }
+
+    private suspend fun storedIsraelMode(): IsraelMode = preferencesRepository.preferences.first().israelMode
+
+    /** Leaving the Israel / Diaspora screen saves its choice, changed or as preselected. */
+    private fun leavePage(state: WalkthroughState) {
+        val mode = state.israelMode ?: return
+        if (state.screens.getOrNull(state.page)?.asksIsraelMode != true) return
+        viewModelScope.launch(writeDispatcher) { preferencesRepository.saveIsraelMode(mode) }
     }
 
     private fun showPage(index: Int) {
         val current = _state.value
         if (index !in current.screens.indices || index == current.page) return
+        leavePage(current)
         _state.value = current.copy(page = index)
         markSeen(listOf(current.screens[index]))
     }
@@ -100,7 +120,15 @@ class WalkthroughViewModel(
         val current = _state.value
         if (!current.showing) return
         markSeen(current.screens)
+        // Skip saves the choice too: the one on screen, or the preselection if not reached
+        saveIsraelModeIfInRun(current)
         _state.value = current.copy(screens = emptyList(), replay = false, page = 0, addingCity = false)
+    }
+
+    private fun saveIsraelModeIfInRun(state: WalkthroughState) {
+        val mode = state.israelMode ?: return
+        if (state.screens.none { it.asksIsraelMode }) return
+        viewModelScope.launch(writeDispatcher) { preferencesRepository.saveIsraelMode(mode) }
     }
 
     private fun markSeen(screens: List<FeatureScreen>) {

@@ -1,6 +1,5 @@
 package ninja.doskey.app.levana.device
 
-import ninja.doskey.app.levana.domain.model.IsraelMode
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import java.time.Clock
@@ -24,9 +23,9 @@ import kotlinx.coroutines.flow.transformLatest
 
 /**
  * The device's own moment: what the app treats as "now", in the device time zone, at the
- * device position. Every date, every notification's timing and text, and Israel/Diaspora
- * auto-detection are decided from this. The selected (display) city is never part of it;
- * see [ninja.doskey.app.levana.domain.model.displayCity].
+ * device position. Every date and every notification's timing and text are decided from
+ * this; Israel/Diaspora is the user's own setting (TASK-126). The selected (display) city is
+ * never part of it; see [ninja.doskey.app.levana.domain.model.displayCity].
  *
  * [instant] already includes the test-only developer override ([devOverride]).
  */
@@ -61,20 +60,6 @@ data class DeviceNow(
         if (devDayShift == 0L) deviceInstant
         else deviceInstant.atZone(zone).minusDays(devDayShift).toInstant()
 }
-
-/**
- * Israel/Diaspora for [mode]: [IsraelMode.AUTO] is Israel exactly when the device's own time
- * zone is Israel's (Asia/Jerusalem or an alias such as Asia/Tel_Aviv or Israel). The zone wins
- * over the position: a fallback city never makes a device Israeli, and a GPS fix is recorded in
- * the device zone anyway (TASK-5 case 10). The selected city is never consulted.
- */
-fun resolveIsInIsrael(mode: IsraelMode, deviceZone: ZoneId): Boolean = when (mode) {
-    IsraelMode.ISRAEL -> true
-    IsraelMode.DIASPORA -> false
-    IsraelMode.AUTO -> deviceZone.rules == ISRAEL_ZONE.rules
-}
-
-private val ISRAEL_ZONE: ZoneId = ZoneId.of("Asia/Jerusalem")
 
 /**
  * The one source of now, today, the device time zone and the device position. Everything

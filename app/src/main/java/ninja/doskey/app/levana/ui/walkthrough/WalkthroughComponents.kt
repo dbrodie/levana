@@ -18,7 +18,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -30,9 +33,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import ninja.doskey.app.levana.R
+import ninja.doskey.app.levana.domain.model.IsraelMode
 import ninja.doskey.app.levana.ui.icons.LevanaIcons
 
 /** The large rounded card that holds a screen's live mini-UI. */
@@ -58,6 +63,53 @@ internal fun IllustrationCard(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 internal fun Decorative(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(modifier.fillMaxWidth().clearAndSetSemantics { }, content = content)
+}
+
+/**
+ * The Israel / Diaspora choice (TASK-126): two radio rows, each with what it means, in the
+ * permission panel's container. [selected] starts as the stored setting.
+ */
+@Composable
+internal fun IsraelModePanel(selected: IsraelMode, onSelect: (IsraelMode) -> Unit) {
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.selectableGroup().padding(vertical = 8.dp)) {
+            IsraelMode.entries.forEach { mode ->
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp)
+                        .selectable(selected = mode == selected, onClick = { onSelect(mode) }, role = Role.RadioButton)
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RadioButton(selected = mode == selected, onClick = null)
+                    Spacer(Modifier.width(16.dp))
+                    Column {
+                        Text(
+                            stringResource(
+                                if (mode == IsraelMode.ISRAEL) R.string.settings_israel_mode_israel
+                                else R.string.settings_israel_mode_diaspora
+                            ),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            stringResource(
+                                if (mode == IsraelMode.ISRAEL) R.string.walkthrough_holidays_israel_detail
+                                else R.string.walkthrough_holidays_diaspora_detail
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+    }
 }
 
 /**
