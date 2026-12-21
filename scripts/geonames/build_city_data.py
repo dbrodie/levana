@@ -9,7 +9,7 @@ downloaded from https://download.geonames.org/export/dump/ (see scripts/geonames
 Their SHA-256 must match sources.sha256: the asset is only ever built from the pinned download.
 The output depends only on those files, the hand-maintained tables beside this script
 (hebrew_overrides.tsv, english_overrides.tsv, region_overrides.tsv, judea_samaria.tsv,
-jerusalem.tsv, place_overrides.tsv, county_overrides.tsv, additions.tsv) and the pinned Wikidata snapshots
+jerusalem.tsv, place_overrides.tsv, county_overrides.tsv, additions.tsv, coordinate_overrides.tsv) and the pinned Wikidata snapshots
 (wikidata_hebrew.tsv, wikidata_counties.tsv; refreshed separately by fetch_wikidata_hebrew.py),
 so running the script twice gives
 byte-identical files. The app build never runs this script and never downloads anything.
@@ -80,6 +80,7 @@ WIKIDATA_HEBREW = HERE / "wikidata_hebrew.tsv"
 COUNTY_OVERRIDES = HERE / "county_overrides.tsv"
 WIKIDATA_COUNTIES = HERE / "wikidata_counties.tsv"
 ADDITIONS = HERE / "additions.tsv"
+COORDINATE_OVERRIDES = HERE / "coordinate_overrides.tsv"
 SOURCES = HERE / "sources.sha256"
 
 # Abandoned, destroyed, historical places: not somewhere anyone sets as their city
@@ -343,6 +344,34 @@ def load_additions(path: Path = ADDITIONS) -> list[Place]:
         place.hebrew.append(((False,) * 6 + (0,), cols[2].strip()))
         added.append(place)
     return added
+
+
+def load_coordinate_overrides(path: Path = COORDINATE_OVERRIDES) -> dict[int, tuple[str, str]]:
+    """GeoNames id -> (latitude, longitude) for places GeoNames puts in the wrong spot
+    (TASK-125.2). Columns: id, latitude, longitude, name for reference, source (required)."""
+    fixes: dict[int, tuple[str, str]] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        cols = line.split("\t")
+        try:
+            lat, lon = float(cols[1]), float(cols[2])
+        except (IndexError, ValueError):
+            lat = lon = math.nan
+        if (len(cols) != 5 or not cols[0].isdigit() or int(cols[0]) in fixes or not cols[4].strip()
+                or not -90 <= lat <= 90 or not -180 <= lon <= 180):
+            sys.exit(f"{path.name}: bad or repeated line (id, latitude, longitude, name, source): {line}")
+        fixes[int(cols[0])] = (f"{lat:.5f}", f"{lon:.5f}")
+    return fixes
+
+
+def fix_coordinates(places: dict[int, Place], fixes: dict[int, tuple[str, str]], path: Path) -> None:
+    """Moves the places of coordinate_overrides.tsv to their corrected coordinates."""
+    missing = sorted(set(fixes) - set(places))
+    if missing:
+        sys.exit(f"{path.name}: ids not among the places: {missing}")
+    for pid, (lat, lon) in fixes.items():
+        places[pid].lat, places[pid].lon = lat, lon
 
 
 def add_places(places: dict[int, Place], added: list[Place]) -> None:
@@ -847,7 +876,8 @@ def build(source_dir: Path, out_dir: Path, verify: bool = True, overrides_path: 
           place_overrides_path: Path = PLACE_OVERRIDES, wikidata_path: Path = WIKIDATA_HEBREW,
           county_overrides_path: Path = COUNTY_OVERRIDES,
           wikidata_counties_path: Path | None = WIKIDATA_COUNTIES,
-          additions_path: Path = ADDITIONS) -> dict[str, int]:
+          additions_path: Path = ADDITIONS,
+          coordinate_overrides_path: Path = COORDINATE_OVERRIDES) -> dict[str, int]:
     """Writes the asset to out_dir. Returns the bundled counties without a Hebrew name from
     county_overrides.tsv or GeoNames (key -> GeoNames id): the ids fetch_wikidata_hebrew.py
     --counties asks Wikidata for. wikidata_counties_path None: no county snapshot."""
@@ -865,6 +895,7 @@ def build(source_dir: Path, out_dir: Path, verify: bool = True, overrides_path: 
     if unknown:
         sys.exit(f"{additions_path.name}: regions not in admin1CodesASCII.txt: {unknown}")
     add_places(places, added)
+    fix_coordinates(places, load_coordinate_overrides(coordinate_overrides_path), coordinate_overrides_path)
     overrides = load_overrides(overrides_path)
     english, dropped = load_english_overrides(english_path)
     region_overrides = load_region_overrides(region_path)

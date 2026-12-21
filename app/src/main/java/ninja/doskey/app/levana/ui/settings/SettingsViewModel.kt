@@ -7,11 +7,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ninja.doskey.app.levana.data.PreferencesRepository
 import ninja.doskey.app.levana.device.DeviceContext
+import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import ninja.doskey.app.levana.ui.theme.supportsMaterialYou
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 class SettingsViewModel(
     private val preferencesRepository: PreferencesRepository,
@@ -54,8 +56,13 @@ class SettingsViewModel(
                     }
                     _state.value = _state.value.copy(appLanguage = intent.language)
                 }
+                // Interim until TASK-125.3's dialog: the old slider's 18 (its default) follows
+                // the local custom, as the migration has it; any other number is the user's own
                 is SettingsIntent.SetCandleLightingOffset ->
-                    preferencesRepository.saveCandleLightingOffset(intent.offset)
+                    preferencesRepository.saveCandleLightingSetting(
+                        if (intent.offset == CandleLightingSetting.LEGACY_DEFAULT_MINUTES) CandleLightingSetting.LocalCustom
+                        else CandleLightingSetting.Own(intent.offset.roundToInt())
+                    )
                 is SettingsIntent.SetDynamicHolidayTheme ->
                     preferencesRepository.saveDynamicHolidayTheme(intent.enabled)
                 is SettingsIntent.SetThemeMode ->
@@ -117,7 +124,9 @@ class SettingsViewModel(
                     israelMode = prefs.israelMode,
                     isInIsrael = prefs.isInIsrael,
                     showModernIsraeliHolidays = prefs.showModernIsraeliHolidays,
-                    candleLightingOffset = prefs.candleLightingOffset,
+                    candleLighting = prefs.candleLighting,
+                    candleLightingOffset = (prefs.candleLighting as? CandleLightingSetting.Own)?.minutes?.toDouble()
+                        ?: CandleLightingSetting.LEGACY_DEFAULT_MINUTES,
                     dynamicHolidayTheme = prefs.dynamicHolidayTheme,
                     themeMode = prefs.themeMode,
                     materialYou = prefs.materialYou,

@@ -146,7 +146,7 @@ class ReminderExpiryTest {
     fun `each kind is scheduled with the end of its period as its expiry`() {
         scheduleAt(at(may24, 6, 0))
 
-        val candleLightingAt = zmanim.getCandleLightingInstant(friday, newYork, prefs.candleLightingOffset)!!
+        val candleLightingAt = zmanim.getCandleLightingInstant(friday, newYork, prefs.candleLighting)!!
         assertEquals(candleLightingAt.atZone(nyZone).toLocalDateTime(), expiryOf(candles().intent))
 
         val sunrise = zmanim.getSunriseInstant(may25, newYork)!!
@@ -179,7 +179,7 @@ class ReminderExpiryTest {
             .filterIsInstance<ReminderAlarm.CandleLighting>()
         assertTrue(candles.none { it.date == eve })
         val alarm = candles.single { it.date == erev }
-        val erevLighting = zmanim.getCandleLightingInstant(erev, tartu, prefs.candleLightingOffset, false)!!
+        val erevLighting = zmanim.getCandleLightingInstant(erev, tartu, prefs.candleLighting, false)!!
         assertEquals(erevLighting.atZone(tartuZone).toLocalDateTime(), alarm.expiresAt)
         assertEquals(LocalTime.of(0, 8), alarm.laterLightings.single().time.withSecond(0).withNano(0))
     }

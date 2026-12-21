@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import ninja.doskey.app.levana.data.CalendarRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
@@ -85,10 +86,10 @@ class DeviceVsDisplayCityTest {
     @Test
     fun `row 1 - hours before is the device position's candle lighting, text in device time`() {
         val candle = plan(jerusalemSelected, friday).candle(friday)
-        val nyCandles = zmanim.getCandleLightingInstant(friday, newYork, 18.0, false)!!
+        val nyCandles = zmanim.getCandleLightingInstant(friday, newYork, CandleLightingSetting.LocalCustom, false)!!
         assertEquals(nyCandles.minus(Duration.ofHours(2)), candle.triggerAt)
         assertEquals(nyCandles.atZone(nyZone).toLocalTime(), candle.candleLightingTime)
-        assertNotEquals(zmanim.getShabbatInfo(friday, Location.JERUSALEM, 18.0).candleLightingTime, candle.candleLightingTime)
+        assertNotEquals(zmanim.getShabbatInfo(friday, Location.JERUSALEM, CandleLightingSetting.LocalCustom).candleLightingTime, candle.candleLightingTime)
         assertEquals(zmanim.getObservanceEnd(friday, newYork, false), candle.end)
     }
 

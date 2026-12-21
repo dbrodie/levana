@@ -245,7 +245,7 @@ private fun candleLightingAlarm(
     val candleLightingAt = zmanimRepository.getCandleLightingInstant(
         date,
         location,
-        prefs.candleLightingOffset,
+        prefs.candleLighting,
         prefs.isInIsrael
     ) ?: return null
 
@@ -289,7 +289,7 @@ private fun laterCandleLightings(
         zmanimRepository.getCandleLightingInstant(
             evening,
             location,
-            prefs.candleLightingOffset,
+            prefs.candleLighting,
             prefs.isInIsrael
         )?.let {
             LaterCandleLighting(

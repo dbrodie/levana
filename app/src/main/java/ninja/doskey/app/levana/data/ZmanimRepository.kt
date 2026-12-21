@@ -3,6 +3,9 @@ package ninja.doskey.app.levana.data
 import com.kosherjava.zmanim.ComplexZmanimCalendar
 import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import com.kosherjava.zmanim.util.GeoLocation
+import ninja.doskey.app.levana.domain.candle.minutesAt
+import ninja.doskey.app.levana.domain.model.CandleLightingBasis
+import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import ninja.doskey.app.levana.domain.model.FastTimes
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.ObservanceEnd
@@ -26,11 +29,13 @@ class ZmanimRepository {
      * lit before sunset on a weekday or on Yom Tov before Shabbat, but only after nightfall
      * when Shabbat or Yom Tov continues into another Yom Tov; havdalah is only shown when
      * the last of consecutive holy days ends. [inIsrael] selects one- or two-day Yom Tov.
+     * The minutes before sunset are [candleLighting]'s at [location], and the time is never
+     * before plag hamincha (TASK-125.2).
      */
     fun getShabbatInfo(
         date: LocalDate,
         location: Location,
-        candleLightingOffset: Double = 18.0,
+        candleLighting: CandleLightingSetting = CandleLightingSetting.LocalCustom,
         inIsrael: Boolean = false
     ): ShabbatInfo {
         val today = createJewishCalendar(date, inIsrael)
@@ -40,10 +45,7 @@ class ZmanimRepository {
         val isHolyToday = today.isAssurBemelacha
         val isHolyTomorrow = tomorrow.isAssurBemelacha
 
-        val candleLightingTime = toLocalTime(
-            candleLighting(date, location, candleLightingOffset, isHolyToday, isHolyTomorrow),
-            location
-        )
+        val lighting = candleLighting(date, location, candleLighting, isHolyToday, isHolyTomorrow)
 
         val hasHavdalah = isHolyToday && !isHolyTomorrow
         val havdalahTime = if (hasHavdalah) {
@@ -53,14 +55,16 @@ class ZmanimRepository {
         }
 
         return ShabbatInfo(
-            candleLightingTime = candleLightingTime,
+            candleLightingTime = toLocalTime(lighting?.time, location),
             havdalahTime = havdalahTime,
             isErevShabbat = date.dayOfWeek == DayOfWeek.FRIDAY,
             isShabbat = isShabbat,
             isErevYomTov = tomorrow.isYomTovAssurBemelacha,
             isYomTov = isYomTov,
             hasCandleLighting = isHolyTomorrow,
-            hasHavdalah = hasHavdalah
+            hasHavdalah = hasHavdalah,
+            candleLightingMinutes = lighting?.minutes,
+            candleLightingBasis = lighting?.basis
         )
     }
 
@@ -89,32 +93,42 @@ class ZmanimRepository {
     fun getCandleLightingInstant(
         date: LocalDate,
         location: Location,
-        candleLightingOffset: Double = 18.0,
+        candleLighting: CandleLightingSetting = CandleLightingSetting.LocalCustom,
         inIsrael: Boolean = false
     ): Instant? = candleLighting(
         date,
         location,
-        candleLightingOffset,
+        candleLighting,
         isHolyToday = createJewishCalendar(date, inIsrael).isAssurBemelacha,
         isHolyTomorrow = createJewishCalendar(date.plusDays(1), inIsrael).isAssurBemelacha
-    )?.toInstant()
+    )?.time?.toInstant()
 
+    /** A candle-lighting time ([time] null when it can't be computed) and what it is based on. */
+    private class Lighting(val time: Date?, val minutes: Int, val basis: CandleLightingBasis)
+
+    /** Null when no candles are lit on the evening of [date]. */
     private fun candleLighting(
         date: LocalDate,
         location: Location,
-        candleLightingOffset: Double,
+        setting: CandleLightingSetting,
         isHolyToday: Boolean,
         isHolyTomorrow: Boolean
-    ): Date? = when {
-        !isHolyTomorrow -> null
+    ): Lighting? {
+        if (!isHolyTomorrow) return null
+        val minutes = setting.minutesAt(location)
+        val czc = createCalendar(date, location)
         // Lighting on Shabbat, or from Yom Tov into Yom Tov, waits for nightfall (see
         // lightsAfterNightfall)
-        isHolyToday && date.plusDays(1).dayOfWeek != DayOfWeek.SATURDAY ->
-            createCalendar(date, location).nightfall
-        else -> {
-            val czc = createCalendar(date, location)
-            czc.candleLightingOffset = candleLightingOffset
-            czc.candleLighting
+        if (isHolyToday && date.plusDays(1).dayOfWeek != DayOfWeek.SATURDAY) {
+            return Lighting(czc.nightfall, minutes, CandleLightingBasis.AfterNightfall)
+        }
+        val beforeSunset = czc.seaLevelSunset?.let { Date(it.time - minutes * 60_000L) }
+        val plag = czc.plagHamincha
+        // Never before plag hamincha (TASK-125): a large own number in a short winter day
+        return if (beforeSunset != null && plag != null && plag.after(beforeSunset)) {
+            Lighting(plag, minutes, CandleLightingBasis.AtPlag)
+        } else {
+            Lighting(beforeSunset, minutes, CandleLightingBasis.BeforeSunset(minutes))
         }
     }
 

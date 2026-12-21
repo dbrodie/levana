@@ -69,7 +69,7 @@ class ErevCandleLightingPlanTest {
         (alarms + overdue + listOfNotNull(dueCandleLighting)).filterIsInstance<ReminderAlarm.CandleLighting>()
 
     private fun lighting(date: LocalDate, place: Place): Instant =
-        zmanim.getCandleLightingInstant(date, place.location, prefs(CandleLightingNotifyMode.MORNING, place).candleLightingOffset, place.inIsrael)!!
+        zmanim.getCandleLightingInstant(date, place.location, prefs(CandleLightingNotifyMode.MORNING, place).candleLighting, place.inIsrael)!!
 
     /**
      * The run that begins on the evening of [erev] at [place]: its erev reminder lists the

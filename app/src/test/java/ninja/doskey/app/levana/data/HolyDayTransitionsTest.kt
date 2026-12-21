@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.data
 
+import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import com.kosherjava.zmanim.ComplexZmanimCalendar
 import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import com.kosherjava.zmanim.util.GeoLocation
@@ -203,7 +204,7 @@ class HolyDayTransitionsTest {
     }
 
     private fun info(date: LocalDate, location: Location, inIsrael: Boolean): ShabbatInfo =
-        repo.getShabbatInfo(date, location, offset, inIsrael)
+        repo.getShabbatInfo(date, location, CandleLightingSetting.Own(offset.toInt()), inIsrael)
 
     private fun assertBeforeSunset(info: ShabbatInfo, date: LocalDate, location: Location) {
         assertEquals(candlesBeforeSunset(date, location), info.candleLightingTime)

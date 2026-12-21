@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.ui.daydetail
 
+import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import com.kosherjava.zmanim.hebrewcalendar.JewishDate
 import ninja.doskey.app.levana.data.CalendarRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
@@ -28,7 +29,7 @@ class DayCardsTest {
     private val newYork = Location(40.7128, -74.0060, 10.0, "America/New_York", "New York", "United States")
 
     private fun info(date: LocalDate): DayInfo = calendar.getDayInfo(date, false, true)
-        .copy(shabbatInfo = zmanim.getShabbatInfo(date, newYork, 18.0, false))
+        .copy(shabbatInfo = zmanim.getShabbatInfo(date, newYork, CandleLightingSetting.LocalCustom, false))
 
     private val dayInfoOn = { d: LocalDate -> calendar.getDayInfo(d, false, true) }
 
@@ -100,7 +101,7 @@ class DayCardsTest {
         // 16 Nisan 5787 in Israel, Friday 23 April 2027
         val date = JewishDate(5787, JewishDate.NISSAN, 16).localDate
         val israel = { d: LocalDate -> calendar.getDayInfo(d, true, true) }
-        val day = israel(date).copy(shabbatInfo = zmanim.getShabbatInfo(date, newYork, 18.0, true))
+        val day = israel(date).copy(shabbatInfo = zmanim.getShabbatInfo(date, newYork, CandleLightingSetting.LocalCustom, true))
         val cards = buildDayCards(day, israel(date.plusDays(1)), israel) { zmanim.getFastTimes(it, newYork) }
         val shabbat = cards[0] as DayCardModel.Shabbat
         assertEquals(listOf(ZmanimRepository.CANDLE_LIGHTING), shabbat.keyTimes.map { it.name })

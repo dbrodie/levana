@@ -49,7 +49,8 @@ def build_sample(out: Path, judea_samaria: Path = TESTDATA / "judea_samaria.tsv"
                  hebrew_overrides: Path = TESTDATA / "hebrew_overrides.tsv",
                  county_overrides: Path = TESTDATA / "county_overrides.tsv",
                  wikidata_counties: Path = TESTDATA / "wikidata_counties.tsv",
-                 additions: Path = TESTDATA / "additions.tsv") -> dict[str, int]:
+                 additions: Path = TESTDATA / "additions.tsv",
+                 coordinate_overrides: Path = TESTDATA / "coordinate_overrides.tsv") -> dict[str, int]:
     with tempfile.TemporaryDirectory() as download:
         make_download(Path(download))
         return build_city_data.build(
@@ -58,7 +59,7 @@ def build_sample(out: Path, judea_samaria: Path = TESTDATA / "judea_samaria.tsv"
             judea_samaria_path=judea_samaria, jerusalem_path=jerusalem,
             place_overrides_path=place_overrides, wikidata_path=wikidata,
             county_overrides_path=county_overrides, wikidata_counties_path=wikidata_counties,
-            additions_path=additions,
+            additions_path=additions, coordinate_overrides_path=coordinate_overrides,
         )
 
 
@@ -361,6 +362,34 @@ class BuildCityDataTest(unittest.TestCase):
                 build_sample(Path(tmp) / "out", additions=bad)
             with self.assertRaises(SystemExit):  # an id that is already a place
                 build_city_data.add_places({900000001: None}, build_city_data.load_additions(TESTDATA / "additions.tsv"))
+
+    def test_coordinate_overrides_move_a_place(self):
+        # TASK-125.2: Mevo Betar moved; every other place keeps GeoNames' coordinates
+        with tempfile.TemporaryDirectory() as tmp:
+            table = Path(tmp) / "coordinate_overrides.tsv"
+            table.write_text("# comment\n294244\t31.75406\t35.17114\tMevo Betar\tsource\n", encoding="utf-8")
+            build_sample(Path(tmp) / "out", coordinate_overrides=table)
+            moved = read_places(Path(tmp) / "out")
+        self.assertEqual((31754, 35171), (moved[294244]["lat"], moved[294244]["lon"]))
+        self.assertNotEqual((31754, 35171), (self.places[294244]["lat"], self.places[294244]["lon"]))
+        for pid, place in self.places.items():
+            if pid != 294244:
+                self.assertEqual((place["lat"], place["lon"]), (moved[pid]["lat"], moved[pid]["lon"]))
+
+    def test_coordinate_overrides_are_checked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "coordinate_overrides.tsv"
+            good = "294244\t31.75406\t35.17114\tMevo Betar\tsource"
+            for line in (good.replace("\tsource", "\t"),               # no source
+                         good.replace("31.75406", "north"),            # not a number
+                         good.replace("31.75406", "91"),               # out of range
+                         good + "\n" + good):                         # repeated
+                bad.write_text(line + "\n", encoding="utf-8")
+                with self.assertRaises(SystemExit, msg=line):
+                    build_city_data.load_coordinate_overrides(bad)
+            bad.write_text(good.replace("294244", "1") + "\n", encoding="utf-8")
+            with self.assertRaises(SystemExit):  # not a place
+                build_sample(Path(tmp) / "out", coordinate_overrides=bad)
 
     def test_place_overrides_merge_or_drop_far_apart_oddities(self):
         # Tse'elim near Eilat, 187 km from the kibbutz: merged into Eilat by hand; still found

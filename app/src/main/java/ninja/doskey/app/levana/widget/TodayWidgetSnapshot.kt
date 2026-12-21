@@ -92,7 +92,7 @@ class TodayWidgetSnapshots(
                     val candles = zmanimRepository.getCandleLightingInstant(
                         date,
                         location,
-                        prefs.candleLightingOffset,
+                        prefs.candleLighting,
                         inIsrael,
                     )
                     return ShabbatTimes(
