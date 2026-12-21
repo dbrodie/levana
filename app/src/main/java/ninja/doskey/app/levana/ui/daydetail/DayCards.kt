@@ -36,6 +36,15 @@ internal fun keyTimes(info: ShabbatInfo?): List<KeyTime> = buildList {
 }
 
 /**
+ * The festivals whose days are counted differently in Israel and the Diaspora, by their
+ * festival key (see [DaySpan.ofHoliday]): Pesach 7 or 8 days, Sukkot's Yom Tov days, Shavuot 1
+ * or 2. Rosh Hashana is two days everywhere.
+ */
+private val PILGRIM_FESTIVALS = setOf(
+    "Pesach", "Chol HaMoed Pesach", "Sukkot", "Chol HaMoed Sukkot", "Hoshana Rabba", "Shavuot",
+)
+
+/**
  * A fast's times on its own card: "Fast begins · Fast ends", or for Tisha B'Av, which began at
  * the previous evening's sunset, "Fast began, <weekday> · Fast ends" (TASK-122).
  */
@@ -49,7 +58,8 @@ internal fun fastKeyTimes(fast: FastTimes, date: LocalDate): List<KeyTime> = lis
  * [day]'s cards, in order: Shabbat (on Friday the coming one, from [nextDay]), Yom Tov / Chol
  * Hamoed and other Torah-festival days, then the other observances (Rosh Chodesh, Chanukah,
  * fasts, …) and the Omer. Candle lighting and havdalah go on the first of the Shabbat and
- * Yom Tov cards, so the collapsed sheet shows them. An ordinary weekday has none.
+ * Yom Tov cards, so the collapsed sheet shows them. An ordinary weekday has none. With
+ * [isInIsrael] given, a Pesach, Sukkot or Shavuot day count also names the calendar it follows.
  *
  * A fast's card carries its times from [fastTimesOn] (the selected city's). On the day before a
  * fast that begins at sunset (Tisha B'Av, also postponed), an Erev card leads the non-Torah
@@ -60,6 +70,7 @@ internal fun buildDayCards(
     day: DayInfo,
     nextDay: DayInfo,
     dayInfoOn: (LocalDate) -> DayInfo,
+    isInIsrael: Boolean? = null,
     fastTimesOn: (LocalDate) -> FastTimes?,
 ): List<DayCardModel> {
     val date = day.gregorianDate
@@ -68,7 +79,8 @@ internal fun buildDayCards(
         val (n, m) = festivalSpan(holiday, date, dayInfoOn)
         val roshChodeshMonth = if (holiday.name == ROSH_CHODESH) roshChodeshMonth(day, dayInfoOn) else null
         val keyTimes = if (holiday.category == HolidayCategory.FAST && fastTimes != null) fastKeyTimes(fastTimes, date) else emptyList()
-        DayCardModel.Observance(holiday, n, m, roshChodeshMonth, keyTimes)
+        val countsInIsrael = isInIsrael?.takeIf { m > 1 && holiday.name in PILGRIM_FESTIVALS }
+        DayCardModel.Observance(holiday, n, m, roshChodeshMonth, keyTimes, countsInIsrael = countsInIsrael)
     }
     val eve = nextDay.holidays.firstOrNull { it.category == HolidayCategory.FAST }?.let { fast ->
         fastTimesOn(nextDay.gregorianDate)?.takeIf { it.startsDayBefore }?.let { times ->

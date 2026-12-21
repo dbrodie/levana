@@ -132,27 +132,14 @@ internal fun themeModeLabel(mode: ThemeMode): String = stringResource(
 )
 
 @Composable
-private fun israelModeLabel(mode: IsraelMode): String = stringResource(
+internal fun israelModeLabel(mode: IsraelMode): String = stringResource(
     when (mode) {
-        IsraelMode.AUTO -> R.string.settings_israel_mode_auto
         IsraelMode.ISRAEL -> R.string.settings_israel_mode_israel
         IsraelMode.DIASPORA -> R.string.settings_israel_mode_diaspora
     }
 )
 
-/** The chosen option; Auto-detect also names what it detected on this device. */
-@Composable
-internal fun israelModeSummary(mode: IsraelMode, isInIsrael: Boolean): String =
-    if (mode == IsraelMode.AUTO) {
-        stringResource(
-            R.string.settings_israel_mode_auto_detected,
-            israelModeLabel(if (isInIsrael) IsraelMode.ISRAEL else IsraelMode.DIASPORA)
-        )
-    } else {
-        israelModeLabel(mode)
-    }
-
-/** Israel/Diaspora choice; the description explains what Auto-detect goes by, as the Theme dialog does. */
+/** Israel or Diaspora, as the Theme dialog; the description says what the choice changes. */
 @Composable
 internal fun IsraelModeDialog(
     selected: IsraelMode,
@@ -161,7 +148,7 @@ internal fun IsraelModeDialog(
 ) {
     OptionDialog(
         title = stringResource(R.string.settings_israel_diaspora_label),
-        description = stringResource(R.string.settings_israel_mode_auto_description),
+        description = stringResource(R.string.settings_israel_diaspora_description),
         options = IsraelMode.entries,
         selected = selected,
         label = { israelModeLabel(it) },

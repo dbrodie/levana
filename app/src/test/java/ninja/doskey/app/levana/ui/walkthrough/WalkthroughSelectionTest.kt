@@ -8,7 +8,7 @@ import org.junit.Test
 class WalkthroughSelectionTest {
 
     private val approved = listOf(
-        "welcome-hebrew-calendar", "zmanim-location", "days-shabbat-holidays", "agenda", "personal-events",
+        "welcome-hebrew-calendar", "zmanim-location", "israel-diaspora", "days-shabbat-holidays", "agenda", "personal-events",
         "reminders", "device-calendars", "widgets", "appearance",
     )
     private val registry = WalkthroughRegistry.screens
@@ -34,6 +34,12 @@ class WalkthroughSelectionTest {
         assertEquals(approved.indexOf("days-shabbat-holidays") + 1, approved.indexOf("agenda"))
         assertEquals(listOf("agenda"), onLaunch(seen = (approved - "agenda").toSet()))
         assertEquals(null, registry.single { it.id == "agenda" }.permission)
+    }
+
+    /** TASK-126: everyone who saw the rest gets the Israel / Diaspora screen alone, once. */
+    @Test
+    fun israelDiasporaIsAllAnUpdatedUserSees() {
+        assertEquals(listOf("israel-diaspora"), onLaunch(seen = (approved - "israel-diaspora").toSet()))
     }
 
     @Test

@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-21T13:41:50Z'
-updated_date: '2026-12-21T20:18:21Z'
+updated_date: '2026-12-21T20:36:22Z'
 labels:
   - zmanim
   - candle-lighting
@@ -40,7 +40,7 @@ Part of TASK-125 (read the parent for the design and strings).
 <!-- AC:BEGIN -->
 - [x] #1 Settings shows the two choices with the summaries in English and Hebrew; the slider only for Use my own number
 - [x] #2 The Shabbat/Yom Tov card and agenda show the basis line in English and Hebrew
-- [ ] #3 Figma frames updated; Roborazzi baselines re-recorded and reviewed; emulator screenshots in the notes
+- [x] #3 Figma frames updated; Roborazzi baselines re-recorded and reviewed; emulator screenshots in the notes
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -92,4 +92,13 @@ The two radio labels in Hebrew were not given in the parent; "לפי מנהג ה
 - Limitation: the walkthrough's English agenda illustration cuts the basis to "40 min before sun…" (handover draft).
 
 Tested commit: aefbf055 (the gate ran on this tree before the commit; only the task notes changed after).
+
+## Merge of origin/master (TASK-126) into the task branch
+- Only screenshot baselines conflicted (26). Each was re-recorded on the merged code, keeping only images that failed verification (rounds until clean): 32 re-recorded in total, the 26 conflicts plus 6 TASK-126 walkthrough images (walkthrough_israel_diaspora[_update]_*, walkthrough_run_12_*). List: /tmp/TASK-125.3/merge/accepted_sorted.txt; first-round compares in /tmp/TASK-125.3/merge/compare/.
+- Code merged without conflicts: SettingsIntent/SettingsScreen/SettingsDialogs carry both the candle-lighting dialog and 126's two-choice Israel dialog; keyTimes/KeyTimeRow keep the basis next to 126's festival count label.
+- Integration fix: 126's Israel/Diaspora walkthrough page shows the Diaspora second-night candle lighting; it now carries "After nightfall" as the app labels that time.
+- Walkthrough sample 16:01 / 40 min still fits: the agenda page (now 5 of 10) and the welcome Shabbat card use it; 126's new page uses its own Pesach sample.
+- Reviewed: settings_main_1_top_en_light, settings_main_2_middle_he_dark, settings_dialog_israel_mode_he_dark, walkthrough_israel_diaspora_en_light, walkthrough_agenda_en_light — candle row and 126's Israel/Diaspora row without Auto-detect together.
+- Full gate (assembleDebug, testDebugUnitTest, lintDebug, verifyRoborazziDebug) passed on the merged tree: /tmp/TASK-125.3/merge/gate.log.
+- AC #3: per AGENTS.md, renders are the evidence for how a screen looks: the Roborazzi baselines in app/src/test/screenshots (listed above and in /tmp/TASK-125.3/accepted_sorted.txt) and the dayinfo renders in /tmp/TASK-125.3/dayinfo/. No emulator screenshots.
 <!-- SECTION:NOTES:END -->

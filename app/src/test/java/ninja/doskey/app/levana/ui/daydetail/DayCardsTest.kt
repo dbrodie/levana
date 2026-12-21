@@ -186,6 +186,34 @@ class DayCardsTest {
         assertNull(zmanInstant(midnight.copy(time = null), date, zone))
     }
 
+    /** TASK-126: Pesach, Sukkot and Shavuot counts name the calendar; nothing else does. */
+    @Test
+    fun `festival day counts name Israel or the Diaspora`() {
+        fun observances(date: LocalDate, israel: Boolean) = { d: LocalDate -> calendar.getDayInfo(d, israel, true) }
+            .let { on -> buildDayCards(on(date), on(date.plusDays(1)), on, israel) { zmanim.getFastTimes(it, newYork) } }
+            .filterIsInstance<DayCardModel.Observance>()
+        val pesach = LocalDate.of(2027, 4, 22)
+        observances(pesach, israel = false).first().let {
+            assertEquals(1 to 8, it.dayNumber to it.dayCount)
+            assertEquals(false, it.countsInIsrael)
+        }
+        observances(pesach, israel = true).first().let {
+            assertEquals(1 to 7, it.dayNumber to it.dayCount)
+            assertEquals(true, it.countsInIsrael)
+        }
+        // Chol Hamoed and Hoshana Rabba too
+        assertEquals(true, observances(LocalDate.of(2027, 4, 25), israel = true).first().countsInIsrael)
+        assertEquals(false, observances(LocalDate.of(2027, 10, 22), israel = false).first { it.holiday.name == "Hoshana Rabba" }.countsInIsrael)
+        // Shavuot: two days abroad; one in Israel, with no count to label
+        assertEquals(false, observances(LocalDate.of(2027, 6, 11), israel = false).first { it.holiday.name == "Shavuot" }.countsInIsrael)
+        assertNull(observances(LocalDate.of(2027, 6, 11), israel = true).first { it.holiday.name == "Shavuot" }.countsInIsrael)
+        // Rosh Hashana is two days everywhere; Chanukah and Rosh Chodesh are not Yom Tov
+        assertNull(observances(LocalDate.of(2027, 10, 2), israel = true).first().countsInIsrael)
+        assertNull(observances(LocalDate.of(2026, 12, 7), israel = true).first().countsInIsrael)
+        // Without the setting given (the default), no label
+        assertNull(cards(pesach).filterIsInstance<DayCardModel.Observance>().first().countsInIsrael)
+    }
+
     // Fast times (TASK-122), at New York unless said
 
     private fun fastCard(cards: List<DayCardModel>) =

@@ -20,8 +20,12 @@
     <string name="walkthrough_welcome_body">Hebrew dates, holidays and halachic times, side by side with the Gregorian calendar.</string>
     <string name="walkthrough_location_title">Halachic times for where you are</string>
     <string name="walkthrough_location_body">Use your location, or add the cities you care about. Switch between them from the menu.</string>
+    <string name="walkthrough_holidays_title">Where do you keep the holidays?</string>
+    <string name="walkthrough_holidays_body">Yom Tov, candle lighting, havdalah, Torah readings and reminders follow your choice. You can change it in Settings.</string>
+    <string name="walkthrough_holidays_israel_detail">One day of Yom Tov, Israeli Torah readings</string>
+    <string name="walkthrough_holidays_diaspora_detail">Two days of Yom Tov</string>
     <string name="walkthrough_days_title">Every day, Shabbat and holiday</string>
-    <string name="walkthrough_days_body">Tap a day for its halachic times, Torah reading, Omer and events, and choose which halachic times to show. Candle lighting, havdalah, Yom Tov and fasts follow Israel or the Diaspora automatically.</string>
+    <string name="walkthrough_days_body">Tap a day for its halachic times, Torah reading, Omer and events, and choose which halachic times to show. Candle lighting, havdalah, Yom Tov and fasts follow Israel or the Diaspora, as you choose.</string>
     <string name="walkthrough_agenda_title">Everything ahead, in one list</string>
     <string name="walkthrough_agenda_body">The Agenda lists holidays, Shabbat times, birthdays, yahrzeits and your events day by day. Open it from the menu, search a year back and ahead, or jump to any date.</string>
     <string name="walkthrough_events_title">Remember every date</string>
@@ -58,7 +62,6 @@
     <string name="walkthrough_sample_candles">Candles</string>
     <string name="walkthrough_sample_yahrzeit">Yahrzeit</string>
     <string name="walkthrough_sample_shabbat">Shabbat %1$s</string>
-    <string name="walkthrough_sample_auto_detect">Israel · detected automatically</string>
     <string name="walkthrough_sample_current_location">Current location</string>
     <string name="walkthrough_sample_jerusalem">Jerusalem, Israel</string>
     <string name="walkthrough_sample_tel_aviv">Tel Aviv-Yafo</string>

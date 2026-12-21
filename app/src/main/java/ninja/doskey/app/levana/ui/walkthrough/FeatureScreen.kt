@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.data.LocationService
+import ninja.doskey.app.levana.domain.model.IsraelMode
 import ninja.doskey.app.levana.ui.icons.LevanaIcons
 
 /**
@@ -14,19 +15,24 @@ import ninja.doskey.app.levana.ui.icons.LevanaIcons
  *
  * [id] is permanent: it is what the app records as seen, so it is never renamed or reused.
  * [isAvailable] hides the screen on devices without the feature. [permission], when set, is
- * requested on the screen with a short explanation.
+ * requested on the screen with a short explanation. [asksIsraelMode] puts the Israel / Diaspora
+ * choice on the screen (TASK-126).
  */
 class FeatureScreen(
     val id: String,
     @StringRes val title: Int,
     @StringRes val body: Int,
     val permission: WalkthroughPermission? = null,
+    val asksIsraelMode: Boolean = false,
     val isAvailable: (Context) -> Boolean = { true },
     val illustration: @Composable (WalkthroughActions) -> Unit,
 )
 
-/** What an interactive illustration can do; see the zmanim screen's Add city. */
-class WalkthroughActions(val onAddCity: () -> Unit)
+/**
+ * What an interactive illustration can do and show: the zmanim screen's Add city, and the
+ * Israel / Diaspora choice being made on its screen.
+ */
+class WalkthroughActions(val onAddCity: () -> Unit, val israelMode: IsraelMode = IsraelMode.DIASPORA)
 
 /**
  * A permission asked inside the walkthrough. [requireAll] means every one of [permissions]

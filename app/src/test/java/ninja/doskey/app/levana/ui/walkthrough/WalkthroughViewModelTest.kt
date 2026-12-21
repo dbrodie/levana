@@ -9,6 +9,7 @@ import ninja.doskey.app.levana.AppDataStores
 import ninja.doskey.app.levana.data.CityRepository
 import ninja.doskey.app.levana.data.LocationService
 import ninja.doskey.app.levana.data.PreferencesRepository
+import ninja.doskey.app.levana.domain.model.IsraelMode
 import ninja.doskey.app.levana.domain.model.Location
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -80,13 +81,28 @@ class WalkthroughViewModelTest {
 
     private fun seen() = runBlocking { preferences.walkthroughSeenIds.first() }
 
+    private fun storedMode() = runBlocking { preferences.preferences.first().israelMode }
+
+    /** The stored Israel mode once it is [expected] (writes run off the main thread). */
+    private fun awaitMode(expected: IsraelMode): IsraelMode {
+        val deadline = System.currentTimeMillis() + 10_000
+        while (storedMode() != expected && System.currentTimeMillis() < deadline) {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(10))
+            Thread.sleep(5)
+        }
+        return storedMode()
+    }
+
+    private val israelPage = allIds.indexOf("israel-diaspora")
+
     @Test
     fun aFreshInstallShowsEveryScreenAndRecordsTheFirstAsSeen() {
         val state = viewModel().started()
         assertEquals(allIds, state.screens.map { it.id })
         assertEquals(0, state.page)
         assertTrue(state.shownOnLaunch)
-        assertEquals(PageIndicator.DOTS, state.indicator)
+        // Ten screens since TASK-126 added Israel / Diaspora: "n of m" (ARCHITECTURE_SPEC)
+        assertEquals(PageIndicator.COUNTER, state.indicator)
         assertEquals(setOf(allIds[0]), awaitSeen(setOf(allIds[0])))
     }
 
@@ -244,5 +260,79 @@ class WalkthroughViewModelTest {
         vm.onIntent(WalkthroughIntent.PageShown(allIds.lastIndex))
         vm.onIntent(WalkthroughIntent.NotNow)
         assertFalse(vm.state.value.showing)
+    }
+
+    // ── TASK-126: Israel / Diaspora ──────────────────────────────────────────────────────
+
+    @Test
+    fun israelDiasporaComesRightAfterTheLocationScreen() {
+        assertEquals(allIds.indexOf("zmanim-location") + 1, israelPage)
+        assertEquals(listOf("israel-diaspora"), WalkthroughRegistry.screens.filter { it.asksIsraelMode }.map { it.id })
+    }
+
+    @Test
+    fun theChoiceIsPreselectedFromTheSettingAndSavedOnLeavingThePage() {
+        runBlocking { preferences.saveIsraelMode(IsraelMode.ISRAEL) }
+        val vm = viewModel()
+        assertEquals(IsraelMode.ISRAEL, vm.started().israelMode)
+        vm.onIntent(WalkthroughIntent.PageShown(israelPage))
+        vm.onIntent(WalkthroughIntent.ChooseIsraelMode(IsraelMode.DIASPORA))
+        // Not saved while still on the page
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+        Thread.sleep(100)
+        assertEquals(IsraelMode.ISRAEL, storedMode())
+        vm.onIntent(WalkthroughIntent.Next)
+        assertEquals(IsraelMode.DIASPORA, awaitMode(IsraelMode.DIASPORA))
+    }
+
+    @Test
+    fun backAlsoLeavesThePage() {
+        runBlocking { preferences.saveIsraelMode(IsraelMode.DIASPORA) }
+        val vm = viewModel()
+        vm.started()
+        vm.onIntent(WalkthroughIntent.PageShown(israelPage))
+        vm.onIntent(WalkthroughIntent.ChooseIsraelMode(IsraelMode.ISRAEL))
+        vm.onIntent(WalkthroughIntent.Back)
+        assertEquals(IsraelMode.ISRAEL, awaitMode(IsraelMode.ISRAEL))
+    }
+
+    @Test
+    fun skipSavesTheChoiceOnScreen() {
+        runBlocking { preferences.saveIsraelMode(IsraelMode.DIASPORA) }
+        val vm = viewModel()
+        vm.started()
+        vm.onIntent(WalkthroughIntent.PageShown(israelPage))
+        vm.onIntent(WalkthroughIntent.ChooseIsraelMode(IsraelMode.ISRAEL))
+        vm.onIntent(WalkthroughIntent.Skip)
+        assertEquals(IsraelMode.ISRAEL, awaitMode(IsraelMode.ISRAEL))
+    }
+
+    @Test
+    fun skippingBeforeThePageSavesThePreselection() {
+        // No stored value yet: what a new install reads before anything is written
+        val vm = viewModel()
+        val preselected = vm.started().israelMode!!
+        vm.onIntent(WalkthroughIntent.Skip)
+        // Written to the store, not only read as the default
+        fun raw() = runBlocking { AppDataStores.preferences(app).data.first() }
+            .asMap().entries.firstOrNull { it.key.name == "israel_mode" }?.value
+        val deadline = System.currentTimeMillis() + 10_000
+        while (raw() == null && System.currentTimeMillis() < deadline) {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(10))
+            Thread.sleep(5)
+        }
+        assertEquals(preselected.name, raw())
+    }
+
+    @Test
+    fun aReplayStartsFromTheSettingAndSavesTheChange() {
+        runBlocking { preferences.saveIsraelMode(IsraelMode.ISRAEL) }
+        val vm = viewModel(showOnLaunch = false)
+        vm.onIntent(WalkthroughIntent.Replay)
+        assertEquals(IsraelMode.ISRAEL, vm.awaitState { it.israelMode != null }.israelMode)
+        vm.onIntent(WalkthroughIntent.PageShown(israelPage))
+        vm.onIntent(WalkthroughIntent.ChooseIsraelMode(IsraelMode.DIASPORA))
+        vm.onIntent(WalkthroughIntent.Finish)
+        assertEquals(IsraelMode.DIASPORA, awaitMode(IsraelMode.DIASPORA))
     }
 }
