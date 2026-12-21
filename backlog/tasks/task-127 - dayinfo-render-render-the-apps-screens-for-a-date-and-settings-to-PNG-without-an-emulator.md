@@ -3,11 +3,11 @@ id: TASK-127
 title: >-
   dayinfo --render: render the app's screens for a date and settings to PNG
   without an emulator
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T14:20:53Z'
-updated_date: '2026-12-21T14:43:08Z'
+updated_date: '2026-12-21T14:53:19Z'
 labels:
   - tooling
   - testing
@@ -91,4 +91,6 @@ No emulator is needed for this task.
 - Run times (this Mac, Gradle daemon warm, no recompile): text report only 3.5 s; `--render all` one date (7 PNGs) 8.6 s; a 7-day range with all screens (49 PNGs) 22.5 s; `--render all` with a cold daemon 13.7 s. A run after a source change adds the test compile (~15–25 s).
 - Full gate `:app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug` (+ `checkScreenshotBaselines`): BUILD SUCCESSFUL in 2m 29s; `git status` shows no change under app/src/test/screenshots; no DayInfoRender test results in the plain run; the Roborazzi results summary lists only baseline paths.
 - New unit tests: DayInfoRenderOptionsTest (8 tests: option splitting, sizes, bad values, batch defaults, ranges, jobs from the args file).
+
+CI run 50825802829 passed on master (b7ec0490d0dce16021eb3d86392cf6a85d646ae6).
 <!-- SECTION:NOTES:END -->
