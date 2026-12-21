@@ -16,7 +16,8 @@ enum class IsraelMode {
         /**
          * The preselected choice for a device in [zone]: Israel exactly when the zone is Israel's
          * (Asia/Jerusalem or an alias such as Asia/Tel_Aviv or Israel). It is the walkthrough's
-         * preselection, the one-time migration of the old Auto-detect, and dayinfo's default.
+         * preselection, the one-time migration of the old Auto-detect, dayinfo's default, and
+         * the in-Israel test of a place with no country code for its candle-lighting custom.
          */
         fun forZone(zone: ZoneId): IsraelMode = if (zone.rules == ISRAEL_ZONE.rules) ISRAEL else DIASPORA
     }

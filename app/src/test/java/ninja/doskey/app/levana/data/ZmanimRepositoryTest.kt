@@ -111,7 +111,7 @@ class ZmanimRepositoryTest {
     }
 
     @Test
-    fun `minor fast runs from alot to tzeit of the fast day`() {
+    fun `minor fast runs from alot to 7_083 degrees on the fast day`() {
         for (city in listOf(Location.JERUSALEM, telAviv)) {
             val (start, end) = requireNotNull(ZmanimRepository().getFastTimes(seventeenTammuz, city))
             val calendar = calendarFor(city, seventeenTammuz)
@@ -122,14 +122,14 @@ class ZmanimRepositoryTest {
             )
             assertEquals(
                 "${city.name} end",
-                calendar.tzais.toMinute(city.timezoneId),
+                calendar.tzaisGeonim7Point083Degrees.toMinute(city.timezoneId),
                 end?.truncatedTo(ChronoUnit.MINUTES)
             )
         }
     }
 
     @Test
-    fun `Tisha BAv runs from the previous evening's sea-level sunset to tzeit, also nidcheh`() {
+    fun `Tisha BAv runs from the previous evening's sea-level sunset to 7_083 degrees, also nidcheh`() {
         for (fastDay in listOf(tishaBav, tishaBavNidcheh)) {
             for (city in listOf(Location.JERUSALEM, telAviv)) {
                 val (start, end) = requireNotNull(ZmanimRepository().getFastTimes(fastDay, city))
@@ -140,7 +140,7 @@ class ZmanimRepositoryTest {
                 )
                 assertEquals(
                     "${city.name} $fastDay end",
-                    calendarFor(city, fastDay).tzais.toMinute(city.timezoneId),
+                    calendarFor(city, fastDay).tzaisGeonim7Point083Degrees.toMinute(city.timezoneId),
                     end?.truncatedTo(ChronoUnit.MINUTES)
                 )
             }
@@ -152,7 +152,7 @@ class ZmanimRepositoryTest {
         val repo = ZmanimRepository()
         for (fastDay in listOf(tishaBav, tishaBavNidcheh)) {
             val eve = fastDay.minusDays(1)
-            val start = requireNotNull(repo.getFastTimes(fastDay, location)).first
+            val start = requireNotNull(repo.getFastTimes(fastDay, location)).start
             val shkia = repo.getZmanim(eve, location).single { it.name == ZmanimRepository.SUNSET.english }.time
             assertEquals("$fastDay", shkia, start)
             // At 754 m the elevation-adjusted sunset is minutes later; the fast doesn't use it
@@ -162,6 +162,28 @@ class ZmanimRepositoryTest {
                 start?.truncatedTo(ChronoUnit.MINUTES)
             )
         }
+    }
+
+    @Test
+    fun `every fast ends at 7_083 degrees, before the 8_5 degree tzeit that Shabbat and Yom Tov keep`() {
+        val repo = ZmanimRepository()
+        for (fastDay in listOf(seventeenTammuz, tishaBav, tishaBavNidcheh)) {
+            val end = requireNotNull(requireNotNull(repo.getFastTimes(fastDay, location)).end)
+            val tzeit = requireNotNull(repo.getTzaitTime(fastDay, location))
+            assertTrue("$fastDay", end < tzeit)
+            assertEquals("$fastDay", tzeit, repo.getZmanim(fastDay, location).single { it.name == ZmanimRepository.NIGHTFALL.english }.time)
+        }
+    }
+
+    @Test
+    fun `10 Tevet 5787 ends within a minute or two of the London and Manchester luachs`() {
+        // 20 December 2026: the United Synagogue luach says 16:41, the Manchester Beth Din 16:43
+        val tevet10 = LocalDate.of(2026, 12, 20)
+        val london = Location(51.5074, -0.1278, 0.0, "Europe/London", "London", "United Kingdom")
+        val manchester = Location(53.4808, -2.2426, 0.0, "Europe/London", "Manchester", "United Kingdom")
+        val repo = ZmanimRepository()
+        assertEquals(LocalTime.of(16, 41), requireNotNull(repo.getFastTimes(tevet10, london)?.end).truncatedTo(ChronoUnit.MINUTES))
+        assertEquals(LocalTime.of(16, 42), requireNotNull(repo.getFastTimes(tevet10, manchester)?.end).truncatedTo(ChronoUnit.MINUTES))
     }
 
     private fun calendarFor(location: Location, date: LocalDate): ComplexZmanimCalendar {

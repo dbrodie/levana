@@ -5,6 +5,7 @@ import ninja.doskey.app.levana.data.CalendarRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.domain.model.DayInfo
 import ninja.doskey.app.levana.domain.model.HebrewMonth
+import ninja.doskey.app.levana.domain.model.HolidayCategory
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.ZmanCategory
 import ninja.doskey.app.levana.domain.model.ZmanTime
@@ -13,6 +14,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -30,7 +32,8 @@ class DayCardsTest {
 
     private val dayInfoOn = { d: LocalDate -> calendar.getDayInfo(d, false, true) }
 
-    private fun cards(date: LocalDate) = buildDayCards(info(date), info(date.plusDays(1)), dayInfoOn)
+    private fun cards(date: LocalDate, city: Location = newYork) =
+        buildDayCards(info(date), info(date.plusDays(1)), dayInfoOn) { zmanim.getFastTimes(it, city) }
 
     @Test
     fun `an ordinary weekday has no day cards`() {
@@ -98,7 +101,7 @@ class DayCardsTest {
         val date = JewishDate(5787, JewishDate.NISSAN, 16).localDate
         val israel = { d: LocalDate -> calendar.getDayInfo(d, true, true) }
         val day = israel(date).copy(shabbatInfo = zmanim.getShabbatInfo(date, newYork, 18.0, true))
-        val cards = buildDayCards(day, israel(date.plusDays(1)), israel)
+        val cards = buildDayCards(day, israel(date.plusDays(1)), israel) { zmanim.getFastTimes(it, newYork) }
         val shabbat = cards[0] as DayCardModel.Shabbat
         assertEquals(listOf(ZmanimRepository.CANDLE_LIGHTING), shabbat.keyTimes.map { it.name })
         val cholHamoed = cards[1] as DayCardModel.Observance
@@ -174,7 +177,7 @@ class DayCardsTest {
     @Test
     fun `festival day counts name Israel or the Diaspora`() {
         fun observances(date: LocalDate, israel: Boolean) = { d: LocalDate -> calendar.getDayInfo(d, israel, true) }
-            .let { on -> buildDayCards(on(date), on(date.plusDays(1)), on, israel) }
+            .let { on -> buildDayCards(on(date), on(date.plusDays(1)), on, israel) { zmanim.getFastTimes(it, newYork) } }
             .filterIsInstance<DayCardModel.Observance>()
         val pesach = LocalDate.of(2027, 4, 22)
         observances(pesach, israel = false).first().let {
@@ -196,5 +199,94 @@ class DayCardsTest {
         assertNull(observances(LocalDate.of(2026, 12, 7), israel = true).first().countsInIsrael)
         // Without the setting given (the default), no label
         assertNull(cards(pesach).filterIsInstance<DayCardModel.Observance>().first().countsInIsrael)
+    }
+
+    // Fast times (TASK-122), at New York unless said
+
+    private fun fastCard(cards: List<DayCardModel>) =
+        cards.filterIsInstance<DayCardModel.Observance>().single { it.holiday.category == HolidayCategory.FAST }
+
+    @Test
+    fun `a minor fast's card carries its begin and end from getFastTimes, first so the collapsed sheet shows it`() {
+        val date = LocalDate.of(2026, 12, 20) // 10 Tevet 5787, Sunday
+        val cards = cards(date)
+        val fast = fastCard(cards)
+        assertEquals(fast, cards.first())
+        assertEquals("10 of Tevet", fast.holiday.name)
+        val times = requireNotNull(zmanim.getFastTimes(date, newYork))
+        assertEquals(
+            listOf(KeyTime(ZmanimRepository.FAST_BEGINS, times.start), KeyTime(ZmanimRepository.FAST_ENDS, times.end)),
+            fast.keyTimes,
+        )
+        assertNotNull(times.start)
+        assertNotNull(times.end)
+    }
+
+    @Test
+    fun `an advanced or postponed minor fast carries its times on the day it is kept`() {
+        // Ta'anit Esther 5788 advanced to Thursday 11 Adar (9 March 2028, as 13 Adar is Shabbat);
+        // Tzom Gedaliah 5789 postponed to Sunday 4 Tishrei (24 September 2028)
+        for (date in listOf(LocalDate.of(2028, 3, 9), LocalDate.of(2028, 9, 24))) {
+            val fast = fastCard(cards(date))
+            assertEquals("$date", listOf(ZmanimRepository.FAST_BEGINS, ZmanimRepository.FAST_ENDS), fast.keyTimes.map { it.name })
+            assertTrue("$date", fast.keyTimes.all { it.time != null })
+        }
+    }
+
+    @Test
+    fun `on Tisha B'Av the fast began the evening before, named by its weekday`() {
+        val date = LocalDate.of(2027, 8, 12) // 9 Av 5787, Thursday
+        val fast = fastCard(cards(date))
+        val times = requireNotNull(zmanim.getFastTimes(date, newYork))
+        assertEquals(
+            listOf(
+                KeyTime(ZmanimRepository.FAST_BEGAN, times.start, weekday = DayOfWeek.WEDNESDAY),
+                KeyTime(ZmanimRepository.FAST_ENDS, times.end),
+            ),
+            fast.keyTimes,
+        )
+        // The start is the eve's sunset
+        assertEquals(zmanim.getZmanim(date.minusDays(1), newYork).single { it.name == ZmanimRepository.SUNSET.english }.time, times.start)
+    }
+
+    @Test
+    fun `the eve of Tisha B'Av shows tonight's start and tomorrow's end before sunset`() {
+        val eve = LocalDate.of(2027, 8, 11) // 8 Av 5787, Wednesday
+        val cards = cards(eve)
+        val card = cards.first() as DayCardModel.Observance
+        assertEquals("Erev Tisha B'Av", card.holiday.name)
+        assertEquals("ערב תשעה באב", card.holiday.hebrewName)
+        assertEquals(HolidayCategory.FAST, card.holiday.category)
+        val times = requireNotNull(zmanim.getFastTimes(eve.plusDays(1), newYork))
+        assertEquals(
+            listOf(KeyTime(ZmanimRepository.FAST_BEGINS, times.start), KeyTime(ZmanimRepository.FAST_ENDS, times.end, tomorrow = true)),
+            card.keyTimes,
+        )
+        // A minor fast's eve has no card: it begins at dawn
+        assertEquals(emptyList<DayCardModel>(), cards(LocalDate.of(2026, 12, 19)).filter { it is DayCardModel.Observance })
+    }
+
+    @Test
+    fun `a postponed Tisha B'Av begins on Shabbat evening, after the Shabbat card, and began Saturday`() {
+        val shabbat = LocalDate.of(2029, 7, 21) // 9 Av 5789 on Shabbat; the fast is Sunday 10 Av
+        val cards = cards(shabbat)
+        val shabbatCard = cards[0] as DayCardModel.Shabbat
+        assertEquals(listOf(ZmanimRepository.HAVDALAH), shabbatCard.keyTimes.map { it.name })
+        val eve = cards[1] as DayCardModel.Observance
+        assertEquals("Erev Tisha B'Av", eve.holiday.name)
+        assertEquals(listOf(ZmanimRepository.FAST_BEGINS, ZmanimRepository.FAST_ENDS), eve.keyTimes.map { it.name })
+
+        val fast = fastCard(cards(shabbat.plusDays(1)))
+        assertEquals(KeyTime(ZmanimRepository.FAST_BEGAN, eve.keyTimes[0].time, weekday = DayOfWeek.SATURDAY), fast.keyTimes[0])
+    }
+
+    @Test
+    fun `without dawn the start is left unavailable and the end is still shown`() {
+        val london = Location(51.5074, -0.1278, 0.0, "Europe/London", "London", "United Kingdom")
+        val date = LocalDate.of(2026, 7, 2) // 17 Tammuz 5786, Thursday: no 16.1° dawn in London
+        val fast = fastCard(cards(date, london))
+        assertEquals(listOf(ZmanimRepository.FAST_BEGINS, ZmanimRepository.FAST_ENDS), fast.keyTimes.map { it.name })
+        assertNull(fast.keyTimes[0].time)
+        assertNotNull(fast.keyTimes[1].time)
     }
 }

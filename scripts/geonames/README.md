@@ -18,7 +18,8 @@ only when someone refreshes the data, and the same inputs always give byte-ident
 
 Contents: [Quick start](#quick-start) · [Prerequisites](#prerequisites) ·
 [Inputs](#inputs) · [Pipeline](#pipeline) · [Outputs](#outputs) · [Refreshing](#refreshing) ·
-[Tests](#tests) · [Checking a result](#checking-a-result) · [Licences](#licences-and-attribution)
+[Tests](#tests) · [Checking a result](#checking-a-result) ·
+[Candle-lighting boundaries](#candle-lighting-boundaries-openstreetmap) · [Licences](#licences-and-attribution)
 
 ## Quick start
 
@@ -464,6 +465,47 @@ otherwise (steps 2 and 3 need repeating by hand), and IL.WE places are labelled 
 Samaria" as GeoNames has them (except the two Jerusalem neighbourhoods in `jerusalem.tsv`),
 including Shilat, in the former no man's land.
 
+## Candle-lighting boundaries (OpenStreetMap)
+
+Candle lighting follows the local custom (TASK-125): Jerusalem and Petah Tikva 40 minutes,
+Haifa, Zikhron Ya'akov and Safed 30, Tel Aviv, Bnei Brak and the rest of Israel 20, elsewhere
+18. A place is matched to its city by municipal boundary, so a bundled city, a Jerusalem
+neighbourhood and a GPS fix resolve alike, and Ramot is Jerusalem while Mevaseret Zion is not
+(`CandleLightingCustoms`, `app/src/main/java/ninja/doskey/app/levana/domain/candle/`).
+
+- **Source**: the cities' OpenStreetMap relations (`boundary=administrative`,
+  `admin_level=8`, all tagged `source=Israel Ministry of Interior`), listed in `RELATIONS` in
+  `build_candle_boundaries.py`: Jerusalem 1381350, Petah Tikva 1382816, Haifa 1387888,
+  Zikhron Ya'akov 1392828, Safed 1379335, Tel Aviv-Yafo 1382494, Bnei Brak 1382817. The
+  Ministry's own layer on data.gov.il was not used: its downloads refuse scripted clients
+  (CloudFront 403, 2026-12-21).
+- **Licence**: (c) OpenStreetMap contributors, ODbL 1.0. The generated
+  `CandleLightingBoundaries.kt` is a derivative database under ODbL; attributed in
+  `THIRD_PARTY_NOTICES.md` (text in `scripts/generate_third_party_notices.py`).
+- **Download**: `python3 -I scripts/geonames/build_candle_boundaries.py --fetch <dir>` saves
+  each `relation/<id>/full` from the OSM API and prints its SHA-256; the pins in
+  `candle_boundaries.sha256` are for the 2026-12-21 download (relation versions are in the
+  generated file's comments). The download is not committed.
+- **Build**: `python3 -I scripts/geonames/build_candle_boundaries.py <dir>` checks the pins
+  and writes `CandleLightingBoundaries.kt` (about 1.5 minutes, most of it the check below).
+- **Simplification**: the outer and inner ways are joined into rings (Jerusalem has two outer
+  rings and two holes: Ramat Rachel and land by Beit Zayit, both Mateh Yehuda), projected to
+  metres and simplified with Douglas-Peucker at 40 m, so the simplified boundary is within 40 m
+  of OSM's everywhere and keeps only OSM vertices; a ring that would cross itself or another is
+  redone at half the tolerance (none needed it). The script prints, per city, the vertex counts
+  and the farthest point of a 25 m grid where the simplified and full boundaries disagree
+  (31–36 m). 2026-12-21 result: 6,138 OSM vertices → 916 (Jerusalem 263, Zikhron Ya'akov 167,
+  Petah Tikva 144, Haifa 115, Tel Aviv 109, Safed 94, Bnei Brak 24); no bundled Israeli place
+  falls on a different side of any boundary simplified or not.
+- **Tests**: `test_build_candle_boundaries.py` (ring joining, simplification bound, holes, pins)
+  and the app's `CandleLightingCustomsTest` (the cities, Jerusalem's neighbourhoods including
+  `jerusalem.tsv`, GPS points, the towns just outside, fixes without a country, places abroad,
+  and every bundled place).
+- **Refreshing**: fetch, check that the relations are still the municipalities (the tags in
+  the generated comments), update the pins, build, and read the diff of the generated file and
+  the printed report. A new custom city needs its relation in `RELATIONS`, a constant in
+  `CandleLightingCustom` and an entry in `CandleLightingCustoms`.
+
 ## Licences and attribution
 
 - **GeoNames**: CC BY 4.0. Attributed in the app (About → city data, linking to GeoNames) and
@@ -473,4 +515,6 @@ including Shilat, in the former no man's land.
 - **Wikidata**: CC0 1.0 (public domain dedication); no attribution required. It is credited in
   `THIRD_PARTY_NOTICES.md` anyway. The snapshots hold only the labels of the places and
   counties Levana bundles.
+- **OpenStreetMap** (candle-lighting boundaries): ODbL 1.0, see
+  [above](#candle-lighting-boundaries-openstreetmap).
 - The scripts, tables and tests in this folder are part of Levana (MIT).

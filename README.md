@@ -27,7 +27,7 @@ The app is built with Gradle (JDK 17 and the Android SDK):
 
 ## Day info (debug helper)
 
-`scripts/dayinfo` prints what the app shows and reminds for a date or a date range, without an emulator: the Gregorian and Hebrew dates, the day sheet's cards (Shabbat and parasha, holidays with "day n of m", Rosh Chodesh, Chanukah, Omer), fast times, candle lighting and havdalah, the day sheet's halachic times, the Tonight card, personal events and the reminders that would fire, with their notification text. It runs the app's own code in a Robolectric unit test (`app/src/test/java/ninja/doskey/app/levana/tools/`), so the output is what the app computes. It needs the `.env` described in AGENTS.md, and a run takes under a minute.
+`scripts/dayinfo` prints what the app shows and reminds for a date or a date range, without an emulator: the Gregorian and Hebrew dates, the day sheet's cards (Shabbat and parasha, holidays with "day n of m", Rosh Chodesh, Chanukah, Omer), fast times, candle lighting and havdalah, the day sheet's halachic times, the Tonight card, personal events and the reminders that would fire, with their notification text (the daily run has no fixed time, so a holiday notice whose text changes at sunset on the eve is listed both before and from sunset). It runs the app's own code in a Robolectric unit test (`app/src/test/java/ninja/doskey/app/levana/tools/`), so the output is what the app computes. It needs the `.env` described in AGENTS.md, and a run takes under a minute.
 
 ```bash
 scripts/dayinfo 2026-09-11 2026-09-12 --city "New York" --all-reminders

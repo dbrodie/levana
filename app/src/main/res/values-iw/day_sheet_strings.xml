@@ -14,6 +14,7 @@
     <string name="sheet_tonight">הלילה</string>
     <string name="sheet_tonight_of">הלילה: %1$s</string>
     <string name="sheet_tomorrow_time">%1$s, מחר</string>
+    <string name="sheet_weekday_time">%1$s, %2$s</string>
     <string name="sheet_chol_hamoed">חול המועד</string>
     <string name="sheet_day_of">יום %1$d מתוך %2$d</string>
     <string name="sheet_count_israel">ישראל</string>

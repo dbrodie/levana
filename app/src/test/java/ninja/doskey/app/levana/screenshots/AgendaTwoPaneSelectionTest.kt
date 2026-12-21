@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performTextReplacement
 import com.kosherjava.zmanim.hebrewcalendar.JewishDate
 import kotlinx.coroutines.runBlocking
 import ninja.doskey.app.levana.R
+import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.data.db.PersonalEvent
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -103,16 +104,8 @@ class AgendaTwoPaneSelectionTest : ScreenshotTest(Variant.EN_LIGHT, FoldableSize
     }
 
     @Test
-    fun zmanimAndEditorCardsLeaveThePanelsDay() {
+    fun anEditorCardLeavesThePanelsDayAndCandleLightingOpensItsDay() {
         agendaOnShabbat()
-
-        // Friday's candle lighting: that day's Zmanim
-        card(string(R.string.agenda_candle_lighting)).performClick()
-        await(hasText(string(R.string.zmanim_category_morning)))
-        back()
-        assertSelected("November 21, 2026")
-        assertEquals(0, compose.onAllNodes(day("November 20, 2026") and isSelected()).fetchSemanticsNodes().size)
-        awaitShown(SHABBAT_PARASHA)
 
         // Thursday's event: its editor
         card("Anniversary").performClick()
@@ -121,6 +114,12 @@ class AgendaTwoPaneSelectionTest : ScreenshotTest(Variant.EN_LIGHT, FoldableSize
         assertSelected("November 21, 2026")
         assertEquals(0, compose.onAllNodes(day("November 19, 2026") and isSelected()).fetchSemanticsNodes().size)
         awaitShown(SHABBAT_PARASHA)
+
+        // Friday's candle lighting: the Month on that day, whose Shabbat card has the time (TASK-125.4)
+        card(string(R.string.agenda_candle_lighting)).performClick()
+        await(hasContentDescription(string(R.string.calendar_go_to_date)))
+        assertSelected("November 20, 2026")
+        await(hasText(ZmanimRepository.CANDLE_LIGHTING.english, substring = true))
     }
 }
 

@@ -3,9 +3,11 @@ id: TASK-125.2
 title: >-
   Candle-lighting setting, migration and engine (local custom or own number,
   plag clamp)
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T13:41:50Z'
+updated_date: '2026-12-21T19:24:06Z'
 labels:
   - zmanim
   - candle-lighting
@@ -37,3 +39,13 @@ Part of TASK-125 (read the parent for the design).
 - [ ] #3 London with own 60 on a winter Friday shows plag hamincha with basis AtPlag; tested
 - [ ] #4 Notification and alarm tests updated; PROJECT_SPEC updated
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+From TASK-125.1 (in scope here): two bundled GeoNames places sit outside their city's boundary because of GeoNames coordinate errors.
+- Ir Gannim (GeoNames 294649, 31.750, 35.150) is about 2.2 km west of the real neighbourhood (OSM about 31.7557, 35.1731), so it gets 20 instead of Jerusalem's 40.
+- Qiryat HaTekhniyyon (GeoNames 293839, 32.777, 35.033) is about 260 m outside Haifa, so it gets 20 instead of 30.
+
+Fix both with coordinate overrides in the GeoNames build (scripts/geonames/, step 5 'Coordinates'). Check the other Jerusalem neighbourhoods with no population for the same error. Repro: /tmp/TASK-125.1/scratch/classify.py.
+<!-- SECTION:NOTES:END -->

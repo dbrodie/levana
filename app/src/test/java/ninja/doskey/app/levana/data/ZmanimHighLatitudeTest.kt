@@ -49,9 +49,6 @@ class ZmanimHighLatitudeTest {
 
     private fun List<ZmanTime>.time(name: ZmanName) = single { it.name == name.english }.time
 
-    private fun List<ZmanTime>.has(name: ZmanName) =
-        any { it.name == name.english }
-
     // --- White night: St. Petersburg ---------------------------------------------------
 
     private val stPeteFriday = LocalDate.of(2027, 6, 25)
@@ -74,8 +71,6 @@ class ZmanimHighLatitudeTest {
         assertTrue(info.showHavdalah)
 
         val zmanim = repo.getZmanim(stPeteShabbat, stPetersburg)
-        assertTrue(zmanim.has(ZmanimRepository.HAVDALAH))
-        assertNull(zmanim.time(ZmanimRepository.HAVDALAH))
         assertNull(zmanim.time(ZmanimRepository.NIGHTFALL))
         assertNull(zmanim.time(ZmanimRepository.ALOT_HASHACHAR))
         assertNotNull(zmanim.time(ZmanimRepository.SUNRISE))
@@ -117,10 +112,6 @@ class ZmanimHighLatitudeTest {
             .items.filterIsInstance<AgendaItem.Shabbat>().single()
         assertTrue(card.hasHavdalah)
         assertNull(card.havdalah)
-
-        val zmanim = repo.getZmanim(polarFriday, longyearbyen)
-        assertTrue(zmanim.has(ZmanimRepository.CANDLE_LIGHTING))
-        assertNull(zmanim.time(ZmanimRepository.CANDLE_LIGHTING))
     }
 
     @Test
@@ -185,6 +176,22 @@ class ZmanimHighLatitudeTest {
         val (start, end) = requireNotNull(repo.getFastTimes(tevet10, tromso))
         assertNull(start)
         assertNull(end)
+    }
+
+    @Test
+    fun `a fast in a white night has no 7_083 degree end, like the 8_5 degree nightfall`() {
+        // 17 Tammuz 5786, Thursday 2 July 2026, in Reykjavik: the sun sets but stays above 7.083°
+        val reykjavik = Location(64.1466, -21.9426, 0.0, "Atlantic/Reykjavik", "Reykjavik", "Iceland")
+        val tammuz17 = LocalDate.of(2026, 7, 2)
+        assertTrue(calendar.getDayInfo(tammuz17).holidays.any { it.category == HolidayCategory.FAST })
+        val crossings = raw(reykjavik, tammuz17)
+        assertNotNull(crossings.seaLevelSunset)
+        assertNull(crossings.tzaisGeonim7Point083Degrees)
+
+        val (start, end) = requireNotNull(repo.getFastTimes(tammuz17, reykjavik))
+        assertNull(start)
+        assertNull(end)
+        assertNull(repo.getTzaitTime(tammuz17, reykjavik))
     }
 
     @Test

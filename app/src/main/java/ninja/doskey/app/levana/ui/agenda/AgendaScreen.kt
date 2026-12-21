@@ -123,9 +123,9 @@ class AgendaNavigation(
     val onOpenDrawer: () -> Unit = {},
     val onEditEvent: (eventId: Long) -> Unit = {},
     val onEditBirthday: (contactLookupKey: String) -> Unit = {},
-    /** Candle lighting, Shabbat and havdalah: that day's Zmanim. */
+    /** The day panel's "all zmanim": that day's Zmanim. */
     val onShowZmanim: (LocalDate) -> Unit = {},
-    /** A holiday: that day in the Month calendar. */
+    /** A holiday, candle lighting, Shabbat or havdalah: that day in the Month calendar. */
     val onShowDay: (LocalDate) -> Unit = {},
     /** Device calendars: the System calendars screen, which asks for the permission. */
     val onChooseCalendars: () -> Unit = {},
@@ -339,8 +339,9 @@ private fun openItem(item: AgendaItem, date: LocalDate, navigation: AgendaNaviga
     when (item) {
         is AgendaItem.PersonalEventItem -> navigation.onEditEvent(item.event.id)
         is AgendaItem.BirthdayItem -> navigation.onEditBirthday(item.birthday.contactLookupKey)
-        is AgendaItem.HolidayItem -> navigation.onShowDay(date)
-        is AgendaItem.CandleLighting, is AgendaItem.Shabbat, is AgendaItem.Havdalah -> navigation.onShowZmanim(date)
+        // Candle lighting and havdalah are on the day's Shabbat / Yom Tov card, not the Zmanim screen
+        is AgendaItem.HolidayItem, is AgendaItem.CandleLighting, is AgendaItem.Shabbat, is AgendaItem.Havdalah ->
+            navigation.onShowDay(date)
         is AgendaItem.DeviceEventItem -> openDeviceCalendarEvent(context, item.event.eventId)
     }
 }

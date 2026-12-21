@@ -27,8 +27,6 @@ import kotlinx.coroutines.delay
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
-import java.time.ZonedDateTime
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.SUNSET
 
 class DayDetailViewModel(
     private val calendarRepository: CalendarRepository,
@@ -128,12 +126,7 @@ class DayDetailViewModel(
                 emptyList()
             }
 
-            val allZmanim = zmanimRepository.getZmanim(
-                date,
-                location,
-                prefs.candleLightingOffset,
-                prefs.isInIsrael
-            )
+            val allZmanim = zmanimRepository.getZmanim(date, location)
             val halachicTimes = allZmanim.filter { it.name in prefs.selectedZmanim }
 
             val dayInfoOn = { d: LocalDate -> calendarRepository.getDayInfo(d, prefs.isInIsrael, prefs.showModernIsraeliHolidays) }
@@ -146,14 +139,14 @@ class DayDetailViewModel(
             val isToday = date == deviceNow.today
             val zone = ZoneId.of(location.timezoneId)
             val now = deviceNow.instant.takeIf { isToday }
-            val sunset = allZmanim.firstOrNull { it.name == SUNSET.english }?.time
-                ?.let { ZonedDateTime.of(date, it, zone).toInstant() }
+            // Tomorrow begins at today's sunset, the rule the holiday notices use too
+            val sunset = zmanimRepository.getObservanceStart(nextDate, location)
             val evening = now != null && sunset != null && now >= sunset
             val rows = zmanRows(halachicTimes, date, zone, now)
 
             // In the evening, once today's rows are all past, Tonight names tomorrow's first one
             val nextZman = if (evening && rows.none { it.status == ZmanRowStatus.NEXT }) {
-                zmanimRepository.getZmanim(nextDate, location, prefs.candleLightingOffset, prefs.isInIsrael)
+                zmanimRepository.getZmanim(nextDate, location)
                     .filter { it.name in prefs.selectedZmanim }
                     .minByOrNull { zmanInstant(it, nextDate, zone) ?: Instant.MAX }
                     ?.takeIf { it.time != null }
@@ -173,7 +166,7 @@ class DayDetailViewModel(
                 allZmanim = allZmanim,
                 halachicTimes = halachicTimes,
                 zmanRows = rows,
-                dayCards = buildDayCards(day, nextDay, dayInfoOn, prefs.isInIsrael),
+                dayCards = buildDayCards(day, nextDay, dayInfoOn, prefs.isInIsrael) { zmanimRepository.getFastTimes(it, location) },
                 tonight = if (evening) buildTonight(nextDay, dayInfoOn, nextZman) else null,
                 isToday = isToday,
                 cityName = location.name,

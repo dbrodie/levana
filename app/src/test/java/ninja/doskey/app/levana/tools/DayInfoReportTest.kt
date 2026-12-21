@@ -73,8 +73,12 @@ class DayInfoReportTest {
     @Test
     fun tishaBavNidchehStartsAtShabbatSunset() {
         val out = report("2029-07-21", "2029-07-22", "--set", "notifyFasts=true")
-        assertTrue(out, out.day("2029-07-21").contains("daily run, fast: \"Fast day\" — Tisha B'Av · Begins 19:42 · Ends 20:22"))
-        assertTrue(out, out.day("2029-07-22").contains("Fast: begins 19:42 (previous evening) · ends 20:22"))
+        assertTrue(out, out.day("2029-07-21").contains("daily run, fast: \"Fast day\" — Tisha B'Av · Begins 19:42 · Ends 20:15"))
+        assertTrue(out, out.day("2029-07-22").contains("Fast: begins 19:42 (previous evening) · ends 20:15"))
+        // The fast ends at 7.083°, Tzeit stays at 8.5° (TASK-122); the eve's card has the start
+        assertTrue(out, out.day("2029-07-22").contains("Tisha B'Av [FAST] | Fast began, Saturday 19:42 | Fast ends 20:15"))
+        assertTrue(out, out.day("2029-07-22").contains("Tzeit hakochavim           20:22"))
+        assertTrue(out, out.day("2029-07-21").contains("Erev Tisha B'Av [FAST] | Fast begins 19:42 | Fast ends, tomorrow 20:15"))
     }
 
     @Test
@@ -137,7 +141,7 @@ class DayInfoReportTest {
             listOf(
                 "2026-12-18 Fri 8 Tevet 5787 · Shabbat (coming, erev) · Parashat Vayigash | Candle lighting 16:20",
                 "2026-12-19 Sat 9 Tevet 5787 · Shabbat · Parashat Vayigash | Havdalah 17:18",
-                "2026-12-20 Sun 10 Tevet 5787 · 10 of Tevet [FAST] ; Fast 05:16–17:18"
+                "2026-12-20 Sun 10 Tevet 5787 · 10 of Tevet [FAST] | Fast begins 05:16 | Fast ends 17:11 ; Fast 05:16–17:11"
             ),
             days
         )

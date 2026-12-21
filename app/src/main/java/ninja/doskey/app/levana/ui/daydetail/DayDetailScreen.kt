@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.ui.daydetail
 
+import android.content.Context
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -408,15 +409,28 @@ internal fun DayCard(
 }
 
 /**
- * Candle lighting, havdalah or Tonight's next zman in a day card (Figma `Day sheet / Key time`):
- * the name (bodyLarge, ", tomorrow" when [KeyTime.tomorrow]) over its Hebrew name in the English
- * UI, and the time in titleMedium.
+ * [name] as a key time's label: "Havdalah, tomorrow" when [KeyTime.tomorrow], "Fast began,
+ * Wednesday" with [KeyTime.weekday], in [context]'s language. Shared with `scripts/dayinfo`.
+ */
+internal fun keyTimeLabel(context: Context, name: String, keyTime: KeyTime): String = when {
+    keyTime.tomorrow -> context.getString(R.string.sheet_tomorrow_time, name)
+    keyTime.weekday != null -> context.getString(
+        R.string.sheet_weekday_time, name,
+        keyTime.weekday.getDisplayName(java.time.format.TextStyle.FULL, context.resources.configuration.locales[0]),
+    )
+    else -> name
+}
+
+/**
+ * Candle lighting, havdalah, a fast's times or Tonight's next zman in a day card (Figma `Day
+ * sheet / Key time`): the name (bodyLarge, see [keyTimeLabel]) over its Hebrew name in the
+ * English UI, and the time in titleMedium.
  */
 @Composable
 internal fun KeyTimeRow(keyTime: KeyTime) {
     val time = currentClockTimeFormat()
     val name = keyTime.name.displayName(isHebrewUi())
-    val label = if (keyTime.tomorrow) stringResource(R.string.sheet_tomorrow_time, name.primary) else name.primary
+    val label = keyTimeLabel(LocalContext.current, name.primary, keyTime)
     Row(
         Modifier.fillMaxWidth().padding(vertical = 4.dp).semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,

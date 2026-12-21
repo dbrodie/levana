@@ -43,12 +43,7 @@ class ZmanimViewModel(
             val prefs = preferencesRepository.preferences.first()
             // The one screen that shows the selected city: its zmanim on the device's date
             val location = prefs.displayCity
-            val zmanim = zmanimRepository.getZmanim(
-                date,
-                location,
-                prefs.candleLightingOffset,
-                prefs.isInIsrael
-            )
+            val zmanim = zmanimRepository.getZmanim(date, location)
             _state.value = _state.value.copy(
                 date = date,
                 zmanim = zmanim,
