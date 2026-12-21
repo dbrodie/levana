@@ -3,11 +3,11 @@ id: TASK-123
 title: >-
   Holiday notices: say tonight / tomorrow evening from when the holiday actually
   begins (sunset)
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T13:32:44Z'
-updated_date: '2026-12-21T19:08:43Z'
+updated_date: '2026-12-21T19:19:25Z'
 labels:
   - notifications
   - holidays
@@ -105,4 +105,6 @@ The Hebrew avoids a verb (no מתחיל/מתחילה agreement), so the two eve 
 - Not tested: real notification delivery on a device (no emulator by instruction). Settings label "On the day" for 0 is unchanged: the notice is posted on the day the holiday begins (its eve).
 
 Handover: backlog/handover/TASK-123.md (Shushan Purim in the Diaspora, Yom Tov after Shabbat starting at nightfall, the daily run having no fixed time).
+
+CI run 50877575466 passed on master (d40cfd00097343cebd317a6d14c8e80b042abddd).
 <!-- SECTION:NOTES:END -->
