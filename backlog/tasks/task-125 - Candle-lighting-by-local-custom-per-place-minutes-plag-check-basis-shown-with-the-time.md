@@ -3,11 +3,11 @@ id: TASK-125
 title: >-
   Candle lighting by local custom: per-place minutes, plag check, basis shown
   with the time
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T13:41:19Z'
-updated_date: '2026-12-21T18:52:12Z'
+updated_date: '2026-12-21T20:48:27Z'
 labels:
   - zmanim
   - candle-lighting
@@ -94,10 +94,16 @@ Design scratch from the follow-up: the TASK-121 Fable review `.review/` (`survey
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 With the default setting each place gets its custom minutes from the table (Jerusalem 40, Petach Tikva 40, Haifa 30, Zikhron Ya'akov 30, Safed 30, Tel Aviv 20, Bnei Brak 20, rest of Israel 20, elsewhere 18) on every surface: screens, widgets and reminders
-- [ ] #2 A user's own number applies everywhere; existing users keep any value other than 18; 18 becomes local custom
-- [ ] #3 No candle-lighting time is ever shown before plag hamincha
-- [ ] #4 The Shabbat/Yom Tov card and agenda show the basis (N min before sunset / At plag / After nightfall) in English and Hebrew
-- [ ] #5 Candle lighting and havdalah no longer appear in the Zmanim screen list
-- [ ] #6 Specs updated (PROJECT_SPEC candle-lighting default)
+- [x] #1 With the default setting each place gets its custom minutes from the table (Jerusalem 40, Petach Tikva 40, Haifa 30, Zikhron Ya'akov 30, Safed 30, Tel Aviv 20, Bnei Brak 20, rest of Israel 20, elsewhere 18) on every surface: screens, widgets and reminders
+- [x] #2 A user's own number applies everywhere; existing users keep any value other than 18; 18 becomes local custom
+- [x] #3 No candle-lighting time is ever shown before plag hamincha
+- [x] #4 The Shabbat/Yom Tov card and agenda show the basis (N min before sunset / At plag / After nightfall) in English and Hebrew
+- [x] #5 Candle lighting and havdalah no longer appear in the Zmanim screen list
+- [x] #6 Specs updated (PROJECT_SPEC candle-lighting default)
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Coordinator: all subtasks 125.1-125.4 Done with CI passing on master (125.3: run 50894322152). Checked on master: dayinfo 2026-12-25 gives Jerusalem 40, Bnei Brak 20, New York 18 min under local custom; widgets (TodayWidgetSnapshot, WidgetRefreshing) and reminders (ReminderAlarmPlan) pass prefs.candleLighting into ZmanimRepository, which clamps to plag; PROJECT_SPEC line 17 describes the default. Follow-up drafts: DRAFT-52..59 as recorded in the subtasks.
+<!-- SECTION:NOTES:END -->
