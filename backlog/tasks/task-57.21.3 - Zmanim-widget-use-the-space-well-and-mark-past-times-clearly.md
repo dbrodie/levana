@@ -4,6 +4,7 @@ title: 'Zmanim widget: use the space well and mark past times clearly'
 status: To Do
 assignee: []
 created_date: '2026-12-18T06:51:24Z'
+updated_date: '2026-12-21T14:53:37Z'
 labels:
   - widget
   - design-review
@@ -33,3 +34,9 @@ Process: design first on a Figma task page (Widgets page 54:73 and the widget's 
 - [ ] #2 Past times are clearly distinct from upcoming ones by more than colour
 - [ ] #3 Figma widget frames updated; baselines re-recorded
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+From TASK-127: dayinfo --render widgets renders only the Month widget. The Zmanim widget's rows are a Glance LazyColumn (a RemoteViews collection), which Robolectric leaves empty, so only the header renders (/tmp/task-127/evidence/widget-zmanim_2026-12-25_new-york_en.png). If this task needs JVM renders, compose the row content directly or expand RemoteCollectionItems by hand in the test.
+<!-- SECTION:NOTES:END -->

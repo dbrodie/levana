@@ -4,6 +4,7 @@ title: 'Today widget: the right candle lighting and Havdalah on Shabbat and Yom 
 status: To Do
 assignee: []
 created_date: '2026-12-18T06:51:24Z'
+updated_date: '2026-12-21T14:53:36Z'
 labels:
   - widget
   - bug
@@ -43,3 +44,9 @@ Process: design first on a Figma task page (Widgets page 54:73 and the widget's 
 - [ ] #2 Candle lighting / Havdalah appear on the relevant days regardless of the user's zman selection (DRAFT-2), as the owner decides
 - [ ] #3 Figma widget frames updated; baselines re-recorded
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+From TASK-127 (dayinfo --render), unconfirmed on a device: rendered with the widget's own provideGlance at exactly the FULL breakpoint (250×110 dp), the Today widget's content needs about 175 dp of height. The next-zman time is cut in half and the Shabbat row is hidden; at 250×200 it fits. Evidence: /tmp/task-127/evidence/widget-today_2026-12-25_new-york_en.png and widget-today-tall_….png. Check on a device at the smallest full size (4×2 on a small grid). If it clips there, raise the FULL height or add a middle size without the Shabbat row. Once settled, add documented launcher sizes to dayinfo --render widgets.
+<!-- SECTION:NOTES:END -->
