@@ -27,9 +27,11 @@ import java.time.ZonedDateTime
 internal fun festivalSpan(holiday: Holiday, date: LocalDate, dayInfoOn: (LocalDate) -> DayInfo): Pair<Int, Int> =
     DaySpan.ofHoliday(holiday, date) { dayInfoOn(it).holidays }.let { it.number to it.count }
 
-/** Candle lighting and havdalah of a day, as key times. */
+/** Candle lighting, with its basis, and havdalah of a day, as key times. */
 internal fun keyTimes(info: ShabbatInfo?): List<KeyTime> = buildList {
-    if (info?.showCandleLighting == true) add(KeyTime(ZmanimRepository.CANDLE_LIGHTING, info.candleLightingTime))
+    if (info?.showCandleLighting == true) {
+        add(KeyTime(ZmanimRepository.CANDLE_LIGHTING, info.candleLightingTime, basis = info.candleLightingBasis))
+    }
     if (info?.showHavdalah == true) add(KeyTime(ZmanimRepository.HAVDALAH, info.havdalahTime))
 }
 

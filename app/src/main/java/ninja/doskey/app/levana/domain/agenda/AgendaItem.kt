@@ -1,6 +1,7 @@
 package ninja.doskey.app.levana.domain.agenda
 
 import ninja.doskey.app.levana.data.db.PersonalEvent
+import ninja.doskey.app.levana.domain.model.CandleLightingBasis
 import ninja.doskey.app.levana.domain.model.ContactBirthday
 import ninja.doskey.app.levana.domain.model.DaySpan
 import ninja.doskey.app.levana.domain.model.EventDayTimes
@@ -34,8 +35,14 @@ sealed interface AgendaItem {
         override val time: LocalTime? = null
     }
 
-    /** Candle lighting on the evening that begins Shabbat or Yom Tov; [time] null if it can't be computed. */
-    data class CandleLighting(override val time: LocalTime?) : AgendaItem
+    /**
+     * Candle lighting on the evening that begins Shabbat or Yom Tov; [time] null if it can't be
+     * computed. [basis] is what the time is based on, shown with it (TASK-125.3).
+     */
+    data class CandleLighting(
+        override val time: LocalTime?,
+        val basis: CandleLightingBasis? = null,
+    ) : AgendaItem
 
     /**
      * A Shabbat with its weekly reading, and havdalah when it ends that evening

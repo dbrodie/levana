@@ -15,6 +15,9 @@
     <string name="sheet_tonight_of">הלילה: %1$s</string>
     <string name="sheet_tomorrow_time">%1$s, מחר</string>
     <string name="sheet_weekday_time">%1$s, %2$s</string>
+    <string name="candle_basis_before_sunset">%1$d דק׳ לפני השקיעה</string>
+    <string name="candle_basis_at_plag">בפלג המנחה</string>
+    <string name="candle_basis_after_nightfall">לאחר צאת הכוכבים</string>
     <string name="sheet_chol_hamoed">חול המועד</string>
     <string name="sheet_day_of">יום %1$d מתוך %2$d</string>
     <string name="sheet_count_israel">ישראל</string>

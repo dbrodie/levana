@@ -1,6 +1,7 @@
 package ninja.doskey.app.levana.ui.settings
 
 import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
+import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import ninja.doskey.app.levana.domain.model.IsraelMode
 import ninja.doskey.app.levana.domain.model.ThemeMode
 import ninja.doskey.app.levana.domain.model.YahrzeitFirstYear
@@ -13,7 +14,7 @@ sealed interface SettingsIntent {
     data class SetIsraelMode(val mode: IsraelMode) : SettingsIntent
     data class SetShowModernIsraeli(val show: Boolean) : SettingsIntent
     data class SetAppLanguage(val language: AppLanguage) : SettingsIntent
-    data class SetCandleLightingOffset(val offset: Double) : SettingsIntent
+    data class SetCandleLighting(val setting: CandleLightingSetting) : SettingsIntent
     data class SetDynamicHolidayTheme(val enabled: Boolean) : SettingsIntent
     data class SetThemeMode(val mode: ThemeMode) : SettingsIntent
     data class SetMaterialYou(val enabled: Boolean) : SettingsIntent

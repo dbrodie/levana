@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.ui.agenda
 
+import ninja.doskey.app.levana.ui.candleLightingBasisText
 import ninja.doskey.app.levana.ui.SearchTopBar
 import ninja.doskey.app.levana.ui.EventBar
 import ninja.doskey.app.levana.ui.EventBarGap
@@ -690,9 +691,12 @@ private fun cardContent(item: AgendaItem, otherClockCityName: String?): CardCont
             )
         }
         is AgendaItem.CandleLighting -> {
+            // The basis under the title, and the city's clock on its own line under it, so
+            // neither is cut off on a phone (TASK-125.3)
             val title = stringResource(R.string.agenda_candle_lighting)
-            CardContent(LevanaIcons.CandleLighting, title, cityClock, timeOrMissing(item.time), CardStyle.OUTLINED,
-                describe(title, timeOrMissing(item.time), cityClock))
+            val basis = item.basis?.let { candleLightingBasisText(context, it) }
+            CardContent(LevanaIcons.CandleLighting, title, basis ?: cityClock, timeOrMissing(item.time), CardStyle.OUTLINED,
+                describe(title, timeOrMissing(item.time), basis, cityClock), detail = cityClock.takeIf { basis != null })
         }
         is AgendaItem.Shabbat -> {
             val title = stringResource(R.string.agenda_parsha, if (hebrewUi) item.parshaHebrew ?: item.parsha else item.parsha)

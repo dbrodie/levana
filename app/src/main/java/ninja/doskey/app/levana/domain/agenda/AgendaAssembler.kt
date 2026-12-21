@@ -42,7 +42,7 @@ object AgendaAssembler {
                 ))
             }
             // Kept with a missing time when it can't be computed (high latitudes)
-            if (shabbatInfo.showCandleLighting) add(AgendaItem.CandleLighting(shabbatInfo.candleLightingTime))
+            if (shabbatInfo.showCandleLighting) add(AgendaItem.CandleLighting(shabbatInfo.candleLightingTime, shabbatInfo.candleLightingBasis))
             val havdalah = shabbatInfo.havdalahTime
             val parsha = dayInfo.parsha
             if (parsha != null) {

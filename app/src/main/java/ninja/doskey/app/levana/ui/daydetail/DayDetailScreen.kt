@@ -58,6 +58,7 @@ import ninja.doskey.app.levana.ui.events.occurrenceLabelText
 import ninja.doskey.app.levana.ui.EventRow
 import ninja.doskey.app.levana.ui.eventSecondary
 import ninja.doskey.app.levana.R
+import ninja.doskey.app.levana.ui.candleLightingBasisText
 import ninja.doskey.app.levana.ui.MISSING_TIME
 import ninja.doskey.app.levana.ui.currentClockTimeFormat
 import ninja.doskey.app.levana.ui.moladMonthName
@@ -424,13 +425,15 @@ internal fun keyTimeLabel(context: Context, name: String, keyTime: KeyTime): Str
 /**
  * Candle lighting, havdalah, a fast's times or Tonight's next zman in a day card (Figma `Day
  * sheet / Key time`): the name (bodyLarge, see [keyTimeLabel]) over its Hebrew name in the
- * English UI, and the time in titleMedium.
+ * English UI, then a candle-lighting time's basis ([candleLightingBasisText], bodySmall), and
+ * the time in titleMedium.
  */
 @Composable
 internal fun KeyTimeRow(keyTime: KeyTime) {
     val time = currentClockTimeFormat()
     val name = keyTime.name.displayName(isHebrewUi())
-    val label = keyTimeLabel(LocalContext.current, name.primary, keyTime)
+    val context = LocalContext.current
+    val label = keyTimeLabel(context, name.primary, keyTime)
     Row(
         Modifier.fillMaxWidth().padding(vertical = 4.dp).semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,
@@ -439,6 +442,10 @@ internal fun KeyTimeRow(keyTime: KeyTime) {
             Text(label, style = MaterialTheme.typography.bodyLarge)
             if (name.secondary.isNotEmpty()) {
                 Text(name.secondary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            keyTime.basis?.let {
+                Text(candleLightingBasisText(context, it), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         Spacer(Modifier.width(12.dp))

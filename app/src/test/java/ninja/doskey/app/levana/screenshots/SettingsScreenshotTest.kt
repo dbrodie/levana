@@ -66,7 +66,15 @@ class SettingsScreenshotTest(variant: Variant) : ScreenshotTest(variant) {
         // One of each dialog: the yahrzeit missing-day dialog stands for every OptionDialog
         // (the other yahrzeit rules and the theme), which differ only in their strings
         dialog(R.string.settings_israel_diaspora_label, "israel_mode")
-        dialog(R.string.settings_candle_offset_label, "candle_offset")
+        // Candle lighting time: the local custom, then my own number with its slider (TASK-125.3)
+        clickable(string(R.string.settings_candle_lighting_label)).performScrollTo().performClick()
+        compose.waitForIdle()
+        capture("settings_dialog_candle_lighting")
+        clickable(string(R.string.settings_candle_lighting_use_own)).performClick()
+        compose.waitForIdle()
+        capture("settings_dialog_candle_lighting_own")
+        compose.onAllNodes(hasText(string(R.string.common_cancel)))[0].performClick()
+        compose.waitForIdle()
         dialog(R.string.settings_yahrzeit_missing_day_label, "yahrzeit_missing_day")
         dialog(R.string.settings_app_language_label, "app_language")
         dialog(R.string.settings_notify_mode, "candle_mode")
