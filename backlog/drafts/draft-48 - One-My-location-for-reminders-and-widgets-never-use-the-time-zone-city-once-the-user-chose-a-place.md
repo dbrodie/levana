@@ -52,7 +52,7 @@ Also Cape Town gets Johannesburg's times (62 min early), Cleveland New York's (2
   - no background refresh.
 - **Display city:** the active saved city, else `currentLocation` (`UserPreferences.kt:55`). It is used by the month, agenda, day sheet and Zmanim screen.
 - **Device position:** used by the Today widget (`TodayWidgetSnapshot:56`), the Zmanim widget (`ZmanimWidgetSnapshot:48`), candle and Omer alarms (`ReminderAlarmPlan:161`, `NotificationAlarmRebuilder:59`), and fast notices (`DailyNotificationWorker:68`).
-- **Israel auto-detect:** the device zone only (`DeviceContext.resolveIsInIsrael`).
+- **Israel or Diaspora:** since TASK-126 this is the user's own setting (chosen in the walkthrough, no Auto-detect); `resolveIsInIsrael` is gone, so it does not follow My location.
 
 ## Proposed design: one "My location"
 "My location" drives reminders, both widgets and the default view. It is exactly one of:
@@ -92,7 +92,7 @@ Also Cape Town gets Johannesburg's times (62 min early), Cleveland New York's (2
 
 **Related:**
 - Per-city candle-lighting custom (finding 3): its minutes follow the place being computed, so it is compatible.
-- Israel or Diaspora: the owner proposed choosing it in the walkthrough and removing Auto, which removes "should Israel follow My location?".
+- Israel or Diaspora: settled by TASK-126 (the user chooses it; it does not follow My location).
 - DRAFT-47: the negative-elevation crash on GPS fixes.
 
 ## Open questions, each with a recommended answer
