@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-21T13:35:26Z'
-updated_date: '2026-12-21T21:19:39Z'
+updated_date: '2026-12-21T21:20:08Z'
 labels:
   - zmanim
   - halacha
@@ -157,4 +157,6 @@ Verification (tested commit recorded at the end of these notes):
 - Roborazzi: 93 baselines re-recorded, all in AgendaScreenshotTest, AppShellScreenshotTest, DatePickerScreenshotTest, DayPanelScreenshotTest, FoldableLargeTextScreenshotTest, FoldableScreenshotTest, ForcedThemeScreenshotTest, ListDetailScreenshotTest and SixRowMonthScreenshotTest. Each was pixel-diffed against master's PNG: every one differs only in 1-7 digit-sized regions (max 18x22 px), no layout shift, none unchanged (list with regions: /tmp/TASK-124/baselines-changed.txt). Reviewed compare images: day_panel_friday (Netz 7:20->7:21, Tzeit 5:24->5:25; candle 4:21, Shema, Shkia unchanged), app_zmanim_he_dark (Misheyakir, Netz, Mincha gedolah, Plag +1; Alot, Shema, Tefillah, Chatzot, Mincha ketanah unchanged; RTL layout identical), day_panel_tisha_bav_eve (fast begins 7:59 unchanged, ends 8:34->8:35), app_calendar_en_light (havdalah chips 5:22->5:23 etc., candle chips unchanged). Only 66 failed on the first verify: tests that capture several images stop at their first mismatch, so 27 more surfaced after recording (see handover).
 - dayinfo (/tmp/TASK-124/dayinfo-evidence.txt, seconds in /tmp/TASK-124/seconds-evidence.txt, renders in /tmp/TASK-124/render/): Jerusalem 2026-12-26 Havdalah 17:22 (17:21:52), Tzeit 17:22; New York 2026-09-12 "Shabbat | Candle lighting 19:51", basis after nightfall (19:50:55), and Friday's reminder "Candle lighting at 18:53 · Candle lighting Saturday night 19:51 · Yom Tov ends Sunday 19:50"; London 2026-12-20 10 Tevet "Fast begins 06:11 | Fast ends 16:42". Renders daysheet_2026-12-26_jerusalem_en.png, daysheet_2026-09-12_new-york_en.png, daysheet_2026-12-20_london_en.png show the same.
 - Limitations: no emulator run. Today and Zmanim widgets on a launcher, and posted notifications, are covered by unit tests of their snapshot and text code, not by renders (dayinfo renders only the Month widget). A candle-lighting alarm set by the previous version still shows its truncated minute until the alarms are rebuilt.
+
+Tested commit: 9cb64f18 on task-124-rounding (the gate, verifyRoborazziDebug and the dayinfo runs above ran on this tree before it was committed; no code changed after).
 <!-- SECTION:NOTES:END -->
