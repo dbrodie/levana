@@ -1,6 +1,7 @@
 package ninja.doskey.app.levana.notifications
 
 import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
+import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import android.content.Context
 import android.util.Log
 import ninja.doskey.app.levana.data.CalendarRepository
@@ -35,7 +36,7 @@ internal data class AlarmSettings(
     val candleLightingNotifyMode: CandleLightingNotifyMode,
     val candleLightingMorningTime: Int,
     val candleLightingHoursBefore: Int,
-    val candleLightingOffset: Double,
+    val candleLighting: CandleLightingSetting,
     val notifyOmer: Boolean,
     val notifyOmerTzait: Boolean,
     val notifyOmerMorning: Boolean,
@@ -51,7 +52,7 @@ internal fun UserPreferences.alarmSettings() = AlarmSettings(
     candleLightingNotifyMode = candleLightingNotifyMode,
     candleLightingMorningTime = candleLightingMorningTime,
     candleLightingHoursBefore = candleLightingHoursBefore,
-    candleLightingOffset = candleLightingOffset,
+    candleLighting = candleLighting,
     notifyOmer = notifyOmer,
     notifyOmerTzait = notifyOmerTzait,
     notifyOmerMorning = notifyOmerMorning,

@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.ui.walkthrough
 
+import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import android.app.Application
 import android.os.Looper
 import kotlinx.coroutines.flow.first
@@ -110,7 +111,7 @@ class WalkthroughViewModelTest {
     fun anExistingUserSeesEveryScreenTheFirstTime() {
         runBlocking {
             preferences.addSavedLocation(Location.JERUSALEM)
-            preferences.saveCandleLightingOffset(40.0)
+            preferences.saveCandleLightingSetting(CandleLightingSetting.Own(40))
         }
         assertEquals(allIds, viewModel().started().screens.map { it.id })
     }

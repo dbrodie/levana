@@ -83,6 +83,7 @@ a region is not in `admin1CodesASCII.txt`), so a refresh cannot silently lose a 
 | `region_overrides.tsv` | `country.admin1`, English name or empty for GeoNames', Hebrew name | Names every Israeli region, so no Israeli place shows a region in another script in the Hebrew UI, and IL.WE reads "Judea and Samaria" / "יהודה ושומרון". |
 | `place_overrides.tsv` | id, `merge`/`drop`/`keep`, id merged into (merge only), name, reason | Hand fixes the automatic merge doesn't make (TASK-82, TASK-84): `merge` a place into another however far apart or differently named (its id becomes an alias; also to choose which entry stays), `drop` a place GeoNames has wrongly (no alias), `keep` a place out of the automatic merge. Every line needs a reason. See [Merging near-duplicates](#6-merge-near-duplicates). |
 | `additions.tsv` | id, English name, Hebrew name, `country.admin1`, latitude, longitude, time zone, source | Populated places GeoNames lacks (TASK-84: Shilo, Kerem BeYavne). Ids start at 900,000,000 (`ADDITION_ID_BASE`), far above GeoNames' (under 14 million), and are never reused or renumbered (saved cities keep them). Every line needs a source. A community GeoNames has under an old name is renamed with the two override tables instead (Pnei Hever, GeoNames' *Ma'ale Hever*). |
+| `coordinate_overrides.tsv` | id, latitude, longitude, name for reference, source | Places GeoNames puts in the wrong spot (TASK-125.2), found by the candle-lighting boundaries: Ir Gannim (2 km west of the neighbourhood, outside Jerusalem) and Qiryat HaTekhniyyon (1 km east of the Technion, outside Haifa). Every line needs a source. See [Coordinates](#5-coordinates). |
 | `county_overrides.tsv` | `country.admin1.admin2`, Hebrew name, English name and reason for reference | Hebrew county names (TASK-83) where GeoNames and Wikidata are wrong or read as the city: a Wikidata label of the city's item (Rajkot), a typo (Anne Arundel), an Indian district without "מחוז" (Bhavnagar), Los Angeles County in the city's usual spelling. Only counties in `counties.tsv`. Final: the "מחוז" rule of [step 8](#8-counties) does not apply. |
 
 ### Wikidata snapshots (`wikidata_hebrew.tsv`, `wikidata_counties.tsv`)
@@ -181,6 +182,14 @@ Latitude and longitude are kept to 0.001° (at most 111 m, under half a second o
 sunset). **No elevation**: every zman the app shows uses sea-level sunrise and sunset
 (KosherJava's `useElevation` is off), so new cities get elevation 0; saved cities and GPS fixes
 keep theirs (DRAFT-8 notes the Tisha B'Av start as the one exception).
+
+`coordinate_overrides.tsv` replaces GeoNames' coordinates of the places it lists, before the merge
+(TASK-125.2). A neighbourhood GeoNames puts outside its own city would get the wrong
+candle-lighting custom, since the custom follows the municipal boundary (see
+[Candle-lighting boundaries](#candle-lighting-boundaries-openstreetmap)). To find such places,
+list the bundled neighbourhoods (population 0) of a city's district that fall outside its
+boundary and compare each with its Wikipedia or OpenStreetMap position; in the 2026-12-16 data
+Ir Gannim was the only one in Jerusalem's district.
 
 ### 6. Merge near-duplicates
 

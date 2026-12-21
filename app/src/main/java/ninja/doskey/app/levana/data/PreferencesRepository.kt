@@ -5,7 +5,6 @@ import androidx.datastore.core.DataMigration
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
@@ -17,6 +16,7 @@ import ninja.doskey.app.levana.device.DeviceContext
 import ninja.doskey.app.levana.device.localeChanges
 import ninja.doskey.app.levana.device.systemTimeChanges
 import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
+import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import ninja.doskey.app.levana.domain.model.IsraelMode
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.YahrzeitFirstYear
@@ -44,8 +44,12 @@ import kotlinx.serialization.json.jsonPrimitive
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
     name = "user_preferences",
-    // IsraelModeChoiceMigration after IsraelModeMigration: the legacy switch first, then Auto goes
-    produceMigrations = { listOf(LocationModeMigration, IsraelModeMigration, IsraelModeChoiceMigration()) }
+    // The two Israel migrations are a chain: the legacy switch first, then Auto (or no value) is
+    // saved as the zone's choice. The candle-lighting one reads and writes only its own keys, so
+    // its place is free; it stays last, where TASK-125.2 appended it
+    produceMigrations = {
+        listOf(LocationModeMigration, IsraelModeMigration, IsraelModeChoiceMigration(), CandleLightingModeMigration)
+    }
 )
 
 class PreferencesRepository(
@@ -71,8 +75,6 @@ class PreferencesRepository(
         // Key name predates the always-on current location; kept so stored fixes survive.
         val CURRENT_LOCATION = stringPreferencesKey("gps_location")
 
-        val CANDLE_LIGHTING_OFFSET =
-            doublePreferencesKey("candle_lighting_offset")
         // The removed general Minhag selection stored "minhag". Older stores may still
         // contain it; it is deliberately left unread and in place (DataStore keeps unknown keys).
         val ISRAEL_MODE = stringPreferencesKey(ISRAEL_MODE_KEY)
@@ -158,8 +160,6 @@ class PreferencesRepository(
             hebrew, locale
         )
 
-        val candleOffset = prefs[Keys.CANDLE_LIGHTING_OFFSET] ?: 18.0
-
         val activeLocationId = prefs[Keys.ACTIVE_LOCATION_ID]
 
         // Always stored after IsraelModeChoiceMigration; unset reads as the walkthrough's preselection
@@ -170,7 +170,7 @@ class PreferencesRepository(
             currentLocationIsFix = fix != null,
             savedLocations = savedLocations,
             activeLocationId = activeLocationId,
-            candleLightingOffset = candleOffset,
+            candleLighting = prefs.candleLightingSetting(),
             israelMode = israelMode,
             isInIsrael = israelMode == IsraelMode.ISRAEL,
             showModernIsraeliHolidays = prefs[Keys.SHOW_MODERN_ISRAELI] ?: true,
@@ -293,10 +293,8 @@ class PreferencesRepository(
         }
     }
 
-    suspend fun saveCandleLightingOffset(offset: Double) {
-        context.dataStore.edit { prefs ->
-            prefs[Keys.CANDLE_LIGHTING_OFFSET] = offset
-        }
+    suspend fun saveCandleLightingSetting(setting: CandleLightingSetting) {
+        context.dataStore.edit { it.setCandleLightingSetting(setting) }
     }
 
     suspend fun saveIsraelMode(mode: IsraelMode) {

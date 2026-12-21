@@ -14,7 +14,7 @@ This document describes the current product and its core requirements. Planned w
 - Israel/Diaspora observance: Israel or Diaspora, chosen in the walkthrough (preselected Israel exactly when the device's time zone is Israel's) and changeable in Settings. Once chosen, it never follows the time zone or a city: a visitor keeps their own calendar (TASK-126). The day sheet's Pesach, Sukkot and Shavuot day count names it ("Day 1 of 7 · Israel"). Modern Israeli holidays can be hidden.
 - Location-based zmanim, including dawn, sunrise, Shema and prayer deadlines, midday, Mincha, Plag, sunset, nightfall and halachic midnight.
 - Users choose which zmanim appear in day details. Calculation methods are currently fixed; both GRA and MGA Shema times are available.
-- Candle lighting and havdalah follow consecutive Shabbat/Yom Tov transitions. The pre-sunset candle-lighting offset is adjustable, defaulting to 18 minutes.
+- Candle lighting and havdalah follow consecutive Shabbat/Yom Tov transitions. By default candles are lit by the local custom of the place being computed (TASK-125): Jerusalem and Petach Tikva 40 minutes before sunset, Haifa, Zikhron Ya'akov and Safed 30, Tel Aviv, Bnei Brak and the rest of Israel 20, everywhere else 18, matched by municipal boundary. A user may instead set their own number, which applies everywhere. The time is never before plag hamincha.
 
 ## Device and Selected City
 

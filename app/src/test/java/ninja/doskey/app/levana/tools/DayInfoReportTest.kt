@@ -46,15 +46,26 @@ class DayInfoReportTest {
     }
 
     @Test
-    fun candleOffsetMovesCandleLightingOnly() {
+    fun candleLightingFollowsTheLocalCustomUnlessAnOwnNumberIsSet() {
+        // Jerusalem's custom is 40 minutes (TASK-125); Shkia is 16:38 there that day
         val default = report("2026-12-18").day("2026-12-18")
-        val forty = report("2026-12-18", "--offset", "40").day("2026-12-18")
-        // Shkia is 16:38 in Jerusalem that day
+        val own18 = report("2026-12-18", "--offset", "18").day("2026-12-18")
         assertTrue(default, default.contains("Shkia                      16:38"))
-        assertTrue(default, default.contains("Candle lighting 16:20"))
-        assertTrue(forty, forty.contains("Candle lighting 15:58"))
-        assertEquals(default.replace("16:20", "15:58"), forty)
-        assertTrue(report("2026-12-18", "--offset", "40").contains("* candleLightingOffset = 40.0"))
+        assertTrue(default, default.contains("Candle lighting 15:58"))
+        assertTrue(own18, own18.contains("Candle lighting 16:20"))
+        assertEquals(default.replace("15:58", "16:20").replace("basis: 40 min", "basis: 18 min"), own18)
+        assertTrue(report("2026-12-18", "--offset", "18").contains("* candleLighting = own 18"))
+        assertTrue(report("2026-12-18", "--set", "candleLighting=local").contains("candleLighting = local"))
+        assertTrue(default, default.contains("Candle lighting basis: 40 min before sunset"))
+    }
+
+    @Test
+    fun anOwnNumberBeforePlagLightsAtPlag() {
+        // London, a winter Friday: 60 minutes before sunset is before plag hamincha
+        val day = report("2026-12-18", "--city", "London", "--offset", "60", "--all-zmanim").day("2026-12-18")
+        val plag = Regex("Plag hamincha +(\\d\\d:\\d\\d)").find(day)!!.groupValues[1]
+        assertTrue(day, day.contains("Candle lighting $plag"))
+        assertTrue(day, day.contains("Candle lighting basis: at plag hamincha"))
     }
 
     @Test
@@ -64,9 +75,9 @@ class DayInfoReportTest {
             "2026-12-18", "--set", "notifyCandleLighting=true",
             "--set", "candleLightingNotifyMode=HOURS_BEFORE", "--set", "candleLightingHoursBefore=3"
         )
-        val text = "candle lighting (for 2026-12-18): \"Candle lighting\" — Candle lighting at 16:20 · Shabbat ends 17:18"
+        val text = "candle lighting (for 2026-12-18): \"Candle lighting\" — Candle lighting at 15:58 · Shabbat ends 17:18"
         assertTrue(morning, morning.contains("08:00 $text"))
-        assertTrue(hours, hours.contains("13:20 $text"))
+        assertTrue(hours, hours.contains("12:58 $text"))
         assertTrue(hours, hours.contains("* candleLightingNotifyMode = HOURS_BEFORE"))
     }
 
@@ -130,7 +141,7 @@ class DayInfoReportTest {
         val friday = report("2026-12-18", "--seconds", "--all-zmanim").day("2026-12-18")
         assertTrue(friday, friday.contains("Shkia                      16:38:03"))
         assertTrue(friday, friday.contains("Tzeit hakochavim           17:17:47"))
-        assertTrue(friday, friday.contains("Candle lighting 16:20:03"))
+        assertTrue(friday, friday.contains("Candle lighting 15:58:03"))
     }
 
     @Test
@@ -139,7 +150,7 @@ class DayInfoReportTest {
         val days = out.lines().filter { it.startsWith("2026-") }
         assertEquals(
             listOf(
-                "2026-12-18 Fri 8 Tevet 5787 · Shabbat (coming, erev) · Parashat Vayigash | Candle lighting 16:20",
+                "2026-12-18 Fri 8 Tevet 5787 · Shabbat (coming, erev) · Parashat Vayigash | Candle lighting 15:58",
                 "2026-12-19 Sat 9 Tevet 5787 · Shabbat · Parashat Vayigash | Havdalah 17:18",
                 "2026-12-20 Sun 10 Tevet 5787 · 10 of Tevet [FAST] | Fast begins 05:16 | Fast ends 17:11 ; Fast 05:16–17:11"
             ),

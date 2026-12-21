@@ -1,6 +1,7 @@
 package ninja.doskey.app.levana.ui.settings
 
 import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
+import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import ninja.doskey.app.levana.domain.model.IsraelMode
 import ninja.doskey.app.levana.domain.model.SavedLocation
 import ninja.doskey.app.levana.domain.model.ThemeMode
@@ -18,7 +19,9 @@ data class SettingsState(
     val israelMode: IsraelMode = IsraelMode.DIASPORA,
     val showModernIsraeliHolidays: Boolean = true,
     val appLanguage: AppLanguage = AppLanguage.SYSTEM,
-    val candleLightingOffset: Double = 18.0,
+    val candleLighting: CandleLightingSetting = CandleLightingSetting.LocalCustom,
+    /** The interim slider's value (TASK-125.3 replaces it): the own number, else 18. */
+    val candleLightingOffset: Double = CandleLightingSetting.LEGACY_DEFAULT_MINUTES,
     val dynamicHolidayTheme: Boolean = true,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val materialYou: Boolean = false,

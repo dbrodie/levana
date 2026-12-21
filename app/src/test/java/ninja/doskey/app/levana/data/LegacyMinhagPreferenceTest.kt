@@ -22,6 +22,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import kotlinx.coroutines.flow.first
+import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import kotlinx.coroutines.runBlocking
 
 /**
@@ -36,6 +37,7 @@ class LegacyMinhagPreferenceTest {
 
     private val minhag = stringPreferencesKey("minhag")
     private val candleOffset = doublePreferencesKey("candle_lighting_offset")
+    private val candleMode = stringPreferencesKey("candle_lighting_mode")
     private val israelMode = stringPreferencesKey("israel_mode")
     private val leapYearAdar = stringPreferencesKey("yahrzeit_leap_year_adar")
     private val firstYear = stringPreferencesKey("yahrzeit_first_year")
@@ -66,6 +68,7 @@ class LegacyMinhagPreferenceTest {
             store.edit { prefs ->
                 prefs[minhag] = legacy
                 prefs[candleOffset] = 40.0
+                prefs[candleMode] = "OWN"
                 prefs[israelMode] = IsraelMode.ISRAEL.name
                 prefs[leapYearAdar] = expectedRules.leapYearAdar.name
                 prefs[firstYear] = expectedRules.firstYear.name
@@ -74,15 +77,15 @@ class LegacyMinhagPreferenceTest {
             }
 
             val loaded = repo.preferences.first()
-            assertEquals(legacy, 40.0, loaded.candleLightingOffset, 0.0)
+            assertEquals(legacy, CandleLightingSetting.Own(40), loaded.candleLighting)
             assertTrue(legacy, loaded.isInIsrael)
             assertEquals(legacy, expectedRules, loaded.yahrzeitRules)
 
             // Saving through the repository rewrites the store but keeps the inert legacy key
-            repo.saveCandleLightingOffset(30.0)
+            repo.saveCandleLightingSetting(CandleLightingSetting.Own(30))
             val stored = store.data.first()
             assertEquals(legacy, stored[minhag])
-            assertEquals(30.0, repo.preferences.first().candleLightingOffset, 0.0)
+            assertEquals(CandleLightingSetting.Own(30), repo.preferences.first().candleLighting)
             assertEquals(expectedRules, repo.preferences.first().yahrzeitRules)
         }
     }

@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.screenshots
 
+import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import android.app.Application
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -57,7 +58,7 @@ class DayPanelScreenshotTest(private val variant: ScreenshotTest.Variant) {
     }
 
     private fun info(date: LocalDate): DayInfo = calendar.getDayInfo(date, false, true)
-        .copy(shabbatInfo = zmanim.getShabbatInfo(date, NEW_YORK, 18.0, false))
+        .copy(shabbatInfo = zmanim.getShabbatInfo(date, NEW_YORK, CandleLightingSetting.LocalCustom, false))
 
     /** [date]'s panel; with [now] it is today at that time, marking the rows and after sunset Tonight. */
     private fun state(date: LocalDate, now: LocalTime? = null): DayDetailState {

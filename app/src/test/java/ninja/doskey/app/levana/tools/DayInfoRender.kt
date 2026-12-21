@@ -211,7 +211,7 @@ class DayInfoRender(private val job: RenderJob) : ScreenshotTest(job.variant, jo
         val savedIds = preferences.preferences.first().savedLocations.map { it.id }
         preferences.setActiveLocation(prefs.savedLocations.indexOfFirst { it.id == prefs.activeLocationId }.takeIf { it >= 0 }?.let(savedIds::get))
         with(preferences) {
-            saveCandleLightingOffset(prefs.candleLightingOffset)
+            saveCandleLightingSetting(prefs.candleLighting)
             saveIsraelMode(prefs.israelMode)
             saveShowModernIsraeliHolidays(prefs.showModernIsraeliHolidays)
             saveCalendarHebrewMode(prefs.calendarHebrewMode)

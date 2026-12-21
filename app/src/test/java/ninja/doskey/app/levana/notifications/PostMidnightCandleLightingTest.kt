@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import com.kosherjava.zmanim.ComplexZmanimCalendar
 import com.kosherjava.zmanim.util.GeoLocation
@@ -75,13 +76,13 @@ class PostMidnightCandleLightingTest {
 
     @Test
     fun `repository returns the actual post-midnight candle-lighting instant`() {
-        val instant = zmanim.getCandleLightingInstant(shavuot2028Eve2, tartu, 18.0, inIsrael = false)!!
+        val instant = zmanim.getCandleLightingInstant(shavuot2028Eve2, tartu, CandleLightingSetting.LocalCustom, inIsrael = false)!!
         assertNear(shavuot2028Lighting, instant)
         assertEquals(LocalDate.of(2028, 6, 1), instant.atZone(tartuZone).toLocalDate())
         // The display time is unchanged: the same wall time, without its date
         assertEquals(
             LocalTime.of(0, 8),
-            zmanim.getShabbatInfo(shavuot2028Eve2, tartu, 18.0, false).candleLightingTime!!.withSecond(0).withNano(0)
+            zmanim.getShabbatInfo(shavuot2028Eve2, tartu, CandleLightingSetting.LocalCustom, false).candleLightingTime!!.withSecond(0).withNano(0)
         )
     }
 
@@ -95,7 +96,7 @@ class PostMidnightCandleLightingTest {
         // No reminder on Shavuot itself (TASK-111), so none fires at 31 May 22:08
         assertTrue(candles.none { it.date == shavuot2028Eve2 })
         val erev = candles.single { it.date == shavuot2028Erev }
-        val lighting = zmanim.getCandleLightingInstant(shavuot2028Erev, tartu, 18.0, false)!!
+        val lighting = zmanim.getCandleLightingInstant(shavuot2028Erev, tartu, CandleLightingSetting.LocalCustom, false)!!
         assertNear(lighting.minus(Duration.ofHours(2)), erev.triggerAt)
         // The later line keeps the source evening and the after-midnight wall time
         val later = erev.laterLightings.single()
@@ -179,7 +180,7 @@ class PostMidnightCandleLightingTest {
     @Test
     fun `no reminder when nightfall is unavailable`() {
         // White nights: no nightfall in St. Petersburg on 31 May 2028
-        assertNull(zmanim.getCandleLightingInstant(shavuot2028Eve2, stPetersburg, 18.0, false))
+        assertNull(zmanim.getCandleLightingInstant(shavuot2028Eve2, stPetersburg, CandleLightingSetting.LocalCustom, false))
         val candles = plan(shavuot2028Eve2, LocalTime.NOON, prefs(), location = stPetersburg).candles()
         assertTrue(candles.none { it.date == shavuot2028Eve2 })
         // ...and none for the previous evening after midnight either

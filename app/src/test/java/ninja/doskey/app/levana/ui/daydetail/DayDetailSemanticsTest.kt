@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.ui.daydetail
 
+import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import android.app.Application
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -43,7 +44,7 @@ class DayDetailSemanticsTest {
         val calendar = CalendarRepository()
         val zmanim = ZmanimRepository()
         val date = LocalDate.of(2026, 12, 4)
-        fun info(d: LocalDate) = calendar.getDayInfo(d, false, true).copy(shabbatInfo = zmanim.getShabbatInfo(d, newYork, 18.0, false))
+        fun info(d: LocalDate) = calendar.getDayInfo(d, false, true).copy(shabbatInfo = zmanim.getShabbatInfo(d, newYork, CandleLightingSetting.LocalCustom, false))
         val dayInfoOn = { d: LocalDate -> calendar.getDayInfo(d, false, true) }
         val times = zmanim.getZmanim(date, newYork).filter { it.name in setOf("Netz hachama", "Shkia", "Tzeit hakochavim") }
         val now = ZonedDateTime.of(date, LocalTime.of(18, 30), ZoneId.of(newYork.timezoneId)).toInstant()
