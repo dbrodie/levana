@@ -34,6 +34,18 @@ labels, matched by Wikidata's GeoNames ID property and dedicated to the public d
 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
 (`scripts/geonames/wikidata_hebrew.tsv`, `scripts/geonames/wikidata_counties.tsv`).
 
+## OpenStreetMap municipal boundaries (ODbL 1.0)
+
+The boundaries of the cities with their own candle-lighting custom (Jerusalem, Petah Tikva,
+Haifa, Zikhron Ya'akov, Safed, Tel Aviv-Yafo, Bnei Brak) are simplified from
+[OpenStreetMap](https://www.openstreetmap.org/copyright) data, (c) OpenStreetMap
+contributors, available under the
+[Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/); OpenStreetMap
+has them from the Israel Ministry of Interior. The simplified boundaries
+(`app/src/main/java/ninja/doskey/app/levana/domain/candle/CandleLightingBoundaries.kt`) are
+a derivative database under the same licence, made by
+`scripts/geonames/build_candle_boundaries.py`.
+
 ## Material Symbols icon (Apache-2.0)
 
 The candle-lighting glyph (`app/src/main/res/drawable/ic_candle.xml`) is the "candle" icon

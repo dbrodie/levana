@@ -4,6 +4,7 @@ title: Candle-lighting settings UI and basis label on the Shabbat card and agend
 status: To Do
 assignee: []
 created_date: '2026-12-21T13:41:50Z'
+updated_date: '2026-12-21T19:16:50Z'
 labels:
   - zmanim
   - candle-lighting
@@ -40,3 +41,9 @@ Part of TASK-125 (read the parent for the design and strings).
 - [ ] #2 The Shabbat/Yom Tov card and agenda show the basis line in English and Hebrew
 - [ ] #3 Figma frames updated; Roborazzi baselines re-recorded and reviewed; emulator screenshots in the notes
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+From TASK-125.1: the boundaries are OpenStreetMap ODbL data, attributed in THIRD_PARTY_NOTICES.md, which the About screen links. The About screen names GeoNames on its own data line (AboutScreen.kt:107). OSM's attribution guidelines prefer a visible '© OpenStreetMap contributors', so add OSM to that line when the per-place minutes become visible.
+<!-- SECTION:NOTES:END -->
