@@ -35,6 +35,11 @@ Use sentence case for headings, actions and labels, preserving proper names (Sha
 | Display choice | Selected city | העיר הנבחרת |
 | Device position | Current location | המיקום הנוכחי |
 | Modern Israeli observances | Modern Israeli holidays | מועדים לאומיים |
+| Halachic location setting, its choices and the day sheet's festival count | Israel / Diaspora | ארץ ישראל / חוץ לארץ |
+| Candle-lighting choices / fixed-choice row summary | Follow local custom / A fixed number of minutes; Fixed: N min before sunset, everywhere | לפי מנהג המקום / מספר דקות קבוע; קבוע: N דק׳ לפני השקיעה בכל מקום |
+| Holiday notice at 0 days before (the eve, before sunset) / personal-event reminder at 0 | On the eve / On the day | בערב החג / ביום עצמו |
+
+TASK-129 owner decision, 2026-12-21: in Hebrew the halachic Israel/Diaspora distinction is always ארץ ישראל / חוץ לארץ, never ישראל on its own or the abbreviation חו״ל. This covers Settings, the walkthrough, the day sheet count ("יום 2 מתוך 8 · חוץ לארץ"), notifications and widgets. ישראל alone remains correct only as a country name in a place label (ירושלים, ישראל). English keeps Israel / Diaspora.
 
 “Location” is reserved for physical position, permission and coordinates; “city” is a saved/display choice. Bundled city and country names are localized at presentation time, including saved cities, search results, zone labels and widgets. Searching either English or Hebrew names works. Persisted identity and coordinates do not change when the UI language changes. Geocoder/user names remain as supplied.
 

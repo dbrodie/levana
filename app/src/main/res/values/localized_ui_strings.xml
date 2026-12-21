@@ -90,6 +90,8 @@
     </plurals>
     <string name="settings_notify_holidays">Holidays</string>
     <string name="settings_days_before">Days before</string>
+    <!-- The holiday "Days before" stepper at 0: the notice comes on the eve, before sunset (TASK-123, TASK-129) -->
+    <string name="settings_holiday_on_the_eve">On the eve</string>
     <string name="settings_notify_fasts">Fasts</string>
     <string name="settings_notify_personal_events">Personal events</string>
     <string name="settings_notify_omer">Sefirat haomer</string>

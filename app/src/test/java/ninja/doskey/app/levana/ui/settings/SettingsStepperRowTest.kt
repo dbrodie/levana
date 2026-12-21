@@ -277,10 +277,10 @@ class SettingsStepperRowTest {
     }
 
     @Test
-    fun holidayStateReadsOnTheDayAtZero() {
+    fun holidayStateReadsOnTheEveAtZero() {
         setSection(SettingsState(notifyHolidays = true, holidayNotifyDaysBefore = 0))
         button(R.string.settings_increase, R.string.settings_days_before)
-            .assert(hasStateDescription("On the day"))
+            .assert(hasStateDescription("On the eve"))
     }
 
     @Test

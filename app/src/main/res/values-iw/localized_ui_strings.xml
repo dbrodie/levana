@@ -98,6 +98,7 @@
     </plurals>
     <string name="settings_notify_holidays">חגים</string>
     <string name="settings_days_before">ימים לפני</string>
+    <string name="settings_holiday_on_the_eve">בערב החג</string>
     <string name="settings_notify_fasts">צומות</string>
     <string name="settings_notify_personal_events">אירועים אישיים</string>
     <string name="settings_notify_omer">ספירת העומר</string>
