@@ -12,11 +12,11 @@ import ninja.doskey.app.levana.MainActivity
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.domain.model.Holiday
 import ninja.doskey.app.levana.domain.model.ObservanceEnd
+import ninja.doskey.app.levana.domain.model.ZmanClock
 import ninja.doskey.app.levana.domain.model.OccurrenceLabel
 import ninja.doskey.app.levana.ui.events.occurrenceTitle
 import ninja.doskey.app.levana.update.GITHUB_RELEASES_PAGE
 import java.time.LocalDate
-import java.time.LocalTime
 
 object NotificationPoster {
 
@@ -46,7 +46,7 @@ object NotificationPoster {
         context: Context,
         log: NotificationDeliveryLog,
         date: LocalDate,
-        candleLightingTime: LocalTime,
+        candleLightingTime: ZmanClock,
         end: ObservanceEnd?,
         laterLightings: List<LaterCandleLighting> = emptyList()
     ): Boolean {
@@ -78,8 +78,8 @@ object NotificationPoster {
         log: NotificationDeliveryLog,
         fastDate: LocalDate,
         fast: Holiday,
-        startTime: LocalTime?,
-        endTime: LocalTime?
+        startTime: ZmanClock?,
+        endTime: ZmanClock?
     ): Boolean {
         val text = fastNotificationText(context, fast, startTime, endTime)
         return post(

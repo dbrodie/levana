@@ -47,7 +47,7 @@ class ZmanimHighLatitudeTest {
     private val paris = Location(48.8566, 2.3522, timezoneId = "Europe/Paris", name = "Paris")
     private val newYork = Location(40.7128, -74.006, timezoneId = "America/New_York", name = "New York")
 
-    private fun List<ZmanTime>.time(name: ZmanName) = single { it.name == name.english }.time
+    private fun List<ZmanTime>.time(name: ZmanName) = single { it.name == name.english }.time?.exactTime
 
     // --- White night: St. Petersburg ---------------------------------------------------
 
@@ -57,7 +57,7 @@ class ZmanimHighLatitudeTest {
     @Test
     fun `white night Friday keeps candle lighting before sunset`() {
         val info = repo.getShabbatInfo(stPeteFriday, stPetersburg)
-        val candles = requireNotNull(info.candleLightingTime)
+        val candles = requireNotNull(info.candleLightingTime).exactTime
         assertTrue(info.showCandleLighting)
         assertEquals(22, candles.hour)
         assertEquals(repo.getZmanim(stPeteFriday, stPetersburg).time(ZmanimRepository.SUNSET)!!.minusMinutes(18).withSecond(0).withNano(0),

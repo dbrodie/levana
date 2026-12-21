@@ -60,7 +60,7 @@ import ninja.doskey.app.levana.ui.eventSecondary
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.ui.candleLightingBasisText
 import ninja.doskey.app.levana.ui.MISSING_TIME
-import ninja.doskey.app.levana.ui.currentClockTimeFormat
+import ninja.doskey.app.levana.ui.currentZmanTimeFormat
 import ninja.doskey.app.levana.ui.moladMonthName
 import ninja.doskey.app.levana.ui.moladTimeText
 import ninja.doskey.app.levana.ui.omerCardText
@@ -430,7 +430,7 @@ internal fun keyTimeLabel(context: Context, name: String, keyTime: KeyTime): Str
  */
 @Composable
 internal fun KeyTimeRow(keyTime: KeyTime) {
-    val time = currentClockTimeFormat()
+    val time = currentZmanTimeFormat()
     val name = keyTime.name.displayName(isHebrewUi())
     val context = LocalContext.current
     val label = keyTimeLabel(context, name.primary, keyTime)
@@ -467,7 +467,7 @@ internal fun HalachicTimesSection(
     onShowAll: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    val time = currentClockTimeFormat()
+    val time = currentZmanTimeFormat()
     val nextLabel = stringResource(R.string.sheet_next)
     val pastLabel = stringResource(R.string.sheet_past)
 

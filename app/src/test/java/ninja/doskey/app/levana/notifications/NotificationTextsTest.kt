@@ -9,6 +9,7 @@ import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import ninja.doskey.app.levana.data.HolidayMapper
 import ninja.doskey.app.levana.domain.model.Holiday
 import ninja.doskey.app.levana.domain.model.HebrewMonth
+import ninja.doskey.app.levana.asZman
 import ninja.doskey.app.levana.domain.model.ObservanceEnd
 import ninja.doskey.app.levana.domain.model.OccurrenceLabel
 import ninja.doskey.app.levana.ui.events.occurrenceTitle
@@ -35,8 +36,8 @@ class NotificationTextsTest {
     private val rosh: Holiday = HolidayMapper.mapHoliday(JewishCalendar.ROSH_HASHANA)!!
     private val gedaliah: Holiday = HolidayMapper.mapHoliday(JewishCalendar.FAST_OF_GEDALYAH)!!
 
-    private val candles = LocalTime.of(18, 6)
-    private val havdalah = LocalTime.of(19, 12)
+    private val candles = LocalTime.of(18, 6).asZman()
+    private val havdalah = LocalTime.of(19, 12).asZman()
 
     /** Friday 2026-09-11, Erev Rosh Hashanah; Saturday is Shabbat. */
     private val friday = LocalDate.of(2026, 9, 11)
@@ -72,7 +73,7 @@ class NotificationTextsTest {
             candleLightingNotificationText(english(), friday, candles, shabbatEnd).body
         )
         deviceClock("12")
-        val pm = java.time.format.DateTimeFormatter.ofPattern("a", hebrew().resources.configuration.locales[0]).format(candles)
+        val pm = java.time.format.DateTimeFormatter.ofPattern("a", hebrew().resources.configuration.locales[0]).format(candles.exact)
         assertEquals("\u20686:06 $pm\u2069", notificationTime(hebrew(), candles))
     }
 
@@ -90,7 +91,7 @@ class NotificationTextsTest {
         assertEquals("Candle lighting at 6:06 PM", candleLightingNotificationText(english(), friday, candles, null).expanded)
         assertEquals(
             "Tzom Gedaliah\nBegins 5:02 AM\nEnds 7:12 PM",
-            fastNotificationText(english(), gedaliah, LocalTime.of(5, 2), havdalah).expanded
+            fastNotificationText(english(), gedaliah, LocalTime.of(5, 2).asZman(), havdalah).expanded
         )
         val candle = candleLightingNotificationText(hebrew(), friday, candles, shabbatEnd)
         assertEquals(candle.body.replace(" · ", "\n"), candle.expanded)
@@ -100,9 +101,9 @@ class NotificationTextsTest {
     @Test
     fun timesEnglish12HourHebrew24Hour() {
         assertEquals("6:06 PM", notificationTime(english(), candles))
-        assertEquals("9:05 AM", notificationTime(english(), LocalTime.of(9, 5)))
+        assertEquals("9:05 AM", notificationTime(english(), LocalTime.of(9, 5).asZman()))
         assertEquals("\u206818:06\u2069", notificationTime(hebrew(), candles))
-        assertEquals("\u206809:05\u2069", notificationTime(hebrew(), LocalTime.of(9, 5)))
+        assertEquals("\u206809:05\u2069", notificationTime(hebrew(), LocalTime.of(9, 5).asZman()))
     }
 
     @Test
@@ -127,9 +128,9 @@ class NotificationTextsTest {
     // --- Later candle lightings of a Shabbat / Yom Tov run (TASK-111) -------------------------
 
     /** Fri 2026-09-11: Shabbat and Rosh Hashanah day 1, lit again Saturday night for day 2. */
-    private val saturdayNight = LaterCandleLighting(friday.plusDays(1), LocalTime.of(19, 58), afterNightfall = true)
+    private val saturdayNight = LaterCandleLighting(friday.plusDays(1), LocalTime.of(19, 58).asZman(), afterNightfall = true)
     /** A Yom Tov into Shabbat lighting, before sunset on Friday. */
-    private val fridayBeforeSunset = LaterCandleLighting(LocalDate.of(2026, 5, 22), LocalTime.of(19, 46), afterNightfall = false)
+    private val fridayBeforeSunset = LaterCandleLighting(LocalDate.of(2026, 5, 22), LocalTime.of(19, 46).asZman(), afterNightfall = false)
     private val runEndSunday = ObservanceEnd(friday.plusDays(2), havdalah, includesYomTov = true)
 
     @Test
@@ -263,7 +264,7 @@ class NotificationTextsTest {
 
     @Test
     fun fastEnglish() {
-        val text = fastNotificationText(english(), gedaliah, LocalTime.of(5, 2), havdalah)
+        val text = fastNotificationText(english(), gedaliah, LocalTime.of(5, 2).asZman(), havdalah)
         assertEquals("Fast day", text.title)
         assertEquals("Tzom Gedaliah · Begins 5:02 AM · Ends 7:12 PM", text.body)
         assertEquals("Tzom Gedaliah", fastNotificationText(english(), gedaliah, null, null).body)
@@ -271,7 +272,7 @@ class NotificationTextsTest {
 
     @Test
     fun fastHebrew() {
-        val text = fastNotificationText(hebrew(), gedaliah, LocalTime.of(5, 2), havdalah)
+        val text = fastNotificationText(hebrew(), gedaliah, LocalTime.of(5, 2).asZman(), havdalah)
         assertEquals("יום צום", text.title)
         assertEquals("צום גדליה · התחלה \u206805:02\u2069 · סיום \u206819:12\u2069", text.body)
         assertEquals("צום גדליה · סיום \u206819:12\u2069", fastNotificationText(hebrew(), gedaliah, null, havdalah).body)
@@ -356,5 +357,56 @@ class NotificationTextsTest {
         assertEquals("תזכורות לזמן הדלקת הנרות", iw.description)
         assertEquals("ספירת העומר", manager.getNotificationChannel(NotificationChannels.OMER).name)
         assertEquals(6, manager.notificationChannels.size)
+    }
+
+    // --- Rounding by direction (TASK-124): the text shows the same minute as the screens -----
+
+    private val zmanim = ninja.doskey.app.levana.data.ZmanimRepository()
+    private val newYork = ninja.doskey.app.levana.domain.model.Location(
+        40.7128, -74.006, 0.0, "America/New_York", "New York", "United States"
+    )
+
+    @Test
+    fun havdalahAndLightingAfterNightfallRoundLater() {
+        deviceClock("24")
+        // Jerusalem, Shabbat 26 Dec 2026: havdalah at 17:21:52 is 17:22, as every luach has it
+        val jerusalemFriday = LocalDate.of(2026, 12, 25)
+        val end = requireNotNull(zmanim.getObservanceEnd(jerusalemFriday, ninja.doskey.app.levana.domain.model.Location.JERUSALEM))
+        assertEquals(LocalTime.of(17, 21, 52), end.time!!.exactTime.withNano(0))
+        val candles = requireNotNull(zmanim.getCandleLighting(jerusalemFriday, ninja.doskey.app.levana.domain.model.Location.JERUSALEM))
+        val body = candleLightingNotificationText(english(), jerusalemFriday, candles, end).body
+        assertEquals("Candle lighting at ${notificationTime(english(), candles)} · Shabbat ends 17:22", body)
+        // New York, Rosh Hashanah 5787: Saturday night's lighting after nightfall, 19:50:5x, is 19:51
+        val saturday = friday.plusDays(1)
+        val later = requireNotNull(zmanim.getCandleLighting(saturday, newYork))
+        assertEquals(LocalTime.of(19, 50), later.exactTime.withSecond(0).withNano(0))
+        val text = candleLightingNotificationText(
+            english(), friday, zmanim.getCandleLighting(friday, newYork)!!, null,
+            listOf(LaterCandleLighting(saturday, later, afterNightfall = true))
+        )
+        assertEquals(true, text.body.endsWith("Candle lighting Saturday night 19:51"))
+    }
+
+    @Test
+    fun aFastBeginsEarlierAndEndsLater() {
+        deviceClock("24")
+        val start = LocalTime.of(5, 2, 40).asZman(ninja.doskey.app.levana.domain.model.TimeRounding.EARLIER)
+        val end = LocalTime.of(19, 12, 10).asZman(ninja.doskey.app.levana.domain.model.TimeRounding.LATER)
+        assertEquals("Tzom Gedaliah · Begins 05:02 · Ends 19:13", fastNotificationText(english(), gedaliah, start, end).body)
+    }
+
+    @Test
+    fun havdalahRoundedPastMidnightNamesTheDayItIsShownOn() {
+        deviceClock("24")
+        val lateEnd = ObservanceEnd(
+            friday.plusDays(1),
+            java.time.ZonedDateTime.of(friday.plusDays(1), LocalTime.of(23, 59, 30), java.time.ZoneId.of("Europe/Riga"))
+                .let { ninja.doskey.app.levana.domain.model.ZmanClock(it, ninja.doskey.app.levana.domain.model.TimeRounding.LATER) },
+            includesYomTov = false,
+        )
+        assertEquals(
+            "Candle lighting at 18:06 · Shabbat ends Sunday 00:00",
+            candleLightingNotificationText(english(), friday, candles, lateEnd).body
+        )
     }
 }

@@ -82,7 +82,7 @@ class PostMidnightCandleLightingTest {
         // The display time is unchanged: the same wall time, without its date
         assertEquals(
             LocalTime.of(0, 8),
-            zmanim.getShabbatInfo(shavuot2028Eve2, tartu, CandleLightingSetting.LocalCustom, false).candleLightingTime!!.withSecond(0).withNano(0)
+            zmanim.getShabbatInfo(shavuot2028Eve2, tartu, CandleLightingSetting.LocalCustom, false).candleLightingTime!!.exactTime.withSecond(0).withNano(0)
         )
     }
 
@@ -101,8 +101,8 @@ class PostMidnightCandleLightingTest {
         // The later line keeps the source evening and the after-midnight wall time
         val later = erev.laterLightings.single()
         assertEquals(shavuot2028Eve2, later.date)
-        assertEquals(LocalTime.of(0, 8), later.time.withSecond(0).withNano(0))
-        assertEquals(shavuot2028Lighting.atZone(tartuZone).toLocalTime().withNano(0), later.time.withNano(0))
+        assertEquals(LocalTime.of(0, 8), later.time.exactTime.withSecond(0).withNano(0))
+        assertEquals(shavuot2028Lighting.atZone(tartuZone).toLocalTime().withNano(0), later.time.exactTime.withNano(0))
         assertTrue(later.afterNightfall)
     }
 
@@ -127,8 +127,8 @@ class PostMidnightCandleLightingTest {
         val erev = candles.single { it.date == fri }
         assertEquals(listOf(sat, sun), erev.laterLightings.map { it.date })
         fun wall(offsetDateTime: String) = OffsetDateTime.parse(offsetDateTime).toInstant().atZone(tartuZone).toLocalTime()
-        assertEquals(wall("2036-06-01T00:08:34+03:00"), erev.laterLightings[0].time.withNano(0))
-        assertEquals(wall("2036-06-02T00:12:47+03:00"), erev.laterLightings[1].time.withNano(0))
+        assertEquals(wall("2036-06-01T00:08:34+03:00"), erev.laterLightings[0].time.exactTime.withNano(0))
+        assertEquals(wall("2036-06-02T00:12:47+03:00"), erev.laterLightings[1].time.exactTime.withNano(0))
 
         // Israel: one-day Shavuot, so only the Saturday-night lighting
         val israel = plan(fri, LocalTime.NOON, prefs(hoursBefore = 3, inIsrael = true)).candles()
@@ -173,7 +173,7 @@ class PostMidnightCandleLightingTest {
             .candles().single { it.date == shavuot2028Erev }
         assertEquals(
             shavuot2028Lighting.atZone(ZoneId.of("America/New_York")).toLocalTime().withNano(0),
-            tartuFromNy.laterLightings.single().time.withNano(0)
+            tartuFromNy.laterLightings.single().time.exactTime.withNano(0)
         )
     }
 

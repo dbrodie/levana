@@ -70,7 +70,7 @@ class VerifyHolyDayTransitionsTest {
             while (date.year <= 2040) {
                 val exp = expected(date, loc, inIsrael)
                 val info = repo.getShabbatInfo(date, loc, CandleLightingSetting.Own(18), inIsrael)
-                val actual = Expected(info.candleLightingTime, info.havdalahTime)
+                val actual = Expected(info.candleLightingTime?.exactTime, info.havdalahTime?.exactTime)
                 if (exp != actual) failures += "$date ${date.dayOfWeek} israel=$inIsrael exp=$exp act=$actual"
                 if (info.showCandleLighting != (exp.candles != null) ||
                     info.showHavdalah != (exp.havdalah != null)
@@ -86,7 +86,7 @@ class VerifyHolyDayTransitionsTest {
                     holyTransitions++
                     var last = date.plusDays(1)
                     while (oracleHoly(last.plusDays(1), inIsrael)) last = last.plusDays(1)
-                    if (end?.date != last || end.time != tzeit(last, loc)) {
+                    if (end?.date != last || end.time?.exactTime != tzeit(last, loc)) {
                         failures += "$date end exp=$last act=$end israel=$inIsrael"
                     }
                     // "Yom Tov ends" vs "Shabbat ends": some day of the chain is a Yom Tov

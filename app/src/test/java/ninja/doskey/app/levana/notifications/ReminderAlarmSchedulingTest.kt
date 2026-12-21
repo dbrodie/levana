@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.asZman
 import android.Manifest
 import android.app.AlarmManager
 import android.app.NotificationManager
@@ -9,6 +10,7 @@ import ninja.doskey.app.levana.data.CalendarRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.ObservanceEnd
+import ninja.doskey.app.levana.domain.model.TimeRounding
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -41,8 +43,8 @@ class ReminderAlarmSchedulingTest {
     private val newYearCandles = ReminderAlarm.CandleLighting(
         LocalDate.of(2027, 1, 1),
         Instant.parse("2027-01-01T13:00:00Z"),
-        LocalTime.of(16, 20),
-        ObservanceEnd(LocalDate.of(2027, 1, 2), LocalTime.of(17, 25), includesYomTov = false),
+        LocalTime.of(16, 20).asZman(date = LocalDate.of(2027, 1, 1)),
+        ObservanceEnd(LocalDate.of(2027, 1, 2), LocalTime.of(17, 25).asZman(TimeRounding.LATER, LocalDate.of(2027, 1, 2)), includesYomTov = false),
         expiresAt = LocalDateTime.of(2027, 1, 1, 16, 20)
     )
     private val omerEvening = ReminderAlarm.OmerEvening(
@@ -178,8 +180,8 @@ class ReminderAlarmSchedulingTest {
             newYearCandles.date.toEpochDay(),
             candleIntent.getLongExtra(NotificationAlarmScheduler.EXTRA_DATE_EPOCH_DAY, 0)
         )
-        assertEquals("16:20", candleIntent.getStringExtra(NotificationAlarmScheduler.EXTRA_CANDLE_LIGHTING_TIME))
-        assertEquals("17:25", candleIntent.getStringExtra(NotificationAlarmScheduler.EXTRA_END_TIME))
+        assertEquals("2027-01-01T16:20Z[UTC];EARLIER", candleIntent.getStringExtra(NotificationAlarmScheduler.EXTRA_CANDLE_LIGHTING_TIME))
+        assertEquals("2027-01-02T17:25Z[UTC];LATER", candleIntent.getStringExtra(NotificationAlarmScheduler.EXTRA_END_TIME))
 
         val evening = alarms.getValue(NotificationAlarmScheduler.ACTION_OMER)
         assertEquals(omerEvening.triggerAt.toEpochMilli(), evening.triggerAtTime)

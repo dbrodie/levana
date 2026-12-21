@@ -46,7 +46,7 @@ class HolidayRemindersTest {
         val start = zmanim.getObservanceStart(LocalDate.of(2026, 4, 2), newYork)!!.atZone(zone)
         assertEquals(LocalDate.of(2026, 4, 1), start.toLocalDate())
         val shkia = zmanim.getZmanim(LocalDate.of(2026, 4, 1), newYork)
-            .first { it.name == ZmanimRepository.SUNSET.english }.time
+            .first { it.name == ZmanimRepository.SUNSET.english }.time?.exactTime
         assertEquals(shkia, start.toLocalTime())
     }
 

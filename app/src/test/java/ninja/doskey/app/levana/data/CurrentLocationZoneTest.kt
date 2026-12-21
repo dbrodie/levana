@@ -85,7 +85,7 @@ class CurrentLocationZoneTest {
 
         // Ukiah's sunrise on 30 Oct is 7:38 AM on the California clock, not 4:38 PM (Jerusalem)
         val sunrise = ZmanimRepository().getZmanim(LocalDate.of(2026, 10, 30), prefs.displayCity)
-            .single { it.name == "Netz hachama" }.time!!
+            .single { it.name == "Netz hachama" }.time!!.exact
         assertEquals(7, sunrise.hour)
     }
 
@@ -115,11 +115,11 @@ class CurrentLocationZoneTest {
         assertEquals(LocalDate.of(2026, 10, 30), snapshot.today)
         val next = snapshot.nextZman!!
         assertEquals("Netz hachama", next.name)
-        assertEquals(kiritimati, next.at.zone)
+        assertEquals(kiritimati, next.at.exact.zone)
         // Friday's 7:38 AM sunrise in California is Saturday 4:38 AM on the device clock
-        assertEquals(LocalDate.of(2026, 10, 31), next.at.toLocalDate())
-        assertEquals(4, next.at.hour)
-        val candles = snapshot.shabbat!!.candleLighting!!
+        assertEquals(LocalDate.of(2026, 10, 31), next.at.exact.toLocalDate())
+        assertEquals(4, next.at.exact.hour)
+        val candles = snapshot.shabbat!!.candleLighting!!.exact
         assertEquals(kiritimati, candles.zone)
         assertEquals(LocalDate.of(2026, 10, 30), candles.toLocalDate())
         assertEquals(14, candles.hour)

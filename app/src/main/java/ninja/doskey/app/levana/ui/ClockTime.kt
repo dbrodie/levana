@@ -8,8 +8,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.domain.model.EventDayTimes
+import ninja.doskey.app.levana.domain.model.TimeRounding
+import ninja.doskey.app.levana.domain.model.ZmanClock
 import java.time.LocalTime
+import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 private val TIME_12H = DateTimeFormatter.ofPattern("h:mm a")
@@ -22,6 +26,25 @@ const val MISSING_TIME = "--:--"
 private const val FIRST_STRONG_ISOLATE = '⁨'
 private const val POP_DIRECTIONAL_ISOLATE = '⁩'
 private const val EN_DASH = '\u2013'
+
+/**
+ * The minute a zman is shown at (TASK-124), the one rounding in the app: [TimeRounding.EARLIER]
+ * truncates, [TimeRounding.LATER] moves up to the next minute unless the seconds and nanoseconds
+ * are exactly zero. Rounded on the zoned instant, so the minute after 01:59:30 in a spring-
+ * forward gap is 03:00 and 23:59:30 rounds to 00:00 of the next day.
+ */
+fun ZmanClock.shown(): ZonedDateTime {
+    val minute = exact.truncatedTo(ChronoUnit.MINUTES)
+    return if (rounding == TimeRounding.LATER && minute != exact) minute.plusMinutes(1) else minute
+}
+
+/**
+ * A zman as shown, [shown] in the [formatClockTime] style. Every zman on every screen,
+ * widget, notification and in `dayinfo` is formatted here; [formatClockTime] is for exact
+ * civil times (events, settings, the molad).
+ */
+fun formatZmanTime(clock: ZmanClock, use24Hour: Boolean, hebrewUi: Boolean, markerLocale: Locale? = null): String =
+    formatClockTime(clock.shown().toLocalTime(), use24Hour, hebrewUi, markerLocale)
 
 /**
  * A clock time as "5:22 PM" or "17:22": the pure core of [clockTimeFormat], which every
@@ -126,19 +149,35 @@ fun currentClockTimeFormat(): (LocalTime) -> String {
     return clockTimeFormat(LocalContext.current)
 }
 
-/**
- * A clock time without the AM/PM marker, "4:33" or "16:33", for the month grid's narrow
- * candle-lighting and havdalah chips (TASK-57.4.10), whose content description gives the
- * full [formatClockTime]. Digits and a colon read left to right in either UI direction.
- */
-fun formatCompactClockTime(time: LocalTime, use24Hour: Boolean): String =
-    time.format(if (use24Hour) TIME_24H else TIME_12H_COMPACT)
+/** [clockTimeFormat] for zmanim: each rounded by its direction ([formatZmanTime]). */
+fun zmanTimeFormat(context: Context): (ZmanClock) -> String {
+    val use24Hour = DateFormat.is24HourFormat(context)
+    val locale = context.resources.configuration.locales[0]
+    val hebrewUi = locale.isHebrewLanguage()
+    return { formatZmanTime(it, use24Hour, hebrewUi, locale) }
+}
 
-/** [formatCompactClockTime] with the device's 12/24-hour setting, read on every composition. */
+/** [zmanTimeFormat] for the current composition, read on every composition. */
 @Composable
-fun currentCompactClockTimeFormat(): (LocalTime) -> String {
+fun currentZmanTimeFormat(): (ZmanClock) -> String {
+    LocalConfiguration.current // recompose when the language changes
+    return zmanTimeFormat(LocalContext.current)
+}
+
+/**
+ * A zman without the AM/PM marker, "4:33" or "16:33", rounded like [formatZmanTime], for the
+ * month grid's narrow candle-lighting and havdalah chips (TASK-57.4.10), whose content
+ * description gives the full [formatZmanTime]. Digits and a colon read left to right in
+ * either UI direction.
+ */
+fun formatCompactZmanTime(clock: ZmanClock, use24Hour: Boolean): String =
+    clock.shown().toLocalTime().format(if (use24Hour) TIME_24H else TIME_12H_COMPACT)
+
+/** [formatCompactZmanTime] with the device's 12/24-hour setting, read on every composition. */
+@Composable
+fun currentCompactZmanTimeFormat(): (ZmanClock) -> String {
     val use24Hour = DateFormat.is24HourFormat(LocalContext.current)
-    return { formatCompactClockTime(it, use24Hour) }
+    return { formatCompactZmanTime(it, use24Hour) }
 }
 
 private fun Locale.isHebrewLanguage() = language == "he" || language == "iw"

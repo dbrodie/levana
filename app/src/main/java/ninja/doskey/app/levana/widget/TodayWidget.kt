@@ -42,7 +42,8 @@ import ninja.doskey.app.levana.domain.model.UserPreferences
 import ninja.doskey.app.levana.domain.model.zmanDisplayName
 import ninja.doskey.app.levana.ui.theme.levanaColorScheme
 import java.time.LocalDate
-import java.time.ZonedDateTime
+import ninja.doskey.app.levana.domain.model.ZmanClock
+import ninja.doskey.app.levana.ui.shown
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
@@ -271,17 +272,19 @@ private fun LabeledTime(label: String, value: String, mirror: Boolean, modifier:
     }
 }
 
-/** A time today as just the time; on another day prefixed with the weekday. */
+/** A time today as just the time; on another day prefixed with the weekday, of the minute shown. */
 private fun relativeTime(
-    at: ZonedDateTime,
+    at: ZmanClock,
     today: LocalDate,
-    time: (ZonedDateTime) -> String,
+    time: (ZmanClock) -> String,
     dayFormatter: DateTimeFormatter,
-): String = if (at.toLocalDate() == today) time(at) else timeOnDay(at.toLocalDate(), at, time, dayFormatter)
+): String = at.shown().toLocalDate().let { day ->
+    if (day == today) time(at) else timeOnDay(day, at, time, dayFormatter)
+}
 
 private fun timeOnDay(
     date: LocalDate,
-    at: ZonedDateTime?,
-    time: (ZonedDateTime) -> String,
+    at: ZmanClock?,
+    time: (ZmanClock) -> String,
     dayFormatter: DateTimeFormatter,
 ): String = "${date.format(dayFormatter)} ${at?.let(time) ?: NO_TIME}"

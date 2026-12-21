@@ -30,18 +30,19 @@ class DayInfoReportTest {
     fun roshHashanahFromShabbatInNewYorkMatchesTheEmulatorNotice() {
         val out = report("2026-09-11", "2026-09-12", "--city", "New York", "--clock", "12", "--set", "notifyCandleLighting=true")
         assertTrue(out, out.contains("Israel mode DIASPORA → Diaspora"))
-        // The text TASK-111 saw posted on the emulator
+        // The text TASK-111 saw posted on the emulator, with lighting after nightfall (19:50:55) and
+        // the end (19:49:11) rounded later since TASK-124
         assertTrue(
             out,
             out.day("2026-09-11").contains(
                 "8:00 AM candle lighting (for 2026-09-11): \"Candle lighting\" — " +
-                    "Candle lighting at 6:53 PM · Candle lighting Saturday night 7:50 PM · Yom Tov ends Sunday 7:49 PM"
+                    "Candle lighting at 6:53 PM · Candle lighting Saturday night 7:51 PM · Yom Tov ends Sunday 7:50 PM"
             )
         )
         val saturday = out.day("2026-09-12")
         assertTrue(saturday, saturday.contains("Rosh Hashanah [TORAH] · Day 1 of 2"))
         // Lit after nightfall on Shabbat, and no reminder on Shabbat itself
-        assertTrue(saturday, saturday.contains("Shabbat | Candle lighting 7:50 PM"))
+        assertTrue(saturday, saturday.contains("Shabbat | Candle lighting 7:51 PM"))
         assertTrue(saturday, saturday.contains("Reminders: (none with these settings)"))
     }
 
@@ -75,7 +76,7 @@ class DayInfoReportTest {
             "2026-12-18", "--set", "notifyCandleLighting=true",
             "--set", "candleLightingNotifyMode=HOURS_BEFORE", "--set", "candleLightingHoursBefore=3"
         )
-        val text = "candle lighting (for 2026-12-18): \"Candle lighting\" — Candle lighting at 15:58 · Shabbat ends 17:18"
+        val text = "candle lighting (for 2026-12-18): \"Candle lighting\" — Candle lighting at 15:58 · Shabbat ends 17:19"
         assertTrue(morning, morning.contains("08:00 $text"))
         assertTrue(hours, hours.contains("12:58 $text"))
         assertTrue(hours, hours.contains("* candleLightingNotifyMode = HOURS_BEFORE"))
@@ -84,12 +85,12 @@ class DayInfoReportTest {
     @Test
     fun tishaBavNidchehStartsAtShabbatSunset() {
         val out = report("2029-07-21", "2029-07-22", "--set", "notifyFasts=true")
-        assertTrue(out, out.day("2029-07-21").contains("daily run, fast: \"Fast day\" — Tisha B'Av · Begins 19:42 · Ends 20:15"))
-        assertTrue(out, out.day("2029-07-22").contains("Fast: begins 19:42 (previous evening) · ends 20:15"))
+        assertTrue(out, out.day("2029-07-21").contains("daily run, fast: \"Fast day\" — Tisha B'Av · Begins 19:42 · Ends 20:16"))
+        assertTrue(out, out.day("2029-07-22").contains("Fast: begins 19:42 (previous evening) · ends 20:16"))
         // The fast ends at 7.083°, Tzeit stays at 8.5° (TASK-122); the eve's card has the start
-        assertTrue(out, out.day("2029-07-22").contains("Tisha B'Av [FAST] | Fast began, Saturday 19:42 | Fast ends 20:15"))
-        assertTrue(out, out.day("2029-07-22").contains("Tzeit hakochavim           20:22"))
-        assertTrue(out, out.day("2029-07-21").contains("Erev Tisha B'Av [FAST] | Fast begins 19:42 | Fast ends, tomorrow 20:15"))
+        assertTrue(out, out.day("2029-07-22").contains("Tisha B'Av [FAST] | Fast began, Saturday 19:42 | Fast ends 20:16"))
+        assertTrue(out, out.day("2029-07-22").contains("Tzeit hakochavim           20:23"))
+        assertTrue(out, out.day("2029-07-21").contains("Erev Tisha B'Av [FAST] | Fast begins 19:42 | Fast ends, tomorrow 20:16"))
     }
 
     @Test
@@ -119,9 +120,9 @@ class DayInfoReportTest {
         assertTrue(friday, friday.contains("Candle lighting 19:57"))
         assertTrue(friday, friday.contains("Shkia                      20:15"))
         // ... the reminder and the widget are New York's
-        assertTrue(friday, friday.contains("Today widget (at New York): candle lighting 2027-06-25 20:13 · havdalah 2027-06-26 21:21"))
+        assertTrue(friday, friday.contains("Today widget (at New York): candle lighting 2027-06-25 20:13 · havdalah 2027-06-26 21:22"))
         assertTrue(friday, friday.contains("Reminders (device at New York):"))
-        assertTrue(friday, friday.contains("Candle lighting at 20:13 · Shabbat ends 21:21"))
+        assertTrue(friday, friday.contains("Candle lighting at 20:13 · Shabbat ends 21:22"))
     }
 
     /** TASK-126: the default is the walkthrough's preselection on the device, not the selected city. */
@@ -151,8 +152,8 @@ class DayInfoReportTest {
         assertEquals(
             listOf(
                 "2026-12-18 Fri 8 Tevet 5787 · Shabbat (coming, erev) · Parashat Vayigash | Candle lighting 15:58",
-                "2026-12-19 Sat 9 Tevet 5787 · Shabbat · Parashat Vayigash | Havdalah 17:18",
-                "2026-12-20 Sun 10 Tevet 5787 · 10 of Tevet [FAST] | Fast begins 05:16 | Fast ends 17:11 ; Fast 05:16–17:11"
+                "2026-12-19 Sat 9 Tevet 5787 · Shabbat · Parashat Vayigash | Havdalah 17:19",
+                "2026-12-20 Sun 10 Tevet 5787 · 10 of Tevet [FAST] | Fast begins 05:16 | Fast ends 17:12 ; Fast 05:16–17:12"
             ),
             days
         )

@@ -8,12 +8,12 @@ import androidx.glance.action.Action
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.text.TextAlign
 import java.time.LocalDate
-import java.time.ZonedDateTime
+import ninja.doskey.app.levana.domain.model.ZmanClock
 import java.util.Locale
 import ninja.doskey.app.levana.MainActivity
 import ninja.doskey.app.levana.notifications.NotificationPoster
 import ninja.doskey.app.levana.ui.MISSING_TIME
-import ninja.doskey.app.levana.ui.clockTimeFormat
+import ninja.doskey.app.levana.ui.zmanTimeFormat
 
 /** The app language, which the widgets follow. */
 internal fun Context.widgetLocale(): Locale = resources.configuration.locales[0]
@@ -70,8 +70,5 @@ internal fun widgetLocationSuffix(city: String, hebrewUi: Boolean): String {
     return "$direction · $FIRST_STRONG_ISOLATE$city$POP_DIRECTIONAL_ISOLATE$POP_DIRECTIONAL_ISOLATE"
 }
 
-/** The shared [clockTimeFormat] for a widget's zoned times. */
-internal fun widgetTimeFormat(context: Context): (ZonedDateTime) -> String {
-    val format = clockTimeFormat(context)
-    return { format(it.toLocalTime()) }
-}
+/** The shared [zmanTimeFormat] for a widget's zmanim, each rounded by its direction. */
+internal fun widgetTimeFormat(context: Context): (ZmanClock) -> String = zmanTimeFormat(context)

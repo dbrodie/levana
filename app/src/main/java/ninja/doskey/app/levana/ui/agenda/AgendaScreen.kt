@@ -86,6 +86,7 @@ import ninja.doskey.app.levana.domain.agenda.AgendaItem
 import ninja.doskey.app.levana.domain.model.DaySpan
 import ninja.doskey.app.levana.domain.model.EventDayTimes
 import ninja.doskey.app.levana.domain.model.HolidayCategory
+import ninja.doskey.app.levana.domain.model.ZmanClock
 import ninja.doskey.app.levana.ui.calendar.CalendarModeSelector
 import ninja.doskey.app.levana.ui.calendar.CalendarTopBar
 import ninja.doskey.app.levana.ui.calendar.todayDayLabel
@@ -93,6 +94,7 @@ import ninja.doskey.app.levana.ui.calendar.CalendarHeaderFormatter
 import ninja.doskey.app.levana.ui.agendaMevarchimText
 import ninja.doskey.app.levana.ui.MISSING_TIME
 import ninja.doskey.app.levana.ui.currentClockTimeFormat
+import ninja.doskey.app.levana.ui.currentZmanTimeFormat
 import ninja.doskey.app.levana.ui.calendar.holidayCategoryColor
 import ninja.doskey.app.levana.ui.datepicker.HebrewDatePickerDialog
 import ninja.doskey.app.levana.ui.datepicker.LeadingCalendar
@@ -100,7 +102,6 @@ import ninja.doskey.app.levana.ui.events.occurrenceLabelText
 import ninja.doskey.app.levana.ui.currentEventDayTimesFormat
 import ninja.doskey.app.levana.ui.openDeviceCalendarEvent
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import org.koin.androidx.compose.koinViewModel
@@ -663,9 +664,11 @@ private fun AgendaCard(
 private fun cardContent(item: AgendaItem, otherClockCityName: String?): CardContent {
     val context = LocalContext.current
     val hebrewUi = CalendarHeaderFormatter.isHebrew(LocalConfiguration.current.locales[0])
+    val zmanTime = currentZmanTimeFormat()
+    // Device events are exact civil times, not zmanim
     val time = currentClockTimeFormat()
     val eventTimes = currentEventDayTimesFormat()
-    fun timeOrMissing(t: LocalTime?) = t?.let(time) ?: MISSING_TIME
+    fun timeOrMissing(t: ZmanClock?) = t?.let(zmanTime) ?: MISSING_TIME
     // Candle lighting and havdalah are the selected city's; label its clock when it differs
     val cityClock = otherClockCityName?.let { stringResource(R.string.zmanim_city_clock, it) }
     fun describe(vararg parts: String?) = parts.filterNot { it.isNullOrBlank() }.joinToString(", ")
@@ -695,8 +698,8 @@ private fun cardContent(item: AgendaItem, otherClockCityName: String?): CardCont
             // neither is cut off on a phone (TASK-125.3)
             val title = stringResource(R.string.agenda_candle_lighting)
             val basis = item.basis?.let { candleLightingBasisText(context, it) }
-            CardContent(LevanaIcons.CandleLighting, title, basis ?: cityClock, timeOrMissing(item.time), CardStyle.OUTLINED,
-                describe(title, timeOrMissing(item.time), basis, cityClock), detail = cityClock.takeIf { basis != null })
+            CardContent(LevanaIcons.CandleLighting, title, basis ?: cityClock, timeOrMissing(item.clock), CardStyle.OUTLINED,
+                describe(title, timeOrMissing(item.clock), basis, cityClock), detail = cityClock.takeIf { basis != null })
         }
         is AgendaItem.Shabbat -> {
             val title = stringResource(R.string.agenda_parsha, if (hebrewUi) item.parshaHebrew ?: item.parsha else item.parsha)
@@ -708,8 +711,8 @@ private fun cardContent(item: AgendaItem, otherClockCityName: String?): CardCont
         }
         is AgendaItem.Havdalah -> {
             val title = stringResource(R.string.agenda_havdalah)
-            CardContent(LevanaIcons.Havdalah, title, cityClock, timeOrMissing(item.time), CardStyle.TONAL,
-                describe(title, timeOrMissing(item.time), cityClock))
+            CardContent(LevanaIcons.Havdalah, title, cityClock, timeOrMissing(item.clock), CardStyle.TONAL,
+                describe(title, timeOrMissing(item.clock), cityClock))
         }
         // The title is the event's name alone; yahrzeit rules only move its date (TASK-57.4.6)
         is AgendaItem.PersonalEventItem -> {

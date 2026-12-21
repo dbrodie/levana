@@ -34,6 +34,7 @@ import ninja.doskey.app.levana.domain.model.HolidayCategory
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.SavedLocation
 import ninja.doskey.app.levana.domain.model.UserPreferences
+import ninja.doskey.app.levana.domain.model.ZmanClock
 import ninja.doskey.app.levana.domain.model.ZmanTime
 import ninja.doskey.app.levana.domain.model.displayCity
 import ninja.doskey.app.levana.notifications.NotificationText
@@ -49,6 +50,7 @@ import ninja.doskey.app.levana.notifications.planPersonalEventAlarms
 import ninja.doskey.app.levana.notifications.planReminderAlarms
 import ninja.doskey.app.levana.notifications.withAppLocale
 import ninja.doskey.app.levana.ui.clockTimeFormat
+import ninja.doskey.app.levana.ui.zmanTimeFormat
 import ninja.doskey.app.levana.ui.daydetail.DayCardModel
 import ninja.doskey.app.levana.ui.daydetail.KeyTime
 import ninja.doskey.app.levana.ui.daydetail.buildDayCards
@@ -82,7 +84,7 @@ const val DAYINFO_USAGE = """Usage: scripts/dayinfo [FROM [TO]] [options]
   --lang en|he          app language (default en)
   --clock 12|24         device 12/24-hour setting (default 24)
   --all-zmanim          every zman (the Zmanim screen), not only selectedZmanim
-  --seconds             times as computed, HH:mm:ss (the app shows them cut to the minute)
+  --seconds             times as computed, HH:mm:ss (the app rounds them to the minute)
   --brief               one line per day with a card or a fast: cards, fast and key times only
   --events FILE         personal events in the app's JSON export format
   --set FIELD=VALUE     any UserPreferences field; nested with dots (yahrzeitRules.missingDay=BOTH);
@@ -118,7 +120,7 @@ data class DayInfoOptions(
     val allZmanim: Boolean,
     val reminders: Boolean,
     val events: List<PersonalEvent>,
-    /** Times with their seconds, as computed, instead of the app's minute format. */
+    /** Times with their seconds, as computed, instead of the app's rounded minute. */
     val seconds: Boolean = false,
     /** One line per day that has a card or a fast. */
     val brief: Boolean = false,
@@ -263,6 +265,7 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
     private val calendar = CalendarRepository()
     private val zmanim = ZmanimRepository()
     private val time = clockTimeFormat(ctx)
+    private val zmanTime = zmanTimeFormat(ctx)
     private val dayInfoOn = { d: LocalDate -> calendar.getDayInfo(d, prefs.isInIsrael, prefs.showModernIsraeliHolidays) }
     private val fastTimesOn = { d: LocalDate -> zmanim.getFastTimes(d, city) }
 
@@ -365,8 +368,8 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
      */
     private fun StringBuilder.widget(date: LocalDate) {
         val times = TodayWidgetSnapshots(zmanim, calendar).shabbatTimes(prefs, device, date) ?: return
-        appendLine("Today widget (at ${device.name}): candle lighting ${times.candleLightingDate} ${t(times.candleLighting?.toLocalTime())}" +
-            " · havdalah ${times.havdalahDate} ${t(times.havdalah?.toLocalTime())}")
+        appendLine("Today widget (at ${device.name}): candle lighting ${times.candleLightingDate} ${t(times.candleLighting)}" +
+            " · havdalah ${times.havdalahDate} ${t(times.havdalah)}")
     }
 
     private fun StringBuilder.card(card: DayCardModel) {
@@ -440,7 +443,7 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
         return if (evening == null || evening == morning) {
             morning.map { "daily run, holiday: $it" }
         } else {
-            val at = t(sunset.atZone(deviceZone).toLocalTime())
+            val at = exact(sunset.atZone(deviceZone).toLocalTime())
             morning.map { "daily run before sunset, holiday: $it" } + evening.map { "daily run from sunset ($at), holiday: $it" }
         }
     }
@@ -476,11 +479,15 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
 
     private fun name(english: String, hebrewName: String) = if (hebrew) hebrewName else english
 
-    private fun t(time: LocalTime?) = when {
+    /** A zman as the app shows it, rounded by its direction; exact with --seconds. */
+    private fun t(time: ZmanClock?) = when {
         time == null -> "--:--"
-        o.seconds -> time.format(WITH_SECONDS)
-        else -> this.time(time)
+        o.seconds -> time.exact.format(WITH_SECONDS)
+        else -> zmanTime(time)
     }
+
+    /** An exact civil time (an alarm trigger, the daily run's sunset), never rounded. */
+    private fun exact(time: LocalTime) = if (o.seconds) time.format(WITH_SECONDS) else this.time(time)
 }
 
 private val WITH_SECONDS = java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss")

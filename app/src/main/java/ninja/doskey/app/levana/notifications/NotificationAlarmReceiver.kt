@@ -7,13 +7,13 @@ import android.util.Log
 import ninja.doskey.app.levana.data.PersonalEventRepository
 import ninja.doskey.app.levana.data.PreferencesRepository
 import ninja.doskey.app.levana.data.db.PersonalEvent
+import ninja.doskey.app.levana.domain.model.ZmanClock
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import ninja.doskey.app.levana.domain.model.ObservanceEnd
 import ninja.doskey.app.levana.device.DeviceContext
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeParseException
 import kotlinx.coroutines.CoroutineScope
@@ -118,26 +118,28 @@ internal suspend fun deliverIfEnabled(
 
     return when (intent.action) {
         NotificationAlarmScheduler.ACTION_CANDLE_LIGHTING -> {
+            val zone = ZoneId.systemDefault()
             val candleLightingTime = intent.getStringExtra(
                 NotificationAlarmScheduler.EXTRA_CANDLE_LIGHTING_TIME
-            )?.let { LocalTime.parse(it) } ?: return false
+            )?.let { ZmanClock.decode(it, date, zone) } ?: return false
 
-            val endTime = intent.getStringExtra(
-                NotificationAlarmScheduler.EXTRA_END_TIME
-            )?.let { LocalTime.parse(it) }
+            val endTime = intent.getStringExtra(NotificationAlarmScheduler.EXTRA_END_TIME)
 
             val end = endTime?.let {
                 val lastDay = LocalDate.ofEpochDay(intent.getLongExtra(
                     NotificationAlarmScheduler.EXTRA_END_DATE_EPOCH_DAY,
                     date.plusDays(1).toEpochDay()
                 ))
+                // Alarms set by previous versions only carry the last holy day
+                val civilDate = LocalDate.ofEpochDay(intent.getLongExtra(
+                    NotificationAlarmScheduler.EXTRA_END_CIVIL_DATE_EPOCH_DAY,
+                    lastDay.toEpochDay()
+                ))
+                // An old alarm's wall time is read in the device zone; only its minute is shown
+                val time = ZmanClock.decode(it, civilDate, zone) ?: return@let null
                 ObservanceEnd(
-                    // Alarms set by previous versions only carry the last holy day
-                    date = LocalDate.ofEpochDay(intent.getLongExtra(
-                        NotificationAlarmScheduler.EXTRA_END_CIVIL_DATE_EPOCH_DAY,
-                        lastDay.toEpochDay()
-                    )),
-                    time = it,
+                    date = civilDate,
+                    time = time,
                     includesYomTov = intent.getBooleanExtra(
                         NotificationAlarmScheduler.EXTRA_END_INCLUDES_YOM_TOV, false
                     ),
@@ -146,7 +148,7 @@ internal suspend fun deliverIfEnabled(
             }
             val laterLightings = intent.getStringArrayListExtra(
                 NotificationAlarmScheduler.EXTRA_LATER_CANDLE_LIGHTINGS
-            ).orEmpty().mapNotNull(LaterCandleLighting::decode)
+            ).orEmpty().mapNotNull { LaterCandleLighting.decode(it, zone) }
             NotificationPoster.postCandleLighting(
                 context, deliveryLog, date, candleLightingTime, end, laterLightings
             )

@@ -25,8 +25,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ninja.doskey.app.levana.R
-import ninja.doskey.app.levana.ui.currentClockTimeFormat
-import ninja.doskey.app.levana.ui.currentCompactClockTimeFormat
+import ninja.doskey.app.levana.ui.currentZmanTimeFormat
+import ninja.doskey.app.levana.ui.currentCompactZmanTimeFormat
 import ninja.doskey.app.levana.ui.icons.LevanaIcons
 
 /** The month grid's chip text: 9sp bold on an 11sp line (TASK-57.12 raises it to 11sp). */
@@ -70,8 +70,8 @@ private fun LabelChip(chip: DayChip.Label) {
 @Composable
 private fun TimeChip(chip: DayChip.Time) {
     val colors = ChipTone.PRIMARY.chipColors(MaterialTheme.colorScheme)
-    val compact = currentCompactClockTimeFormat()
-    val full = currentClockTimeFormat()
+    val compact = currentCompactZmanTimeFormat()
+    val full = currentZmanTimeFormat()
     val (glyph: Painter, text: String, description: String) = when (chip.kind) {
         TimeKind.CANDLE_LIGHTING -> Triple(
             rememberVectorPainter(LevanaIcons.CandleLighting),

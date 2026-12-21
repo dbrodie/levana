@@ -4,12 +4,13 @@ import android.content.Context
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.domain.model.Holiday
 import ninja.doskey.app.levana.domain.model.ObservanceEnd
-import ninja.doskey.app.levana.ui.clockTimeFormat
+import ninja.doskey.app.levana.domain.model.ZmanClock
+import ninja.doskey.app.levana.ui.shown
+import ninja.doskey.app.levana.ui.zmanTimeFormat
 import ninja.doskey.app.levana.ui.omerDayLabel
 import ninja.doskey.app.levana.ui.omerWeeksText
 import java.time.DayOfWeek
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.format.TextStyle
 
 /**
@@ -40,8 +41,11 @@ private fun linePerPart(body: String): String = body.replace(SEPARATOR, "\n")
 internal fun Context.isHebrewLanguage(): Boolean =
     resources.configuration.locales[0].language in setOf("he", "iw")
 
-/** A notification time in the shared [clockTimeFormat] (the device's 12/24-hour setting). */
-fun notificationTime(context: Context, time: LocalTime): String = clockTimeFormat(context)(time)
+/**
+ * A notification's zman in the shared [zmanTimeFormat] (the device's 12/24-hour setting),
+ * rounded by its direction like on the screens (TASK-124).
+ */
+fun notificationTime(context: Context, time: ZmanClock): String = zmanTimeFormat(context)(time)
 
 /** A holiday or fast name in [context]'s language, from [ninja.doskey.app.levana.data.HolidayMapper]. */
 fun holidayDisplayName(context: Context, holiday: Holiday): String =
@@ -56,7 +60,7 @@ fun holidayDisplayName(context: Context, holiday: Holiday): String =
 fun candleLightingNotificationText(
     context: Context,
     date: LocalDate,
-    candleLightingTime: LocalTime,
+    candleLightingTime: ZmanClock,
     end: ObservanceEnd?,
     laterLightings: List<LaterCandleLighting> = emptyList()
 ): NotificationText {
@@ -64,10 +68,12 @@ fun candleLightingNotificationText(
     val endTime = end?.time
     val locale = context.resources.configuration.locales[0]
     val baseBody = if (endTime != null) {
-        val endText = if (end.date == date.plusDays(1)) {
+        // The day of the minute shown: havdalah at 23:59:30 is shown at 00:00 the next day
+        val endDate = if (endTime.shown().toLocalDate() > endTime.exact.toLocalDate()) end.date.plusDays(1) else end.date
+        val endText = if (endDate == date.plusDays(1)) {
             notificationTime(context, endTime)
         } else {
-            val weekday = end.date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
+            val weekday = endDate.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
             "$weekday ${notificationTime(context, endTime)}"
         }
         context.getString(
@@ -151,8 +157,8 @@ private fun eveningName(context: Context, day: DayOfWeek): String =
 fun fastNotificationText(
     context: Context,
     fast: Holiday,
-    startTime: LocalTime?,
-    endTime: LocalTime?
+    startTime: ZmanClock?,
+    endTime: ZmanClock?
 ): NotificationText {
     val parts = buildList {
         add(holidayDisplayName(context, fast))

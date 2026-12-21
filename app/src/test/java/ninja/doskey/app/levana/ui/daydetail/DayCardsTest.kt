@@ -1,5 +1,7 @@
 package ninja.doskey.app.levana.ui.daydetail
 
+import ninja.doskey.app.levana.asZman
+import ninja.doskey.app.levana.domain.model.TimeRounding
 import ninja.doskey.app.levana.domain.model.CandleLightingBasis
 import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import com.kosherjava.zmanim.hebrewcalendar.JewishDate
@@ -146,7 +148,7 @@ class DayCardsTest {
     fun `Friday evening's havdalah and tomorrow's first zman are labelled tomorrow`() {
         // Friday 4 Dec 2026 after sunset: Saturday's havdalah is not tonight's
         val next = info(LocalDate.of(2026, 12, 5))
-        val netz = ZmanTime("Netz hachama", "הנץ החמה", LocalTime.of(7, 5), ZmanCategory.MORNING)
+        val netz = ZmanTime("Netz hachama", "הנץ החמה", LocalTime.of(7, 5).asZman(TimeRounding.LATER), ZmanCategory.MORNING)
         val tonight = buildTonight(next, dayInfoOn, nextZman = netz)
         assertEquals(listOf("Netz hachama", ZmanimRepository.HAVDALAH.english), tonight.keyTimes.map { it.name.english })
         assertTrue(tonight.keyTimes.all { it.tomorrow })
@@ -157,33 +159,37 @@ class DayCardsTest {
         val zone = ZoneId.of("America/New_York")
         val date = LocalDate.of(2026, 12, 15)
         val times = listOf(
-            ZmanTime("Netz hachama", "", LocalTime.of(7, 10), ZmanCategory.MORNING),
-            ZmanTime("Shkia", "", LocalTime.of(16, 30), ZmanCategory.EVENING),
-            ZmanTime("Tzeit hakochavim", "", LocalTime.of(17, 10), ZmanCategory.EVENING),
-            ZmanTime("Chatzot halaylah", "", LocalTime.of(23, 50), ZmanCategory.NIGHT),
+            ZmanTime("Netz hachama", "", LocalTime.of(7, 10).asZman(date = date, zone = zone), ZmanCategory.MORNING),
+            ZmanTime("Shkia", "", LocalTime.of(16, 30).asZman(date = date, zone = zone), ZmanCategory.EVENING),
+            ZmanTime("Tzeit hakochavim", "", LocalTime.of(17, 10).asZman(date = date, zone = zone), ZmanCategory.EVENING),
+            ZmanTime("Chatzot halaylah", "", LocalTime.of(23, 50).asZman(date = date, zone = zone), ZmanCategory.NIGHT),
         )
         val noon = ZonedDateTime.of(date, LocalTime.NOON, zone).toInstant()
         assertEquals(
             listOf(ZmanRowStatus.PAST, ZmanRowStatus.NEXT, ZmanRowStatus.DEFAULT, ZmanRowStatus.DEFAULT),
-            zmanRows(times, date, zone, noon).map { it.status }
+            zmanRows(times, noon).map { it.status }
         )
         val evening = ZonedDateTime.of(date, LocalTime.of(18, 0), zone).toInstant()
         assertEquals(
             listOf(ZmanRowStatus.PAST, ZmanRowStatus.PAST, ZmanRowStatus.PAST, ZmanRowStatus.NEXT),
-            zmanRows(times, date, zone, evening).map { it.status }
+            zmanRows(times, evening).map { it.status }
         )
         // Other days show the plain list
-        assertTrue(zmanRows(times, date, zone, null).all { it.status == ZmanRowStatus.DEFAULT })
+        assertTrue(zmanRows(times, null).all { it.status == ZmanRowStatus.DEFAULT })
     }
 
     @Test
     fun `halachic midnight after civil midnight belongs to the next civil day`() {
         val zone = ZoneId.of("Asia/Jerusalem")
         val date = LocalDate.of(2026, 6, 20)
-        val midnight = ZmanTime("Chatzot halaylah", "", LocalTime.of(0, 45), ZmanCategory.NIGHT)
+        // The repository's zman carries its civil date: 00:4x on the next day
+        val repoMidnight = zmanim.getZmanim(date, Location.JERUSALEM).single { it.name == ZmanimRepository.CHATZOT_HALAYLAH.english }
+        assertEquals(date.plusDays(1), repoMidnight.time!!.exact.toLocalDate())
+        val midnight = ZmanTime("Chatzot halaylah", "", LocalTime.of(0, 45).asZman(date = date.plusDays(1), zone = zone), ZmanCategory.NIGHT)
         val late = ZonedDateTime.of(date, LocalTime.of(23, 0), zone).toInstant()
-        assertEquals(ZmanRowStatus.NEXT, zmanRows(listOf(midnight), date, zone, late).single().status)
-        assertNull(zmanInstant(midnight.copy(time = null), date, zone))
+        assertEquals(ZmanRowStatus.NEXT, zmanRows(listOf(midnight), late).single().status)
+        assertEquals(ZmanRowStatus.NEXT, zmanRows(listOf(repoMidnight), late).single().status)
+        assertNull(zmanInstant(midnight.copy(time = null)))
     }
 
     /** TASK-126: Pesach, Sukkot and Shavuot counts name the calendar; nothing else does. */

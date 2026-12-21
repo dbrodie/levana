@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.asZman
 import android.Manifest
 import android.app.Application
 import android.app.NotificationManager
@@ -44,7 +45,7 @@ class NotificationDeliveryLogTest {
         val chanukah = HolidayMapper.mapHoliday(JewishCalendar.CHANUKAH)!!
         val fast = HolidayMapper.mapHoliday(JewishCalendar.TENTH_OF_TEVES)!!
         val kinds: Map<String, suspend () -> Boolean> = mapOf(
-            "candle lighting" to { NotificationPoster.postCandleLighting(app, log, day, LocalTime.of(16, 0), null) },
+            "candle lighting" to { NotificationPoster.postCandleLighting(app, log, day, LocalTime.of(16, 0).asZman(), null) },
             "holiday" to { NotificationPoster.postHoliday(app, log, HolidayReminder(day, chanukah, HolidayTiming.Today)) },
             "fast" to { NotificationPoster.postFast(app, log, day, fast, null, null) },
             "personal event" to { NotificationPoster.postPersonalEvent(app, log, day, 7, "Anniversary", null) },
@@ -87,7 +88,7 @@ class NotificationDeliveryLogTest {
         }
         val log = NotificationDeliveryLog(store)
 
-        assertFalse(NotificationPoster.postCandleLighting(app, log, day, LocalTime.of(16, 0), null))
+        assertFalse(NotificationPoster.postCandleLighting(app, log, day, LocalTime.of(16, 0).asZman(), null))
         assertFalse(NotificationPoster.postPersonalEvent(app, log, day, 7, "Anniversary", null))
         assertTrue(NotificationPoster.postPersonalEvent(app, log, day, 8, "Other", null))
 
@@ -96,7 +97,7 @@ class NotificationDeliveryLogTest {
         assertEquals(null, prefs[events])
         assertEquals(null, prefs[omer])
         // Recorded as tags now
-        assertFalse(NotificationPoster.postCandleLighting(app, log, day, LocalTime.of(16, 0), null))
+        assertFalse(NotificationPoster.postCandleLighting(app, log, day, LocalTime.of(16, 0).asZman(), null))
         assertFalse(NotificationPoster.postPersonalEvent(app, log, day, 7, "Anniversary", null))
     }
 }

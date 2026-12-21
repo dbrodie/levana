@@ -51,6 +51,10 @@ import ninja.doskey.app.levana.domain.agenda.AgendaItem
 import ninja.doskey.app.levana.domain.model.SystemCalendarEvent
 import ninja.doskey.app.levana.ui.agenda.DayRow
 import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import ninja.doskey.app.levana.domain.model.TimeRounding
+import ninja.doskey.app.levana.domain.model.ZmanClock
 import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import com.kosherjava.zmanim.hebrewcalendar.JewishDate
 import java.time.LocalDate
@@ -93,6 +97,12 @@ private val SAMPLE_CANDLE_BASIS = CandleLightingBasis.BeforeSunset(CandleLightin
 private val SAMPLE_CANDLES: LocalTime = SAMPLE_SUNSET.minusMinutes(SAMPLE_CANDLE_BASIS.minutes.toLong())
 private val SAMPLE_NIGHTFALL: LocalTime = LocalTime.of(17, 13)
 private val SAMPLE_HAVDALAH: LocalTime = LocalTime.of(17, 34)
+
+/** A whole-minute sample zman as the screens carry it; on the minute, so rounding never moves it. */
+private fun sampleClock(time: LocalTime, rounding: TimeRounding, day: LocalDate = SAMPLE_DAY) =
+    ZmanClock(ZonedDateTime.of(day, time, SAMPLE_ZONE), rounding)
+
+private val SAMPLE_ZONE: ZoneId = ZoneId.of("Asia/Jerusalem")
 
 @Composable
 private fun locale(): Locale = LocalConfiguration.current.locales[0]
@@ -149,8 +159,8 @@ private fun SampleShabbatCard(erev: Boolean) {
         title = stringResource(R.string.sheet_shabbat),
         subtitles = listOfNotNull(parashaLine(parasha(shabbat, hebrew = false), parasha(shabbat, hebrew = true))),
         keyTimes = listOf(
-            if (erev) KeyTime(ZmanimRepository.CANDLE_LIGHTING, SAMPLE_CANDLES, basis = SAMPLE_CANDLE_BASIS)
-            else KeyTime(ZmanimRepository.HAVDALAH, SAMPLE_HAVDALAH)
+            if (erev) KeyTime(ZmanimRepository.CANDLE_LIGHTING, sampleClock(SAMPLE_CANDLES, SAMPLE_CANDLE_BASIS.rounding), basis = SAMPLE_CANDLE_BASIS)
+            else KeyTime(ZmanimRepository.HAVDALAH, sampleClock(SAMPLE_HAVDALAH, ZmanimRepository.HAVDALAH.rounding, SAMPLE_DAY.plusDays(1)))
         ),
     )
 }
@@ -212,7 +222,7 @@ internal fun WelcomeIllustration() {
 }
 
 private fun sampleRow(name: ZmanName, time: LocalTime, category: ZmanCategory, status: ZmanRowStatus) =
-    ZmanRow(ZmanTime(name.english, name.hebrew, time, category), status)
+    ZmanRow(ZmanTime(name.english, name.hebrew, sampleClock(time, name.rounding), category), status)
 
 @Composable
 private fun RowScope.DayCell(date: LocalDate, today: Boolean, chip: String?) {
@@ -367,7 +377,7 @@ internal fun HolidaysIllustration(israelMode: IsraelMode) {
                 keyTimes = listOf(
                     KeyTime(
                         if (inIsrael) ZmanimRepository.HAVDALAH else ZmanimRepository.CANDLE_LIGHTING,
-                        SAMPLE_PESACH_NIGHTFALL,
+                        sampleClock(SAMPLE_PESACH_NIGHTFALL, TimeRounding.LATER, SAMPLE_PESACH),
                         // The second night's candles are lit after nightfall, as the app labels them (TASK-125.3)
                         basis = CandleLightingBasis.AfterNightfall.takeUnless { inIsrael },
                     )
@@ -858,12 +868,12 @@ internal fun AgendaIllustration() {
         AgendaDay(
             SAMPLE_DAY,
             calendar.getHebrewDay(SAMPLE_DAY),
-            listOf(AgendaItem.CandleLighting(SAMPLE_CANDLES, SAMPLE_CANDLE_BASIS), AgendaItem.DeviceEventItem(dinner, dinnerStart.toLocalTime())),
+            listOf(AgendaItem.CandleLighting(sampleClock(SAMPLE_CANDLES, SAMPLE_CANDLE_BASIS.rounding), SAMPLE_CANDLE_BASIS), AgendaItem.DeviceEventItem(dinner, dinnerStart.toLocalTime())),
         ),
         AgendaDay(
             shabbat,
             calendar.getHebrewDay(shabbat),
-            listOf(AgendaItem.Shabbat(parasha(shabbat, hebrew = false), parasha(shabbat, hebrew = true), null, SAMPLE_HAVDALAH)),
+            listOf(AgendaItem.Shabbat(parasha(shabbat, hebrew = false), parasha(shabbat, hebrew = true), null, sampleClock(SAMPLE_HAVDALAH, ZmanimRepository.HAVDALAH.rounding, SAMPLE_DAY.plusDays(1)))),
         ),
     )
     // The real list at a slightly smaller text size, so a phone-width row fits the frame

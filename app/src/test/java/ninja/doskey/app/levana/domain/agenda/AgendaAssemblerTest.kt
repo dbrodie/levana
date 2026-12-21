@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.domain.agenda
 
+import ninja.doskey.app.levana.asZman
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -29,7 +30,7 @@ class AgendaAssemblerTest {
     private val saturday = friday.plusDays(1)
 
     private fun shabbat(candles: LocalTime? = null, havdalah: LocalTime? = null) =
-        ShabbatInfo(candles, havdalah, isErevShabbat = false, isShabbat = false, isErevYomTov = false, isYomTov = false)
+        ShabbatInfo(candles?.asZman(), havdalah?.asZman(), isErevShabbat = false, isShabbat = false, isErevYomTov = false, isYomTov = false)
 
     private fun device(title: String, start: LocalDateTime, allDay: Boolean = false, end: LocalDateTime = start.plusHours(1)) =
         SystemCalendarEvent(1, title, start, end, allDay, 7, 0, location = "Rechavia")
@@ -68,7 +69,7 @@ class AgendaAssemblerTest {
         val day = AgendaAssembler.day(calendar.getDayInfo(saturday), shabbat(havdalah = LocalTime.of(17, 34)))!!
         val shabbat = day.items.single() as AgendaItem.Shabbat
         assertEquals("Vayera", shabbat.parsha)
-        assertEquals(LocalTime.of(17, 34), shabbat.havdalah)
+        assertEquals(LocalTime.of(17, 34), shabbat.havdalah?.exactTime)
         assertEquals(DayOfWeek.SATURDAY, day.date.dayOfWeek)
     }
 
@@ -87,7 +88,7 @@ class AgendaAssemblerTest {
     fun `havdalah without a reading is its own timed entry`() {
         val weekday = LocalDate.of(2026, 11, 3)
         val day = AgendaAssembler.day(calendar.getDayInfo(weekday), shabbat(havdalah = LocalTime.of(19, 10)))!!
-        assertEquals(listOf(AgendaItem.Havdalah(LocalTime.of(19, 10))), day.items)
+        assertEquals(listOf(AgendaItem.Havdalah(LocalTime.of(19, 10).asZman())), day.items)
     }
 
     @Test
@@ -104,14 +105,14 @@ class AgendaAssemblerTest {
         val firstOfTeves = AgendaAssembler.day(calendar.getDayInfo(LocalDate.of(2026, 12, 11)), shabbat())!!
         assertEquals(HebrewMonth.TEVES, firstOfTeves.items.filterIsInstance<AgendaItem.HolidayItem>()
             .single { it.holiday == roshChodesh }.roshChodeshOf)
-        assertEquals(AgendaItem.CandleLighting(LocalTime.of(16, 0)), day.items.last())
+        assertEquals(AgendaItem.CandleLighting(LocalTime.of(16, 0).asZman()), day.items.last())
     }
 
     @Test
     fun `candle lighting carries its basis (TASK-125_3)`() {
         val info = shabbat(candles = LocalTime.of(16, 0)).copy(candleLightingBasis = CandleLightingBasis.AtPlag)
         val day = AgendaAssembler.day(calendar.getDayInfo(LocalDate.of(2026, 12, 18)), info)!!
-        assertEquals(AgendaItem.CandleLighting(LocalTime.of(16, 0), CandleLightingBasis.AtPlag), day.items.last())
+        assertEquals(AgendaItem.CandleLighting(LocalTime.of(16, 0).asZman(), CandleLightingBasis.AtPlag), day.items.last())
     }
 
     @Test

@@ -64,10 +64,10 @@ class ZmanimWidgetSnapshotsTest {
         val highlighted = snapshot.rows.single { it.state == ZmanState.NEXT }
         assertEquals(next.name, highlighted.name)
         assertEquals(next.at, highlighted.at)
-        assertEquals(next.at.toInstant(), snapshot.refreshAt)
+        assertEquals(next.at.exact.toInstant(), snapshot.refreshAt)
 
         // Once it passes, the highlight moves on
-        val later = snapshots.build(jerusalem, device(next.at.toInstant().plusSeconds(60), jerusalem))
+        val later = snapshots.build(jerusalem, device(next.at.exact.toInstant().plusSeconds(60), jerusalem))
         assertEquals(ZmanState.PAST, later.state(next.name))
         assertEquals(1, later.rows.count { it.state == ZmanState.NEXT })
     }
@@ -78,7 +78,7 @@ class ZmanimWidgetSnapshotsTest {
         val today = LocalDate.of(2026, 7, 15)
         val snapshot = snapshots.build(jerusalem, device(at(today, "23:30"), jerusalem))
         val midnight = snapshot.rows.single { it.name == "Chatzot halaylah" }
-        assertEquals(today.plusDays(1), midnight.at!!.toLocalDate())
+        assertEquals(today.plusDays(1), midnight.at!!.exact.toLocalDate())
         assertEquals(ZmanState.NEXT, midnight.state)
         assertEquals(ZmanState.PAST, snapshot.state("Tzeit hakochavim"))
         // It is after the device's midnight, so the widget refreshes at midnight first
@@ -125,9 +125,9 @@ class ZmanimWidgetSnapshotsTest {
         assertEquals(override, snapshot.today)
         val chatzot = snapshot.rows.single { it.state == ZmanState.NEXT }
         assertEquals("Chatzot hayom", chatzot.name)
-        assertEquals(override, chatzot.at!!.toLocalDate())
+        assertEquals(override, chatzot.at!!.exact.toLocalDate())
         // The as-if Chatzot is set on the real clock, at the same time of day on the real date
-        assertEquals(chatzot.at!!.minusDays(shift).toInstant(), snapshot.refreshAt)
+        assertEquals(chatzot.at!!.exact.minusDays(shift).toInstant(), snapshot.refreshAt)
     }
 
     // Owner decision (TASK-5): the widget shows the device position's times, not the selected city's

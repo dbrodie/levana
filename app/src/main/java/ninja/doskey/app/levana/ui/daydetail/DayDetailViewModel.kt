@@ -26,7 +26,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import java.time.Duration
 import java.time.Instant
-import java.time.ZoneId
 
 class DayDetailViewModel(
     private val calendarRepository: CalendarRepository,
@@ -137,24 +136,23 @@ class DayDetailViewModel(
             val day = dayInfo.copy(shabbatInfo = shabbatInfo)
             val deviceNow = deviceContext.now(prefs)
             val isToday = date == deviceNow.today
-            val zone = ZoneId.of(location.timezoneId)
             val now = deviceNow.instant.takeIf { isToday }
             // Tomorrow begins at today's sunset, the rule the holiday notices use too
             val sunset = zmanimRepository.getObservanceStart(nextDate, location)
             val evening = now != null && sunset != null && now >= sunset
-            val rows = zmanRows(halachicTimes, date, zone, now)
+            val rows = zmanRows(halachicTimes, now)
 
             // In the evening, once today's rows are all past, Tonight names tomorrow's first one
             val nextZman = if (evening && rows.none { it.status == ZmanRowStatus.NEXT }) {
                 zmanimRepository.getZmanim(nextDate, location)
                     .filter { it.name in prefs.selectedZmanim }
-                    .minByOrNull { zmanInstant(it, nextDate, zone) ?: Instant.MAX }
+                    .minByOrNull { zmanInstant(it) ?: Instant.MAX }
                     ?.takeIf { it.time != null }
             } else null
 
             // On today the marks change at the next selected zman, sunset or midnight
             nextBoundary = if (isToday) {
-                (halachicTimes.mapNotNull { zmanInstant(it, date, zone) } + listOfNotNull(sunset, deviceNow.nextMidnight))
+                (halachicTimes.mapNotNull { zmanInstant(it) } + listOfNotNull(sunset, deviceNow.nextMidnight))
                     .filter { it > deviceNow.instant }.minOrNull()
             } else null
             scheduleTick(date, nextBoundary, deviceNow.instant)

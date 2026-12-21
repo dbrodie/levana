@@ -1,11 +1,14 @@
 package ninja.doskey.app.levana.domain.model
 
 import java.time.LocalDate
-import java.time.LocalTime
 
+/**
+ * [candleLightingTime] rounds by its [candleLightingBasis] ([CandleLightingBasis.rounding]),
+ * [havdalahTime] later.
+ */
 data class ShabbatInfo(
-    val candleLightingTime: LocalTime?,
-    val havdalahTime: LocalTime?,
+    val candleLightingTime: ZmanClock?,
+    val havdalahTime: ZmanClock?,
     val isErevShabbat: Boolean,
     val isShabbat: Boolean,
     val isErevYomTov: Boolean,
@@ -38,19 +41,31 @@ data class ShabbatInfo(
  */
 data class ObservanceEnd(
     val date: LocalDate,
-    val time: LocalTime?,
+    val time: ZmanClock?,
     val includesYomTov: Boolean,
     val lastDay: LocalDate = date
 )
 
 /** What a candle-lighting time is based on (TASK-125), shown with the time. */
 sealed interface CandleLightingBasis {
-    /** [minutes] before sunset. */
-    data class BeforeSunset(val minutes: Int) : CandleLightingBasis
+    /** How a candle-lighting time on this basis is shown to the minute (TASK-124). */
+    val rounding: TimeRounding
 
-    /** At plag hamincha: [minutes] before sunset would have been earlier than plag. */
-    data object AtPlag : CandleLightingBasis
+    /** [minutes] before sunset: rounded earlier, like Hebcal's. */
+    data class BeforeSunset(val minutes: Int) : CandleLightingBasis {
+        override val rounding get() = TimeRounding.EARLIER
+    }
 
-    /** After nightfall: from Shabbat or Yom Tov into Yom Tov. */
-    data object AfterNightfall : CandleLightingBasis
+    /**
+     * At plag hamincha: [minutes] before sunset would have been earlier than plag. Rounded
+     * later: it is the earliest time to light, like plag itself.
+     */
+    data object AtPlag : CandleLightingBasis {
+        override val rounding get() = TimeRounding.LATER
+    }
+
+    /** After nightfall: from Shabbat or Yom Tov into Yom Tov. Rounded later, like nightfall. */
+    data object AfterNightfall : CandleLightingBasis {
+        override val rounding get() = TimeRounding.LATER
+    }
 }

@@ -1,7 +1,7 @@
 package ninja.doskey.app.levana.ui.calendar
 
-import java.time.LocalTime
 import ninja.doskey.app.levana.domain.model.HebrewDay
+import ninja.doskey.app.levana.domain.model.ZmanClock
 
 /** The most chips a month-grid day cell shows; the day sheet lists everything. */
 const val MAX_DAY_CHIPS = 2
@@ -12,7 +12,7 @@ sealed interface DayChip {
     data class Label(val text: String, val tone: ChipTone) : DayChip
 
     /** Candle lighting or havdalah this evening; [time] is null when it can't be computed. */
-    data class Time(val kind: TimeKind, val time: LocalTime?) : DayChip
+    data class Time(val kind: TimeKind, val time: ZmanClock?) : DayChip
 }
 
 enum class TimeKind { CANDLE_LIGHTING, HAVDALAH }

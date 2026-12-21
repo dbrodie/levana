@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.domain.model.ZmanClock
 import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import android.Manifest
 import android.app.AlarmManager
@@ -139,7 +140,7 @@ class SettingsRebuildOverdueCandleTest {
     fun settingsRebuildKeepsAnOverdueHoursBeforeAlarm() {
         settingsRebuild { it.copy(candleLightingNotifyMode = CandleLightingNotifyMode.HOURS_BEFORE, candleLightingHoursBefore = 2) }
         val alarm = candleAlarm()!!
-        val candle = LocalTime.parse(candleLightingTime(alarm)!!)
+        val candle = ZmanClock.decode(candleLightingTime(alarm)!!, friday, nyZone)!!.exactTime
 
         // Just after the trigger, Android has not delivered it yet; an unrelated setting changes
         clock.instant = ZonedDateTime.of(friday, candle.minusHours(2).plusMinutes(3), nyZone).toInstant()
