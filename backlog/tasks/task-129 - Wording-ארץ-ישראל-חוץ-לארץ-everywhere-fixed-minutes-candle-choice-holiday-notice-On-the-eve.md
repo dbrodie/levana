@@ -3,11 +3,11 @@ id: TASK-129
 title: >-
   Wording: ארץ ישראל / חוץ לארץ everywhere, fixed-minutes candle choice, holiday
   notice 'On the eve'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T21:13:16Z'
-updated_date: '2026-12-21T21:27:51Z'
+updated_date: '2026-12-21T21:37:29Z'
 labels:
   - ui
   - i18n
@@ -58,4 +58,6 @@ Changes: Hebrew strings settings_israel_diaspora_label, sheet_count_israel/diasp
 Verification: AGENTS.md gate (assembleDebug, testDebugUnitTest, lintDebug) passes; :app:verifyRoborazziDebug passes after re-recording the 17 baselines whose text changed (8 failed verify; 9 more changed under the diff tolerance), all reviewed. dayinfo 2027-04-23 --lang he: New York "פסח · יום 2 מתוך 8 · חוץ לארץ", Jerusalem "… · יום 2 מתוך 7 · ארץ ישראל". Artifacts: /tmp/TASK-129/ (baselines/, compare/, dayinfo/ renders, gate/verify logs).
 
 Handover: backlog/handover/TASK-129.md (one draft: Figma frames still show the old words; not checked live). Not affected by TASK-124: no ClockTime/formatting changes.
+
+CI run 50903709095 passed on master (7e6ab5b8daec57110c194951213965e14c22b270).
 <!-- SECTION:NOTES:END -->
