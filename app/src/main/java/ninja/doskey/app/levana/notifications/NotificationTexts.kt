@@ -7,6 +7,7 @@ import ninja.doskey.app.levana.domain.model.ObservanceEnd
 import ninja.doskey.app.levana.ui.clockTimeFormat
 import ninja.doskey.app.levana.ui.omerDayLabel
 import ninja.doskey.app.levana.ui.omerWeeksText
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.TextStyle
@@ -102,20 +103,50 @@ fun candleLightingNotificationText(
     return NotificationText(context.getString(R.string.notification_candle_lighting_title), body, linePerPart(body))
 }
 
-fun holidayNotificationText(context: Context, holiday: Holiday, daysUntil: Int): NotificationText {
-    val name = holidayDisplayName(context, holiday)
-    val body = when (daysUntil) {
-        0 -> context.getString(R.string.notification_holiday_today, name)
-        1 -> context.getString(R.string.notification_holiday_tomorrow, name)
-        else -> context.resources.getQuantityString(
-            R.plurals.notification_holiday_in_days,
-            daysUntil,
-            name,
-            daysUntil
+/**
+ * A holiday notice, worded from when it is posted relative to the holiday's start at sunset
+ * (see [holidayReminders]). An erev in [reminder] is named first, as a day of its own: "Today
+ * is Erev Pesach · Pesach begins tonight". The Hebrew avoids a verb, which would have to agree
+ * with each holiday's gender ("פסח מתחיל", "חנוכה מתחילה").
+ */
+internal fun holidayNotificationText(context: Context, reminder: HolidayReminder): NotificationText {
+    val name = holidayDisplayName(context, reminder.holiday)
+    val main = when (val timing = reminder.timing) {
+        HolidayTiming.Today -> context.getString(R.string.notification_holiday_today, name)
+        HolidayTiming.Tonight -> context.getString(R.string.notification_holiday_tonight, name)
+        HolidayTiming.HasBegun -> context.getString(R.string.notification_holiday_begun, name)
+        is HolidayTiming.Ahead -> if (timing.evenings == 1) {
+            context.getString(R.string.notification_holiday_tomorrow_evening, name)
+        } else {
+            context.resources.getQuantityString(
+                R.plurals.notification_holiday_in_days,
+                timing.evenings,
+                name,
+                timing.evenings,
+                eveningName(context, timing.startEvening)
+            )
+        }
+    }
+    val erev = reminder.erev?.let { erev ->
+        when (reminder.timing) {
+            HolidayTiming.Tonight -> context.getString(R.string.notification_holiday_today, holidayDisplayName(context, erev))
+            else -> context.getString(R.string.notification_holiday_tomorrow_is, holidayDisplayName(context, erev))
+        }
+    }
+    val body = listOfNotNull(erev, main).joinToString(SEPARATOR)
+    return NotificationText(context.getString(R.string.notification_holiday_title), body, linePerPart(body))
+}
+
+/** "Wednesday evening"; in Hebrew "ביום רביעי בערב", and Saturday's is "במוצאי שבת". */
+private fun eveningName(context: Context, day: DayOfWeek): String =
+    if (day == DayOfWeek.SATURDAY) {
+        context.getString(R.string.notification_holiday_saturday_evening)
+    } else {
+        context.getString(
+            R.string.notification_holiday_weekday_evening,
+            day.getDisplayName(TextStyle.FULL, context.resources.configuration.locales[0])
         )
     }
-    return NotificationText(context.getString(R.string.notification_holiday_title), body)
-}
 
 fun fastNotificationText(
     context: Context,

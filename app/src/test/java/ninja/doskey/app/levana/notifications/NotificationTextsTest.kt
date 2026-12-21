@@ -19,6 +19,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -206,25 +207,58 @@ class NotificationTextsTest {
         )
     }
 
+    private val pesach: Holiday = HolidayMapper.mapHoliday(JewishCalendar.PESACH)!!
+    private val erevPesach: Holiday = HolidayMapper.mapHoliday(JewishCalendar.EREV_PESACH)!!
+    private val chanukah: Holiday = HolidayMapper.mapHoliday(JewishCalendar.CHANUKAH)!!
+
+    private fun holiday(context: Context, holiday: Holiday, timing: HolidayTiming, erev: Holiday? = null) =
+        holidayNotificationText(context, HolidayReminder(LocalDate.of(2026, 4, 2), holiday, timing, erev))
+
     @Test
     fun holidayEnglish() {
         val context = english()
-        assertEquals("Holiday", holidayNotificationText(context, rosh, 0).title)
-        assertEquals("Today is Rosh Hashanah", holidayNotificationText(context, rosh, 0).body)
-        assertEquals("Rosh Hashanah begins tomorrow", holidayNotificationText(context, rosh, 1).body)
-        assertEquals("Rosh Hashanah begins in 2 days", holidayNotificationText(context, rosh, 2).body)
-        assertEquals("Rosh Hashanah begins in 3 days", holidayNotificationText(context, rosh, 3).body)
+        assertEquals("Holiday", holiday(context, rosh, HolidayTiming.Today).title)
+        assertEquals("Today is Rosh Hashanah", holiday(context, rosh, HolidayTiming.Today).body)
+        assertEquals("Rosh Hashanah begins tonight", holiday(context, rosh, HolidayTiming.Tonight).body)
+        assertEquals("Rosh Hashanah has begun", holiday(context, rosh, HolidayTiming.HasBegun).body)
+        assertEquals("Rosh Hashanah begins tomorrow evening", holiday(context, rosh, HolidayTiming.Ahead(1, DayOfWeek.THURSDAY)).body)
+        assertEquals(
+            "Rosh Hashanah begins in 2 days (Wednesday evening)",
+            holiday(context, rosh, HolidayTiming.Ahead(2, DayOfWeek.WEDNESDAY)).body
+        )
+        assertEquals(
+            "Chanukah begins in 3 days (Saturday evening)",
+            holiday(context, chanukah, HolidayTiming.Ahead(3, DayOfWeek.SATURDAY)).body
+        )
     }
 
     @Test
     fun holidayHebrewUsesHebrewNameAndPlurals() {
         val context = hebrew()
-        assertEquals("חג", holidayNotificationText(context, rosh, 0).title)
-        assertEquals("היום ראש השנה", holidayNotificationText(context, rosh, 0).body)
-        assertEquals("מחר: ראש השנה", holidayNotificationText(context, rosh, 1).body)
-        assertEquals("בעוד יומיים: ראש השנה", holidayNotificationText(context, rosh, 2).body)
-        assertEquals("בעוד 3 ימים: ראש השנה", holidayNotificationText(context, rosh, 3).body)
-        assertEquals("בעוד 7 ימים: ראש השנה", holidayNotificationText(context, rosh, 7).body)
+        assertEquals("חג", holiday(context, rosh, HolidayTiming.Today).title)
+        assertEquals("היום ראש השנה", holiday(context, rosh, HolidayTiming.Today).body)
+        assertEquals("הערב: ראש השנה", holiday(context, rosh, HolidayTiming.Tonight).body)
+        assertEquals("הערב: ראש השנה", holiday(context, rosh, HolidayTiming.HasBegun).body)
+        assertEquals("מחר בערב: ראש השנה", holiday(context, rosh, HolidayTiming.Ahead(1, DayOfWeek.THURSDAY)).body)
+        assertEquals("בעוד יומיים: ראש השנה (ביום רביעי בערב)", holiday(context, rosh, HolidayTiming.Ahead(2, DayOfWeek.WEDNESDAY)).body)
+        assertEquals("בעוד 3 ימים: חנוכה (במוצאי שבת)", holiday(context, chanukah, HolidayTiming.Ahead(3, DayOfWeek.SATURDAY)).body)
+        assertEquals("בעוד 7 ימים: ראש השנה (ביום ראשון בערב)", holiday(context, rosh, HolidayTiming.Ahead(7, DayOfWeek.SUNDAY)).body)
+    }
+
+    @Test
+    fun anErevIsNamedAsADayInItsHolidaysNotice() {
+        val today = holiday(english(), pesach, HolidayTiming.Tonight, erevPesach)
+        assertEquals("Today is Erev Pesach · Pesach begins tonight", today.body)
+        assertEquals("Today is Erev Pesach\nPesach begins tonight", today.expanded)
+        assertEquals(
+            "Tomorrow is Erev Pesach · Pesach begins tomorrow evening",
+            holiday(english(), pesach, HolidayTiming.Ahead(1, DayOfWeek.WEDNESDAY), erevPesach).body
+        )
+        assertEquals("היום ערב פסח · הערב: פסח", holiday(hebrew(), pesach, HolidayTiming.Tonight, erevPesach).body)
+        assertEquals(
+            "מחר ערב פסח · מחר בערב: פסח",
+            holiday(hebrew(), pesach, HolidayTiming.Ahead(1, DayOfWeek.WEDNESDAY), erevPesach).body
+        )
     }
 
     @Test

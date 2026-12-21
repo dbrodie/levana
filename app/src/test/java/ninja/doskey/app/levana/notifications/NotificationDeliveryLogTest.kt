@@ -45,7 +45,7 @@ class NotificationDeliveryLogTest {
         val fast = HolidayMapper.mapHoliday(JewishCalendar.TENTH_OF_TEVES)!!
         val kinds: Map<String, suspend () -> Boolean> = mapOf(
             "candle lighting" to { NotificationPoster.postCandleLighting(app, log, day, LocalTime.of(16, 0), null) },
-            "holiday" to { NotificationPoster.postHoliday(app, log, day, chanukah, 0) },
+            "holiday" to { NotificationPoster.postHoliday(app, log, HolidayReminder(day, chanukah, HolidayTiming.Today)) },
             "fast" to { NotificationPoster.postFast(app, log, day, fast, null, null) },
             "personal event" to { NotificationPoster.postPersonalEvent(app, log, day, 7, "Anniversary", null) },
             "birthday" to { NotificationPoster.postBirthday(app, log, day, "lk", "Sarah", null) },
@@ -61,13 +61,16 @@ class NotificationDeliveryLogTest {
     }
 
     @Test
-    fun `a holiday counts down once a day`() = runBlocking {
+    fun `a holiday counts down once per step, the eve's two texts are one step`() = runBlocking {
         val log = NotificationDeliveryLog(testDataStore())
         val pesach = HolidayMapper.mapHoliday(JewishCalendar.PESACH)!!
-        assertTrue(NotificationPoster.postHoliday(app, log, day, pesach, daysUntil = 1))
-        assertFalse("second run the same day", NotificationPoster.postHoliday(app, log, day, pesach, daysUntil = 1))
-        assertTrue("next day", NotificationPoster.postHoliday(app, log, day, pesach, daysUntil = 0))
-        assertFalse(NotificationPoster.postHoliday(app, log, day, pesach, daysUntil = 0))
+        val post = { timing: HolidayTiming -> runBlocking { NotificationPoster.postHoliday(app, log, HolidayReminder(day, pesach, timing)) } }
+        assertTrue(post(HolidayTiming.Ahead(1, java.time.DayOfWeek.WEDNESDAY)))
+        assertFalse("second run the same day", post(HolidayTiming.Ahead(1, java.time.DayOfWeek.WEDNESDAY)))
+        assertTrue("the eve", post(HolidayTiming.Tonight))
+        assertFalse("a later run after sunset", post(HolidayTiming.HasBegun))
+        assertTrue("next day", post(HolidayTiming.Today))
+        assertFalse(post(HolidayTiming.Today))
         assertEquals("one notice, replaced", 1, manager.activeNotifications.size)
     }
 

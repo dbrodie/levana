@@ -1,11 +1,11 @@
 ---
 id: TASK-122
 title: 'Day sheet: show fast begin and end times on the fast''s card'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T13:29:57Z'
-updated_date: '2026-12-21T19:04:36Z'
+updated_date: '2026-12-21T19:14:37Z'
 labels:
   - zmanim
   - day-sheet
@@ -106,4 +106,6 @@ Limitations / open
 - Handover: backlog/handover/TASK-122.md (1 draft).
 
 Coordinator: AC4 and AC6 are met under the updated AGENTS.md verification rule. JVM renders (/tmp/TASK-122/render/) replace emulator screenshots for a screen-only change, and the existing key-time row needed no Figma change. The handover draft (Erev Tisha B'Av on Shabbat not visible in the collapsed sheet) was appended to DRAFT-46, which covers the same case.
+
+CI run 50876730906 passed on master (7a0d8da78c28f6a41566e06bc2057a69c9f5635c).
 <!-- SECTION:NOTES:END -->
