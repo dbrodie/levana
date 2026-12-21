@@ -13,7 +13,14 @@ data class ShabbatInfo(
     /** Candles are lit this evening, even when [candleLightingTime] can't be computed. */
     val hasCandleLighting: Boolean = candleLightingTime != null,
     /** Havdalah is made this evening, even when [havdalahTime] can't be computed. */
-    val hasHavdalah: Boolean = havdalahTime != null
+    val hasHavdalah: Boolean = havdalahTime != null,
+    /**
+     * The minutes before sunset that apply at this place under the user's setting (TASK-125.2):
+     * the place's custom or the user's own number. Null when no candles are lit this evening.
+     */
+    val candleLightingMinutes: Int? = null,
+    /** What [candleLightingTime] is based on; null when no candles are lit this evening. */
+    val candleLightingBasis: CandleLightingBasis? = null
 ) {
     /** Set only on days whose evening begins Shabbat or Yom Tov. */
     val showCandleLighting: Boolean
@@ -35,3 +42,15 @@ data class ObservanceEnd(
     val includesYomTov: Boolean,
     val lastDay: LocalDate = date
 )
+
+/** What a candle-lighting time is based on (TASK-125), shown with the time. */
+sealed interface CandleLightingBasis {
+    /** [minutes] before sunset. */
+    data class BeforeSunset(val minutes: Int) : CandleLightingBasis
+
+    /** At plag hamincha: [minutes] before sunset would have been earlier than plag. */
+    data object AtPlag : CandleLightingBasis
+
+    /** After nightfall: from Shabbat or Yom Tov into Yom Tov. */
+    data object AfterNightfall : CandleLightingBasis
+}

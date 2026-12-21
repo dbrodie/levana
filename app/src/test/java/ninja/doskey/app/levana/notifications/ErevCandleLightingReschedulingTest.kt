@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import android.Manifest
 import android.app.AlarmManager
 import android.app.Application
@@ -117,7 +118,7 @@ class ErevCandleLightingReschedulingTest {
 
     private fun saturdayNight(location: Location, zone: ZoneId, inIsrael: Boolean = false) = LaterCandleLighting(
         saturday,
-        zmanim.getCandleLightingInstant(saturday, location, 18.0, inIsrael)!!.atZone(zone).toLocalTime(),
+        zmanim.getCandleLightingInstant(saturday, location, CandleLightingSetting.LocalCustom, inIsrael)!!.atZone(zone).toLocalTime(),
         afterNightfall = true
     )
 
@@ -188,7 +189,7 @@ class ErevCandleLightingReschedulingTest {
         prefs.value = prefs.value.copy(candleLightingNotifyMode = CandleLightingNotifyMode.HOURS_BEFORE)
         replan()
         assertOnlyTheErevIsScheduled(saturdayNight(newYork, nyZone))
-        val lighting = zmanim.getCandleLightingInstant(friday, newYork, 18.0, false)!!
+        val lighting = zmanim.getCandleLightingInstant(friday, newYork, CandleLightingSetting.LocalCustom, false)!!
         assertEquals(lighting.minusSeconds(2 * 3600), triggerOf(friday))
     }
 

@@ -11,7 +11,8 @@ data class UserPreferences(
     val currentLocationIsFix: Boolean = false,
     val savedLocations: List<SavedLocation> = emptyList(),
     val activeLocationId: String? = null,
-    val candleLightingOffset: Double = 18.0,
+    /** How many minutes before sunset candles are lit (TASK-125.2). */
+    val candleLighting: CandleLightingSetting = CandleLightingSetting.LocalCustom,
     /** The Israel / Diaspora setting; [isInIsrael] is its result for the device. */
     val israelMode: IsraelMode = IsraelMode.AUTO,
     /** Whether Israel's calendar applies, resolved by [ninja.doskey.app.levana.device.resolveIsInIsrael]. */
@@ -54,3 +55,19 @@ data class UserPreferences(
  */
 val UserPreferences.displayCity: Location
     get() = savedLocations.find { it.id == activeLocationId }?.location ?: currentLocation
+
+/**
+ * How candle-lighting minutes are chosen (TASK-125): the custom of the place being computed
+ * ([ninja.doskey.app.levana.domain.candle.CandleLightingCustoms]), or the user's own number,
+ * which then applies everywhere.
+ */
+sealed interface CandleLightingSetting {
+    data object LocalCustom : CandleLightingSetting
+
+    data class Own(val minutes: Int) : CandleLightingSetting
+
+    companion object {
+        /** The minutes the old single setting offered as its default, and the Diaspora custom. */
+        const val LEGACY_DEFAULT_MINUTES = 18.0
+    }
+}

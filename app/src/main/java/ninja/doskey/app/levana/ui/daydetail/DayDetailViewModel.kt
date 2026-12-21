@@ -97,7 +97,7 @@ class DayDetailViewModel(
             val shabbatInfo = zmanimRepository.getShabbatInfo(
                 date,
                 location,
-                prefs.candleLightingOffset,
+                prefs.candleLighting,
                 prefs.isInIsrael
             )
 
@@ -132,7 +132,7 @@ class DayDetailViewModel(
             val dayInfoOn = { d: LocalDate -> calendarRepository.getDayInfo(d, prefs.isInIsrael, prefs.showModernIsraeliHolidays) }
             val nextDate = date.plusDays(1)
             val nextDay = dayInfoOn(nextDate).copy(
-                shabbatInfo = zmanimRepository.getShabbatInfo(nextDate, location, prefs.candleLightingOffset, prefs.isInIsrael)
+                shabbatInfo = zmanimRepository.getShabbatInfo(nextDate, location, prefs.candleLighting, prefs.isInIsrael)
             )
             val day = dayInfo.copy(shabbatInfo = shabbatInfo)
             val deviceNow = deviceContext.now(prefs)

@@ -2,6 +2,7 @@ package ninja.doskey.app.levana.widget
 
 import android.content.Context
 import ninja.doskey.app.levana.data.PreferencesRepository
+import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import kotlinx.coroutines.CoroutineScope
@@ -34,7 +35,7 @@ internal data class WidgetSettings(
     val devicePosition: Location,
     val isInIsrael: Boolean,
     val showModernIsraeliHolidays: Boolean,
-    val candleLightingOffset: Double,
+    val candleLighting: CandleLightingSetting,
     val selectedZmanim: Set<String>,
     val dynamicHolidayTheme: Boolean,
     val materialYou: Boolean,
@@ -46,7 +47,7 @@ internal fun UserPreferences.widgetSettings() = WidgetSettings(
     devicePosition = currentLocation,
     isInIsrael = isInIsrael,
     showModernIsraeliHolidays = showModernIsraeliHolidays,
-    candleLightingOffset = candleLightingOffset,
+    candleLighting = candleLighting,
     selectedZmanim = selectedZmanim,
     dynamicHolidayTheme = dynamicHolidayTheme,
     materialYou = materialYou,

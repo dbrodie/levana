@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import android.app.AlarmManager
 import android.app.Application
@@ -78,7 +79,7 @@ class NotificationAlarmRebuilderTest {
         ZonedDateTime.of(date, time, ZoneId.of(location.timezoneId)).toInstant().toEpochMilli()
 
     private fun candleLighting(location: Location): LocalTime =
-        zmanim.getShabbatInfo(friday, location, 18.0).candleLightingTime!!
+        zmanim.getShabbatInfo(friday, location, CandleLightingSetting.LocalCustom).candleLightingTime!!
 
     @Test
     fun enablingCandleLightingSchedulesItsAlarm() {

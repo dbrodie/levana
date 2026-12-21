@@ -136,6 +136,13 @@ class CandleLightingCustomsTest {
     }
 
     @Test
+    fun neighbourhoodsGeoNamesMisplacedAreMovedIntoTheirCity() {
+        // TASK-125.2: coordinate_overrides.tsv moves them; GeoNames had them outside the boundary
+        assertEquals(name(IR_GANNIM), JERUSALEM, custom(IR_GANNIM))
+        assertEquals(name(QIRYAT_HATEKHNIYYON), HAIFA, custom(QIRYAT_HATEKHNIYYON))
+    }
+
+    @Test
     fun everyBundledPlaceInIsraelIsIsraeliAndNoneAbroadIs() {
         val counts = mutableMapOf<CandleLightingCustom, Int>()
         for (row in 0 until table.size) {
@@ -183,6 +190,8 @@ class CandleLightingCustomsTest {
         val aliases: Map<Int, Int> by lazy { parseAliases(File("$ASSETS/aliases.tsv").readText()) }
 
         const val JERUSALEM_ID = 281184
+        const val IR_GANNIM = 294649
+        const val QIRYAT_HATEKHNIYYON = 293839
         const val EAST_JERUSALEM = 7303419
         const val OLD_CITY = 6945291
         const val PISGAT_ZEEV = 282479

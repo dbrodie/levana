@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.SavedLocation
@@ -57,9 +58,9 @@ class AlarmSettingsTest {
         assertEquals(5, rebuilds)
         set { it.copy(notifyOmerMorningTime = 6 * 60) }
         assertEquals(6, rebuilds)
-        // The candle-lighting offset moves the candle-lighting instant
-        set { it.copy(candleLightingOffset = 40.0) }
-        assertEquals("candle-lighting offset", 7, rebuilds)
+        // The candle-lighting setting moves the candle-lighting instant
+        set { it.copy(candleLighting = CandleLightingSetting.Own(40)) }
+        assertEquals("candle-lighting setting", 7, rebuilds)
         set { it.copy(notifyCandleLighting = false) }
         assertEquals(8, rebuilds)
 

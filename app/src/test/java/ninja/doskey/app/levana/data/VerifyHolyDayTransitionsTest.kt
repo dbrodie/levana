@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.data
 
+import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import com.kosherjava.zmanim.ComplexZmanimCalendar
 import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import com.kosherjava.zmanim.util.GeoLocation
@@ -68,7 +69,7 @@ class VerifyHolyDayTransitionsTest {
             var date = LocalDate.of(2024, 1, 1)
             while (date.year <= 2040) {
                 val exp = expected(date, loc, inIsrael)
-                val info = repo.getShabbatInfo(date, loc, 18.0, inIsrael)
+                val info = repo.getShabbatInfo(date, loc, CandleLightingSetting.Own(18), inIsrael)
                 val actual = Expected(info.candleLightingTime, info.havdalahTime)
                 if (exp != actual) failures += "$date ${date.dayOfWeek} israel=$inIsrael exp=$exp act=$actual"
                 if (info.showCandleLighting != (exp.candles != null) ||
@@ -96,7 +97,7 @@ class VerifyHolyDayTransitionsTest {
                         failures += "$date includesYomTov exp=$includesYomTov act=${end?.includesYomTov} israel=$inIsrael"
                     }
                     // Notification "end" must coincide with the havdalah the day screen shows
-                    val shown = repo.getShabbatInfo(last, loc, 18.0, inIsrael).havdalahTime
+                    val shown = repo.getShabbatInfo(last, loc, CandleLightingSetting.Own(18), inIsrael).havdalahTime
                     if (shown != end?.time) failures += "$date end/havdalah mismatch israel=$inIsrael"
                 }
                 date = date.plusDays(1)

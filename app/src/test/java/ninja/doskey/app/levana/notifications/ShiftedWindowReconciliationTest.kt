@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import android.app.AlarmManager
 import android.app.Application
@@ -191,7 +192,7 @@ class ShiftedWindowReconciliationTest {
         assertTrue(pending(morning).isEmpty())
         assertTrue(pending(evening).isEmpty())
         val friday = pending(candles).single { it.date == may(7) }
-        val expected = zmanim.getCandleLightingInstant(may(7), honolulu, 18.0, false)!!.minusSeconds(2 * 3600)
+        val expected = zmanim.getCandleLightingInstant(may(7), honolulu, CandleLightingSetting.LocalCustom, false)!!.minusSeconds(2 * 3600)
         assertEquals(expected, friday.triggerAt)
     }
 
@@ -214,7 +215,7 @@ class ShiftedWindowReconciliationTest {
         )
         val friday = pending(candles).single { it.date == may(7) }
         assertEquals(
-            zmanim.getCandleLightingInstant(may(7), honolulu, 18.0, false)!!.minusSeconds(2 * 3600),
+            zmanim.getCandleLightingInstant(may(7), honolulu, CandleLightingSetting.LocalCustom, false)!!.minusSeconds(2 * 3600),
             friday.triggerAt
         )
         assertTrue(friday.triggerAt.isAfter(instant))

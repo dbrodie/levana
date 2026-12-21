@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import android.app.AlarmManager
 import android.app.Application
@@ -149,7 +150,9 @@ class VerifyReschedulingEndToEndTest {
         save {
             // DataStore is a per-JVM singleton, so clear state left by earlier tests
             preferences.first().savedLocations.forEach { removeSavedLocation(it.id) }
-            saveCandleLightingOffset(18.0)
+            // An own 18: the fix takes the JVM's zone, which may be Israel's, and New York's
+            // coordinates in Israel's zone would follow Israel's custom (TASK-125.2)
+            saveCandleLightingSetting(CandleLightingSetting.Own(18))
             updateCurrentLocation(newYork)
             setActiveLocation(null)
             saveIsraelMode(IsraelMode.DIASPORA)
@@ -187,7 +190,7 @@ class VerifyReschedulingEndToEndTest {
         save {
             saveIsraelMode(IsraelMode.DIASPORA)
             saveDevDateOverride(null)
-            saveCandleLightingOffset(18.0)
+            saveCandleLightingSetting(CandleLightingSetting.LocalCustom)
             saveNotifyCandleLighting(false)
             saveNotifyOmer(false)
             saveCalendarHebrewMode(false)
@@ -200,7 +203,7 @@ class VerifyReschedulingEndToEndTest {
     @Test
     fun persistedSettingChangesRebuildAndCancelAlarms() {
         assertTrue("nothing enabled yet", alarms.isEmpty())
-        val candle = zmanim.getShabbatInfo(date, newYork, 18.0).candleLightingTime!!
+        val candle = zmanim.getShabbatInfo(date, newYork, CandleLightingSetting.Own(18)).candleLightingTime!!
 
         // Enable candle lighting (morning mode, 08:00 NY)
         save { saveNotifyCandleLighting(true) }
@@ -232,8 +235,8 @@ class VerifyReschedulingEndToEndTest {
         }
 
         // Candle-lighting offset (minutes before sunset) changes candle time and thus trigger
-        save { saveCandleLightingOffset(40.0) }
-        val candle40 = zmanim.getShabbatInfo(date, newYork, 40.0).candleLightingTime!!
+        save { saveCandleLightingSetting(CandleLightingSetting.Own(40)) }
+        val candle40 = zmanim.getShabbatInfo(date, newYork, CandleLightingSetting.Own(40)).candleLightingTime!!
         awaitCondition("candle alarm follows offset") {
             alarmFor(NotificationAlarmScheduler.ACTION_CANDLE_LIGHTING)?.triggerAtTime ==
                 millis(candle40.minusHours(4), newYork.timezoneId)

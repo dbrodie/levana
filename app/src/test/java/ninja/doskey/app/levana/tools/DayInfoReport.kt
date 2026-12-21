@@ -1,5 +1,9 @@
 package ninja.doskey.app.levana.tools
 
+import ninja.doskey.app.levana.domain.candle.minutesAt
+import ninja.doskey.app.levana.domain.model.CandleLightingBasis
+import ninja.doskey.app.levana.domain.model.CandleLightingSetting
+import kotlin.math.roundToInt
 import android.app.LocaleManager
 import android.content.Context
 import android.os.LocaleList
@@ -72,7 +76,8 @@ const val DAYINFO_USAGE = """Usage: scripts/dayinfo [FROM [TO]] [options]
                         follow the device
   --device-location LAT,LON,ELEV,ZONE[,NAME]
   --israel | --diaspora israelMode=ISRAEL / DIASPORA (default AUTO: from the city's zone)
-  --offset MINUTES      candleLightingOffset
+  --offset MINUTES      candleLighting=MINUTES: the user's own number, everywhere (default
+                        local: each place's custom, TASK-125)
   --lang en|he          app language (default en)
   --clock 12|24         device 12/24-hour setting (default 24)
   --all-zmanim          every zman (the Zmanim screen), not only selectedZmanim
@@ -141,7 +146,7 @@ fun parseDayInfoOptions(context: Context, args: List<String>): DayInfoOptions {
             "--location" -> sets += "currentLocation" to value(arg)
             "--israel" -> sets += "israelMode" to "ISRAEL"
             "--diaspora" -> sets += "israelMode" to "DIASPORA"
-            "--offset" -> sets += "candleLightingOffset" to value(arg)
+            "--offset" -> sets += "candleLighting" to value(arg)
             "--lang" -> language = value(arg).also { require(it == "en" || it == "he") { "--lang is en or he" } }
             "--clock" -> use24Hour = when (value(arg)) {
                 "24" -> true
@@ -270,7 +275,7 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
         appendLine("Levana day info · ${city.name}${city.country.takeIf { it.isNotEmpty() }?.let { ", $it" } ?: ""} " +
             "(${city.latitude}, ${city.longitude}, ${city.elevation} m, ${city.timezoneId})")
         appendLine("Israel mode ${prefs.israelMode} → ${if (prefs.isInIsrael) "Israel" else "Diaspora"} · " +
-            "candle offset ${prefs.candleLightingOffset} min · language ${o.language} · ${if (o.use24Hour) 24 else 12}-hour clock" +
+            "candle lighting ${describe(prefs.candleLighting)} → ${prefs.candleLighting.minutesAt(city)} min before sunset here · language ${o.language} · ${if (o.use24Hour) 24 else 12}-hour clock" +
             (if (o.events.isNotEmpty()) " · ${o.events.size} personal events" else ""))
         appendLine("Settings (* = changed from the app default):")
         settingLines(prefs, "").forEach { (name, value) -> appendLine("  ${if (name in o.changed || o.changed.any { name.startsWith("$it.") }) "*" else " "} $name = $value") }
@@ -295,9 +300,9 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
     }
 
     private fun StringBuilder.day(date: LocalDate, events: PersonalEventRepository) {
-        val info = dayInfoOn(date).copy(shabbatInfo = zmanim.getShabbatInfo(date, city, prefs.candleLightingOffset, prefs.isInIsrael))
+        val info = dayInfoOn(date).copy(shabbatInfo = zmanim.getShabbatInfo(date, city, prefs.candleLighting, prefs.isInIsrael))
         val next = dayInfoOn(date.plusDays(1)).copy(
-            shabbatInfo = zmanim.getShabbatInfo(date.plusDays(1), city, prefs.candleLightingOffset, prefs.isInIsrael)
+            shabbatInfo = zmanim.getShabbatInfo(date.plusDays(1), city, prefs.candleLighting, prefs.isInIsrael)
         )
         val h = info.hebrewDay
         appendLine()
@@ -305,6 +310,7 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
         val cards = buildDayCards(info, next, dayInfoOn, fastTimesOn)
         if (cards.isEmpty()) appendLine("Cards: (none)") else appendLine("Cards:")
         cards.forEach { card(it) }
+        info.shabbatInfo?.candleLightingBasis?.let { appendLine("Candle lighting basis: ${basis(it)}") }
 
         zmanim.getFastTimes(date, city)?.let { fast ->
             appendLine("Fast: begins ${t(fast.start)}${if (fast.startsDayBefore) " (previous evening)" else ""} · ends ${t(fast.end)}")
@@ -337,9 +343,9 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
 
     /** One line for [date] when it has a card or a fast: the cards, the fast and their key times. */
     private fun StringBuilder.briefDay(date: LocalDate) {
-        val info = dayInfoOn(date).copy(shabbatInfo = zmanim.getShabbatInfo(date, city, prefs.candleLightingOffset, prefs.isInIsrael))
+        val info = dayInfoOn(date).copy(shabbatInfo = zmanim.getShabbatInfo(date, city, prefs.candleLighting, prefs.isInIsrael))
         val next = dayInfoOn(date.plusDays(1)).copy(
-            shabbatInfo = zmanim.getShabbatInfo(date.plusDays(1), city, prefs.candleLightingOffset, prefs.isInIsrael)
+            shabbatInfo = zmanim.getShabbatInfo(date.plusDays(1), city, prefs.candleLighting, prefs.isInIsrael)
         )
         val cards = StringBuilder().apply { buildDayCards(info, next, dayInfoOn, fastTimesOn).forEach { card(it) } }
             .lines().map { it.trim() }.filter { it.isNotEmpty() }
@@ -564,6 +570,7 @@ private fun parseValue(field: Field, raw: String): Any? {
         type.isEnum -> type.enumConstants.firstOrNull { (it as Enum<*>).name == raw }
             ?: throw IllegalArgumentException("${field.name}: \"$raw\" is not one of ${type.enumConstants.joinToString()}")
         type == Location::class.java -> parseLocation(raw)
+        type == CandleLightingSetting::class.java -> parseCandleLighting(raw)
         Set::class.java.isAssignableFrom(type) -> {
             val element = (field.genericType as? ParameterizedType)?.actualTypeArguments?.firstOrNull()
                 .let { it as? Class<*> ?: (it as? java.lang.reflect.WildcardType)?.upperBounds?.firstOrNull() as? Class<*> }
@@ -581,6 +588,20 @@ private fun parseValue(field: Field, raw: String): Any? {
     }
 }
 
+/** "local" (each place's custom) or a number of minutes (the user's own, everywhere). */
+private fun parseCandleLighting(raw: String): CandleLightingSetting =
+    if (raw.equals("local", ignoreCase = true) || raw == "LocalCustom") CandleLightingSetting.LocalCustom
+    else CandleLightingSetting.Own(
+        requireNotNull(raw.toDoubleOrNull()) { "candleLighting is local or a number of minutes, got \"$raw\"" }.roundToInt()
+    )
+
+/** What a candle-lighting time is based on (TASK-125.2), for the report. */
+private fun basis(basis: CandleLightingBasis): String = when (basis) {
+    is CandleLightingBasis.BeforeSunset -> "${basis.minutes} min before sunset"
+    CandleLightingBasis.AtPlag -> "at plag hamincha"
+    CandleLightingBasis.AfterNightfall -> "after nightfall"
+}
+
 /** LAT,LON,ELEV,ZONE[,NAME[|COUNTRY]] */
 private fun parseLocation(raw: String): Location {
     val parts = raw.split(',', limit = 5)
@@ -594,10 +615,12 @@ private fun parseLocation(raw: String): Location {
 /** Every setting of [obj] as dotted name and value, nested data classes (except Location) expanded. */
 internal fun settingLines(obj: Any, prefix: String): List<Pair<String, String>> = instanceFields(obj.javaClass).flatMap { f ->
     val v = f.get(obj)
-    if (v != null && v !is Location && isDataClass(v)) settingLines(v, "$prefix${f.name}.") else listOf("$prefix${f.name}" to describe(v))
+    if (v != null && v !is Location && v !is CandleLightingSetting && isDataClass(v)) settingLines(v, "$prefix${f.name}.") else listOf("$prefix${f.name}" to describe(v))
 }
 
 private fun describe(v: Any?): String = when (v) {
+    CandleLightingSetting.LocalCustom -> "local"
+    is CandleLightingSetting.Own -> "own ${v.minutes}"
     is Location -> "${v.name} (${v.latitude},${v.longitude},${v.elevation},${v.timezoneId})"
     is SavedLocation -> describe(v.location)
     is Set<*> -> v.joinToString(",", "[", "]")

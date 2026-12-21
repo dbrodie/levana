@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.ui.calendar
 
+import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
@@ -105,7 +106,7 @@ class DayChipsTest {
 
     private fun chipsOn(date: LocalDate, israel: Boolean = false): List<DayChip> {
         val city = if (israel) Location.JERUSALEM else newYork
-        val day = calendar.getHebrewDay(date, israel).withEveningTimes(zmanim, city, 18.0, israel)
+        val day = calendar.getHebrewDay(date, israel).withEveningTimes(zmanim, city, CandleLightingSetting.LocalCustom, israel)
         return dayChips(day, holiday = null, parsha = null, untitledEvent = untitled)
     }
 
@@ -147,7 +148,7 @@ class DayChipsTest {
         )) {
             val chip = chipsOn(date, israel).single() as DayChip.Time
             assertEquals(TimeKind.CANDLE_LIGHTING, chip.kind)
-            assertEquals(sunset(date, israel).minusMinutes(18).withSecond(0).withNano(0), chip.time!!.withSecond(0).withNano(0))
+            assertEquals(sunset(date, israel).minusMinutes(if (israel) 40 else 18).withSecond(0).withNano(0), chip.time!!.withSecond(0).withNano(0))
         }
     }
 
