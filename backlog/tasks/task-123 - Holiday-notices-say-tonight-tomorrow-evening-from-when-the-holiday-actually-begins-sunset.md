@@ -3,9 +3,11 @@ id: TASK-123
 title: >-
   Holiday notices: say tonight / tomorrow evening from when the holiday actually
   begins (sunset)
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T13:32:44Z'
+updated_date: '2026-12-21T18:52:12Z'
 labels:
   - notifications
   - holidays

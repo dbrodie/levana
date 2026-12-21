@@ -1,9 +1,11 @@
 ---
 id: TASK-126
 title: Choose Israel or Diaspora in the walkthrough and remove Auto-detect
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T13:42:16Z'
+updated_date: '2026-12-21T18:52:12Z'
 labels:
   - holidays
   - walkthrough

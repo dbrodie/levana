@@ -1,10 +1,11 @@
 ---
 id: TASK-122
 title: 'Day sheet: show fast begin and end times on the fast''s card'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T13:29:57Z'
-updated_date: '2026-12-21T13:44:40Z'
+updated_date: '2026-12-21T18:52:12Z'
 labels:
   - zmanim
   - day-sheet

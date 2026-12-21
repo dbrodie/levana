@@ -4,6 +4,7 @@ title: Round displayed zmanim by halachic direction from one central definition
 status: To Do
 assignee: []
 created_date: '2026-12-21T13:35:26Z'
+updated_date: '2026-12-21T18:52:12Z'
 labels:
   - zmanim
   - halacha
@@ -116,3 +117,9 @@ The investigation's scratch files are in /tmp/rounding/: the KosherJava and Hebc
 - [ ] #7 12/24-hour, Hebrew-locale and RTL output unchanged apart from the minute; affected Roborazzi baselines re-recorded and reviewed
 - [ ] #8 The owner has confirmed or changed the * rows of the rounding table before implementation
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Owner said 'do TASK-124' on 2026-12-21 after the recommended directions were presented, so the starred rows go ahead as recommended. Queued after TASK-122, 123 and 125.2 so it adapts to their new times rather than conflicting.
+<!-- SECTION:NOTES:END -->

@@ -3,9 +3,11 @@ id: TASK-125
 title: >-
   Candle lighting by local custom: per-place minutes, plag check, basis shown
   with the time
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T13:41:19Z'
+updated_date: '2026-12-21T18:52:12Z'
 labels:
   - zmanim
   - candle-lighting

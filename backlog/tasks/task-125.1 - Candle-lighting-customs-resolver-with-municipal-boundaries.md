@@ -1,9 +1,11 @@
 ---
 id: TASK-125.1
 title: Candle-lighting customs resolver with municipal boundaries
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T13:41:49Z'
+updated_date: '2026-12-21T18:52:12Z'
 labels:
   - zmanim
   - candle-lighting
