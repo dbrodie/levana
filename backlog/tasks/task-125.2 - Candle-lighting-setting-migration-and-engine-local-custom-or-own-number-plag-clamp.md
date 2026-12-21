@@ -1,0 +1,39 @@
+---
+id: TASK-125.2
+title: >-
+  Candle-lighting setting, migration and engine (local custom or own number,
+  plag clamp)
+status: To Do
+assignee: []
+created_date: '2026-12-21T13:41:50Z'
+labels:
+  - zmanim
+  - candle-lighting
+dependencies:
+  - TASK-125.1
+parent_task_id: TASK-125
+priority: high
+ordinal: 140000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Part of TASK-125 (read the parent for the design).
+
+- Replace `candleLightingOffset: Double` with `CandleLightingSetting { LocalCustom; Own(minutes) }` (`UserPreferences.kt`, `PreferencesRepository.kt`).
+- **DataStore migration:** a missing key or exactly 18.0 becomes LocalCustom; any other value becomes Own(value). Write a new `candle_lighting_mode` key.
+- `ZmanimRepository.getShabbatInfo`, `getCandleLightingInstant` and `getZmanim` take the setting and resolve the minutes per location through `CandleLightingCustoms`.
+- **Plag clamp:** the time is the later of (sunset − minutes) and plag hamincha.
+- `ShabbatInfo` gains the minutes and a basis: `BeforeSunset(n)`, `AtPlag` or `AfterNightfall`.
+- **Call sites:** `DayDetailViewModel`, `CalendarViewModel`, `AgendaRepository`, `ZmanimViewModel`, `WidgetZmanim`, `WidgetRefreshing`, `TodayWidgetSnapshot` and `ReminderAlarmPlan`, plus `tools/DayInfoReport` and `scripts/dayinfo --set`.
+- Update `PROJECT_SPEC.md` (line 17 says the default is 18).
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Jerusalem Friday 2026-12-25 shows 16:01 by default on the day sheet, month chip, agenda, Today widget and reminder (dayinfo confirms)
+- [ ] #2 Migration: 18 or unset becomes LocalCustom, any other value becomes Own and is kept; tested
+- [ ] #3 London with own 60 on a winter Friday shows plag hamincha with basis AtPlag; tested
+- [ ] #4 Notification and alarm tests updated; PROJECT_SPEC updated
+<!-- AC:END -->
