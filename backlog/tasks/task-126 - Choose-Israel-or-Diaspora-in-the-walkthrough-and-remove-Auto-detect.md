@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T13:42:16Z'
-updated_date: '2026-12-21T20:11:06Z'
+updated_date: '2026-12-21T21:08:20Z'
 labels:
   - holidays
   - walkthrough
@@ -131,4 +131,6 @@ Store listing: the walkthrough gains an "Where do you keep the holidays?" page (
 3. Hebrew wording above, including ישראל / חו״ל on the day sheet vs ארץ ישראל / חוץ לארץ in Settings.
 
 CI run 50887251786 passed on master (896fd0f8ab0ac682ae222f734f431422755c2f43).
+
+Owner decisions (2026-12-21): existing users see the new Israel/Diaspora walkthrough page once after the update: yes, as implemented. The 'n of 10' counter instead of dots: yes, as implemented. Hebrew wording (ישראל/חו״ל on the day sheet vs ארץ ישראל/חוץ לארץ in Settings): to be decided by the terminology guide; follow-up pending.
 <!-- SECTION:NOTES:END -->
