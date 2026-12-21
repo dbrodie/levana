@@ -19,6 +19,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.room.Room
 import androidx.test.core.app.ActivityScenario
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import android.app.Activity
 import android.os.Bundle
@@ -112,14 +113,17 @@ abstract class ScreenshotTest(
     /** Whether the device has granted location; set before [launch]. */
     protected open val locationPermission = true
 
-    /** The device's time zone; the clock stays at noon on [TODAY] there. */
+    /** The device's time zone; the clock stays at [now] there. */
     protected open val zone: ZoneId get() = ZONE
+
+    /** The device's date and time of day, fixed for the test: noon on [TODAY]. */
+    protected open val now: java.time.LocalDateTime get() = TODAY.atTime(LocalTime.NOON)
 
     @Before
     fun setUpScreenshot() {
         savedZone = TimeZone.getDefault()
         TimeZone.setDefault(TimeZone.getTimeZone(zone))
-        val clock = Clock.fixed(ZonedDateTime.of(TODAY, LocalTime.NOON, zone).toInstant(), zone)
+        val clock = Clock.fixed(ZonedDateTime.of(now, zone).toInstant(), zone)
         (Audit.size?.qualifiers ?: device)?.let { RuntimeEnvironment.setQualifiers(it) }
         RuntimeEnvironment.setQualifiers(variant.qualifiers)
         (Audit.fontScale ?: fontScale)?.let { RuntimeEnvironment.setFontScale(it) }
@@ -186,6 +190,9 @@ abstract class ScreenshotTest(
      * retried; it shows nothing at all, so it cannot pass for a different image.
      */
     protected fun launch(ready: SemanticsMatcher, intent: Intent = Intent(app, MainActivity::class.java)) {
+        // A second launch in one test replaces the first activity
+        scenario?.close()
+        scenario = null
         repeat(LAUNCH_ATTEMPTS) { attempt ->
             scenario = ActivityScenario.launch(intent)
             advanceFrame()
@@ -391,11 +398,14 @@ abstract class ScreenshotTest(
 
     protected fun capture(name: String) = captureFile("${Audit.dir ?: OUTPUT_DIR}/${name}_${variant.tag}.png")
 
-    /** Captures the screen to [path], relative to the app module, once in-flight values have landed. */
+    /**
+     * Captures the screen to [path], relative to the app module, once in-flight values have landed;
+     * with [options] in place of the run's own (record, verify or neither), when given.
+     */
     @OptIn(ExperimentalRoborazziApi::class)
-    protected fun captureFile(path: String) {
+    protected fun captureFile(path: String, options: RoborazziOptions? = null) {
         settle()
-        captureScreenRoboImage(path)
+        if (options == null) captureScreenRoboImage(path) else captureScreenRoboImage(path, options)
     }
 
     /**

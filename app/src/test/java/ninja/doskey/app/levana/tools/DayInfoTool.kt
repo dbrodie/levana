@@ -29,7 +29,9 @@ class DayInfoTool {
                 val batch = args.indexOf("--batch")
                 if (batch >= 0) {
                     require(batch + 1 < args.size) { "--batch needs a file" }
-                    dayInfoBatch(RuntimeEnvironment.getApplication(), File(args[batch + 1]).readLines())
+                    // Render options beside --batch apply to every line (TASK-127)
+                    val defaults = renderArguments(args.filterIndexed { i, _ -> i != batch && i != batch + 1 })
+                    dayInfoBatch(RuntimeEnvironment.getApplication(), File(args[batch + 1]).readLines(), defaults)
                 } else {
                     dayInfoReport(RuntimeEnvironment.getApplication(), args)
                 }
