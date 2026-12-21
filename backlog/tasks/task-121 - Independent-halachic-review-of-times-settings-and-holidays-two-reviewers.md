@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-20T21:52:46Z'
-updated_date: '2026-12-20T21:52:46Z'
+updated_date: '2026-12-21T13:42:36Z'
 labels:
   - review
   - halacha
@@ -84,4 +84,14 @@ Write one Markdown report, `REPORT.md`, in your report folder, plus any supporti
 6. **What is already right**: so we don't change it.
 
 Be concrete and verifiable. Do not pad. When you are unsure, say so and say what would settle it.
+
+Combined comparison presented to the owner 2026-12-21. Outcomes so far:
+- Finding 1, negative elevation: DRAFT-47
+- Finding 2, location: DRAFT-48
+- Finding 3, candle lighting: TASK-125 (.1–.4)
+- Finding 4, Israel/Diaspora: TASK-126
+- Finding 5, fast times on the card: TASK-122. The fast-end opinion (8.5° vs 7.083°) awaits the owner.
+- Finding 6, rounding: TASK-124. The starred directions await the owner.
+- Finding 7, tonight/tomorrow wording: TASK-123
+Open: opinion labels and rulings on MGA, misheyakir, mincha gedolah and the fast end; the small holiday items; Astra-only findings (widget tap city, Omer link, hours-before-sunset string, chatzot halaylah next, HolidayTheme mode). Fable's dayinfo tool commit 04d92076 on task-121-review-fable is not yet merged.
 <!-- SECTION:NOTES:END -->
