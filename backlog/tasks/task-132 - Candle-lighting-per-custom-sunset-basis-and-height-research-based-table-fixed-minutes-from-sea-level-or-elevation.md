@@ -3,13 +3,14 @@ id: TASK-132
 title: >-
   Candle lighting: per-custom sunset basis and height, research-based table,
   fixed minutes from sea level or elevation
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-22T14:35:42Z'
-updated_date: '2026-12-22T16:36:10Z'
+updated_date: '2026-12-22T16:47:16Z'
 field_updated_at:
-  content: '2026-12-22T16:36:10.966Z'
+  content: '2026-12-22T16:47:16.865Z'
+  status: '2026-12-22T16:47:16.865Z'
 labels:
   - candle-lighting
   - halacha
@@ -21,6 +22,9 @@ ordinal: 149000
 workflow_history:
   - at: '2026-12-22T16:36:10Z'
     checked: {ac: [1, 2, 3, 4, 5]}
+  - at: '2026-12-22T16:47:16Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -129,4 +133,6 @@ Store listing: Jerusalem candle lighting moves about 5 minutes later (agenda 3:5
 
 ## Fixture licence
 data.gov.il lists the dataset under licence "Other (Open)" (אחר (פתוח)) with no linked text; the site's terms pages did not load. Its FAQ (as quoted publicly) allows free use with attribution of the site, dataset and update date. Recorded in THIRD_PARTY_NOTICES.md with that attribution. Not confirmed from a licence text: owner to confirm.
+
+CI run 51112558495 passed on master (8a291bb9a9315ea674eb156edf8f6776736fe8a2). Coordinator: Ministry dataset fixture committed with the data.gov.il attribution (owner may still ask to drop it).
 <!-- SECTION:NOTES:END -->
