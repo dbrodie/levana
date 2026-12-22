@@ -8,6 +8,14 @@ object HolidayMapper {
 
     fun mapHoliday(yomTovIndex: Int): Holiday? = holidayMap[yomTovIndex]
 
+    /**
+     * The fast of the firstborn, on the day [JewishCalendar.isTaanisBechoros] reports (14 Nisan,
+     * or Thursday 12 Nisan when 14 Nisan is Shabbat). KosherJava has no yomTovIndex for it. It is
+     * MINOR, not FAST: a quiet marker with no fast notification and no fast times, since it binds
+     * only firstborns and is customarily released by a siyum.
+     */
+    val TAANIT_BECHOROT = Holiday("Ta'anit Bechorot", "תענית בכורות", HolidayCategory.MINOR)
+
     private fun torah(name: String, hebrew: String) = Holiday(name, hebrew, HolidayCategory.TORAH)
 
     private fun rabbinic(name: String, hebrew: String) =
