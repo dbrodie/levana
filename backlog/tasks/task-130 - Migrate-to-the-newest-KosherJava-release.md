@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-21T21:32:41Z'
-updated_date: '2026-12-22T11:59:58Z'
+updated_date: '2026-12-22T12:00:48Z'
 labels:
   - dependencies
   - zmanim
@@ -54,7 +54,7 @@ Scope:
 
 <!-- SECTION:NOTES:BEGIN -->
 ## Version
-- **3.1.0**: newest release on Maven Central and GitHub (2026-11-02), LGPL-2.1 as before, Java 11 bytecode (`<release>11`), no runtime dependencies. Uses `java.time` natively; minSdk 34 has it, so no core-library desugaring is needed. GitHub master (b51b3b54, 2026-12-21) is 30 commits ahead and unreleased (Purim Meshulash, fast Hebrew-date algorithm, Android<12 fix, formatter fixes). **Not used**; see the handover draft.
+- **3.1.0**: newest release on Maven Central and GitHub (2026-11-02), LGPL-2.1 as before, Java 11 bytecode (`<release>11`), no runtime dependencies. Uses `java.time` natively; minSdk 34 has it, so no core-library desugaring is needed. GitHub master (b51b3b54, 2026-12-21) is 30 commits ahead and unreleased (Purim Meshulash, fast Hebrew-date algorithm, Android<12 fix, formatter fixes). **Not used**; it comes with KosherJava's next release (owner, 2026-12-22).
 
 ## What changed in code
 - `libs.versions.toml` 2.5.0 → 3.1.0. Every call site moved to the 3.x API: `ComplexZmanimCalendar` → `ComprehensiveZmanimCalendar`; `Date` → `Instant`; `TimeZone` → `ZoneId`; `GregorianCalendar` → `LocalDate` (`setLocalDate`, `JewishDate(LocalDate)`, `JewishCalendar(LocalDate)`, `.localDate`, the molad's `.localDate.dayOfWeek`); `Parsha` → `Parshah`, `formatParsha` → `formatParshah`, `formatSpecialParsha` → `formatSpecialParshah`, `transliteratedParshiosList` → `transliteratedParshiyosList`. The 71 Parshah constants have the same names and order (javap).
@@ -89,12 +89,14 @@ Scope:
 ## New capabilities relevant to open work
 - TASK-121 finding 8 (zmanim presets): KosherJava has no preset or opinion-set API in 3.1.0 (or on master). Every opinion is still its own method. New building blocks: `setUseAstronomicalChatzosForOtherZmanim`, `getHalfDayBasedZman`, `getPercentOfShaahZmanisFromDegrees`, `getMisheyakir12Point85Degrees`, `getMinchaGedolaGreaterThan30(Instant)`. Opinion renames: `getTzaisGeonim4Point37` → `4Point42`, `4Point61` → `4Point66`, `5Point88` removed.
 - DRAFT-47 (negative elevation): **not fixed.** `GeoLocation.setElevation` still throws below 0 in 3.1.0 and on master. New `horizonElevationAtSunrise/Sunset` (and `getSunrise/SunsetElevation`, clamped ≥ 0) only matter for elevation-adjusted sunrise, which Levana doesn't use. DRAFT-47's own fix (pass 0) still applies.
-- Ta'anit Bechorot: `isTaanisBechoros()` existed in 2.5.0, unchanged; Levana doesn't show it (handover draft).
+- Ta'anit Bechorot: `isTaanisBechoros()` existed in 2.5.0, unchanged; Levana doesn't show it; now TASK-131.
 - Chametz: chametz zmanim are now null except on Erev Pesach, plus generic `getSofZmanAchilasChametz/BiurChametz(start, end, synchronous)` and `...MGA72MinutesZmanis` (handover draft).
-- Shemini Atzeret / Simchat Torah in Israel: unchanged. Israel still gets `SHEMINI_ATZERES` only, never `SIMCHAS_TORAH` (handover draft: Levana's Israel label).
-- Purim Meshulash: master only, unreleased (`PURIM_MESHULASH` = 38); not in 3.1.0 (handover draft).
+- Shemini Atzeret / Simchat Torah in Israel: unchanged. Israel still gets `SHEMINI_ATZERES` only, never `SIMCHAS_TORAH`, so Levana's Israel label shows only Shemini Atzeret.
+- Purim Meshulash: master only, unreleased (`PURIM_MESHULASH` = 38); not in 3.1.0.
 - Rounding helpers: none in 3.1.0. `ZmanimFormatter` only formats; TASK-124's own rounding stays.
 - Also new: `TefilaRules.isMizmorLesodaRecited`, `JewishCalendar.isTonightMutarBemelacha` (renamed from `isHavdalahRecited`), `getTekufa`/`getTekufaAsInstant`, `HebrewDateFormatter.setHebrewMonthList`, calculators `SPACalculator`/`MeeusCalculator`, and calculator result caching (on by default, same results).
 
-Discoveries: backlog/handover/TASK-130.md (3 drafts).
+Discoveries: backlog/handover/TASK-130.md (1 draft: the chametz deadlines on Erev Pesach, including the Friday burn time when Erev Pesach is Shabbat).
+
+Owner decision (2026-12-22): the drafts for the Israel 22 Tishrei label (Shemini Atzeret only) and for the KosherJava changes waiting on master (Purim Meshulash and the rest) are dropped for now; the master changes come with KosherJava's next release. Ta'anit Bechorot is TASK-131, so the chametz draft no longer includes it.
 <!-- SECTION:NOTES:END -->
