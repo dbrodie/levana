@@ -67,7 +67,7 @@ def read_places(directory: Path) -> dict[int, dict]:
     lines = (directory / "places.txt").read_text(encoding="utf-8").split("\n")
     fmt, count = lines[0].split("\t")
     assert fmt == build_city_data.PLACES_FORMAT
-    columns = [line.split("\t") for line in lines[1:10]]
+    columns = [line.split("\t") for line in lines[1:11]]
     places, pid, lat, lon = {}, 0, 0, 0
     for i in range(int(count)):
         pid += int(columns[0][i]); lat += int(columns[4][i]); lon += int(columns[5][i])
@@ -75,6 +75,7 @@ def read_places(directory: Path) -> dict[int, dict]:
             "name": columns[1][i], "country": columns[2][i], "admin1": columns[3][i],
             "lat": lat, "lon": lon, "zone": columns[6][i], "population": int(columns[7][i]),
             "keys": [k for k in columns[8][i].split("|") if k],
+            "height": columns[9][i],
         }
     return places
 
@@ -371,10 +372,36 @@ class BuildCityDataTest(unittest.TestCase):
             build_sample(Path(tmp) / "out", coordinate_overrides=table)
             moved = read_places(Path(tmp) / "out")
         self.assertEqual((31754, 35171), (moved[294244]["lat"], moved[294244]["lon"]))
+        # It keeps GeoNames' height (TASK-132)
+        self.assertEqual(self.places[294244]["height"], moved[294244]["height"])
         self.assertNotEqual((31754, 35171), (self.places[294244]["lat"], self.places[294244]["lon"]))
         for pid, place in self.places.items():
             if pid != 294244:
                 self.assertEqual((place["lat"], place["lon"]), (moved[pid]["lat"], moved[pid]["lon"]))
+
+    def test_heights_are_geonames_dem(self):
+        # TASK-132: the DEM column, not GeoNames' hand-filled elevation (Modiin Illit: 280)
+        self.assertEqual("786", self.places[281184]["height"])
+        self.assertEqual("15", self.places[293397]["height"])
+        self.assertEqual("319", self.places[8199378]["height"])
+        # A place from additions.tsv has no GeoNames height
+        added = [pid for pid in self.places if pid >= build_city_data.ADDITION_ID_BASE]
+        self.assertTrue(added)
+        for pid in added:
+            self.assertEqual("", self.places[pid]["height"])
+        # Every height is a whole number of metres from 0 up, or unknown
+        for place in self.places.values():
+            self.assertTrue(place["height"] == "" or int(place["height"]) >= 0, place)
+        zones = read_tsv(self.out / "zones.tsv")
+        self.assertTrue(all(len(row) == 9 for row in zones))
+        self.assertEqual("786", next(row for row in zones if row[1] == "281184")[8])
+
+    def test_height_of_a_dem_value(self):
+        self.assertEqual("786", build_city_data.height("786"))
+        self.assertEqual("0", build_city_data.height("0"))
+        self.assertEqual("0", build_city_data.height("-355"))  # below sea level
+        self.assertEqual("", build_city_data.height("-9999"))  # no data, over water
+        self.assertEqual("", build_city_data.height(""))
 
     def test_coordinate_overrides_are_checked(self):
         with tempfile.TemporaryDirectory() as tmp:

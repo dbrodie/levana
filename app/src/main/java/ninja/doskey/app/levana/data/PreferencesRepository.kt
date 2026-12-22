@@ -46,9 +46,13 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
     name = "user_preferences",
     // The two Israel migrations are a chain: the legacy switch first, then Auto (or no value) is
     // saved as the zone's choice. The candle-lighting one reads and writes only its own keys, so
-    // its place is free; it stays last, where TASK-125.2 appended it
-    produceMigrations = {
-        listOf(LocationModeMigration, IsraelModeMigration, IsraelModeChoiceMigration(), CandleLightingModeMigration)
+    // its place is free; it stays where TASK-125.2 appended it. The city heights (TASK-132) touch
+    // only the saved cities, after the location migration
+    produceMigrations = { context ->
+        listOf(
+            LocationModeMigration, IsraelModeMigration, IsraelModeChoiceMigration(), CandleLightingModeMigration,
+            CityHeightMigration(CityRepository(context).let { cities -> { saved -> cities.heightOf(saved.location) } }),
+        )
     }
 )
 

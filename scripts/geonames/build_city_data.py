@@ -31,17 +31,18 @@ oddities), and the ids of the merged entries are aliases of the kept one. additi
 few Israeli communities GeoNames lacks.
 
 Output, UTF-8, '\n' line ends (the format is described in README.md):
-  places.txt   column-wise: a header line ("levana-places-1", count), then one line per column,
+  places.txt   column-wise: a header line ("levana-places-2", count), then one line per column,
                values separated by tabs, places ordered by country, admin1 and id:
                id (difference from the previous id), English name, country code, admin1 code,
                latitude and longitude in thousandths of a degree (difference from the
                previous place), time zone, population, extra search keys ('|'-separated;
-               the normalized English and Hebrew names are left out, the app derives them)
+               the normalized English and Hebrew names are left out, the app derives them),
+               height in metres (see height())
   hebrew.tsv   id, Hebrew name; for places with one (the overrides, else GeoNames' 'he' names,
                else Wikidata's Hebrew label)
   regions.tsv  country.admin1, English name, Hebrew name (may be empty)
   zones.tsv    zone, id, English name, country, admin1, latitude, longitude (thousandths),
-               population: the most populous place (not a city section) of each zone,
+               population, height: the most populous place (not a city section) of each zone,
                ordered by population, then zone; the device's time-zone fallback city
   counties.tsv id, English county, Hebrew county (may be empty): the county (GeoNames admin2)
                of each place that another place in its region shares its name with (in
@@ -97,7 +98,7 @@ ISRAEL_ZONE = "Asia/Jerusalem"
 # English and Hebrew. Codes, links, postal codes and other languages are left out.
 SEARCH_LANGUAGES = {"", "en", "he"}
 MAX_LATIN_ALTERNATES = 6
-PLACES_FORMAT = "levana-places-1"
+PLACES_FORMAT = "levana-places-2"
 # Places sharing their English name and region within this distance are one place entered twice
 # (TASK-82). In the 2026-12-16 download each such group within 6 km is one place (a CDP and the
 # township around it, a settlement's STLMT and PPL entries, a city and its seat), except two
@@ -105,6 +106,8 @@ PLACES_FORMAT = "levana-places-1"
 # apart, two different Holon neighbourhoods. 6 km moves sunrise and sunset by under 20 s at
 # mid-latitudes.
 MERGE_KM = 6.0
+# GeoNames' dem value where its model has no data (over water)
+DEM_NO_DATA = -9999
 # Ids of the places additions.tsv adds (TASK-84) start here: far above GeoNames' (under 14
 # million in 2026), so they can never collide with one
 ADDITION_ID_BASE = 900_000_000
@@ -230,6 +233,7 @@ class Place:
     latin: list = field(default_factory=list)     # (alt id, name)
     hebrew: list = field(default_factory=list)    # (rank tuple, name)
     merged: list = field(default_factory=list)    # Places merged into this one (TASK-82)
+    height: str = ""   # metres, see height(); empty when unknown
 
 
 def read_lines(data: bytes):
@@ -276,6 +280,18 @@ def load_ids(path: Path) -> set[int]:
     return ids
 
 
+def height(dem: str) -> str:
+    """The height the app may count candle lighting from (TASK-132): GeoNames' dem column, the
+    digital elevation model (SRTM3, else GTOPO30) at the place's point, in metres. Below sea level
+    is 0 (sunset is never counted from below the horizon); GeoNames' no-data value (-9999, over
+    water) and a missing value are unknown (empty). GeoNames' elevation column, filled for few
+    places and by hand, is not used, so every height comes from the one model."""
+    if not dem.strip():
+        return ""
+    value = int(dem)
+    return "" if value <= DEM_NO_DATA else str(max(value, 0))
+
+
 def load_places(source_dir: Path, judea_samaria: dict[int, bool], jerusalem: set[int]) -> dict[int, Place]:
     places: dict[int, Place] = {}
 
@@ -289,6 +305,7 @@ def load_places(source_dir: Path, judea_samaria: dict[int, bool], jerusalem: set
             id=pid, name=row[1], ascii=row[2], feature=row[7], country=row[8], admin1=row[10],
             lat=row[4], lon=row[5], zone=row[17], population=int(row[14] or 0),
             admin2=f"{row[8]}.{row[10]}.{row[11]}" if row[11] else "",
+            height=height(row[16]),
         )
 
     for row in read_lines(zip_member(source_dir / "cities5000.zip", "cities5000.txt")):
@@ -371,6 +388,8 @@ def fix_coordinates(places: dict[int, Place], fixes: dict[int, tuple[str, str]],
     if missing:
         sys.exit(f"{path.name}: ids not among the places: {missing}")
     for pid, (lat, lon) in fixes.items():
+        # The place keeps GeoNames' height: the moves are within a town, and the height is the
+        # place's in GeoNames, as the candle-lighting custom table takes it (TASK-132)
         places[pid].lat, places[pid].lon = lat, lon
 
 
@@ -928,7 +947,7 @@ def build(source_dir: Path, out_dir: Path, verify: bool = True, overrides_path: 
     out_dir.mkdir(parents=True, exist_ok=True)
     # By country, region and id: neighbouring values are alike, so the columns compress well
     ordered = sorted(places.values(), key=lambda p: (p.country, p.admin1, p.id))
-    columns: list[list[str]] = [[] for _ in range(9)]
+    columns: list[list[str]] = [[] for _ in range(10)]
     hebrew_lines = []
     prev_id = prev_lat = prev_lon = 0
     for p in ordered:
@@ -940,7 +959,7 @@ def build(source_dir: Path, out_dir: Path, verify: bool = True, overrides_path: 
         lat, lon = millidegrees(p.lat), millidegrees(p.lon)
         for column, value in zip(columns, (
             p.id - prev_id, name, p.country, p.admin1, lat - prev_lat, lon - prev_lon,
-            p.zone, p.population, "|".join(extra),
+            p.zone, p.population, "|".join(extra), p.height,
         )):
             column.append(str(value))
         prev_id, prev_lat, prev_lon = p.id, lat, lon
@@ -981,7 +1000,7 @@ def build(source_dir: Path, out_dir: Path, verify: bool = True, overrides_path: 
             best[p.zone] = p
     zone_lines = [
         "\t".join([zone, str(p.id), display_name(p, english), p.country, p.admin1,
-                   str(millidegrees(p.lat)), str(millidegrees(p.lon)), str(p.population)])
+                   str(millidegrees(p.lat)), str(millidegrees(p.lon)), str(p.population), p.height])
         for zone, p in sorted(best.items(), key=lambda item: (-item[1].population, item[0]))
     ]
 

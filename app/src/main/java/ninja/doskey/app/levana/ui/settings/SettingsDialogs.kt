@@ -1,6 +1,10 @@
 package ninja.doskey.app.levana.ui.settings
 
 import ninja.doskey.app.levana.domain.candle.CandleLightingCustom
+import ninja.doskey.app.levana.domain.candle.SunsetBasis
+import ninja.doskey.app.levana.ui.candleLightingCustomName
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import androidx.compose.foundation.layout.Column
@@ -201,23 +205,29 @@ internal fun AppLanguageDialog(
 }
 
 /**
- * The candle-lighting row's summary (TASK-125.3): the customs it follows, from
- * [CandleLightingCustom], or the user's own number, which applies everywhere.
+ * The candle-lighting row's summary (TASK-125.3, TASK-132): the customs it follows, from
+ * [CandleLightingCustom], with Jerusalem's sunset basis, or the user's own number and its
+ * sunset, which apply everywhere.
  */
 @Composable
 internal fun candleLightingSummary(setting: CandleLightingSetting): String = when (setting) {
     CandleLightingSetting.LocalCustom -> stringResource(
         R.string.settings_candle_lighting_local_summary,
         CandleLightingCustom.JERUSALEM.minutes, CandleLightingCustom.HAIFA.minutes,
-        CandleLightingCustom.ISRAEL.minutes, CandleLightingCustom.DIASPORA.minutes,
+        CandleLightingCustom.TEL_AVIV.minutes, CandleLightingCustom.ISRAEL.minutes,
+        CandleLightingCustom.DIASPORA.minutes,
     )
-    is CandleLightingSetting.Own -> stringResource(R.string.settings_candle_lighting_own_summary, setting.minutes)
+    is CandleLightingSetting.Own -> when (setting.basis) {
+        SunsetBasis.SEA_LEVEL -> stringResource(R.string.settings_candle_lighting_own_summary, setting.minutes)
+        SunsetBasis.ELEVATION -> stringResource(R.string.settings_candle_lighting_own_elevation_summary, setting.minutes)
+    }
 }
 
 /**
- * Candle lighting time (TASK-125.3): follow the local custom, or use my own number, set on a
- * 10–60 minute slider shown only for that choice. Applied on OK; the own number starts at 18
- * when switching from the local custom.
+ * Candle lighting time (TASK-125.3, TASK-132): follow the local custom, shown as the table of
+ * customs (each group's minutes and sunset, then its places), or use a fixed number, set on a
+ * 10–60 minute slider, counted from sunset at sea level or at the city's height. Applied on OK;
+ * the fixed number starts at 18 from sea level when switching from the local custom.
  */
 @Composable
 internal fun CandleLightingDialog(
@@ -232,30 +242,20 @@ internal fun CandleLightingDialog(
                 .toFloat()
         )
     }
+    var basis by rememberSaveable(setting) {
+        mutableStateOf((setting as? CandleLightingSetting.Own)?.basis ?: SunsetBasis.SEA_LEVEL)
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings_candle_lighting_label)) },
         text = {
-            Column {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 Column(modifier = Modifier.selectableGroup()) {
                     listOf(
                         false to stringResource(R.string.settings_candle_lighting_follow_local),
                         true to stringResource(R.string.settings_candle_lighting_use_own),
                     ).forEach { (value, label) ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .selectable(selected = own == value, onClick = { own = value }, role = Role.RadioButton)
-                                .padding(vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            RadioButton(selected = own == value, onClick = null)
-                            Text(
-                                text = label,
-                                style = MaterialTheme.typography.bodyLarge,
-                                modifier = Modifier.padding(start = 12.dp)
-                            )
-                        }
+                        RadioRow(label = label, selected = own == value, onClick = { own = value })
                     }
                 }
                 if (own) {
@@ -270,12 +270,32 @@ internal fun CandleLightingDialog(
                         valueRange = 10f..60f,
                         steps = 49
                     )
+                    Column(modifier = Modifier.selectableGroup()) {
+                        listOf(
+                            SunsetBasis.SEA_LEVEL to stringResource(R.string.settings_candle_lighting_from_sea_level),
+                            SunsetBasis.ELEVATION to stringResource(R.string.settings_candle_lighting_from_city_height),
+                        ).forEach { (value, label) ->
+                            RadioRow(label = label, selected = basis == value, onClick = { basis = value })
+                        }
+                    }
+                    if (basis == SunsetBasis.ELEVATION) {
+                        Text(
+                            text = stringResource(R.string.settings_candle_lighting_height_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                } else {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    CandleLightingCustomsTable()
                 }
             }
         },
         confirmButton = {
             TextButton(onClick = {
-                onConfirm(if (own) CandleLightingSetting.Own(minutes.roundToInt()) else CandleLightingSetting.LocalCustom)
+                onConfirm(
+                    if (own) CandleLightingSetting.Own(minutes.roundToInt(), basis) else CandleLightingSetting.LocalCustom
+                )
                 onDismiss()
             }) { Text(stringResource(R.string.common_ok)) }
         },
@@ -283,6 +303,54 @@ internal fun CandleLightingDialog(
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
         }
     )
+}
+
+@Composable
+private fun RadioRow(label: String, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.padding(start = 12.dp)
+        )
+    }
+}
+
+/**
+ * The local customs (TASK-132): one entry per minutes and sunset, in [CandleLightingCustom]'s
+ * order, e.g. "40 min (at the city's height)" over "Jerusalem, Beitar Illit, …".
+ */
+@Composable
+private fun CandleLightingCustomsTable() {
+    val groups = CandleLightingCustom.entries.groupBy { it.minutes to it.basis }
+    Column {
+        groups.forEach { (key, customs) ->
+            val (groupMinutes, groupBasis) = key
+            val sunset = stringResource(
+                when (groupBasis) {
+                    SunsetBasis.SEA_LEVEL -> R.string.candle_sunset_sea_level
+                    SunsetBasis.ELEVATION -> R.string.candle_sunset_city_height
+                }
+            )
+            Text(
+                text = stringResource(R.string.settings_candle_lighting_group, groupMinutes, sunset),
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.padding(top = 6.dp)
+            )
+            Text(
+                text = customs.map { candleLightingCustomName(it) }.joinToString(", "),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 }
 
 @Composable

@@ -48,16 +48,31 @@ class DayInfoReportTest {
 
     @Test
     fun candleLightingFollowsTheLocalCustomUnlessAnOwnNumberIsSet() {
-        // Jerusalem's custom is 40 minutes (TASK-125); Shkia is 16:38 there that day
+        // Jerusalem's custom is 40 minutes (TASK-125) before the sunset at 786 m (TASK-132): 16:42:48,
+        // where Shkia (sea level) is 16:38; an own number counts from sea level unless :elevation
         val default = report("2026-12-18").day("2026-12-18")
         val own18 = report("2026-12-18", "--offset", "18").day("2026-12-18")
         assertTrue(default, default.contains("Shkia                      16:38"))
-        assertTrue(default, default.contains("Candle lighting 15:58"))
+        assertTrue(default, default.contains("Candle lighting 16:02"))
+        assertTrue(default, default.contains("Candle lighting counted from: custom JERUSALEM: 40 min before the sunset at 786 m (elevation); that sunset 16:42:48"))
         assertTrue(own18, own18.contains("Candle lighting 16:20"))
-        assertEquals(default.replace("15:58", "16:20").replace("basis: 40 min", "basis: 18 min"), own18)
+        assertTrue(own18, own18.contains("Candle lighting counted from: own number: 18 min before the sea-level sunset; that sunset 16:38:03"))
         assertTrue(report("2026-12-18", "--offset", "18").contains("* candleLighting = own 18"))
+        val own18High = report("2026-12-18", "--offset", "18:elevation")
+        assertTrue(own18High, own18High.contains("* candleLighting = own 18 from elevation"))
+        // Location.JERUSALEM, the default city here, has no bundled height, but Jerusalem's custom has one
+        assertTrue(own18High, own18High.contains("Candle lighting 16:24"))
         assertTrue(report("2026-12-18", "--set", "candleLighting=local").contains("candleLighting = local"))
         assertTrue(default, default.contains("Candle lighting basis: 40 min before sunset"))
+    }
+
+    @Test
+    fun aBundledCityCarriesItsHeightForAnOwnNumberFromElevation() {
+        // Safed's custom counts from sea level, so its own height (GeoNames, 779 m) comes from the city data
+        val safed = report("2026-12-25", "--city", "Safed", "--offset", "20:elevation", "--seconds").day("2026-12-25")
+        assertTrue(safed, safed.contains("own number: 20 min before the sunset at 779 m (elevation); that sunset 16:42:17"))
+        assertTrue(safed, safed.contains("Candle lighting 16:22:17"))
+        assertTrue(safed, safed.contains("Shkia                      16:37:29"))
     }
 
     @Test
@@ -76,9 +91,9 @@ class DayInfoReportTest {
             "2026-12-18", "--set", "notifyCandleLighting=true",
             "--set", "candleLightingNotifyMode=HOURS_BEFORE", "--set", "candleLightingHoursBefore=3"
         )
-        val text = "candle lighting (for 2026-12-18): \"Candle lighting\" — Candle lighting at 15:58 · Shabbat ends 17:19"
+        val text = "candle lighting (for 2026-12-18): \"Candle lighting\" — Candle lighting at 16:02 · Shabbat ends 17:19"
         assertTrue(morning, morning.contains("08:00 $text"))
-        assertTrue(hours, hours.contains("12:58 $text"))
+        assertTrue(hours, hours.contains("13:02 $text"))
         assertTrue(hours, hours.contains("* candleLightingNotifyMode = HOURS_BEFORE"))
     }
 
@@ -142,7 +157,7 @@ class DayInfoReportTest {
         val friday = report("2026-12-18", "--seconds", "--all-zmanim").day("2026-12-18")
         assertTrue(friday, friday.contains("Shkia                      16:38:03"))
         assertTrue(friday, friday.contains("Tzeit hakochavim           17:17:47"))
-        assertTrue(friday, friday.contains("Candle lighting 15:58:03"))
+        assertTrue(friday, friday.contains("Candle lighting 16:02:48"))
     }
 
     @Test
@@ -151,7 +166,7 @@ class DayInfoReportTest {
         val days = out.lines().filter { it.startsWith("2026-") }
         assertEquals(
             listOf(
-                "2026-12-18 Fri 8 Tevet 5787 · Shabbat (coming, erev) · Parashat Vayigash | Candle lighting 15:58",
+                "2026-12-18 Fri 8 Tevet 5787 · Shabbat (coming, erev) · Parashat Vayigash | Candle lighting 16:02",
                 "2026-12-19 Sat 9 Tevet 5787 · Shabbat · Parashat Vayigash | Havdalah 17:19",
                 "2026-12-20 Sun 10 Tevet 5787 · 10 of Tevet [FAST] | Fast begins 05:16 | Fast ends 17:12 ; Fast 05:16–17:12"
             ),

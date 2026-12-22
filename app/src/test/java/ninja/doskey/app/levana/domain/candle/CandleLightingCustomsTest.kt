@@ -2,15 +2,34 @@ package ninja.doskey.app.levana.domain.candle
 
 import ninja.doskey.app.levana.data.CityTable
 import ninja.doskey.app.levana.data.parseAliases
+import ninja.doskey.app.levana.domain.candle.CandleLightingCustom.ASHDOD
+import ninja.doskey.app.levana.domain.candle.CandleLightingCustom.BEITAR_ILLIT
+import ninja.doskey.app.levana.domain.candle.CandleLightingCustom.BEIT_EL
 import ninja.doskey.app.levana.domain.candle.CandleLightingCustom.BNEI_BRAK
 import ninja.doskey.app.levana.domain.candle.CandleLightingCustom.DIASPORA
+import ninja.doskey.app.levana.domain.candle.CandleLightingCustom.EMANUEL
+import ninja.doskey.app.levana.domain.candle.CandleLightingCustom.GIVATAYIM
 import ninja.doskey.app.levana.domain.candle.CandleLightingCustom.HAIFA
 import ninja.doskey.app.levana.domain.candle.CandleLightingCustom.ISRAEL
 import ninja.doskey.app.levana.domain.candle.CandleLightingCustom.JERUSALEM
+import ninja.doskey.app.levana.domain.candle.CandleLightingCustom.KARMIEL
+import ninja.doskey.app.levana.domain.candle.CandleLightingCustom.KIRYAT_YEARIM
+import ninja.doskey.app.levana.domain.candle.CandleLightingCustom.KRAYOT
+import ninja.doskey.app.levana.domain.candle.CandleLightingCustom.MAALOT
+import ninja.doskey.app.levana.domain.candle.CandleLightingCustom.MERON
+import ninja.doskey.app.levana.domain.candle.CandleLightingCustom.MODIIN_ILLIT
+import ninja.doskey.app.levana.domain.candle.CandleLightingCustom.NAHARIYA
+import ninja.doskey.app.levana.domain.candle.CandleLightingCustom.NETIVOT
+import ninja.doskey.app.levana.domain.candle.CandleLightingCustom.OFAKIM
 import ninja.doskey.app.levana.domain.candle.CandleLightingCustom.PETACH_TIKVA
+import ninja.doskey.app.levana.domain.candle.CandleLightingCustom.RAMAT_GAN
 import ninja.doskey.app.levana.domain.candle.CandleLightingCustom.SAFED
 import ninja.doskey.app.levana.domain.candle.CandleLightingCustom.TEL_AVIV
+import ninja.doskey.app.levana.domain.candle.CandleLightingCustom.TEL_ZION
+import ninja.doskey.app.levana.domain.candle.CandleLightingCustom.TIBERIAS
 import ninja.doskey.app.levana.domain.candle.CandleLightingCustom.ZIKHRON_YAAKOV
+import ninja.doskey.app.levana.domain.candle.SunsetBasis.ELEVATION
+import ninja.doskey.app.levana.domain.candle.SunsetBasis.SEA_LEVEL
 import ninja.doskey.app.levana.domain.model.Location
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -19,32 +38,70 @@ import org.junit.Test
 import java.io.File
 
 /**
- * The candle-lighting custom of a place (TASK-125.1): the parent task's table, matched by
- * municipal boundary for bundled cities, Jerusalem's neighbourhoods and GPS fixes alike; the towns
+ * The candle-lighting custom of a place (TASK-125.1, TASK-132): TASK-132's table of minutes,
+ * sunset basis and height, matched by municipal boundary (or a place's own area where OSM has no
+ * municipality) for bundled cities, Jerusalem's neighbourhoods and GPS fixes alike; the towns
  * around Jerusalem and the rest of Israel at 20, everywhere else 18.
  */
 class CandleLightingCustomsTest {
 
     @Test
-    fun theTableOfMinutes() {
+    fun theTable() {
+        // TASK-132: minutes, sunset and height (GeoNames' DEM at the bundled point) of each row
         assertEquals(
             mapOf(
-                JERUSALEM to 40, PETACH_TIKVA to 40, HAIFA to 30, ZIKHRON_YAAKOV to 30, SAFED to 30,
-                TEL_AVIV to 20, BNEI_BRAK to 20, ISRAEL to 20, DIASPORA to 18,
+                JERUSALEM to Triple(40, ELEVATION, 786),
+                BEITAR_ILLIT to Triple(40, ELEVATION, 675), BEIT_EL to Triple(40, ELEVATION, 866),
+                EMANUEL to Triple(40, ELEVATION, 404), MERON to Triple(40, ELEVATION, 653),
+                TEL_ZION to Triple(40, ELEVATION, 752),
+                PETACH_TIKVA to Triple(40, SEA_LEVEL, null),
+                HAIFA to Triple(30, SEA_LEVEL, null), KRAYOT to Triple(30, SEA_LEVEL, null),
+                ZIKHRON_YAAKOV to Triple(30, SEA_LEVEL, null), SAFED to Triple(30, SEA_LEVEL, null),
+                TIBERIAS to Triple(30, SEA_LEVEL, null), NAHARIYA to Triple(30, SEA_LEVEL, null),
+                KARMIEL to Triple(30, SEA_LEVEL, null), MAALOT to Triple(30, SEA_LEVEL, null),
+                MODIIN_ILLIT to Triple(30, SEA_LEVEL, null), KIRYAT_YEARIM to Triple(30, SEA_LEVEL, null),
+                NETIVOT to Triple(30, SEA_LEVEL, null), OFAKIM to Triple(30, SEA_LEVEL, null),
+                TEL_AVIV to Triple(22, SEA_LEVEL, null), BNEI_BRAK to Triple(22, SEA_LEVEL, null),
+                RAMAT_GAN to Triple(22, SEA_LEVEL, null), GIVATAYIM to Triple(22, SEA_LEVEL, null),
+                ASHDOD to Triple(22, SEA_LEVEL, null),
+                ISRAEL to Triple(20, SEA_LEVEL, null), DIASPORA to Triple(18, SEA_LEVEL, null),
             ),
-            CandleLightingCustom.entries.associateWith { it.minutes },
+            CandleLightingCustom.entries.associateWith { Triple(it.minutes, it.basis, it.height) },
         )
     }
 
     @Test
-    fun telAvivAndBneiBrakAreEntriesOfTheirOwn() {
-        assertEquals(TEL_AVIV, custom(TEL_AVIV_ID))
-        assertEquals(BNEI_BRAK, custom(BNEI_BRAK_ID))
-        // Their neighbours, the rest of Israel, are not either of them
-        assertEquals(ISRAEL, custom(RAMAT_GAN))
-        assertEquals(ISRAEL, custom(GIVATAYIM))
-        assertNotEquals(TEL_AVIV, ISRAEL)
-        assertNotEquals(BNEI_BRAK, ISRAEL)
+    fun theHeightsAreTheBundledPlacesHeights() {
+        // Each elevation custom's height is its bundled place's GeoNames height; Tel Zion, which
+        // has no GeoNames place, has Kokhav Ya'akov's, the settlement it is part of
+        mapOf(
+            JERUSALEM_ID to JERUSALEM, BEITAR_ILLIT_ID to BEITAR_ILLIT, BEIT_EL_ID to BEIT_EL,
+            EMANUEL_ID to EMANUEL, MERON_ID to MERON, KOKHAV_YAAKOV to TEL_ZION,
+        ).forEach { (id, custom) -> assertEquals(name(id), table.heights[table.rowOf(id)], custom.height) }
+        CandleLightingCustom.entries.forEach { assertEquals("$it", it.basis == ELEVATION, it.height != null) }
+    }
+
+    @Test
+    fun gushDanAndAshdodAre22() {
+        mapOf(
+            TEL_AVIV_ID to TEL_AVIV, BNEI_BRAK_ID to BNEI_BRAK, RAMAT_GAN_ID to RAMAT_GAN,
+            GIVATAYIM_ID to GIVATAYIM, ASHDOD_ID to ASHDOD,
+        ).forEach { (id, expected) -> assertEquals(name(id), expected, custom(id)) }
+        // Not resolved by the research: the rest of Israel
+        listOf(HOLON, REHOVOT, ELAD).forEach { assertEquals(name(it), ISRAEL, custom(it)) }
+        // Kokhav Ya'akov outside its Tel Zion section is the rest of Israel too
+        assertEquals(ISRAEL, custom(KOKHAV_YAAKOV))
+    }
+
+    @Test
+    fun theNewTownsGetTheirCustom() {
+        mapOf(
+            BEITAR_ILLIT_ID to BEITAR_ILLIT, BEIT_EL_ID to BEIT_EL, EMANUEL_ID to EMANUEL, MERON_ID to MERON,
+            TIBERIAS_ID to TIBERIAS, KIRYAT_ATA to KRAYOT, KIRYAT_BIALIK to KRAYOT, KIRYAT_MOTZKIN to KRAYOT,
+            KIRYAT_YAM to KRAYOT, NAHARIYA_ID to NAHARIYA, KARMIEL_ID to KARMIEL, MAALOT_TARSHIHA to MAALOT,
+            MODIIN_ILLIT_ID to MODIIN_ILLIT, KIRYAT_YEARIM_ID to KIRYAT_YEARIM, NETIVOT_ID to NETIVOT,
+            OFAKIM_ID to OFAKIM,
+        ).forEach { (id, expected) -> assertEquals(name(id), expected, custom(id)) }
     }
 
     @Test
@@ -53,7 +110,7 @@ class CandleLightingCustomsTest {
             JERUSALEM_ID to JERUSALEM, EAST_JERUSALEM to JERUSALEM, PETAH_TIKVA_ID to PETACH_TIKVA,
             HAIFA_ID to HAIFA, ZIKHRON_YAAKOV_ID to ZIKHRON_YAAKOV, SAFED_ID to SAFED,
             TEL_AVIV_ID to TEL_AVIV, BNEI_BRAK_ID to BNEI_BRAK,
-            BEIT_SHEMESH to ISRAEL, KFAR_CHABAD to ISRAEL, HOLON to ISRAEL, KIRYAT_MOTZKIN to ISRAEL,
+            BEIT_SHEMESH to ISRAEL, KFAR_CHABAD to ISRAEL, HOLON to ISRAEL,
             TIRAT_CARMEL to ISRAEL, NESHER to ISRAEL, ROSH_PINNA to ISRAEL, KIRYAT_ARBA to ISRAEL,
         ).forEach { (id, expected) -> assertEquals(name(id), expected, custom(id)) }
     }
@@ -73,7 +130,7 @@ class CandleLightingCustomsTest {
 
     @Test
     fun townsAroundJerusalemAreTheRestOfIsrael() {
-        listOf(MEVASERET_ZION, MAALE_ADUMIM, GIVAT_ZEEV, BEITAR_ILLIT, MOTSA_ILLIT, BEIT_ZAYIT, ORA, HAR_GILO)
+        listOf(MEVASERET_ZION, MAALE_ADUMIM, GIVAT_ZEEV, MOTSA_ILLIT, BEIT_ZAYIT, ORA, HAR_GILO)
             .forEach { assertEquals(name(it), ISRAEL, custom(it)) }
         // Ramat Rachel, a kibbutz of the Mateh Yehuda council, is a hole in Jerusalem's boundary
         assertEquals(ISRAEL, custom(RAMAT_RAHEL))
@@ -93,35 +150,37 @@ class CandleLightingCustomsTest {
             // Tel Aviv: Azrieli, Jaffa's clock tower; Bnei Brak: Rabbi Akiva Street
             (32.0745 to 34.7920) to TEL_AVIV, (32.0549 to 34.7563) to TEL_AVIV,
             (32.0840 to 34.8340) to BNEI_BRAK,
-            // Just outside: Mevaseret Zion, Ma'ale Adumim, Giv'at Ze'ev, Ramat Gan's diamond exchange
+            // Just outside: Mevaseret Zion, Ma'ale Adumim, Giv'at Ze'ev; Ramat Gan's diamond exchange
             (31.8020 to 35.1500) to ISRAEL, (31.7770 to 35.3000) to ISRAEL,
-            (31.8600 to 35.1700) to ISRAEL, (32.0840 to 34.8020) to ISRAEL,
+            (31.8600 to 35.1700) to ISRAEL, (32.0840 to 34.8020) to RAMAT_GAN,
             // Be'er Sheva, Eilat
             (31.2520 to 34.7910) to ISRAEL, (29.5577 to 34.9519) to ISRAEL,
+            // TASK-132's place areas: Tel Zion, Meron's moshav, Modiin Illit's centre
+            (31.8796 to 35.2384) to TEL_ZION, (32.9864 to 35.4399) to MERON, (31.9329 to 35.0446) to MODIIN_ILLIT,
         ).forEach { (point, expected) ->
-            assertEquals("$point", expected, CandleLightingCustoms.minutesFor(fix(point.first, point.second)))
+            assertEquals("$point", expected, CandleLightingCustoms.customFor(fix(point.first, point.second)))
         }
     }
 
     @Test
     fun aFixWithNoCountryIsInIsraelByItsTimeZone() {
         val beerSheva = fix(31.2520, 34.7910)
-        assertEquals(ISRAEL, CandleLightingCustoms.minutesFor(beerSheva))
-        assertEquals(ISRAEL, CandleLightingCustoms.minutesFor(beerSheva.copy(timezoneId = "Asia/Tel_Aviv")))
-        assertEquals(ISRAEL, CandleLightingCustoms.minutesFor(beerSheva.copy(timezoneId = "Israel")))
-        assertEquals(DIASPORA, CandleLightingCustoms.minutesFor(beerSheva.copy(timezoneId = "Europe/London")))
-        assertEquals(DIASPORA, CandleLightingCustoms.minutesFor(beerSheva.copy(timezoneId = "not a zone")))
+        assertEquals(ISRAEL, CandleLightingCustoms.customFor(beerSheva))
+        assertEquals(ISRAEL, CandleLightingCustoms.customFor(beerSheva.copy(timezoneId = "Asia/Tel_Aviv")))
+        assertEquals(ISRAEL, CandleLightingCustoms.customFor(beerSheva.copy(timezoneId = "Israel")))
+        assertEquals(DIASPORA, CandleLightingCustoms.customFor(beerSheva.copy(timezoneId = "Europe/London")))
+        assertEquals(DIASPORA, CandleLightingCustoms.customFor(beerSheva.copy(timezoneId = "not a zone")))
         // A fix inside a custom city has its custom whatever the device's zone: the custom
         // follows the place
-        assertEquals(JERUSALEM, CandleLightingCustoms.minutesFor(fix(31.7767, 35.2345, "America/New_York")))
+        assertEquals(JERUSALEM, CandleLightingCustoms.customFor(fix(31.7767, 35.2345, "America/New_York")))
     }
 
     @Test
     fun anOlderSavedCityWithoutIdOrCountryCode() {
         assertEquals("", Location.JERUSALEM.countryCode)
-        assertEquals(JERUSALEM, CandleLightingCustoms.minutesFor(Location.JERUSALEM))
+        assertEquals(JERUSALEM, CandleLightingCustoms.customFor(Location.JERUSALEM))
         val telAviv = Location(32.0853, 34.7818, timezoneId = "Asia/Jerusalem", name = "Tel Aviv", country = "Israel")
-        assertEquals(TEL_AVIV, CandleLightingCustoms.minutesFor(telAviv))
+        assertEquals(TEL_AVIV, CandleLightingCustoms.customFor(telAviv))
     }
 
     @Test
@@ -129,8 +188,8 @@ class CandleLightingCustomsTest {
         listOf(LONDON, NEW_YORK, LAKEWOOD_NJ, MANCHESTER, PARIS_FRANCE, MOSCOW, SAO_PAULO, BETHLEHEM)
             .forEach { assertEquals(name(it), DIASPORA, custom(it)) }
         // GPS fixes abroad
-        assertEquals(DIASPORA, CandleLightingCustoms.minutesFor(fix(40.7128, -74.0060, "America/New_York")))
-        assertEquals(DIASPORA, CandleLightingCustoms.minutesFor(fix(51.5072, -0.1276, "Europe/London")))
+        assertEquals(DIASPORA, CandleLightingCustoms.customFor(fix(40.7128, -74.0060, "America/New_York")))
+        assertEquals(DIASPORA, CandleLightingCustoms.customFor(fix(51.5072, -0.1276, "Europe/London")))
         // A Jerusalem street name abroad is not Jerusalem: the place decides, not the name
         assertEquals(DIASPORA, custom(EL_RIO))
     }
@@ -146,7 +205,7 @@ class CandleLightingCustomsTest {
     fun everyBundledPlaceInIsraelIsIsraeliAndNoneAbroadIs() {
         val counts = mutableMapOf<CandleLightingCustom, Int>()
         for (row in 0 until table.size) {
-            val custom = CandleLightingCustoms.minutesFor(location(row))
+            val custom = CandleLightingCustoms.customFor(location(row))
             counts.merge(custom, 1, Int::plus)
             if (table.countries[row] == "IL") assertNotEquals(name(table.ids[row]), DIASPORA, custom)
             else if (custom != DIASPORA) {
@@ -155,15 +214,16 @@ class CandleLightingCustomsTest {
                 assertEquals(name(table.ids[row]), JERUSALEM, custom)
             }
         }
-        // Each city has its centre and some neighbourhoods; most of Israel is the rest
-        CandleLightingCustom.entries.forEach { assertTrue("$it: $counts", (counts[it] ?: 0) > 0) }
+        // Each city has its centre and some neighbourhoods (Tel Zion, part of Kokhav Ya'akov, has
+        // no bundled place of its own); most of Israel is the rest
+        (CandleLightingCustom.entries - TEL_ZION).forEach { assertTrue("$it: $counts", (counts[it] ?: 0) > 0) }
         assertTrue("$counts", counts.getValue(ISRAEL) > 1_500)
     }
 
     private fun custom(id: Int): CandleLightingCustom {
         val row = table.rowOf(id)
         assertTrue("GeoNames id $id is bundled", row >= 0)
-        return CandleLightingCustoms.minutesFor(location(row))
+        return CandleLightingCustoms.customFor(location(row))
     }
 
     private fun name(id: Int) = "$id ${table.rowOf(id).takeIf { it >= 0 }?.let { table.names[it] }}"
@@ -208,7 +268,25 @@ class CandleLightingCustomsTest {
         const val MEVASERET_ZION = 294245
         const val MAALE_ADUMIM = 282993
         const val GIVAT_ZEEV = 8199386
-        const val BEITAR_ILLIT = 284375
+        const val BEITAR_ILLIT_ID = 284375
+        const val BEIT_EL_ID = 12156437
+        const val EMANUEL_ID = 283610
+        const val MERON_ID = 294258
+        const val KOKHAV_YAAKOV = 283046
+        const val TIBERIAS_ID = 293322
+        const val KIRYAT_ATA = 293845
+        const val KIRYAT_BIALIK = 293844
+        const val KIRYAT_YAM = 293822
+        const val NAHARIYA_ID = 294117
+        const val KARMIEL_ID = 294577
+        const val MAALOT_TARSHIHA = 293420
+        const val MODIIN_ILLIT_ID = 8199378
+        const val KIRYAT_YEARIM_ID = 293821
+        const val NETIVOT_ID = 294068
+        const val OFAKIM_ID = 293992
+        const val ASHDOD_ID = 295629
+        const val REHOVOT = 293725
+        const val ELAD = 8428480
         const val BEIT_SHEMESH = 295432
         const val KIRYAT_ARBA = 282340
         const val PETAH_TIKVA_ID = 293918
@@ -222,8 +300,8 @@ class CandleLightingCustomsTest {
         const val ROSH_PINNA = 293688
         const val TEL_AVIV_ID = 293397
         const val HOLON = 294751
-        const val RAMAT_GAN = 293788
-        const val GIVATAYIM = 294999
+        const val RAMAT_GAN_ID = 293788
+        const val GIVATAYIM_ID = 294999
         const val BNEI_BRAK_ID = 295514
         const val BETHLEHEM = 284315
         const val LONDON = 2643743

@@ -23,6 +23,12 @@ data class Location(
     val localizedNames: Map<String, String> = emptyMap(),
     /** The GeoNames id of a bundled city (TASK-57.17); null for a fix and older saved cities. */
     val geonameId: Int? = null,
+    /**
+     * A bundled city's height in metres: GeoNames' DEM at its point, 0 below sea level (TASK-132).
+     * Only a fixed number of candle-lighting minutes counted from elevation reads it. Null for a
+     * fix and for a place GeoNames has no height for. Not [elevation], which a fix fills from GPS.
+     */
+    val placeHeight: Int? = null,
     /** ISO 3166 country code of a bundled city; empty for a fix and older saved cities. */
     val countryCode: String = "",
     /** GeoNames admin1 key (`US.NJ`) of a bundled city; empty when unknown. */

@@ -76,7 +76,7 @@ class CityTableTest {
         val columns = listOf(
             idColumn, rows.map { it.name }, rows.map { it.country }, rows.map { "00" },
             rows.map { 0 }, rows.map { 0 }, rows.map { "Asia/Jerusalem" }, rows.map { it.population },
-            rows.map { it.keys.joinToString("|") },
+            rows.map { it.keys.joinToString("|") }, rows.map { "" },
         )
         return "${CityTable.FORMAT}\t${rows.size}\n" + columns.joinToString("\n") { it.joinToString("\t") } + "\n"
     }

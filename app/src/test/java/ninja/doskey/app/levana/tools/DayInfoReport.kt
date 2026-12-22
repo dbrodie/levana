@@ -1,6 +1,8 @@
 package ninja.doskey.app.levana.tools
 
-import ninja.doskey.app.levana.domain.candle.minutesAt
+import ninja.doskey.app.levana.domain.candle.CandleLightingRule
+import ninja.doskey.app.levana.domain.candle.SunsetBasis
+import ninja.doskey.app.levana.domain.candle.ruleAt
 import ninja.doskey.app.levana.domain.model.CandleLightingBasis
 import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import kotlin.math.roundToInt
@@ -72,15 +74,19 @@ import ninja.doskey.app.levana.widget.TodayWidgetSnapshots
 const val DAYINFO_USAGE = """Usage: scripts/dayinfo [FROM [TO]] [options]
   FROM, TO              yyyy-mm-dd or "today" (default: today in the city's zone)
   --city NAME           a bundled city (the first search match)
-  --location LAT,LON,ELEV,ZONE[,NAME]
+  --location LAT,LON,ELEV,ZONE[,NAME[|COUNTRY[|HEIGHT]]]
+                        HEIGHT: the city data's height in metres, read only by candle lighting
+                        from elevation (--city fills it in)
   --device-city NAME    the device is at another bundled city: --city (or --location) is then the
                         selected city the screens show; reminders and widgets follow the device,
                         and so does the default Israel mode
-  --device-location LAT,LON,ELEV,ZONE[,NAME]
+  --device-location LAT,LON,ELEV,ZONE[,NAME[|COUNTRY[|HEIGHT]]]
   --israel | --diaspora israelMode=ISRAEL / DIASPORA (default: ISRAEL when the device's zone,
                         the city's unless --device-*, is Israel's: the walkthrough's preselection)
-  --offset MINUTES      candleLighting=MINUTES: the user's own number, everywhere (default
-                        local: each place's custom, TASK-125)
+  --offset MINUTES[:elevation]
+                        candleLighting=MINUTES: the user's own number, everywhere, from sea-level
+                        sunset, or with :elevation from the sunset at the city's height (default
+                        local: each place's custom, TASK-125, with its own sunset, TASK-132)
   --lang en|he          app language (default en)
   --clock 12|24         device 12/24-hour setting (default 24)
   --all-zmanim          every zman (the Zmanim screen), not only selectedZmanim
@@ -88,7 +94,7 @@ const val DAYINFO_USAGE = """Usage: scripts/dayinfo [FROM [TO]] [options]
   --brief               one line per day with a card or a fast: cards, fast and key times only
   --events FILE         personal events in the app's JSON export format
   --set FIELD=VALUE     any UserPreferences field; nested with dots (yahrzeitRules.missingDay=BOTH);
-                        sets comma-separated, Location as LAT,LON,ELEV,ZONE[,NAME], null for nullable
+                        sets comma-separated, Location as --location, null for nullable
   --settings FILE       FIELD=VALUE lines (# comments)
   --no-reminders        leave the reminders out
   --find-city NAME      list the bundled cities matching NAME in the city picker's order, with the
@@ -281,7 +287,7 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
         appendLine("Levana day info · ${city.name}${city.country.takeIf { it.isNotEmpty() }?.let { ", $it" } ?: ""} " +
             "(${city.latitude}, ${city.longitude}, ${city.elevation} m, ${city.timezoneId})")
         appendLine("Israel mode ${prefs.israelMode} → ${if (prefs.isInIsrael) "Israel" else "Diaspora"} · " +
-            "candle lighting ${describe(prefs.candleLighting)} → ${prefs.candleLighting.minutesAt(city)} min before sunset here · language ${o.language} · ${if (o.use24Hour) 24 else 12}-hour clock" +
+            "candle lighting ${describe(prefs.candleLighting)} → ${rule(prefs.candleLighting.ruleAt(city))} here · language ${o.language} · ${if (o.use24Hour) 24 else 12}-hour clock" +
             (if (o.events.isNotEmpty()) " · ${o.events.size} personal events" else ""))
         appendLine("Settings (* = changed from the app default):")
         settingLines(prefs, "").forEach { (name, value) -> appendLine("  ${if (name in o.changed || o.changed.any { name.startsWith("$it.") }) "*" else " "} $name = $value") }
@@ -317,6 +323,15 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
         if (cards.isEmpty()) appendLine("Cards: (none)") else appendLine("Cards:")
         cards.forEach { card(it) }
         info.shabbatInfo?.candleLightingBasis?.let { appendLine("Candle lighting basis: ${basis(it)}") }
+        info.shabbatInfo?.let { shabbat ->
+            val rule = shabbat.candleLightingRule
+            val time = shabbat.candleLightingTime
+            if (rule != null && time != null && shabbat.candleLightingBasis is CandleLightingBasis.BeforeSunset) {
+                val sunset = time.exact.plusMinutes(rule.minutes.toLong()).toLocalTime().withNano(0)
+                appendLine("Candle lighting counted from: ${rule(rule)}; that sunset $sunset" +
+                    " (Shkia, at sea level: ${zmanim.getZmanim(date, city).first { it.name == ZmanimRepository.SUNSET.english }.time?.exactTime?.withNano(0)})")
+            }
+        }
 
         zmanim.getFastTimes(date, city)?.let { fast ->
             appendLine("Fast: begins ${t(fast.start)}${if (fast.startsDayBefore) " (previous evening)" else ""} · ends ${t(fast.end)}")
@@ -523,7 +538,8 @@ private fun findCities(context: Context, name: String, hebrew: Boolean): String 
 private fun cityLocation(context: Context, name: String): String {
     val found = runBlocking { CityRepository(context).search(name, hebrew = false, Locale.ENGLISH) }
     val city = requireNotNull(found.firstOrNull()) { "No bundled city matches \"$name\"" }.city
-    return "${city.latitude},${city.longitude},${city.elevation},${city.timezoneId},${city.name}|${city.country}"
+    return "${city.latitude},${city.longitude},${city.elevation},${city.timezoneId},${city.name}|${city.country}" +
+        (city.placeHeight?.let { "|$it" } ?: "")
 }
 
 /* ── Generic settings: any field of UserPreferences, by reflection ─────────────────────────── */
@@ -600,12 +616,34 @@ private fun parseValue(field: Field, raw: String): Any? {
     }
 }
 
-/** "local" (each place's custom) or a number of minutes (the user's own, everywhere). */
-private fun parseCandleLighting(raw: String): CandleLightingSetting =
-    if (raw.equals("local", ignoreCase = true) || raw == "LocalCustom") CandleLightingSetting.LocalCustom
-    else CandleLightingSetting.Own(
-        requireNotNull(raw.toDoubleOrNull()) { "candleLighting is local or a number of minutes, got \"$raw\"" }.roundToInt()
+/**
+ * "local" (each place's custom) or a number of minutes (the user's own, everywhere), from sea-level
+ * sunset, or with ":elevation" from the sunset at the city's height (TASK-132).
+ */
+private fun parseCandleLighting(raw: String): CandleLightingSetting {
+    if (raw.equals("local", ignoreCase = true) || raw == "LocalCustom") return CandleLightingSetting.LocalCustom
+    val minutes = raw.substringBefore(':')
+    val basis = when (raw.substringAfter(':', "sea").lowercase()) {
+        "sea", "sea_level", "sealevel" -> SunsetBasis.SEA_LEVEL
+        "elevation", "height" -> SunsetBasis.ELEVATION
+        else -> throw IllegalArgumentException("candleLighting is local, MINUTES or MINUTES:elevation, got \"$raw\"")
+    }
+    return CandleLightingSetting.Own(
+        requireNotNull(minutes.toDoubleOrNull()) { "candleLighting is local or a number of minutes, got \"$raw\"" }.roundToInt(),
+        basis,
     )
+}
+
+/** How candle lighting is counted here (TASK-132): the custom or own number, its sunset and height. */
+private fun rule(rule: CandleLightingRule): String {
+    val whose = rule.custom?.let { "custom $it" } ?: "own number"
+    val sunset = when {
+        rule.basis == SunsetBasis.SEA_LEVEL -> "the sea-level sunset"
+        rule.height == null -> "the sea-level sunset (elevation chosen, but no height is known here)"
+        else -> "the sunset at ${rule.height} m (elevation)"
+    }
+    return "$whose: ${rule.minutes} min before $sunset"
+}
 
 /** What a candle-lighting time is based on (TASK-125.2), for the report. */
 private fun basis(basis: CandleLightingBasis): String = when (basis) {
@@ -614,14 +652,22 @@ private fun basis(basis: CandleLightingBasis): String = when (basis) {
     CandleLightingBasis.AfterNightfall -> "after nightfall"
 }
 
-/** LAT,LON,ELEV,ZONE[,NAME[|COUNTRY]] */
+/**
+ * LAT,LON,ELEV,ZONE[,NAME[|COUNTRY[|HEIGHT]]]. HEIGHT is the place's bundled height in metres, which
+ * only candle lighting counted from elevation reads (TASK-132); --city fills it in from the city data.
+ */
 private fun parseLocation(raw: String): Location {
     val parts = raw.split(',', limit = 5)
-    require(parts.size >= 4) { "Location is LAT,LON,ELEV,ZONE[,NAME], got \"$raw\"" }
+    require(parts.size >= 4) { "Location is LAT,LON,ELEV,ZONE[,NAME[|COUNTRY[|HEIGHT]]], got \"$raw\"" }
     val zone = ZoneId.of(parts[3].trim()).id
-    val (name, country) = parts.getOrNull(4)?.split('|', limit = 2)?.let { it[0] to it.getOrElse(1) { "" } }
-        ?: ("${parts[0]},${parts[1]}" to "")
-    return Location(parts[0].trim().toDouble(), parts[1].trim().toDouble(), parts[2].trim().toDouble(), zone, name, country)
+    val named = parts.getOrNull(4)?.split('|', limit = 3)
+    val name = named?.get(0) ?: "${parts[0]},${parts[1]}"
+    val country = named?.getOrNull(1) ?: ""
+    val height = named?.getOrNull(2)?.let { h -> requireNotNull(h.trim().toIntOrNull()) { "HEIGHT is whole metres, got \"$h\"" } }
+    return Location(
+        parts[0].trim().toDouble(), parts[1].trim().toDouble(), parts[2].trim().toDouble(), zone, name, country,
+        placeHeight = height
+    )
 }
 
 /** Every setting of [obj] as dotted name and value, nested data classes (except Location) expanded. */
@@ -632,8 +678,9 @@ internal fun settingLines(obj: Any, prefix: String): List<Pair<String, String>> 
 
 private fun describe(v: Any?): String = when (v) {
     CandleLightingSetting.LocalCustom -> "local"
-    is CandleLightingSetting.Own -> "own ${v.minutes}"
-    is Location -> "${v.name} (${v.latitude},${v.longitude},${v.elevation},${v.timezoneId})"
+    is CandleLightingSetting.Own -> "own ${v.minutes}" + if (v.basis == SunsetBasis.ELEVATION) " from elevation" else ""
+    is Location -> "${v.name} (${v.latitude},${v.longitude},${v.elevation},${v.timezoneId}" +
+        "${v.placeHeight?.let { ", city height $it m" } ?: ""})"
     is SavedLocation -> describe(v.location)
     is Set<*> -> v.joinToString(",", "[", "]")
     is List<*> -> v.joinToString(",", "[", "]") { describe(it) }

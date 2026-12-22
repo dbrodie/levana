@@ -1,5 +1,7 @@
 package ninja.doskey.app.levana.domain.model
 
+import ninja.doskey.app.levana.domain.candle.SunsetBasis
+
 data class UserPreferences(
     /**
      * The device position: the last current-location fix, always in the device's current time
@@ -64,7 +66,11 @@ val UserPreferences.displayCity: Location
 sealed interface CandleLightingSetting {
     data object LocalCustom : CandleLightingSetting
 
-    data class Own(val minutes: Int) : CandleLightingSetting
+    /**
+     * A fixed number of [minutes] before the sunset of [basis] (TASK-132): sea level, or the
+     * place's height ([ninja.doskey.app.levana.domain.candle.ruleAt]).
+     */
+    data class Own(val minutes: Int, val basis: SunsetBasis = SunsetBasis.SEA_LEVEL) : CandleLightingSetting
 
     companion object {
         /** The minutes the old single setting offered as its default, and the Diaspora custom. */

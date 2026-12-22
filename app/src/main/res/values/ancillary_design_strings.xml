@@ -22,11 +22,47 @@
     <string name="settings_modern_holidays_label">Modern Israeli holidays</string>
     <string name="settings_modern_holidays_description">Yom HaShoah, Yom HaZikaron, Yom HaAtzmaut, Yom Yerushalayim</string>
     <string name="settings_candle_lighting_label">Candle lighting time</string>
-    <!-- The local-custom summary (TASK-125.3); the numbers are the customs' minutes: Jerusalem, Haifa, the rest of Israel, outside Israel -->
-    <string name="settings_candle_lighting_local_summary">Local custom: Jerusalem %1$d min, Haifa %2$d, Israel %3$d, elsewhere %4$d</string>
+    <!-- The local-custom summary (TASK-125.3, TASK-132); the numbers are the customs' minutes: Jerusalem (counted from the city's height), Haifa, Tel Aviv, the rest of Israel, outside Israel -->
+    <string name="settings_candle_lighting_local_summary">Local custom: Jerusalem %1$d min (at the city’s height), Haifa %2$d, Tel Aviv %3$d, Israel %4$d, elsewhere %5$d</string>
     <string name="settings_candle_lighting_own_summary">Fixed: %1$d min before sunset, everywhere</string>
+    <string name="settings_candle_lighting_own_elevation_summary">Fixed: %1$d min before sunset at the city’s height, everywhere</string>
     <string name="settings_candle_lighting_follow_local">Follow local custom</string>
     <string name="settings_candle_lighting_use_own">A fixed number of minutes</string>
+    <!-- The local-custom table in the candle-lighting dialog (TASK-132): one line per minutes and sunset, then the places -->
+    <string name="settings_candle_lighting_group">%1$d min (%2$s)</string>
+    <string name="candle_sunset_city_height">at the city’s height</string>
+    <string name="candle_sunset_sea_level">at sea level</string>
+    <!-- The fixed number's sunset (TASK-132) -->
+    <string name="settings_candle_lighting_from_sea_level">From sunset at sea level</string>
+    <string name="settings_candle_lighting_from_city_height">From sunset at the city’s height</string>
+    <string name="settings_candle_lighting_height_note">The height comes from the city list, never from GPS. Where none is known, sea level.</string>
+    <!-- Candle-lighting customs (TASK-132): the places in the local-custom table -->
+    <string name="candle_custom_jerusalem">Jerusalem</string>
+    <string name="candle_custom_beitar_illit">Beitar Illit</string>
+    <string name="candle_custom_beit_el">Beit El</string>
+    <string name="candle_custom_emanuel">Emanuel</string>
+    <string name="candle_custom_meron">Meron</string>
+    <string name="candle_custom_tel_zion">Tel Zion</string>
+    <string name="candle_custom_petach_tikva">Petah Tikva</string>
+    <string name="candle_custom_haifa">Haifa</string>
+    <string name="candle_custom_krayot">the Krayot</string>
+    <string name="candle_custom_zikhron_yaakov">Zikhron Ya’akov</string>
+    <string name="candle_custom_safed">Safed</string>
+    <string name="candle_custom_tiberias">Tiberias</string>
+    <string name="candle_custom_nahariya">Nahariya</string>
+    <string name="candle_custom_karmiel">Karmiel</string>
+    <string name="candle_custom_maalot">Ma’alot-Tarshiha</string>
+    <string name="candle_custom_modiin_illit">Modi’in Illit</string>
+    <string name="candle_custom_kiryat_yearim">Kiryat Ye’arim</string>
+    <string name="candle_custom_netivot">Netivot</string>
+    <string name="candle_custom_ofakim">Ofakim</string>
+    <string name="candle_custom_tel_aviv">Tel Aviv</string>
+    <string name="candle_custom_bnei_brak">Bnei Brak</string>
+    <string name="candle_custom_ramat_gan">Ramat Gan</string>
+    <string name="candle_custom_givatayim">Givatayim</string>
+    <string name="candle_custom_ashdod">Ashdod</string>
+    <string name="candle_custom_israel">the rest of Israel</string>
+    <string name="candle_custom_diaspora">the Diaspora</string>
     <string name="settings_app_language_label">App language</string>
     <string name="settings_language_system">System default</string>
     <string name="settings_language_hebrew">Hebrew (עברית)</string>

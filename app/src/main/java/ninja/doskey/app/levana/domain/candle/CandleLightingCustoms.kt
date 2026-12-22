@@ -5,23 +5,82 @@ import ninja.doskey.app.levana.domain.model.Location
 import java.time.DateTimeException
 import java.time.ZoneId
 
+/** Which sunset candle lighting is counted back from (TASK-132). */
+enum class SunsetBasis {
+    /** Sunset over a flat horizon at sea level: Shkia as the app shows it. */
+    SEA_LEVEL,
+
+    /** Sunset seen from a height, later than at sea level: the height is the rule's own. */
+    ELEVATION,
+}
+
 /**
- * A place's candle-lighting custom (TASK-125): how many [minutes] before sunset candles are lit
- * there. The constant itself is the label key for the place it covers.
+ * A place's candle-lighting custom: how many [minutes] before which sunset ([basis]) candles are
+ * lit there, as its own rabbinate chose (TASK-125, TASK-132). An [SunsetBasis.ELEVATION] custom
+ * counts from the sunset at [height] metres: GeoNames' height (its DEM) at the place's bundled
+ * point. The constant itself is the label key for the place it covers. Declared in the order
+ * Settings lists them: most minutes first, the elevation customs before the sea-level ones.
  *
- * Tel Aviv and Bnei Brak have their own entries although they light at [ISRAEL]'s 20 today, so
- * either can be changed alone (Chabad and MyZmanim give both 22).
+ * The table, its sources and its confidence are TASK-132's (from the 2026-12-22 research): the
+ * Ministry of Religious Services' published times for Jerusalem, Tel Aviv, Haifa and
+ * Be'er Sheva, luachs (Itim LeBina, Chazon Shamayim) and rabbinic sources for the others. A
+ * place not listed has [ISRAEL]'s or [DIASPORA]'s default, not a guess.
  */
-enum class CandleLightingCustom(val minutes: Int) {
-    JERUSALEM(40),
+enum class CandleLightingCustom(
+    val minutes: Int,
+    val basis: SunsetBasis = SunsetBasis.SEA_LEVEL,
+    /** Metres, for an [SunsetBasis.ELEVATION] custom; null for one at sea level. */
+    val height: Int? = null,
+) {
+    /** The Ministry's times since Rosh Hashana 5786 fit 786–800 m; GeoNames 281184's height. */
+    JERUSALEM(40, SunsetBasis.ELEVATION, 786),
+
+    /** GeoNames 284375. */
+    BEITAR_ILLIT(40, SunsetBasis.ELEVATION, 675),
+
+    /** GeoNames 12156437. */
+    BEIT_EL(40, SunsetBasis.ELEVATION, 866),
+
+    /** GeoNames 283610. */
+    EMANUEL(40, SunsetBasis.ELEVATION, 404),
+
+    /** GeoNames 294258. */
+    MERON(40, SunsetBasis.ELEVATION, 653),
+
+    /** No GeoNames place of its own: Kokhav Ya'akov's (283046), the settlement it belongs to. */
+    TEL_ZION(40, SunsetBasis.ELEVATION, 752),
+
     PETACH_TIKVA(40),
     HAIFA(30),
-    ZIKHRON_YAAKOV(30),
-    SAFED(30),
-    TEL_AVIV(20),
-    BNEI_BRAK(20),
 
-    /** The rest of Israel, the towns bordering Jerusalem among them (Mevaseret, Ma'ale Adumim). */
+    /** Kiryat Ata, Kiryat Bialik, Kiryat Motzkin and Kiryat Yam. */
+    KRAYOT(30),
+    ZIKHRON_YAAKOV(30),
+
+    /** Its rabbinate's sunset is not known; sea level until it is (the luachs use elevation). */
+    SAFED(30),
+    TIBERIAS(30),
+    NAHARIYA(30),
+    KARMIEL(30),
+
+    /** The Ma'alot-Tarshiha municipality. */
+    MAALOT(30),
+    MODIIN_ILLIT(30),
+    KIRYAT_YEARIM(30),
+    NETIVOT(30),
+    OFAKIM(30),
+
+    /** The Ministry's times: 22 since Rosh Hashana 5786, 20 before. */
+    TEL_AVIV(22),
+    BNEI_BRAK(22),
+    RAMAT_GAN(22),
+    GIVATAYIM(22),
+    ASHDOD(22),
+
+    /**
+     * The rest of Israel, the towns bordering Jerusalem among them (Mevaseret, Ma'ale Adumim),
+     * and the places whose custom is unresolved (Beit Shemesh, Rehovot, Elad and others).
+     */
     ISRAEL(20),
 
     /** Everywhere outside Israel. */
@@ -32,9 +91,9 @@ enum class CandleLightingCustom(val minutes: Int) {
  * Resolves the candle-lighting custom of a place (TASK-125.1). Pure: no Android, no I/O.
  *
  * A place inside one of the municipal boundaries in [CandleLightingBoundaries] (OpenStreetMap,
- * from the Israel Ministry of Interior's boundaries) has that city's custom, whatever else is
- * known about it, so bundled cities, Jerusalem's neighbourhoods, GPS fixes and older saved cities
- * without a GeoNames id resolve alike. Any other place is [CandleLightingCustom.ISRAEL] when it is
+ * from the Israel Ministry of Interior's boundaries; a place area where OSM has no municipality)
+ * has that city's custom, whatever else is known about it, so bundled cities, Jerusalem's
+ * neighbourhoods, GPS fixes and older saved cities without a GeoNames id resolve alike. Any other place is [CandleLightingCustom.ISRAEL] when it is
  * in Israel, else [CandleLightingCustom.DIASPORA]. In Israel means the country code is IL, or, for
  * a place with no country code (a fix, an older saved city), that its time zone is Israel's, the
  * rule [IsraelMode.forZone] uses to preselect the walkthrough's choice.
@@ -43,8 +102,8 @@ enum class CandleLightingCustom(val minutes: Int) {
  */
 object CandleLightingCustoms {
 
-    /** The custom of [location]: its [CandleLightingCustom.minutes] and its label key. */
-    fun minutesFor(location: Location): CandleLightingCustom = customAt(
+    /** The custom of [location]: its minutes, sunset basis and height, and its label key. */
+    fun customFor(location: Location): CandleLightingCustom = customAt(
         latitude = location.latitude,
         longitude = location.longitude,
         countryCode = location.countryCode,
@@ -76,17 +135,42 @@ object CandleLightingCustoms {
         val boundary = Boundary(rings)
     }
 
-    /** The municipalities are disjoint, so their order does not matter. */
+    /**
+     * The municipalities (and the place areas standing in where OSM has none) are disjoint, so
+     * their order does not matter.
+     */
     private val CITIES: List<City> by lazy {
-        listOf(
-            City(CandleLightingCustom.JERUSALEM, CandleLightingBoundaries.JERUSALEM),
-            City(CandleLightingCustom.PETACH_TIKVA, CandleLightingBoundaries.PETACH_TIKVA),
-            City(CandleLightingCustom.HAIFA, CandleLightingBoundaries.HAIFA),
-            City(CandleLightingCustom.ZIKHRON_YAAKOV, CandleLightingBoundaries.ZIKHRON_YAAKOV),
-            City(CandleLightingCustom.SAFED, CandleLightingBoundaries.SAFED),
-            City(CandleLightingCustom.TEL_AVIV, CandleLightingBoundaries.TEL_AVIV),
-            City(CandleLightingCustom.BNEI_BRAK, CandleLightingBoundaries.BNEI_BRAK),
-        )
+        with(CandleLightingBoundaries) {
+            listOf(
+                City(CandleLightingCustom.JERUSALEM, JERUSALEM),
+                City(CandleLightingCustom.BEITAR_ILLIT, BEITAR_ILLIT),
+                City(CandleLightingCustom.BEIT_EL, BEIT_EL),
+                City(CandleLightingCustom.EMANUEL, EMANUEL),
+                City(CandleLightingCustom.MERON, MERON),
+                City(CandleLightingCustom.TEL_ZION, TEL_ZION),
+                City(CandleLightingCustom.PETACH_TIKVA, PETACH_TIKVA),
+                City(CandleLightingCustom.HAIFA, HAIFA),
+                City(CandleLightingCustom.KRAYOT, KIRYAT_ATA),
+                City(CandleLightingCustom.KRAYOT, KIRYAT_BIALIK),
+                City(CandleLightingCustom.KRAYOT, KIRYAT_MOTZKIN),
+                City(CandleLightingCustom.KRAYOT, KIRYAT_YAM),
+                City(CandleLightingCustom.ZIKHRON_YAAKOV, ZIKHRON_YAAKOV),
+                City(CandleLightingCustom.SAFED, SAFED),
+                City(CandleLightingCustom.TIBERIAS, TIBERIAS),
+                City(CandleLightingCustom.NAHARIYA, NAHARIYA),
+                City(CandleLightingCustom.KARMIEL, KARMIEL),
+                City(CandleLightingCustom.MAALOT, MAALOT_TARSHIHA),
+                City(CandleLightingCustom.MODIIN_ILLIT, MODIIN_ILLIT),
+                City(CandleLightingCustom.KIRYAT_YEARIM, KIRYAT_YEARIM),
+                City(CandleLightingCustom.NETIVOT, NETIVOT),
+                City(CandleLightingCustom.OFAKIM, OFAKIM),
+                City(CandleLightingCustom.TEL_AVIV, TEL_AVIV),
+                City(CandleLightingCustom.BNEI_BRAK, BNEI_BRAK),
+                City(CandleLightingCustom.RAMAT_GAN, RAMAT_GAN),
+                City(CandleLightingCustom.GIVATAYIM, GIVATAYIM),
+                City(CandleLightingCustom.ASHDOD, ASHDOD),
+            )
+        }
     }
 }
 

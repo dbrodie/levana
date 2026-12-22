@@ -5,19 +5,23 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import ninja.doskey.app.levana.domain.candle.SunsetBasis
 import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import kotlin.math.roundToInt
 
 /**
  * How the candle-lighting setting is stored (TASK-125.2): [MODE] says whether the place's custom
  * or the user's own number applies, and the own number stays in [OWN_MINUTES], the key the old
- * single setting used.
+ * single setting used. [OWN_BASIS] is the own number's sunset (TASK-132); without it, as for
+ * everyone who chose a number before it existed, the number counts from sea level.
  */
 internal object CandleLightingKeys {
     val MODE = stringPreferencesKey("candle_lighting_mode")
 
     /** The old single setting's key: its value is the own number now. */
     val OWN_MINUTES = doublePreferencesKey("candle_lighting_offset")
+
+    val OWN_BASIS = stringPreferencesKey("candle_lighting_own_basis")
 
     const val LOCAL_CUSTOM = "LOCAL_CUSTOM"
     const val OWN = "OWN"
@@ -26,7 +30,9 @@ internal object CandleLightingKeys {
 /** The stored setting; a missing or unrecognised mode follows the local custom. */
 internal fun Preferences.candleLightingSetting(): CandleLightingSetting = when (this[CandleLightingKeys.MODE]) {
     CandleLightingKeys.OWN -> CandleLightingSetting.Own(
-        (this[CandleLightingKeys.OWN_MINUTES] ?: CandleLightingSetting.LEGACY_DEFAULT_MINUTES).roundToInt()
+        (this[CandleLightingKeys.OWN_MINUTES] ?: CandleLightingSetting.LEGACY_DEFAULT_MINUTES).roundToInt(),
+        // A missing or unrecognised basis is sea level, the only one before TASK-132
+        SunsetBasis.entries.firstOrNull { it.name == this[CandleLightingKeys.OWN_BASIS] } ?: SunsetBasis.SEA_LEVEL,
     )
     else -> CandleLightingSetting.LocalCustom
 }
@@ -37,6 +43,7 @@ internal fun MutablePreferences.setCandleLightingSetting(setting: CandleLighting
         is CandleLightingSetting.Own -> {
             this[CandleLightingKeys.MODE] = CandleLightingKeys.OWN
             this[CandleLightingKeys.OWN_MINUTES] = setting.minutes.toDouble()
+            this[CandleLightingKeys.OWN_BASIS] = setting.basis.name
         }
     }
 }

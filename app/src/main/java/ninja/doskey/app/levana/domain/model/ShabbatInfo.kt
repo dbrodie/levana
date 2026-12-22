@@ -1,5 +1,7 @@
 package ninja.doskey.app.levana.domain.model
 
+import ninja.doskey.app.levana.domain.candle.CandleLightingRule
+
 import java.time.LocalDate
 
 /**
@@ -23,7 +25,12 @@ data class ShabbatInfo(
      */
     val candleLightingMinutes: Int? = null,
     /** What [candleLightingTime] is based on; null when no candles are lit this evening. */
-    val candleLightingBasis: CandleLightingBasis? = null
+    val candleLightingBasis: CandleLightingBasis? = null,
+    /**
+     * The whole rule [candleLightingMinutes] comes from, with its sunset basis and height
+     * (TASK-132); null when no candles are lit this evening. The card shows only the minutes.
+     */
+    val candleLightingRule: CandleLightingRule? = null,
 ) {
     /** Set only on days whose evening begins Shabbat or Yom Tov. */
     val showCandleLighting: Boolean

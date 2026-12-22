@@ -5,3 +5,4 @@
 #   latitude, longitude  decimal degrees from the source (the build keeps 0.001°)
 294649	31.75406	35.17114	Ir Gannim	English Wikipedia "Ir Ganim" (article coordinates, 2026-12-21); GeoNames' 31.750, 35.150 is 2 km west, outside Jerusalem's boundary
 293839	32.77750	35.02167	Qiryat HaTekhniyyon	Hebrew and English Wikipedia, the Technion's article (קריית הטכניון redirects there; infobox coordinates, 2026-12-21); GeoNames' 32.777, 35.033 is 1 km east, outside Haifa's boundary
+284375	31.69640	35.11436	Beitar Illit	Hebrew Wikipedia "ביתר עילית" (article coordinates, 2026-12-22); GeoNames' 31.700, 35.117 (rounded to the minute) is in a hole of Beitar Illit's municipal boundary, so the city would miss its candle-lighting custom (TASK-132)
