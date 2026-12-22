@@ -3,9 +3,11 @@ id: TASK-131
 title: >-
   Show Ta'anit Bechorot on Erev Pesach (or the Thursday before when Erev Pesach
   is Shabbat)
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-22T11:56:28Z'
+updated_date: '2026-12-22T12:09:49Z'
 labels:
   - holidays
   - halacha
