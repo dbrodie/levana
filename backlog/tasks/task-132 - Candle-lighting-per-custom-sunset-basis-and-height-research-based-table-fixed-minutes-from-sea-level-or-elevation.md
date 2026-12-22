@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-22T14:35:42Z'
-updated_date: '2026-12-22T14:35:47Z'
+updated_date: '2026-12-22T15:36:37Z'
 labels:
   - candle-lighting
   - halacha
@@ -67,6 +67,19 @@ The walkthrough and Shabbat cards show candle-lighting times; check whether stor
 - [ ] #4 Settings shows each custom's minutes and sunset basis; the Shabbat card's basis line is unchanged; dayinfo prints basis and height
 - [ ] #5 Every row of the Ministry dataset for Jerusalem (from 5786), Haifa, Tel Aviv and Be'er Sheva is matched, with the app at most one minute earlier and never later; fixture licence recorded
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. **Domain** (`domain/candle/`): `SunsetBasis { SEA_LEVEL, ELEVATION }`. `CandleLightingCustom(minutes, basis, height)`; heights are the GeoNames DEM at the bundled place's point (as Jerusalem's 786): Jerusalem 281184 → 786, Beitar Illit 284375 → 675, Emanuel 283610 → 404, Beit El 12156437 → 866, Meron 294258 → 653, Tel Zion (no GeoNames place; Kokhav Ya'akov 283046, the settlement it is part of) → 752. New rows per the table: 40 elevation (Beitar Illit, Emanuel, Tel Zion, Beit El, Meron); 30 sea level (Tiberias, Kiryat Ata, Kiryat Bialik, Kiryat Motzkin, Kiryat Yam, Nahariya, Karmiel, Ma'alot-Tarshiha, Modiin Illit, Kiryat Ye'arim, Netivot, Ofakim); 22 sea level (Tel Aviv, Bnei Brak, Ramat Gan, Givatayim, Ashdod); Safed 30 sea level; Petach Tikva 40 sea level; Haifa 30 sea level; Israel 20 / Diaspora 18 sea level. A resolved `CandleLightingRule(minutes, basis, height)` replaces `minutesAt`.
+2. **Fixed minutes**: `CandleLightingSetting.Own(minutes, basis = SEA_LEVEL)`. Elevation height = the place's custom height if its custom has one, else the place's bundled GeoNames height (`Location.placeHeight`); no known height (a GPS fix outside those cities) counts from sea level and says so. GPS altitude (`Location.elevation`) is never read. Stored under a new key; a missing key is sea level, so existing users keep sea level with no write.
+3. **Engine** (`ZmanimRepository.candleLighting`): only the candle-lighting sunset uses the rule's height (KosherJava `sunset` on a calendar at that height); every other zman, plag (the clamp) and Shkia stay sea level.
+4. **City data**: `build_city_data.py` writes the GeoNames DEM (≥ 0; no-data → empty) as a new `places.txt` column and a `zones.tsv` column; README section 5 updated; asset rebuilt from the pinned 2026-12-16 download. `CityTable`/`CityRepository` read it into `Location.placeHeight`. Saved cities from before get theirs once through a DataStore migration (by GeoNames id, aliases and legacy names).
+5. **Boundaries**: `build_candle_boundaries.py` gains the new OSM relations (admin_level 8 municipalities) and, where OSM has no municipality (Modiin Illit; Meron and Tel Zion, which are in regional councils), the place's own OSM area (way or multipolygon); fetched, pinned, regenerated, README updated. APK size before/after recorded.
+6. **Display**: Settings row summary and the dialog show each custom's minutes and basis (grouped table under the local-custom choice); the fixed-minutes choice gets a sea level / elevation choice. The Shabbat card basis line is unchanged. dayinfo prints the custom, minutes, basis and height.
+7. **Tests**: the data.gov.il dataset as a test fixture (licence checked and recorded first) checked row by row for Jerusalem from Rosh Hashana 5786, Tel Aviv from 5786, Haifa and Be'er Sheva (all rows), the app 0–1 minute earlier, never later; Jerusalem 2026-12-25 16:06; unit tests per table row, fixed-minutes elevation, migration (basis default and city heights), plag clamp with elevation; customs test updated; `test_build_*` updated.
+8. **Verify**: AGENTS.md gate + `:app:verifyRoborazziDebug`; re-record only failing baselines; dayinfo evidence (Jerusalem, Tel Aviv, Bnei Brak, Haifa, Be'er Sheva, a new 30 and a new 40 town, fixed-minutes elevation) and Settings renders EN/HE in /tmp/TASK-132/. Discoveries to backlog/handover/TASK-132.md.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
