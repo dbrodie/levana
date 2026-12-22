@@ -111,7 +111,7 @@ Store listing: Jerusalem candle lighting moves about 5 minutes later (agenda 3:5
 - Note: "The height comes from the city list, never from GPS. Where none is known, sea level." / "הגובה לפי רשימת הערים, לעולם לא לפי ה־GPS. כשאין גובה ידוע, לפי פני הים."
 - Place names: "the Krayot" / "הקריות", "the rest of Israel" / "שאר ארץ ישראל", "the Diaspora" / "חוץ לארץ", "Ma’alot-Tarshiha", "Petah Tikva", etc. (candle_custom_*).
 
-## Verification (tested tree: 3381c695 + the working tree committed with these notes)
+## Verification (tested commit 5ab993a5: the gate ran on its code; only this task file changed after)
 - Gate + `:app:verifyRoborazziDebug --continue`: BUILD SUCCESSFUL; 1407 tests, 0 failures, 9 skipped; lint 0 errors, 59 warnings (one new: Typos "alot" on the place name Ma’alot-Tarshiha, like the existing "Alot hashachar"); checkScreenshotBaselines passed. Log /tmp/TASK-132/gate4.log.
 - Python: test_build_city_data 40 OK, test_build_candle_boundaries 11 OK.
 - Ministry fixture (`app/src/test/resources/candle/ministry_candle_lighting.tsv`, 427 rows, `MinistryCandleLightingTest`, summary /tmp/TASK-132/ministry_summary.txt):
