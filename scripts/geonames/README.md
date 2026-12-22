@@ -59,7 +59,7 @@ From <https://download.geonames.org/export/dump/>; `sources.sha256` holds the SH
 
 | File | What is used |
 |---|---|
-| `cities5000.zip` | Every place with 5,000+ people, worldwide. |
+| `cities5000.zip` | Every place with 5,000+ people, worldwide. Its `dem` column is each place's height (step 5). |
 | `IL.zip` | Every GeoNames feature in Israel: all its populated places are bundled. |
 | `PS.zip` | The Palestinian territories: the Israeli communities in Judea and Samaria listed in `judea_samaria.tsv` and the Jerusalem places in `jerusalem.tsv` are bundled from it, and every place coded `STLMT` must be listed. |
 | `admin1CodesASCII.txt` | Region (admin1) names and their GeoNames ids. |
@@ -179,9 +179,22 @@ Read from `alternateNamesV2.txt`, for places, regions and counties:
 ### 5. Coordinates
 
 Latitude and longitude are kept to 0.001° (at most 111 m, under half a second of sunrise or
-sunset). **No elevation**: every zman the app shows uses sea-level sunrise and sunset
-(KosherJava's `useElevation` is off), so new cities get elevation 0; saved cities and GPS fixes
-keep theirs (DRAFT-8 notes the Tisha B'Av start as the one exception).
+sunset). **No elevation for the zmanim**: every zman the app shows uses sea-level sunrise and
+sunset (KosherJava's `useElevation` is off), so new cities get elevation 0; saved cities and GPS
+fixes keep theirs (DRAFT-8 notes the Tisha B'Av start as the one exception).
+
+**Height for candle lighting** (TASK-132): each place keeps a height in metres, the last
+column of `places.txt` and `zones.tsv`, saved with a city as `Location.placeHeight`. Only
+candle lighting reads it, and only when the user counts a fixed number of minutes from the
+sunset at the city's height (a custom with a height of its own, like Jerusalem's 786 m, uses
+that). It is GeoNames' `dem` column, the digital elevation model (SRTM3, else GTOPO30) at the
+place's point: filled for every place, so every height comes from one model. GeoNames' own
+`elevation` column, filled by hand for few places, is not used. Below sea level is 0 (Tiberias,
+the Dead Sea); GeoNames' no-data value (-9999, over water) and the places of `additions.tsv`
+have no height (empty), and the app then counts from sea level. A place moved by
+`coordinate_overrides.tsv` keeps GeoNames' height. The column adds about 105 kB to the
+compressed asset. GPS altitude is never used for candle lighting: it varies from fix to fix
+and can be below zero (DRAFT-47).
 
 `coordinate_overrides.tsv` replaces GeoNames' coordinates of the places it lists, before the merge
 (TASK-125.2). A neighbourhood GeoNames puts outside its own city would get the wrong
@@ -189,7 +202,8 @@ candle-lighting custom, since the custom follows the municipal boundary (see
 [Candle-lighting boundaries](#candle-lighting-boundaries-openstreetmap)). To find such places,
 list the bundled neighbourhoods (population 0) of a city's district that fall outside its
 boundary and compare each with its Wikipedia or OpenStreetMap position; in the 2026-12-16 data
-Ir Gannim was the only one in Jerusalem's district.
+Ir Gannim was the only one in Jerusalem's district. TASK-132 added Beitar Illit itself: GeoNames
+has it at 31.700, 35.117 (rounded to the minute), in a hole of its municipal boundary.
 
 ### 6. Merge near-duplicates
 
@@ -327,11 +341,11 @@ See [Outputs](#outputs). The build prints the counts, e.g.
 
 | File | Content |
 |---|---|
-| `places.txt` | Column-wise. Line 1: `levana-places-1<TAB><count>`. Lines 2–10: one column each, values separated by tabs, places ordered by country, admin1, id: id (difference from the previous id), English name, country code, admin1 code, latitude, longitude (thousandths of a degree, difference from the previous place), time zone, population, extra search keys (`\|`-separated; the normalized English and Hebrew names are left out, the app derives them). Column-wise and delta-encoded, it compresses to about 1.3 MB in the APK. Read by `CityTable.parse`. |
+| `places.txt` | Column-wise. Line 1: `levana-places-2<TAB><count>`. Lines 2–11: one column each, values separated by tabs, places ordered by country, admin1, id: id (difference from the previous id), English name, country code, admin1 code, latitude, longitude (thousandths of a degree, difference from the previous place), time zone, population, extra search keys (`\|`-separated; the normalized English and Hebrew names are left out, the app derives them), height in metres (empty when unknown, step 5). Column-wise and delta-encoded, it compresses to about 1.4 MB in the APK. Read by `CityTable.parse`. |
 | `hebrew.tsv` | GeoNames id, Hebrew name; sorted by id. Places without one show their English name in the Hebrew UI too. |
 | `regions.tsv` | `country.admin1`, English name, Hebrew name (may be empty). |
 | `counties.tsv` | GeoNames id of the place, English county, Hebrew county (may be empty); sorted by id. Only places a same-named place in their region needs telling apart from. |
-| `zones.tsv` | Time zone, id, English name, country, admin1, latitude, longitude (thousandths), population: one fallback city per zone, most populous first. Small, so it is read without loading `places.txt`. |
+| `zones.tsv` | Time zone, id, English name, country, admin1, latitude, longitude (thousandths), population, height: one fallback city per zone, most populous first. Small, so it is read without loading `places.txt`. |
 | `aliases.tsv` | Merged id, id of the place that stayed; sorted by merged id. `CityRepository.localize` resolves a saved city's id through it. |
 
 A saved city stores its own name, coordinates, zone, GeoNames id, country and region codes
@@ -476,44 +490,64 @@ including Shilat, in the former no man's land.
 
 ## Candle-lighting boundaries (OpenStreetMap)
 
-Candle lighting follows the local custom (TASK-125): Jerusalem and Petah Tikva 40 minutes,
-Haifa, Zikhron Ya'akov and Safed 30, Tel Aviv, Bnei Brak and the rest of Israel 20, elsewhere
-18. A place is matched to its city by municipal boundary, so a bundled city, a Jerusalem
-neighbourhood and a GPS fix resolve alike, and Ramot is Jerusalem while Mevaseret Zion is not
-(`CandleLightingCustoms`, `app/src/main/java/ninja/doskey/app/levana/domain/candle/`).
+Candle lighting follows the local custom (TASK-125, TASK-132): each place's minutes and the
+sunset they count from, as its rabbinate chose (`CandleLightingCustom`). A place is matched to
+its custom by municipal boundary, so a bundled city, a Jerusalem neighbourhood and a GPS fix
+resolve alike, and Ramot is Jerusalem while Mevaseret Zion is not (`CandleLightingCustoms`,
+`app/src/main/java/ninja/doskey/app/levana/domain/candle/`).
 
-- **Source**: the cities' OpenStreetMap relations (`boundary=administrative`,
-  `admin_level=8`, all tagged `source=Israel Ministry of Interior`), listed in `RELATIONS` in
-  `build_candle_boundaries.py`: Jerusalem 1381350, Petah Tikva 1382816, Haifa 1387888,
-  Zikhron Ya'akov 1392828, Safed 1379335, Tel Aviv-Yafo 1382494, Bnei Brak 1382817. The
-  Ministry's own layer on data.gov.il was not used: its downloads refuse scripted clients
-  (CloudFront 403, 2026-12-21).
+- **Source**: the OpenStreetMap elements listed in `RELATIONS` in `build_candle_boundaries.py`.
+  - Municipalities (`boundary=administrative`, `admin_level=8` relations, those inside the Green
+    Line tagged `source=Israel Ministry of Interior`): Jerusalem 1381350, Petah Tikva 1382816,
+    Haifa 1387888, Zikhron Ya'akov 1392828, Safed 1379335, Tel Aviv-Yafo 1382494, Bnei Brak
+    1382817 (TASK-125); Beitar Illit 10044900, Emanuel 11992970, Beit El 2265371 (no `source`
+    tag), Tiberias 1387273, Kiryat Ata 1387454, Kiryat Bialik 1387456, Kiryat Motzkin 1387964,
+    Kiryat Yam 1387931, Nahariya 1932164, Karmiel 1387990, Ma'alot-Tarshiha 1404529, Kiryat
+    Ye'arim 1381559, Netivot 1379103, Ofakim 1379102, Ramat Gan 1382493, Givatayim 1382923,
+    Ashdod 1380013 (TASK-132).
+  - Place areas, where OSM has no municipality (TASK-132): Modiin Illit, a city with no
+    `admin_level=8` relation in OSM (way 220261637, `place=city`); Meron, a moshav of the Merom
+    HaGalil regional council (relation 21217586, `place=village` multipolygon); Tel Zion, the
+    Haredi part of Kokhav Ya'akov in the Mateh Binyamin regional council (way 94532257,
+    `place=village`). A place area is OSM's outline of the built-up place, not a legal
+    boundary.
+  - The Ministry's own layer on data.gov.il was not used: its downloads refuse scripted clients
+    (CloudFront 403, 2026-12-21). Found by name with OSM Nominatim (TASK-132).
 - **Licence**: (c) OpenStreetMap contributors, ODbL 1.0. The generated
   `CandleLightingBoundaries.kt` is a derivative database under ODbL; attributed in
   `THIRD_PARTY_NOTICES.md` (text in `scripts/generate_third_party_notices.py`).
 - **Download**: `python3 -I scripts/geonames/build_candle_boundaries.py --fetch <dir>` saves
-  each `relation/<id>/full` from the OSM API and prints its SHA-256; the pins in
-  `candle_boundaries.sha256` are for the 2026-12-21 download (relation versions are in the
-  generated file's comments). The download is not committed.
+  each `<relation|way>/<id>/full` from the OSM API and prints its SHA-256; the pins in
+  `candle_boundaries.sha256` are for the 2026-12-22 download (element versions are in the
+  generated file's comments). The download is not committed. The API's files name the server
+  that answered, so a new download of unchanged elements has new hashes: the TASK-125 cities
+  were refetched for TASK-132 at the same relation versions and their generated boundaries did
+  not change.
 - **Build**: `python3 -I scripts/geonames/build_candle_boundaries.py <dir>` checks the pins
-  and writes `CandleLightingBoundaries.kt` (about 1.5 minutes, most of it the check below).
+  and writes `CandleLightingBoundaries.kt` (about 2 minutes, most of it the check below).
 - **Simplification**: the outer and inner ways are joined into rings (Jerusalem has two outer
   rings and two holes: Ramat Rachel and land by Beit Zayit, both Mateh Yehuda), projected to
   metres and simplified with Douglas-Peucker at 40 m, so the simplified boundary is within 40 m
   of OSM's everywhere and keeps only OSM vertices; a ring that would cross itself or another is
-  redone at half the tolerance (none needed it). The script prints, per city, the vertex counts
-  and the farthest point of a 25 m grid where the simplified and full boundaries disagree
-  (31–36 m). 2026-12-21 result: 6,138 OSM vertices → 916 (Jerusalem 263, Zikhron Ya'akov 167,
-  Petah Tikva 144, Haifa 115, Tel Aviv 109, Safed 94, Bnei Brak 24); no bundled Israeli place
-  falls on a different side of any boundary simplified or not.
-- **Tests**: `test_build_candle_boundaries.py` (ring joining, simplification bound, holes, pins)
-  and the app's `CandleLightingCustomsTest` (the cities, Jerusalem's neighbourhoods including
-  `jerusalem.tsv`, GPS points, the towns just outside, fixes without a country, places abroad,
-  and every bundled place).
-- **Refreshing**: fetch, check that the relations are still the municipalities (the tags in
-  the generated comments), update the pins, build, and read the diff of the generated file and
-  the printed report. A new custom city needs its relation in `RELATIONS`, a constant in
-  `CandleLightingCustom` and an entry in `CandleLightingCustoms`.
+  redone at half the tolerance (TASK-132: Tiberias at 10 m, a few of Beitar Illit's and
+  Nahariya's rings at 20 m). The script prints, per place, the vertex counts and the farthest
+  point of a 25 m grid where the simplified and full boundaries disagree (8–37 m). 2026-12-22
+  result: 12,679 OSM vertices → 2,262 (the TASK-125 cities as before, 916; Beitar Illit 230,
+  Tiberias 171, Karmiel 111, Ma'alot-Tarshiha 108, Ramat Gan 82, Kiryat Ata 80, Ashdod 80,
+  Nahariya 78, Netivot 68, Emanuel 66, Kiryat Bialik 45, Modiin Illit 45, Givatayim 32, Meron 28,
+  Beit El 27, Kiryat Yam 20, Ofakim 20, Tel Zion 20, Kiryat Ye'arim 18, Kiryat Motzkin 17).
+  The generated file grew from 314 to about 900 lines. With the city heights, the unsigned
+  release APK grew from 7,428,653 to 7,582,721 bytes (+154 KB: `places.txt` +105 KB compressed,
+  code +33 KB, strings +15 KB).
+- **Tests**: `test_build_candle_boundaries.py` (ring joining, simplification bound, holes, a
+  closed way, pins) and the app's `CandleLightingCustomsTest` (the table, the cities and new
+  towns, Jerusalem's neighbourhoods including `jerusalem.tsv`, GPS points, the towns just
+  outside, fixes without a country, places abroad, and every bundled place).
+- **Refreshing**: fetch, check that the elements are still the municipalities or places (the
+  tags in the generated comments), update the pins, build, and read the diff of the generated
+  file and the printed report. A new custom place needs its element in `RELATIONS`, a constant
+  in `CandleLightingCustom` (minutes, sunset, height), an entry in `CandleLightingCustoms`, a
+  name in the strings (`candle_custom_*`) and Settings' table follows.
 
 ## Licences and attribution
 

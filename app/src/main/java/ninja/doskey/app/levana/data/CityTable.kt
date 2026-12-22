@@ -13,6 +13,8 @@ class CityTable internal constructor(
     val longitudes: IntArray,
     val zones: Array<String>,
     val populations: IntArray,
+    /** Each place's height in metres (GeoNames' DEM, TASK-132), [NO_HEIGHT] when unknown. */
+    val heights: IntArray,
     /**
      * Every place's normalized keys in one string, place after place: `\u0001key\u0001key…\u0001`
      * (English name, Hebrew name, then alternates). One string lets a search run a few fast
@@ -101,7 +103,9 @@ class CityTable internal constructor(
     fun rowOf(id: Int): Int = ids.indexOf(id)
 
     companion object {
-        const val FORMAT = "levana-places-1"
+        const val FORMAT = "levana-places-2"
+        /** A place GeoNames has no height for. */
+        const val NO_HEIGHT = -1
         const val MAX_RESULTS = 50
         private const val SEP = '\u0001'
         /** The country whose places' keys are transliteration-folded. */
@@ -135,6 +139,7 @@ class CityTable internal constructor(
             val zones = column(6).map(::intern).toTypedArray()
             val populations = column(7).map(String::toInt).toIntArray()
             val extra = column(8)
+            val heights = column(9).map { it.toIntOrNull() ?: NO_HEIGHT }.toIntArray()
             require(n <= ROW_MASK) { "Too many places for the search's sort keys: $n" }
             val keyStart = IntArray(n + 1)
             val primaryEnd = IntArray(n)
@@ -163,7 +168,7 @@ class CityTable internal constructor(
             }
             keyStart[n] = sb.length
             foldedStart.add(folded.length)
-            return CityTable(ids, names, countries, admin1, latitudes, longitudes, zones, populations,
+            return CityTable(ids, names, countries, admin1, latitudes, longitudes, zones, populations, heights,
                 sb.toString(), keyStart, primaryEnd, folded.toString(), foldedStart.toIntArray(), foldedRows.toIntArray())
         }
 
@@ -218,11 +223,13 @@ data class ZoneCity(
     val latitude: Int,
     val longitude: Int,
     val population: Int,
+    /** Metres (GeoNames' DEM, TASK-132); null when unknown. */
+    val height: Int? = null,
 )
 
 /** zones.tsv, in file order: most populous first. */
 internal fun parseZoneCities(text: String): List<ZoneCity> =
     text.lineSequence().filter { it.isNotEmpty() }.map { line ->
         val c = line.split('\t')
-        ZoneCity(c[0], c[1].toInt(), c[2], c[3], c[4], c[5].toInt(), c[6].toInt(), c[7].toInt())
+        ZoneCity(c[0], c[1].toInt(), c[2], c[3], c[4], c[5].toInt(), c[6].toInt(), c[7].toInt(), c.getOrNull(8)?.toIntOrNull())
     }.toList()

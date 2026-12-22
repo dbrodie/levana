@@ -6,16 +6,19 @@ app/src/main/java/ninja/doskey/app/levana/domain/candle/CandleLightingBoundaries
     python3 -I scripts/geonames/build_candle_boundaries.py --fetch <download-dir>
     python3 -I scripts/geonames/build_candle_boundaries.py <download-dir>
 
---fetch downloads each relation in RELATIONS from the OpenStreetMap API
-(https://api.openstreetmap.org/api/0.6/relation/<id>/full) into <download-dir> as
-relation-<id>.osm and prints the files' SHA-256 for candle_boundaries.sha256. Without it the
+--fetch downloads each element in RELATIONS from the OpenStreetMap API
+(https://api.openstreetmap.org/api/0.6/<relation|way>/<id>/full) into <download-dir> as
+<relation|way>-<id>.osm and prints the files' SHA-256 for candle_boundaries.sha256. Without it the
 script reads those files and stops unless their SHA-256 match candle_boundaries.sha256, so the
 Kotlin file is only ever built from the pinned download and two runs give identical output.
 The app build never runs this script and never downloads anything.
 
 Data: OpenStreetMap (https://www.openstreetmap.org/copyright), (c) OpenStreetMap contributors,
 Open Database License 1.0. Each relation is an Israeli municipality's boundary
-(boundary=administrative, admin_level=8), tagged source="Israel Ministry of Interior".
+(boundary=administrative, admin_level=8), tagged source="Israel Ministry of Interior", except
+for the few places OSM has no municipality for (Modiin Illit, and Meron and Tel Zion, which
+belong to regional councils): their own place area, a closed way or a multipolygon relation
+tagged place=*, stands in (TASK-132).
 
 Simplification: each ring (outer and inner way chains joined end to end) is projected to
 metres about the city and simplified with Douglas-Peucker to TOLERANCE_M, so every point of the
@@ -42,18 +45,42 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 PINS = HERE / "candle_boundaries.sha256"
 OUTPUT = ROOT / "app/src/main/java/ninja/doskey/app/levana/domain/candle/CandleLightingBoundaries.kt"
-API = "https://api.openstreetmap.org/api/0.6/relation/{}/full"
+API = "https://api.openstreetmap.org/api/0.6/{}/{}/full"
 USER_AGENT = "levana-data-prep/1.0"
 
-# Kotlin name, OSM relation id, English name for the comment
+RELATION, WAY = "relation", "way"
+
+# Kotlin name, OSM element type, OSM id, English name for the comment. The municipalities
+# (boundary=administrative, admin_level=8) first, then the place areas standing in for one.
 RELATIONS = (
-    ("JERUSALEM", 1381350, "Jerusalem"),
-    ("PETACH_TIKVA", 1382816, "Petah Tikva"),
-    ("HAIFA", 1387888, "Haifa"),
-    ("ZIKHRON_YAAKOV", 1392828, "Zikhron Ya'akov"),
-    ("SAFED", 1379335, "Safed"),
-    ("TEL_AVIV", 1382494, "Tel Aviv-Yafo"),
-    ("BNEI_BRAK", 1382817, "Bnei Brak"),
+    ("JERUSALEM", RELATION, 1381350, "Jerusalem"),
+    ("PETACH_TIKVA", RELATION, 1382816, "Petah Tikva"),
+    ("HAIFA", RELATION, 1387888, "Haifa"),
+    ("ZIKHRON_YAAKOV", RELATION, 1392828, "Zikhron Ya'akov"),
+    ("SAFED", RELATION, 1379335, "Safed"),
+    ("TEL_AVIV", RELATION, 1382494, "Tel Aviv-Yafo"),
+    ("BNEI_BRAK", RELATION, 1382817, "Bnei Brak"),
+    # TASK-132
+    ("BEITAR_ILLIT", RELATION, 10044900, "Beitar Illit"),
+    ("EMANUEL", RELATION, 11992970, "Emanuel"),
+    ("BEIT_EL", RELATION, 2265371, "Beit El"),
+    ("TIBERIAS", RELATION, 1387273, "Tiberias"),
+    ("KIRYAT_ATA", RELATION, 1387454, "Kiryat Ata"),
+    ("KIRYAT_BIALIK", RELATION, 1387456, "Kiryat Bialik"),
+    ("KIRYAT_MOTZKIN", RELATION, 1387964, "Kiryat Motzkin"),
+    ("KIRYAT_YAM", RELATION, 1387931, "Kiryat Yam"),
+    ("NAHARIYA", RELATION, 1932164, "Nahariya"),
+    ("KARMIEL", RELATION, 1387990, "Karmiel"),
+    ("MAALOT_TARSHIHA", RELATION, 1404529, "Ma'alot-Tarshiha"),
+    ("KIRYAT_YEARIM", RELATION, 1381559, "Kiryat Ye'arim"),
+    ("NETIVOT", RELATION, 1379103, "Netivot"),
+    ("OFAKIM", RELATION, 1379102, "Ofakim"),
+    ("RAMAT_GAN", RELATION, 1382493, "Ramat Gan"),
+    ("GIVATAYIM", RELATION, 1382923, "Givatayim"),
+    ("ASHDOD", RELATION, 1380013, "Ashdod"),
+    ("MODIIN_ILLIT", WAY, 220261637, "Modiin Illit"),
+    ("MERON", RELATION, 21217586, "Meron"),
+    ("TEL_ZION", WAY, 94532257, "Tel Zion"),
 )
 
 TOLERANCE_M = 40.0
@@ -62,8 +89,8 @@ M_PER_DEG_LAT = 110_574.0
 M_PER_DEG_LON_EQUATOR = 111_320.0
 
 
-def file_name(relation: int) -> str:
-    return f"relation-{relation}.osm"
+def file_name(kind: str, element: int) -> str:
+    return f"{kind}-{element}.osm"
 
 
 def sha256(path: Path) -> str:
@@ -72,13 +99,13 @@ def sha256(path: Path) -> str:
 
 def fetch(directory: Path) -> None:
     directory.mkdir(parents=True, exist_ok=True)
-    for _, relation, _ in RELATIONS:
-        request = urllib.request.Request(API.format(relation), headers={"User-Agent": USER_AGENT})
+    for _, kind, element, _ in RELATIONS:
+        request = urllib.request.Request(API.format(kind, element), headers={"User-Agent": USER_AGENT})
         with urllib.request.urlopen(request, timeout=120) as response:
-            (directory / file_name(relation)).write_bytes(response.read())
+            (directory / file_name(kind, element)).write_bytes(response.read())
         time.sleep(1)
-    for _, relation, _ in RELATIONS:
-        print(f"{sha256(directory / file_name(relation))}  {file_name(relation)}")
+    for _, kind, element, _ in RELATIONS:
+        print(f"{sha256(directory / file_name(kind, element))}  {file_name(kind, element)}")
 
 
 def check_pins(directory: Path) -> None:
@@ -87,8 +114,8 @@ def check_pins(directory: Path) -> None:
         if line.strip() and not line.startswith("#"):
             digest, name = line.split()
             pins[name] = digest
-    for _, relation, _ in RELATIONS:
-        name = file_name(relation)
+    for _, kind, element, _ in RELATIONS:
+        name = file_name(kind, element)
         path = directory / name
         if not path.exists():
             sys.exit(f"missing {path}")
@@ -97,15 +124,22 @@ def check_pins(directory: Path) -> None:
 
 
 class Relation:
-    def __init__(self, path: Path, relation: int):
+    """A relation's outer and inner rings, or a closed way's one outer ring."""
+
+    def __init__(self, path: Path, relation: int, kind: str = RELATION):
         root = ET.parse(path).getroot()
         nodes = {n.get("id"): (float(n.get("lat")), float(n.get("lon"))) for n in root.iter("node")}
         ways = {w.get("id"): [nd.get("ref") for nd in w.findall("nd")] for w in root.iter("way")}
-        element = next(r for r in root.iter("relation") if r.get("id") == str(relation))
+        element = next(r for r in root.iter(kind) if r.get("id") == str(relation))
+        self.kind = kind
         self.version = element.get("version")
         self.timestamp = element.get("timestamp")
         self.tags = {t.get("k"): t.get("v") for t in element.findall("tag")}
         self.rings: list[tuple[str, list[tuple[float, float]]]] = []
+        if kind == WAY:
+            for ring in join_rings([ways[str(relation)]]):
+                self.rings.append(("outer", [nodes[n] for n in ring]))
+            return
         for role in ("outer", "inner"):
             members = [ways[m.get("ref")] for m in element.findall("member")
                        if m.get("type") == "way" and m.get("role") == role]
@@ -240,8 +274,8 @@ def disagreement(full: list[list], simple: list[list]) -> tuple[int, float]:
 
 def build(directory: Path) -> tuple[str, list[str]]:
     blocks, report = [], []
-    for name, relation_id, english in RELATIONS:
-        relation = Relation(directory / file_name(relation_id), relation_id)
+    for name, kind, relation_id, english in RELATIONS:
+        relation = Relation(directory / file_name(kind, relation_id), relation_id, kind)
         lats = [p[0] for _, r in relation.rings for p in r]
         lons = [p[1] for _, r in relation.rings for p in r]
         projection = Projection((min(lats) + max(lats)) / 2, (min(lons) + max(lons)) / 2)
@@ -261,7 +295,7 @@ def build(directory: Path) -> tuple[str, list[str]]:
         vertices = sum(len(r) for r in simple)
         roles = ", ".join(f"{role} {len(s)}" for (role, _), s in zip(relation.rings, simple))
         report.append(
-            f"{english}: relation {relation_id} v{relation.version}, {sum(len(r) for r in full)} -> "
+            f"{english}: {kind} {relation_id} v{relation.version}, {sum(len(r) for r in full)} -> "
             f"{vertices} vertices ({roles}); tolerance {', '.join(f'{t:g}' for t in tolerances)} m; "
             f"{count} grid points differ, farthest {worst:.0f} m from the OSM boundary"
         )
@@ -273,10 +307,11 @@ def build(directory: Path) -> tuple[str, list[str]]:
                 values += [f"{lat:.5f}", f"{lon:.5f}"]
             lines = [", ".join(values[i:i + 8]) for i in range(0, len(values), 8)]
             rings.append("        doubleArrayOf(\n" + ",\n".join(f"            {l}" for l in lines) + ",\n        ),")
+        what = "" if "boundary" in relation.tags else f", the place area (place={relation.tags.get('place')})"
         blocks.append(
             f"    /**\n"
-            f"     * {english} ({relation.tags.get('name', '')}): OSM relation {relation_id} version "
-            f"{relation.version} ({relation.timestamp[:10]}),\n"
+            f"     * {english} ({relation.tags.get('name', '')}): OSM {kind} {relation_id} version "
+            f"{relation.version} ({relation.timestamp[:10]}){what},\n"
             f"     * {len(simple)} ring{'s' if len(simple) > 1 else ''}, {vertices} vertices.\n"
             f"     */\n"
             f"    val {name}: List<DoubleArray> = listOf(\n" + "\n".join(rings) + "\n    )\n"
@@ -287,10 +322,10 @@ def build(directory: Path) -> tuple[str, list[str]]:
         "// (https://www.openstreetmap.org/copyright).\n"
         "package ninja.doskey.app.levana.domain.candle\n\n"
         "/**\n"
-        " * The municipal boundaries of the places with their own candle-lighting custom: each a list of\n"
-        " * rings (outer boundaries and holes, matched even-odd), each ring latitude, longitude pairs in\n"
-        f" * degrees. Simplified to within {TOLERANCE_M:g} m of the OpenStreetMap boundary\n"
-        " * (see scripts/geonames/README.md).\n"
+        " * The municipal boundaries of the places with their own candle-lighting custom (or, where OSM\n"
+        " * has no municipality, the place's own area): each a list of rings (outer boundaries and holes,\n"
+        " * matched even-odd), each ring latitude, longitude pairs in degrees. Simplified to within\n"
+        f" * {TOLERANCE_M:g} m of the OpenStreetMap boundary (see scripts/geonames/README.md).\n"
         " */\n"
         "internal object CandleLightingBoundaries {\n" + "\n".join(blocks) + "}\n"
     )

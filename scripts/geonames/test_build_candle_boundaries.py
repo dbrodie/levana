@@ -89,6 +89,21 @@ class RelationTest(unittest.TestCase):
         self.assertEqual([(31.0, 35.0), (31.0, 35.1), (31.1, 35.1), (31.1, 35.0)], relation.rings[0][1])
         self.assertEqual(3, len(relation.rings[1][1]))
 
+    def test_a_closed_way_is_one_outer_ring(self):
+        # TASK-132: a place area (place=*) where OSM has no municipality
+        nodes = {1: (31.0, 35.0), 2: (31.0, 35.1), 3: (31.1, 35.1)}
+        lines = ['<osm version="0.6">']
+        lines += [f'<node id="{i}" lat="{lat}" lon="{lon}"/>' for i, (lat, lon) in nodes.items()]
+        lines += ['<way id="5" version="3" timestamp="2026-12-22T00:00:00Z">', '<nd ref="1"/>', '<nd ref="2"/>',
+                  '<nd ref="3"/>', '<nd ref="1"/>', '<tag k="place" v="village"/>', "</way>", "</osm>"]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "way-5.osm"
+            path.write_text("\n".join(lines), encoding="utf-8")
+            way = build.Relation(path, 5, build.WAY)
+        self.assertEqual("3", way.version)
+        self.assertEqual({"place": "village"}, way.tags)
+        self.assertEqual([("outer", [(31.0, 35.0), (31.0, 35.1), (31.1, 35.1)])], way.rings)
+
     def test_projection_round_trips(self):
         projection = build.Projection(31.77, 35.21)
         point = (31.8, 35.25)
@@ -101,7 +116,11 @@ class PinsTest(unittest.TestCase):
     def test_every_relation_is_pinned(self):
         pinned = {line.split()[1] for line in build.PINS.read_text(encoding="utf-8").splitlines()
                   if line.strip() and not line.startswith("#")}
-        self.assertEqual({build.file_name(r) for _, r, _ in build.RELATIONS}, pinned)
+        self.assertEqual({build.file_name(kind, r) for _, kind, r, _ in build.RELATIONS}, pinned)
+
+    def test_names_and_elements_are_unique(self):
+        self.assertEqual(len(build.RELATIONS), len({name for name, _, _, _ in build.RELATIONS}))
+        self.assertEqual(len(build.RELATIONS), len({(kind, r) for _, kind, r, _ in build.RELATIONS}))
 
 
 if __name__ == "__main__":

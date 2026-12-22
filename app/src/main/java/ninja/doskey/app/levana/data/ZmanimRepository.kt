@@ -3,7 +3,8 @@ package ninja.doskey.app.levana.data
 import com.kosherjava.zmanim.ComprehensiveZmanimCalendar
 import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import com.kosherjava.zmanim.util.GeoLocation
-import ninja.doskey.app.levana.domain.candle.minutesAt
+import ninja.doskey.app.levana.domain.candle.CandleLightingRule
+import ninja.doskey.app.levana.domain.candle.ruleAt
 import ninja.doskey.app.levana.domain.model.CandleLightingBasis
 import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import ninja.doskey.app.levana.domain.model.FastTimes
@@ -28,8 +29,9 @@ class ZmanimRepository {
      * lit before sunset on a weekday or on Yom Tov before Shabbat, but only after nightfall
      * when Shabbat or Yom Tov continues into another Yom Tov; havdalah is only shown when
      * the last of consecutive holy days ends. [inIsrael] selects one- or two-day Yom Tov.
-     * The minutes before sunset are [candleLighting]'s at [location], and the time is never
-     * before plag hamincha (TASK-125.2).
+     * The minutes before sunset are [candleLighting]'s at [location], counted from the sunset of
+     * its rule (sea level, or at the rule's height, TASK-132), and the time is never before plag
+     * hamincha (TASK-125.2).
      */
     fun getShabbatInfo(
         date: LocalDate,
@@ -62,8 +64,9 @@ class ZmanimRepository {
             isYomTov = isYomTov,
             hasCandleLighting = isHolyTomorrow,
             hasHavdalah = hasHavdalah,
-            candleLightingMinutes = lighting?.minutes,
-            candleLightingBasis = lighting?.basis
+            candleLightingMinutes = lighting?.rule?.minutes,
+            candleLightingBasis = lighting?.basis,
+            candleLightingRule = lighting?.rule,
         )
     }
 
@@ -121,7 +124,7 @@ class ZmanimRepository {
     )?.let { clock(it.time, it.basis.rounding, location) }
 
     /** A candle-lighting time ([time] null when it can't be computed) and what it is based on. */
-    private class Lighting(val time: Instant?, val minutes: Int, val basis: CandleLightingBasis)
+    private class Lighting(val time: Instant?, val rule: CandleLightingRule, val basis: CandleLightingBasis)
 
     /** Null when no candles are lit on the evening of [date]. */
     private fun candleLighting(
@@ -132,21 +135,40 @@ class ZmanimRepository {
         isHolyTomorrow: Boolean
     ): Lighting? {
         if (!isHolyTomorrow) return null
-        val minutes = setting.minutesAt(location)
+        val rule = setting.ruleAt(location)
+        val minutes = rule.minutes
         val czc = createCalendar(date, location)
         // Lighting on Shabbat, or from Yom Tov into Yom Tov, waits for nightfall (see
         // lightsAfterNightfall)
         if (isHolyToday && date.plusDays(1).dayOfWeek != DayOfWeek.SATURDAY) {
-            return Lighting(czc.nightfall, minutes, CandleLightingBasis.AfterNightfall)
+            return Lighting(czc.nightfall, rule, CandleLightingBasis.AfterNightfall)
         }
-        val beforeSunset = czc.seaLevelSunset?.minusSeconds(minutes * 60L)
+        val beforeSunset = candleLightingSunset(date, location, rule, czc)?.minusSeconds(minutes * 60L)
         val plag = czc.plagHaminchaGRA
         // Never before plag hamincha (TASK-125): a large own number in a short winter day
         return if (beforeSunset != null && plag != null && plag.isAfter(beforeSunset)) {
-            Lighting(plag, minutes, CandleLightingBasis.AtPlag)
+            Lighting(plag, rule, CandleLightingBasis.AtPlag)
         } else {
-            Lighting(beforeSunset, minutes, CandleLightingBasis.BeforeSunset(minutes))
+            Lighting(beforeSunset, rule, CandleLightingBasis.BeforeSunset(minutes))
         }
+    }
+
+    /**
+     * The sunset [rule] counts candle lighting from (TASK-132): the sea-level sunset (Shkia), or
+     * the sunset seen from the rule's height. Only candle lighting uses the height; every other
+     * time, plag hamincha and Shkia among them, stays at sea level. The height is the rule's
+     * (a custom's or the city's), never the location's GPS [Location.elevation]. Where the sun
+     * doesn't set at sea level there is no candle lighting at any height.
+     */
+    private fun candleLightingSunset(
+        date: LocalDate,
+        location: Location,
+        rule: CandleLightingRule,
+        seaLevel: ComprehensiveZmanimCalendar,
+    ): Instant? {
+        val seaLevelSunset = seaLevel.seaLevelSunset ?: return null
+        if (rule.sunsetHeight <= 0) return seaLevelSunset
+        return createCalendar(date, location.copy(elevation = rule.sunsetHeight.toDouble())).sunset
     }
 
     /**

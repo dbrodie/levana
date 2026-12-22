@@ -121,6 +121,16 @@ class DayChipsTest {
         zmanim.getZmanim(date, if (israel) Location.JERUSALEM else newYork)
             .first { it.name == ZmanimRepository.SUNSET.english }.time!!.exactTime
 
+    private fun jerusalemSunsetAt786(date: LocalDate): LocalTime {
+        val zone = java.time.ZoneId.of(Location.JERUSALEM.timezoneId)
+        val cal = com.kosherjava.zmanim.ComprehensiveZmanimCalendar(
+            com.kosherjava.zmanim.util.GeoLocation("", Location.JERUSALEM.latitude, Location.JERUSALEM.longitude, 786.0, zone)
+        )
+        cal.localDate = date
+        cal.astronomicalCalculator.isUseApparentSolarRadius = ZmanimRepository.USE_APPARENT_SOLAR_RADIUS
+        return cal.sunset!!.atZone(zone).toLocalTime()
+    }
+
     private fun nightfall(date: LocalDate, israel: Boolean = false): LocalTime =
         zmanim.getTzaitTime(date, if (israel) Location.JERUSALEM else newYork)!!
 
@@ -155,7 +165,9 @@ class DayChipsTest {
         )) {
             val chip = chipsOn(date, israel).single() as DayChip.Time
             assertEquals(TimeKind.CANDLE_LIGHTING, chip.kind)
-            assertEquals(sunset(date, israel).minusMinutes(if (israel) 40 else 18).withSecond(0).withNano(0), chip.time!!.exactTime.withSecond(0).withNano(0))
+            // Jerusalem: 40 before the sunset at 786 m (TASK-132); New York: 18 before sea level
+            val candleSunset = if (israel) jerusalemSunsetAt786(date) else sunset(date)
+            assertEquals(candleSunset.minusMinutes(if (israel) 40 else 18).withSecond(0).withNano(0), chip.time!!.exactTime.withSecond(0).withNano(0))
         }
     }
 

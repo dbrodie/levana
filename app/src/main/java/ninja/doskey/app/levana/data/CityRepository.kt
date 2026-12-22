@@ -34,7 +34,7 @@ class CityRepository(private val context: Context) {
      */
     private val zoneCities: List<Location> by lazy {
         parseZoneCities(asset(ZONES)).map {
-            city(it.id, it.name, it.country, it.admin1, it.latitude, it.longitude, it.zone, englishCountry = "")
+            city(it.id, it.name, it.country, it.admin1, it.latitude, it.longitude, it.zone, it.height, englishCountry = "")
         }
     }
 
@@ -108,15 +108,36 @@ class CityRepository(private val context: Context) {
         return location.copy(name = name, country = country, region = region, geonameId = id)
     }
 
+    /**
+     * The bundled height of a saved city (TASK-132): found by its GeoNames id, the id it was merged
+     * into (aliases.tsv) or, for a city saved before GeoNames, its legacy name, as [localize] finds
+     * its names. Null for a fix, a city not bundled and a place GeoNames has no height for. Loads
+     * the full table.
+     */
+    suspend fun heightOf(location: Location): Int? {
+        if (location.localizedNames.isNotEmpty()) return null
+        val legacy = if (location.geonameId == null && location.countryCode.isEmpty()) {
+            LegacyCities.CITIES[location.name]
+        } else null
+        val id = (location.geonameId ?: legacy?.geonameId)?.let { aliases[it] ?: it } ?: return null
+        val table = table()
+        val row = table.rowOf(id).takeIf { it >= 0 } ?: return null
+        return table.heights[row].takeIf { it != CityTable.NO_HEIGHT }
+    }
+
     private fun city(table: CityTable, row: Int): Location = city(
         table.ids[row], table.names[row], table.countries[row], table.admin1[row],
         table.latitudes[row], table.longitudes[row], table.zones[row],
+        table.heights[row].takeIf { it != CityTable.NO_HEIGHT },
     )
 
-    /** A bundled city as stored: English names, no elevation (every zman uses sea level). */
+    /**
+     * A bundled city as stored: English names, no elevation (every zman uses sea level), and its
+     * GeoNames height, which only candle lighting counted from elevation reads (TASK-132).
+     */
     private fun city(
         id: Int, name: String, country: String, admin1: String, lat: Int, lon: Int, zone: String,
-        englishCountry: String = countryName(country, Locale.ENGLISH),
+        height: Int?, englishCountry: String = countryName(country, Locale.ENGLISH),
     ) =
         Location(
             latitude = lat / 1000.0,
@@ -125,6 +146,7 @@ class CityRepository(private val context: Context) {
             name = name,
             country = englishCountry,
             geonameId = id,
+            placeHeight = height,
             countryCode = country,
             regionCode = if (admin1.isEmpty()) "" else "$country.$admin1",
         )

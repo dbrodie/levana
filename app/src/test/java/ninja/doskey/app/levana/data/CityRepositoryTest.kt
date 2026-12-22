@@ -5,6 +5,7 @@ import kotlinx.coroutines.runBlocking
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.regionAndCountry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -208,6 +209,24 @@ class CityRepositoryTest {
         // A place that stayed, or an id that was never merged, is unchanged
         assertEquals(TALMON, hebrewNamed(TALMON).geonameId)
         assertEquals(KFAR_CHABAD, hebrewNamed(KFAR_CHABAD).geonameId)
+    }
+
+    @Test
+    fun citiesCarryTheirBundledHeight() = runBlocking {
+        // TASK-132: GeoNames' DEM, saved with the city; Location.elevation stays 0 (sea level)
+        val jerusalem = repo.search("Jerusalem", false, Locale.ENGLISH).first().city
+        assertEquals(JERUSALEM, jerusalem.geonameId)
+        assertEquals(786, jerusalem.placeHeight)
+        assertEquals(0.0, jerusalem.elevation, 0.0)
+        assertEquals(675, repo.search("Beitar Illit", false, Locale.ENGLISH).first().city.placeHeight)
+        // The time-zone fallback city too
+        assertEquals(786, repo.defaultForTimeZone(java.time.ZoneId.of("Asia/Jerusalem"), java.time.Instant.EPOCH).placeHeight)
+        // An older saved city finds it by id, alias or legacy name; a fix has none
+        assertEquals(786, repo.heightOf(jerusalem.copy(placeHeight = null)))
+        assertEquals(repo.heightOf(Location(0.0, 0.0, timezoneId = "Asia/Jerusalem", name = "", geonameId = TALMON)),
+            repo.heightOf(Location(0.0, 0.0, timezoneId = "Asia/Jerusalem", name = "", geonameId = TALMON_STLMT)))
+        assertEquals(786, repo.heightOf(Location.JERUSALEM))
+        assertNull(repo.heightOf(Location(31.77, 35.21, 790.0, "Asia/Jerusalem", "Here", localizedNames = mapOf("en" to "Here"))))
     }
 
     @Test
