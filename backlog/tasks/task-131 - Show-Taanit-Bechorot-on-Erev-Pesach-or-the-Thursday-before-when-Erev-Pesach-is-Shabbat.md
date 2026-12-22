@@ -3,11 +3,11 @@ id: TASK-131
 title: >-
   Show Ta'anit Bechorot on Erev Pesach (or the Thursday before when Erev Pesach
   is Shabbat)
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-22T11:56:28Z'
-updated_date: '2026-12-22T12:15:07Z'
+updated_date: '2026-12-22T12:24:44Z'
 labels:
   - holidays
   - halacha
@@ -56,4 +56,6 @@ Start after TASK-130 (KosherJava 3.1.0) is merged, since that task rewrites the 
 Implemented: HolidayMapper.TAANIT_BECHOROT (MINOR), added in CalendarRepository.getDayInfo and the month cell chip (toHebrewDay, after Yom Tov/Rosh Chodesh, so on 14 Nisan Erev Pesach keeps the chip and the day sheet/agenda show both). MINOR keeps it out of fast reminders (FAST filter), holiday notices (TORAH/RABBINIC only), fast key times and the Erev-fast card; ZmanimRepository.getFastTimes is null for it (yomTovIndex-based). ObservanceKind maps it to the FAST icon by name (icon only). TERMINOLOGY.md row and SPELLINGS.md list updated.
 
 Verification: TaanitBechorotTest (2025-04-10 Thursday, 13/14 Nisan absent/Erev Pesach only; 2027-04-21 with Erev Pesach; Israel and Diaspora; no fast reminders, no fast times, no key times). Gate + :app:verifyRoborazziDebug BUILD SUCCESSFUL (/tmp/TASK-131/gate1.log); no baseline changed. dayinfo reports /tmp/TASK-131/dayinfo.txt (both dates, New York Diaspora and Jerusalem Israel, en and he): 'Ta'anit Bechorot [MINOR]' / 'תענית בכורות [MINOR]'. With notifyFasts=true, 9-10 Apr 2025: Reminders none (/tmp/TASK-131/reminders.txt). Renders (daysheet, month, agenda) in /tmp/TASK-131/renders, reviewed: quiet card with fast icon, no times; month chip on 10 Apr 2025; on 21 Apr 2027 day sheet shows Erev Pesach card then Ta'anit Bechorot.
+
+CI run 51055435560 passed on master (72a3c70d3352ae3ebf8dbaedcaa00bd4d0b7f8a7).
 <!-- SECTION:NOTES:END -->
