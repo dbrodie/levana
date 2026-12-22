@@ -330,10 +330,7 @@ class ZmanimRepository {
         )
         val cal = ComprehensiveZmanimCalendar(geoLocation)
         cal.localDate = date
-        // KosherJava 3 sizes the sun by the Earth-Sun distance of the day; 2.5.0 used a fixed
-        // 16′, which this keeps, so sunrise and sunset and the times from them don't move by
-        // the 1–3 s (up to ~50 s in the far north) the new default would (TASK-130, owner question)
-        cal.astronomicalCalculator.isUseApparentSolarRadius = false
+        cal.astronomicalCalculator.isUseApparentSolarRadius = USE_APPARENT_SOLAR_RADIUS
         return cal
     }
 
@@ -345,6 +342,15 @@ class ZmanimRepository {
     ): ZmanTime = ZmanTime(name.english, name.hebrew, clock(time, name.rounding, location), category)
 
     companion object {
+        /**
+         * Whether sunrise and sunset size the sun by the day's Earth-Sun distance (KosherJava
+         * 3's default) instead of the fixed 16′ that 2.5.0 used. Kept false so sunrise, sunset
+         * and every time built on them stay as before; true would move them by 1–3 s (up to
+         * ~50 s in the far north). The owner has not decided yet (TASK-130 Q2). The only place
+         * this is set: ZmanimRepository's calendars and the tests' KosherJava oracles read it.
+         */
+        internal const val USE_APPARENT_SOLAR_RADIUS = false
+
         val ALOT_HASHACHAR = ZmanName("Alot hashachar", "עלות השחר", TimeRounding.EARLIER)
         val MISHEYAKIR = ZmanName("Misheyakir", "משיכיר", TimeRounding.LATER)
         val SUNRISE = ZmanName("Netz hachama", "הנץ החמה", TimeRounding.LATER)

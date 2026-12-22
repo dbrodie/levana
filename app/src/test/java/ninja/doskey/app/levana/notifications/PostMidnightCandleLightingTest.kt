@@ -200,7 +200,7 @@ class PostMidnightCandleLightingTest {
         val tz = ZoneId.of(location.timezoneId)
         val czc = ComprehensiveZmanimCalendar(GeoLocation(location.name, location.latitude, location.longitude, 0.0, tz))
         czc.localDate = date
-        czc.astronomicalCalculator.isUseApparentSolarRadius = false // The fixed 16′ solar radius ZmanimRepository keeps (TASK-130)
+        czc.astronomicalCalculator.isUseApparentSolarRadius = ZmanimRepository.USE_APPARENT_SOLAR_RADIUS
         czc.candleLightingOffset = 18.0
         return czc.candleLighting
     }

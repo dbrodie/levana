@@ -240,8 +240,7 @@ class ZmanimHighLatitudeTest {
         return ComprehensiveZmanimCalendar(GeoLocation(location.name, location.latitude, location.longitude, location.elevation, tz))
             .apply {
                 localDate = date
-                // The fixed 16′ solar radius ZmanimRepository keeps (TASK-130)
-                astronomicalCalculator.isUseApparentSolarRadius = false
+                astronomicalCalculator.isUseApparentSolarRadius = ZmanimRepository.USE_APPARENT_SOLAR_RADIUS
             }
     }
 
@@ -327,7 +326,7 @@ class ZmanimHighLatitudeTest {
     private fun scanYear(location: Location): Boolean {
         val tz = ZoneId.of(location.timezoneId)
         val czc = ComprehensiveZmanimCalendar(GeoLocation(location.name, location.latitude, location.longitude, 0.0, tz))
-        czc.astronomicalCalculator.isUseApparentSolarRadius = false // The fixed 16′ solar radius ZmanimRepository keeps (TASK-130)
+        czc.astronomicalCalculator.isUseApparentSolarRadius = ZmanimRepository.USE_APPARENT_SOLAR_RADIUS
         return generateSequence(LocalDate.of(2027, 1, 1)) { it.plusDays(1) }.takeWhile { it.year == 2027 }.any { date ->
             czc.localDate = date
             czc.seaLevelSunrise == null || czc.seaLevelSunset == null || czc.tzaisGeonim8Point5Degrees == null

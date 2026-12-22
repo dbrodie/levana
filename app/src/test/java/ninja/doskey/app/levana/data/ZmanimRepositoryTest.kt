@@ -196,8 +196,7 @@ class ZmanimRepositoryTest {
             )
         ).apply {
             localDate = date
-            // The fixed 16′ solar radius ZmanimRepository keeps (TASK-130)
-            astronomicalCalculator.isUseApparentSolarRadius = false
+            astronomicalCalculator.isUseApparentSolarRadius = ZmanimRepository.USE_APPARENT_SOLAR_RADIUS
         }
     }
 
