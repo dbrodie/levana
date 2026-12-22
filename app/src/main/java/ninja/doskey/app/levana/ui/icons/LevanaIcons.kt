@@ -250,11 +250,13 @@ enum class ObservanceKind {
         /** The kind of a holiday by its English [name] (as `HolidayMapper` names it) and [category]. */
         fun of(name: String?, category: HolidayCategory): ObservanceKind = when {
             name == ROSH_CHODESH_NAME -> ROSH_CHODESH
-            category == HolidayCategory.FAST -> FAST
+            category == HolidayCategory.FAST || name == TAANIT_BECHOROT_NAME -> FAST
             category == HolidayCategory.MODERN_ISRAELI -> MODERN_ISRAELI_HOLIDAY
             else -> HOLIDAY
         }
 
         private const val ROSH_CHODESH_NAME = "Rosh Chodesh"
+        /** Ta'anit Bechorot is MINOR (no fast notice or times) but still a fast to look at. */
+        private const val TAANIT_BECHOROT_NAME = "Ta'anit Bechorot"
     }
 }

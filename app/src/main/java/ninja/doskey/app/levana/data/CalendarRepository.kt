@@ -72,6 +72,7 @@ class CalendarRepository {
             ) {
                 HolidayMapper.mapHoliday(JewishCalendar.ROSH_CHODESH)?.let { add(it) }
             }
+            if (jewishCalendar.isTaanisBechoros) add(HolidayMapper.TAANIT_BECHOROT)
         }.let { list ->
             if (showModernIsraeli) {
                 list
@@ -172,6 +173,7 @@ class CalendarRepository {
         val holiday = (if (yomTovIndex >= 0) HolidayMapper.mapHoliday(yomTovIndex) else null)
             ?.takeIf { showModernIsraeli || it.category != HolidayCategory.MODERN_ISRAELI }
             ?: HolidayMapper.mapHoliday(JewishCalendar.ROSH_CHODESH).takeIf { jewishCalendar.isRoshChodesh }
+            ?: HolidayMapper.TAANIT_BECHOROT.takeIf { jewishCalendar.isTaanisBechoros }
         val parsha = jewishCalendar.parshah.takeIf { it != null && it != JewishCalendar.Parshah.NONE }
             ?.let { HebrewDateText.parsha(jewishCalendar, hebrew = false) }
         val parshaHebrew = jewishCalendar.parshah.takeIf { it != null && it != JewishCalendar.Parshah.NONE }

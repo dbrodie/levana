@@ -16,7 +16,7 @@ Tishrei; Cheshvan; Kislev; Tevet; Shevat; Adar; Adar I; Adar II; Nisan; Iyar; Si
 
 ## Holidays and observances
 
-Erev Pesach; Pesach; Chol HaMoed Pesach; Pesach Sheni; Erev Shavuot; Shavuot; 17 of Tammuz; Tisha B'Av; Tu B'Av; Erev Rosh Hashanah; Rosh Hashanah; Tzom Gedaliah; Erev Yom Kippur; Yom Kippur; Erev Sukkot; Sukkot; Chol HaMoed Sukkot; Hoshana Rabba; Shemini Atzeret; Simchat Torah; Chanukah; 10 of Tevet; Tu B'Shevat; Ta'anit Esther; Purim; Shushan Purim; Purim Katan; Rosh Chodesh; Yom HaShoah; Yom HaZikaron; Yom HaAtzmaut; Yom Yerushalayim; Lag B'Omer.
+Ta'anit Bechorot; Erev Pesach; Pesach; Chol HaMoed Pesach; Pesach Sheni; Erev Shavuot; Shavuot; 17 of Tammuz; Tisha B'Av; Tu B'Av; Erev Rosh Hashanah; Rosh Hashanah; Tzom Gedaliah; Erev Yom Kippur; Yom Kippur; Erev Sukkot; Sukkot; Chol HaMoed Sukkot; Hoshana Rabba; Shemini Atzeret; Simchat Torah; Chanukah; 10 of Tevet; Tu B'Shevat; Ta'anit Esther; Purim; Shushan Purim; Purim Katan; Rosh Chodesh; Yom HaShoah; Yom HaZikaron; Yom HaAtzmaut; Yom Yerushalayim; Lag B'Omer.
 
 ## Torah readings
 

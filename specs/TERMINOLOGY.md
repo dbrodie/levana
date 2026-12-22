@@ -34,6 +34,7 @@ Use sentence case for headings, actions and labels, preserving proper names (Sha
 | City management / saved list / action | Cities / Saved cities / Add city | ערים / ערים שמורות / הוספת עיר |
 | Display choice | Selected city | העיר הנבחרת |
 | Device position | Current location | המיקום הנוכחי |
+| Fast of the firstborn (14 Nisan, or Thursday 12 Nisan when 14 Nisan is Shabbat; a quiet marker, no fast notice or fast times) | Ta'anit Bechorot | תענית בכורות |
 | Modern Israeli observances | Modern Israeli holidays | מועדים לאומיים |
 | Halachic location setting, its choices and the day sheet's festival count | Israel / Diaspora | ארץ ישראל / חוץ לארץ |
 | Candle-lighting choices / fixed-choice row summary | Follow local custom / A fixed number of minutes; Fixed: N min before sunset, everywhere | לפי מנהג המקום / מספר דקות קבוע; קבוע: N דק׳ לפני השקיעה בכל מקום |
