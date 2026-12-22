@@ -6,7 +6,6 @@ import ninja.doskey.app.levana.data.db.PersonalEventDao
 import ninja.doskey.app.levana.domain.model.EventOccurrence
 import ninja.doskey.app.levana.domain.model.YahrzeitRules
 import java.time.LocalDate
-import java.util.GregorianCalendar
 import kotlinx.coroutines.flow.Flow
 
 /** The current global yahrzeit Adar settings. */
@@ -125,5 +124,5 @@ class PersonalEventRepository(
     }
 
     private fun jewishDate(date: LocalDate) =
-        JewishDate(GregorianCalendar(date.year, date.monthValue - 1, date.dayOfMonth))
+        JewishDate(date)
 }

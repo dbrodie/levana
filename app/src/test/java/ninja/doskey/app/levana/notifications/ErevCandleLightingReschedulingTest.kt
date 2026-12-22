@@ -29,6 +29,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import java.time.temporal.ChronoUnit
 
 /**
  * TASK-111 through the production rescheduling path: the rebuilder that boot (via the daily
@@ -109,6 +110,8 @@ class ErevCandleLightingReschedulingTest {
         getStringArrayListExtra(NotificationAlarmScheduler.EXTRA_LATER_CANDLE_LIGHTINGS).orEmpty()
             .map { LaterCandleLighting.decode(it)!! }
 
+    // AlarmManager keeps milliseconds; KosherJava's instants have nanoseconds, so expected
+    // trigger times are compared truncated to the millisecond
     private fun triggerOf(date: LocalDate): Instant = Instant.ofEpochMilli(
         shadowOf(alarmManager).scheduledAlarms.single {
             val intent = shadowOf(it.operation).savedIntent
@@ -190,7 +193,7 @@ class ErevCandleLightingReschedulingTest {
         replan()
         assertOnlyTheErevIsScheduled(saturdayNight(newYork, nyZone))
         val lighting = zmanim.getCandleLightingInstant(friday, newYork, CandleLightingSetting.LocalCustom, false)!!
-        assertEquals(lighting.minusSeconds(2 * 3600), triggerOf(friday))
+        assertEquals(lighting.minusSeconds(2 * 3600).truncatedTo(ChronoUnit.MILLIS), triggerOf(friday))
     }
 
     @Test

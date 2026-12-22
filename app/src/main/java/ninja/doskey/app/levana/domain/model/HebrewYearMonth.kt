@@ -2,7 +2,6 @@ package ninja.doskey.app.levana.domain.model
 
 import com.kosherjava.zmanim.hebrewcalendar.JewishDate
 import java.time.LocalDate
-import java.util.GregorianCalendar
 
 data class HebrewYearMonth(
     val year: Int,
@@ -102,8 +101,7 @@ data class HebrewYearMonth(
 
     companion object {
         fun from(date: LocalDate): HebrewYearMonth {
-            val gc = GregorianCalendar(date.year, date.monthValue - 1, date.dayOfMonth)
-            val jd = JewishDate(gc)
+            val jd = JewishDate(date)
             val isLeap = jd.isJewishLeapYear
             return HebrewYearMonth(
                 jd.jewishYear,

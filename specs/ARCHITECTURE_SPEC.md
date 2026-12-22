@@ -9,7 +9,7 @@ Single Android app module; Kotlin and Gradle Kotlin DSL. Minimum API 34, target/
 | UI | Jetpack Compose + Material 3; Navigation Compose |
 | Screen architecture | MVI: State / Intent / ViewModel / Screen |
 | Dependency injection | Koin |
-| Calendar and zmanim | KosherJava, wrapped by repositories |
+| Calendar and zmanim | KosherJava 3.1.0 (`ComprehensiveZmanimCalendar`, `JewishCalendar`), wrapped by repositories |
 | Storage | Room for personal events; DataStore for preferences and saved locations |
 | Async | Kotlin Coroutines + Flow |
 | Reminders | WorkManager + AlarmManager |

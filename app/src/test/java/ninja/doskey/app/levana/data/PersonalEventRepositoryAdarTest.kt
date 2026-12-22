@@ -36,12 +36,7 @@ class PersonalEventRepositoryAdarTest {
     }
 
     private fun gregorian(year: Int, month: Int, day: Int): LocalDate {
-        val gc = JewishDate(year, month, day).gregorianCalendar
-        return LocalDate.of(
-            gc.get(java.util.Calendar.YEAR),
-            gc.get(java.util.Calendar.MONTH) + 1,
-            gc.get(java.util.Calendar.DAY_OF_MONTH)
-        )
+        return JewishDate(year, month, day).localDate
     }
 
     // These single-month cases pin the "Adar II" annual setting for yahrzeits;

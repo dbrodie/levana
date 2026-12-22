@@ -7,7 +7,6 @@ import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import java.time.LocalDate
-import java.util.GregorianCalendar
 
 /** Holiday accents adapt the Claude Design tone pairs; surfaces remain neutral. */
 enum class HolidayTheme(
@@ -77,8 +76,7 @@ object HolidayThemeResolver {
 
     /** The theme for the device's [date] ([ninja.doskey.app.levana.device.DeviceContext]). */
     fun resolve(date: LocalDate): HolidayTheme? {
-        val gc = GregorianCalendar(date.year, date.monthValue - 1, date.dayOfMonth)
-        val jc = JewishCalendar(gc)
+        val jc = JewishCalendar(date)
         return resolveFromCalendar(jc)
     }
 

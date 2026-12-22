@@ -2,7 +2,6 @@ package ninja.doskey.app.levana.data
 
 import com.kosherjava.zmanim.hebrewcalendar.JewishDate
 import java.time.LocalDate
-import java.util.GregorianCalendar
 import ninja.doskey.app.levana.domain.model.HebrewMonth
 import ninja.doskey.app.levana.domain.model.Occurrence
 import ninja.doskey.app.levana.domain.model.OccurrenceLabel
@@ -47,9 +46,7 @@ object HebrewDateMatcher {
 
     /** The Hebrew year a Gregorian date falls in. */
     fun hebrewYearOf(date: LocalDate): Int =
-        JewishDate(
-            GregorianCalendar(date.year, date.monthValue - 1, date.dayOfMonth)
-        ).jewishYear
+        JewishDate(date).jewishYear
 
     /**
      * The date an editor shows for a stored date, as (day, month, year).

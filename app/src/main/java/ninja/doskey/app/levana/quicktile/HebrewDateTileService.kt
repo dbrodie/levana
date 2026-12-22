@@ -18,7 +18,6 @@ import ninja.doskey.app.levana.data.HolidayMapper
 import ninja.doskey.app.levana.device.DeviceContext
 import ninja.doskey.app.levana.notifications.NotificationPoster
 import java.time.format.TextStyle
-import java.util.GregorianCalendar
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -37,7 +36,7 @@ class HebrewDateTileService : TileService() {
 
         serviceScope.launch {
             val today = deviceContext.today()
-            val jc = JewishCalendar(GregorianCalendar(today.year, today.monthValue - 1, today.dayOfMonth))
+            val jc = JewishCalendar(today)
 
             // Effective resources include both an app override and the system-language fallback.
             val isHebrew = resources.configuration.locales[0].language in setOf("he", "iw")

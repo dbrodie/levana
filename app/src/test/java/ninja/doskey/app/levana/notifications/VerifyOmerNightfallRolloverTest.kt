@@ -7,7 +7,7 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
-import com.kosherjava.zmanim.ComplexZmanimCalendar
+import com.kosherjava.zmanim.ComprehensiveZmanimCalendar
 import com.kosherjava.zmanim.util.GeoLocation
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -36,8 +36,6 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
-import java.util.GregorianCalendar
-import java.util.TimeZone
 
 /**
  * Independent verification of evening Omer reminders whose nightfall falls after civil
@@ -80,13 +78,10 @@ class VerifyOmerNightfallRolloverTest {
     // ---- oracle -------------------------------------------------------------------------
 
     private fun nightfall(date: LocalDate, loc: Location): Instant? {
-        val tz = TimeZone.getTimeZone(loc.timezoneId)
-        val czc = ComplexZmanimCalendar(GeoLocation(loc.name, loc.latitude, loc.longitude, loc.elevation, tz))
-        czc.calendar = GregorianCalendar(tz).apply {
-            clear()
-            set(date.year, date.monthValue - 1, date.dayOfMonth)
-        }
-        return czc.tzais?.toInstant()
+        val tz = ZoneId.of(loc.timezoneId)
+        val czc = ComprehensiveZmanimCalendar(GeoLocation(loc.name, loc.latitude, loc.longitude, loc.elevation, tz))
+        czc.localDate = date
+        return czc.tzaisGeonim8Point5Degrees
     }
 
     private fun count(evening: LocalDate, first: LocalDate): Int? =

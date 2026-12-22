@@ -1,6 +1,6 @@
 package ninja.doskey.app.levana.data
 
-import com.kosherjava.zmanim.ComplexZmanimCalendar
+import com.kosherjava.zmanim.ComprehensiveZmanimCalendar
 import com.kosherjava.zmanim.util.GeoLocation
 import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import java.time.DayOfWeek
@@ -8,8 +8,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
-import java.util.GregorianCalendar
-import java.util.TimeZone
 import ninja.doskey.app.levana.domain.model.Location
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -117,7 +115,7 @@ class ZmanimRepositoryTest {
             val calendar = calendarFor(city, seventeenTammuz)
             assertEquals(
                 "${city.name} start",
-                calendar.alosHashachar.toMinute(city.timezoneId),
+                calendar.alos16Point1Degrees.toMinute(city.timezoneId),
                 start?.exactTime?.truncatedTo(ChronoUnit.MINUTES)
             )
             assertEquals(
@@ -186,9 +184,9 @@ class ZmanimRepositoryTest {
         assertEquals(LocalTime.of(16, 42), requireNotNull(repo.getFastTimes(tevet10, manchester)?.end).exactTime.truncatedTo(ChronoUnit.MINUTES))
     }
 
-    private fun calendarFor(location: Location, date: LocalDate): ComplexZmanimCalendar {
-        val timezone = TimeZone.getTimeZone(location.timezoneId)
-        return ComplexZmanimCalendar(
+    private fun calendarFor(location: Location, date: LocalDate): ComprehensiveZmanimCalendar {
+        val timezone = ZoneId.of(location.timezoneId)
+        return ComprehensiveZmanimCalendar(
             GeoLocation(
                 location.name,
                 location.latitude,
@@ -197,16 +195,14 @@ class ZmanimRepositoryTest {
                 timezone
             )
         ).apply {
-            calendar = GregorianCalendar(date.year, date.monthValue - 1, date.dayOfMonth).also {
-                it.timeZone = timezone
-            }
+            localDate = date
+            astronomicalCalculator.isUseApparentSolarRadius = ZmanimRepository.USE_APPARENT_SOLAR_RADIUS
         }
     }
 
-    private fun java.util.Date.toLocalTime(timezoneId: String) = toInstant()
-        .atZone(ZoneId.of(timezoneId))
-        .toLocalTime()
+    private fun java.time.Instant.toLocalTime(timezoneId: String): LocalTime =
+        atZone(ZoneId.of(timezoneId)).toLocalTime()
 
-    private fun java.util.Date.toMinute(timezoneId: String) =
+    private fun java.time.Instant.toMinute(timezoneId: String) =
         toLocalTime(timezoneId).truncatedTo(ChronoUnit.MINUTES)
 }

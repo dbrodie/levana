@@ -39,7 +39,6 @@ import ninja.doskey.app.levana.ui.datepicker.DatePickerAction
 import ninja.doskey.app.levana.ui.datepicker.HebrewDatePickerDialog
 import ninja.doskey.app.levana.ui.datepicker.LeadingCalendar
 import ninja.doskey.app.levana.ui.theme.HolidayTheme
-import java.util.GregorianCalendar
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import ninja.doskey.app.levana.ui.contentWidth
@@ -62,9 +61,7 @@ fun DeveloperSettingsScreen(
             supportingContent = {
                 Text(
                     state.overriddenDeviceDate?.let { date ->
-                        val jd = JewishDate(
-                            GregorianCalendar(date.year, date.monthValue - 1, date.dayOfMonth)
-                        )
+                        val jd = JewishDate(date)
                         ninja.doskey.app.levana.domain.model.HebrewDateText.date(jd, context.resources.configuration.locales[0].language in setOf("he", "iw"))
                     } ?: stringResource(R.string.not_set)
                 )

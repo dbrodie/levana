@@ -211,7 +211,7 @@ vector drawable.
 | [Guava: Google Core Libraries for Java](https://github.com/google/guava) | `com.google.guava:guava` | 32.0.1-jre | Apache-2.0 |
 | [Guava ListenableFuture only](https://github.com/google/guava) | `com.google.guava:listenablefuture` | 9999.0-empty-to-avoid-conflict-with-guava | Apache-2.0 |
 | [J2ObjC Annotations](https://github.com/google/j2objc/) | `com.google.j2objc:j2objc-annotations` | 2.8 | Apache-2.0 |
-| [KosherJava Zmanim](https://kosherjava.com/) | `com.kosherjava:zmanim` | 2.5.0 | LGPL-2.1 |
+| [KosherJava Zmanim](https://kosherjava.com/) | `com.kosherjava:zmanim` | 3.1.0 | LGPL-2.1 |
 | [okio](https://github.com/square/okio/) | `com.squareup.okio:okio` | 3.4.0 | Apache-2.0 |
 | [okio](https://github.com/square/okio/) | `com.squareup.okio:okio-jvm` | 3.4.0 | Apache-2.0 |
 | [Koin](https://insert-koin.io/) | `io.insert-koin:koin-android` | 4.0.2 | Apache-2.0 |

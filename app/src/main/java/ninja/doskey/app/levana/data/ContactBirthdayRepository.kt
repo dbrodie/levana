@@ -13,7 +13,6 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
-import java.util.GregorianCalendar
 
 /**
  * Contact birthdays stored in the Contacts provider. Every provider call is a
@@ -192,7 +191,7 @@ open class ContactBirthdayRepository(
     }
 
     private fun jewishDate(date: LocalDate) =
-        JewishDate(GregorianCalendar(date.year, date.monthValue - 1, date.dayOfMonth))
+        JewishDate(date)
 
     /**
      * Writes the Hebrew birthday to the contact.

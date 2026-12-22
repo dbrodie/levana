@@ -6,7 +6,6 @@ import android.content.pm.PackageManager
 import android.content.pm.PackageManager.ComponentEnabledSetting
 import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import java.time.LocalDate
-import java.util.GregorianCalendar
 import ninja.doskey.app.levana.LauncherActivity
 import ninja.doskey.app.levana.MainActivity
 import org.junit.Assert.assertEquals
@@ -34,9 +33,7 @@ class DynamicIconManagerTest {
     private fun alias(day: Int) =
         ComponentName(pkg, "$pkg.MainActivityDay${day.toString().padStart(2, '0')}")
 
-    private fun hebrewDay(date: LocalDate) = JewishCalendar(
-        GregorianCalendar(date.year, date.monthValue - 1, date.dayOfMonth)
-    ).jewishDayOfMonth
+    private fun hebrewDay(date: LocalDate) = JewishCalendar(date).jewishDayOfMonth
 
     /** Effective enabled state, resolving DEFAULT against the manifest. */
     @Suppress("DEPRECATION")

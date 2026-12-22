@@ -6,7 +6,6 @@ import android.content.pm.PackageManager
 import android.content.pm.PackageManager.ComponentEnabledSetting
 import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import java.time.LocalDate
-import java.util.GregorianCalendar
 
 /**
  * Switches the active launcher icon alias to reflect the current Hebrew day of the month.
@@ -50,9 +49,7 @@ object DynamicIconManager {
     }
 
     internal fun update(pkg: String, today: LocalDate, store: ComponentStore) {
-        val day = JewishCalendar(
-            GregorianCalendar(today.year, today.monthValue - 1, today.dayOfMonth)
-        ).jewishDayOfMonth // 1..30
+        val day = JewishCalendar(today).jewishDayOfMonth // 1..30
         val target = dayAlias(pkg, day)
 
         // The manifest enables LauncherActivity and disables every alias, so DEFAULT means "on"

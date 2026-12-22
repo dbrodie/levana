@@ -2,7 +2,7 @@ package ninja.doskey.app.levana.notifications
 
 import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
-import com.kosherjava.zmanim.ComplexZmanimCalendar
+import com.kosherjava.zmanim.ComprehensiveZmanimCalendar
 import com.kosherjava.zmanim.util.GeoLocation
 import ninja.doskey.app.levana.data.CalendarRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
@@ -19,14 +19,12 @@ import java.time.LocalTime
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
-import java.util.GregorianCalendar
-import java.util.TimeZone
 import kotlin.math.abs
 
 /**
  * Hours-before candle-lighting reminders when lighting is at nightfall after civil midnight
- * (levana-yal). Expected instants are written out from KosherJava 2.5.0 for real cases, not
- * derived through the planner.
+ * (levana-yal). Expected instants are written out from KosherJava 2.5.0 (unchanged in 3.1.0,
+ * TASK-130) for real cases, not derived through the planner.
  */
 class PostMidnightCandleLightingTest {
 
@@ -199,10 +197,11 @@ class PostMidnightCandleLightingTest {
 
     /** Sea-level sunset − 18 min straight from KosherJava, bypassing the repository. */
     private fun kosherJavaCandleLighting(location: Location, date: LocalDate): Instant {
-        val tz = TimeZone.getTimeZone(location.timezoneId)
-        val czc = ComplexZmanimCalendar(GeoLocation(location.name, location.latitude, location.longitude, 0.0, tz))
-        czc.calendar = GregorianCalendar(date.year, date.monthValue - 1, date.dayOfMonth).also { it.timeZone = tz }
+        val tz = ZoneId.of(location.timezoneId)
+        val czc = ComprehensiveZmanimCalendar(GeoLocation(location.name, location.latitude, location.longitude, 0.0, tz))
+        czc.localDate = date
+        czc.astronomicalCalculator.isUseApparentSolarRadius = ZmanimRepository.USE_APPARENT_SOLAR_RADIUS
         czc.candleLightingOffset = 18.0
-        return czc.candleLighting.toInstant()
+        return czc.candleLighting
     }
 }

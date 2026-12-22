@@ -6,7 +6,6 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
-import java.util.GregorianCalendar
 import kotlinx.coroutines.flow.flowOf
 import ninja.doskey.app.levana.data.CalendarRepository
 import ninja.doskey.app.levana.device.DeviceContext
@@ -37,8 +36,7 @@ class MonthWidgetSnapshotsTest {
         DeviceNow(date.atTime(LocalTime.parse(time)).atZone(zone).toInstant(), zone, Location.JERUSALEM)
 
     private fun hebrewDate(year: Int, month: Int, day: Int): LocalDate {
-        val gc = JewishDate(year, month, day).gregorianCalendar
-        return LocalDate.of(gc.get(GregorianCalendar.YEAR), gc.get(GregorianCalendar.MONTH) + 1, gc.get(GregorianCalendar.DAY_OF_MONTH))
+        return JewishDate(year, month, day).localDate
     }
 
     private fun MonthWidgetSnapshot.day(hebrewDay: Int): HebrewDay = days.single { it.day == hebrewDay }

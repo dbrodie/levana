@@ -1,7 +1,7 @@
 package ninja.doskey.app.levana.data
 
 import ninja.doskey.app.levana.domain.model.CandleLightingSetting
-import com.kosherjava.zmanim.ComplexZmanimCalendar
+import com.kosherjava.zmanim.ComprehensiveZmanimCalendar
 import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import com.kosherjava.zmanim.util.GeoLocation
 import ninja.doskey.app.levana.domain.model.TimeRounding
@@ -9,8 +9,6 @@ import ninja.doskey.app.levana.domain.model.ZmanClock
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
-import java.util.GregorianCalendar
-import java.util.TimeZone
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.ObservanceEnd
 import ninja.doskey.app.levana.domain.model.ShabbatInfo
@@ -232,7 +230,7 @@ class HolyDayTransitionsTest {
     }
 
     private fun assertYomTovIndex(expected: Int, date: LocalDate, inIsrael: Boolean) {
-        val jc = JewishCalendar(GregorianCalendar(date.year, date.monthValue - 1, date.dayOfMonth))
+        val jc = JewishCalendar(date)
         jc.inIsrael = inIsrael
         assertEquals("yomTovIndex on $date", expected, jc.yomTovIndex)
     }
@@ -242,25 +240,24 @@ class HolyDayTransitionsTest {
             .candleLighting.toLocalTime(location)
 
     private fun tzeit(date: LocalDate, location: Location): LocalTime =
-        calendarFor(location, date).tzais.toLocalTime(location)
+        calendarFor(location, date).tzaisGeonim8Point5Degrees.toLocalTime(location)
 
     /** Nightfall as the repository carries havdalah: exact, rounded later. */
     private fun tzeitClock(date: LocalDate, location: Location): ZmanClock = ZmanClock(
-        calendarFor(location, date).tzais.toInstant().atZone(ZoneId.of(location.timezoneId)), TimeRounding.LATER
+        calendarFor(location, date).tzaisGeonim8Point5Degrees.atZone(ZoneId.of(location.timezoneId)), TimeRounding.LATER
     )
 
-    private fun calendarFor(location: Location, date: LocalDate): ComplexZmanimCalendar {
-        val timezone = TimeZone.getTimeZone(location.timezoneId)
-        return ComplexZmanimCalendar(
+    private fun calendarFor(location: Location, date: LocalDate): ComprehensiveZmanimCalendar {
+        val timezone = ZoneId.of(location.timezoneId)
+        return ComprehensiveZmanimCalendar(
             GeoLocation(location.name, location.latitude, location.longitude, location.elevation, timezone)
         ).apply {
-            calendar = GregorianCalendar(date.year, date.monthValue - 1, date.dayOfMonth).also {
-                it.timeZone = timezone
-            }
+            localDate = date
+            astronomicalCalculator.isUseApparentSolarRadius = ZmanimRepository.USE_APPARENT_SOLAR_RADIUS
         }
     }
 
-    private fun java.util.Date.toLocalTime(location: Location): LocalTime = toInstant()
-        .atZone(ZoneId.of(location.timezoneId))
+    private fun java.time.Instant.toLocalTime(location: Location): LocalTime =
+        atZone(ZoneId.of(location.timezoneId))
         .toLocalTime()
 }
