@@ -1,11 +1,11 @@
 ---
 id: TASK-130
 title: Migrate to the newest KosherJava release
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T21:32:41Z'
-updated_date: '2026-12-22T12:00:48Z'
+updated_date: '2026-12-22T12:09:32Z'
 labels:
   - dependencies
   - zmanim
@@ -99,4 +99,6 @@ Scope:
 Discoveries: backlog/handover/TASK-130.md (1 draft: the chametz deadlines on Erev Pesach, including the Friday burn time when Erev Pesach is Shabbat).
 
 Owner decision (2026-12-22): the drafts for the Israel 22 Tishrei label (Shemini Atzeret only) and for the KosherJava changes waiting on master (Purim Meshulash and the rest) are dropped for now; the master changes come with KosherJava's next release. Ta'anit Bechorot is TASK-131, so the chametz draft no longer includes it.
+
+CI run 51052579489 passed on master (36891190b44add855949f8741f2439eec5a4994c).
 <!-- SECTION:NOTES:END -->
