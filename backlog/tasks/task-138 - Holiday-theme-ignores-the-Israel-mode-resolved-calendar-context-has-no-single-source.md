@@ -3,12 +3,15 @@ id: TASK-138
 title: >-
   Holiday theme ignores the Israel mode: resolved calendar context has no single
   source
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-23T12:56:05Z'
-updated_date: '2026-12-23T17:53:10Z'
+updated_date: '2026-12-23T18:25:03Z'
 field_updated_at:
   content: '2026-12-23T17:53:10.257Z'
+  status: '2026-12-23T18:25:03.103Z'
+  assignee: '2026-12-23T18:25:03.103Z'
 labels:
   - architecture
   - holidays
@@ -17,6 +20,9 @@ dependencies: []
 workflow_history:
   - at: '2026-12-23T17:52:57Z'
     status: To Do
+  - at: '2026-12-23T18:25:03Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description

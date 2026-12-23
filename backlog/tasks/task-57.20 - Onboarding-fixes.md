@@ -1,12 +1,15 @@
 ---
 id: TASK-57.20
 title: Onboarding fixes
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-23T17:52:57Z'
+updated_date: '2026-12-23T18:25:03Z'
 field_updated_at:
   content: '2026-12-23T17:52:57.410Z'
+  status: '2026-12-23T18:25:03.444Z'
+  assignee: '2026-12-23T18:25:03.444Z'
 labels:
   - design-review
 dependencies:
@@ -17,6 +20,10 @@ parent_task_id: TASK-57
 priority: medium
 type: chore
 ordinal: 90000
+workflow_history:
+  - at: '2026-12-23T18:25:03Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
