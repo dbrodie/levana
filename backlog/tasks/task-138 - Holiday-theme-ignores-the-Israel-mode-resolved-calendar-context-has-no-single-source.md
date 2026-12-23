@@ -3,15 +3,15 @@ id: TASK-138
 title: >-
   Holiday theme ignores the Israel mode: resolved calendar context has no single
   source
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-23T12:56:05Z'
-updated_date: '2026-12-23T18:50:57Z'
+updated_date: '2026-12-23T19:01:24Z'
 field_updated_at:
-  status: '2026-12-23T18:25:03.103Z'
+  status: '2026-12-23T19:01:24.618Z'
   assignee: '2026-12-23T18:25:03.103Z'
-  content: '2026-12-23T18:50:57.371Z'
+  content: '2026-12-23T19:01:24.618Z'
 labels:
   - architecture
   - holidays
@@ -25,6 +25,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-23T18:46:46Z'
     checked: {ac: [1, 2, 3]}
+  - at: '2026-12-23T19:01:24Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -130,4 +133,6 @@ Rebased on origin/master 419deeb7 (after TASK-139, 3ba536dd), 2026-12-23. The co
 - No other Location call site passes an elevation: main and tests compile, and the only remaining .elevation is KosherJava's GeoLocation.elevation in ZmanimRepositoryTest.
 - Full gate at ef4a5d9f with the daemon registry flag (:app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug): BUILD SUCCESSFUL. 1484 tests, 0 failures, 0 errors, 9 skipped; CalendarContextSourceTest 4/4 and WidgetThemeTest 4/4 pass; lint clean; Roborazzi 296/296 unchanged.
 - The dayinfo renders from before the rebase still stand: the rebase changed no theme or calendar logic.
+
+CI run 51411993659 passed on master (d5918cb1181ef09f97508987a350773587f954b0).
 <!-- SECTION:NOTES:END -->
