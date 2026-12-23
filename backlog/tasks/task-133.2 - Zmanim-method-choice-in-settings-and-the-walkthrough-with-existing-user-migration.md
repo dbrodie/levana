@@ -7,11 +7,11 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-23T12:39:16Z'
-updated_date: '2026-12-23T16:40:46Z'
+updated_date: '2026-12-23T17:41:10Z'
 field_updated_at:
   status: '2026-12-23T15:56:33.257Z'
   assignee: '2026-12-23T15:56:33.257Z'
-  content: '2026-12-23T16:40:46.368Z'
+  content: '2026-12-23T17:41:10.543Z'
 labels:
   - zmanim
   - settings
@@ -72,10 +72,11 @@ Out of scope: Custom (its own task).
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Coordinator/owner answers (2026-12-23): Q1 the preselection as proposed (new install: Israel → Eretz Yisrael – Ashkenaz, Diaspora → Ashkenaz – degrees; existing users Eretz Yisrael – Ashkenaz wherever they are). Q2 (a): existing users see only the new step, once, with Got it. Q3: names kept as they are; descriptions give each method's rule in one line, with no source names; each method in the chooser has its own entry to the details page. Q4: the line labels are confirmed as listed. Q5: an AlertDialog chooser where a tap applies the method. Details route agreed with TASK-133.3: `ZmanimMethodDetailsRoute(val method: String = "")`. This branch adds only the identical data class and the call site. The rule lines were sent to the coordinator for owner review; any change is a string-only edit in values/ and values-iw/zmanim_method_strings.xml.
+Coordinator/owner answers (2026-12-23), first round: Q1 the preselection as proposed (new install: Israel → Eretz Yisrael – Ashkenaz, Diaspora → Ashkenaz – degrees; existing users Eretz Yisrael – Ashkenaz wherever they are). Q2 (a): existing users see only the new step, once, with Got it. Q3: names kept as they are; descriptions give each method's rule in one line, with no source names; each method in the chooser has its own entry to the details page. Q4: the line labels are confirmed as listed. Q5: an AlertDialog chooser where a tap applies the method. Details route agreed with TASK-133.3: `ZmanimMethodDetailsRoute(val method: String = "")`. This branch adds only the identical data class and the call site. The rule lines were sent to the coordinator for owner review; any change is a string-only edit in values/ and values-iw/zmanim_method_strings.xml.
 
 Implementation:
 - Settings: a "Zmanim method" / "שיטת הזמנים" row in the Calendar section above Halachic times (no leading icon, the current method as supporting text, chevron). It opens `ZmanimMethodDialog` (ui/settings/ZmanimMethodChooser.kt): a title, a one-line explanation and five radio rows `ZmanimMethodOptions` (the name, then its rule), plus a trailing info button (`LevanaIcons.MethodDetails`, Outlined.Info) that calls `navController.navigate(ZmanimMethodDetailsRoute(method.name))`. A tap on a row applies the method and closes the dialog.
+- Owner answers, second round (2026-12-23): the five rule lines are approved, with הנץ instead of הזריחה in the Hebrew of lines 2 and 5, to match הנץ החמה. The walkthrough step gets the info buttons too, in this task, so the handover draft was dropped and the handover file deleted. The details page opens as an overlay over the walkthrough, the way the city picker does (`WalkthroughState.methodDetails`, intents `OpenMethodDetails` / `CloseMethodDetails`), and back returns to the step. The overlay calls TASK-133.3's `ZmanimMethodDetailsScreen(method = m, onClose = …)` in its overlay mode, which has its own bar and back handling (signature agreed via the coordinator). This branch needs TASK-133.3 to compile; it is rebased on master once 133.3 lands. When merging the two branches, keep only 133.3's `ZmanimMethodDetailsRoute`: git merges both declarations into Routes.kt without a conflict.
 - Merge order: the info buttons navigate to a destination that only TASK-133.3 adds to LevanaNavHost. Until both are on master, tapping one would crash (no NavHost entry, as agreed), so 133.2 must not be released without 133.3.
 - Walkthrough: a new screen `zmanim-method` right after `israel-diaspora`; nothing else is reordered. `FeatureScreen.asksZmanimMethod`; `WalkthroughState.zmanimMethod` = the method picked in this run, else the stored one, else `ZmanimMethod.preselectedFor(israelMode)`. The choice is saved on leaving the page, on Skip and on Finish / Got it, as the Israel / Diaspora choice is. The illustration shows the sample day's dawn, sunrise, sunset and nightfall in Jerusalem, calculated live by the selected method. The full run is now 11 pages ("n of 11"); TASK-57.20 shortens it later.
 - Migration: `ZmanimMethodMigration` runs first in the DataStore migrations, once, while neither `zmanim_method` nor the new marker `zmanim_method_unchosen` is stored. A store that had any data (an existing user) gets `ERETZ_YISRAEL_ASHKENAZ`. An empty store (a new install) gets only the marker, so a later launch isn't mistaken for an upgrade. No other key is touched. `PreferencesRepository.storedZmanimMethod()` reads the stored method, null when none is stored; saving a method clears the marker. The times use `ZmanimMethod.DEFAULT` until a method is saved, as before.
