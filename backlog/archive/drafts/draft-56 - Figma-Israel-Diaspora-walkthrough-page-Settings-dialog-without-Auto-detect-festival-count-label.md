@@ -6,7 +6,7 @@ title: >-
 status: Draft
 assignee: []
 created_date: '2026-12-21T20:01:27Z'
-updated_date: '2026-12-21T21:37:49Z'
+updated_date: '2026-12-23T14:43:51Z'
 labels:
   - figma
   - walkthrough
@@ -30,4 +30,6 @@ Reference renders: /tmp/TASK-126/ (Roborazzi baselines `walkthrough_israel_diasp
 
 <!-- SECTION:NOTES:BEGIN -->
 From TASK-129 (2026-12-21): Figma also needs the TASK-129 wording. Hebrew Israel/Diaspora is always ארץ ישראל / חוץ לארץ (Settings row 'ארץ ישראל / חוץ לארץ', walkthrough page and sample card, day sheet count 'יום 2 מתוך 8 · חוץ לארץ', candle-lighting local-custom summary). Candle choice 'A fixed number of minutes' / 'מספר דקות קבוע', summary 'Fixed: N min before sunset, everywhere' / 'קבוע: N דק׳ לפני השקיעה בכל מקום'. Holiday Days before at 0: 'On the eve' / 'בערב החג'. The 2026-11-01 design review quotes RTL Settings frame 50:1302 with 'ארץ ישראל / חו״ל'. Reference renders: baselines settings_main_1_top_he_dark, settings_dialog_israel_mode_he_dark, settings_dialog_candle_lighting_own_*, settings_notifications_hours_before_*, walkthrough_israel_diaspora_he_dark.
+
+Figma retired (owner, 2026-12-23); see specs/DESIGN.md
 <!-- SECTION:NOTES:END -->

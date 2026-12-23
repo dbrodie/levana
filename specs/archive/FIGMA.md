@@ -1,8 +1,10 @@
 # Figma
 
+> Retired 2026-12-23 (owner, TASK-136): Figma is no longer the design source. The design rules are in [specs/DESIGN.md](../DESIGN.md); this file is kept for history only.
+
 Design source for the UI: [Levana — Android App UI](https://www.figma.com/design/E1IFrxKcldXbXnvXy5Nzhd). Design UI changes in Figma first, then implement them in Compose.
 
-Copy on all pages follows [Terminology and formatting](TERMINOLOGY.md), including full and compact halachic time names and Hebrew-only labels in Hebrew screens.
+Copy on all pages follows [Terminology and formatting](../TERMINOLOGY.md), including full and compact halachic time names and Hebrew-only labels in Hebrew screens.
 
 ## File layout
 

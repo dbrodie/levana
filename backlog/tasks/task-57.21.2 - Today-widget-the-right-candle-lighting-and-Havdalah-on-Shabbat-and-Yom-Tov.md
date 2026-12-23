@@ -35,14 +35,14 @@ Proposal: when today is itself a holy day and candles are lit again tonight, sho
 From DRAFT-2 (archived into this task):
 Found during TASK-57.2. Candle lighting and Havdalah are no longer selectable zmanim (owner decision, TASK-57.2 point 4); parseSelectedZmanim now drops them from saved selections. The Zmanim and Today widgets list the user's selection (WidgetZmanim.selectedZmanimOn), so users who had selected them lose those rows in the widgets, and nextSelectedZman no longer counts them. Decide whether widgets should show the day's candle lighting / havdalah on their own (as the day card does) or whether the change is acceptable. Reference: TASK-57.2.
 
-Process: design first on a Figma task page (Widgets page 54:73 and the widget's frames), 2–3 options, the owner picks via AskUserQuestion, then implement. Re-record the widget screenshot baselines, run the full gate, and verify on one emulator with the widget placed on the home screen (EN + HE, light/dark). Label store-listing if the widget appears in store screenshots or the walkthrough.
+Process: design first against specs/DESIGN.md, 2–3 options rendered on the JVM (`scripts/dayinfo --render widgets` and the widget screenshot tests draw only the Month widget today, so add the Today widget to them first), the owner picks via AskUserQuestion, then implement. Re-record the widget screenshot baselines, run the full gate, and verify on one emulator with the widget placed on the home screen (EN + HE, light/dark). Label store-listing if the widget appears in store screenshots or the walkthrough.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 On Friday before candle lighting, on Shabbat/Yom Tov, and in the middle of a Shabbat→Yom Tov or two-day Yom Tov run, the widget shows the correct next candle lighting and Havdalah (unit tests for the TASK-110 dates, Diaspora and Israel)
 - [ ] #2 Candle lighting / Havdalah appear on the relevant days regardless of the user's zman selection (DRAFT-2), as the owner decides
-- [ ] #3 Figma widget frames updated; baselines re-recorded
+- [ ] #3 Checked against specs/DESIGN.md with renders; baselines re-recorded
 <!-- AC:END -->
 
 ## Implementation Notes

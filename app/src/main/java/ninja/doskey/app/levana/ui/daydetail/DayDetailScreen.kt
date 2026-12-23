@@ -363,7 +363,7 @@ private val CHOL_HAMOED_FESTIVALS = mapOf(
 )
 
 /**
- * A day card (Figma `Day sheet / Day card`): 24dp primary icon beside the title (titleSmall
+ * A day card: 24dp primary icon beside the title (titleSmall
  * bold) and subtitle lines, then up to two [KeyTimeRow]s, a tertiary highlight and a detail
  * line, 8dp apart. [tonal] is the Tonight card's container.
  */
@@ -423,8 +423,8 @@ internal fun keyTimeLabel(context: Context, name: String, keyTime: KeyTime): Str
 }
 
 /**
- * Candle lighting, havdalah, a fast's times or Tonight's next zman in a day card (Figma `Day
- * sheet / Key time`): the name (bodyLarge, see [keyTimeLabel]) over its Hebrew name in the
+ * Candle lighting, havdalah, a fast's times or Tonight's next zman in a day card: the
+ * name (bodyLarge, see [keyTimeLabel]) over its Hebrew name in the
  * English UI, then a candle-lighting time's basis ([candleLightingBasisText], bodySmall), and
  * the time in titleMedium.
  */
