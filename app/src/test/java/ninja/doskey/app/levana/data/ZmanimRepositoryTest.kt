@@ -240,6 +240,48 @@ class ZmanimRepositoryTest {
     }
 
     @Test
+    fun `a Rabbeinu Tam havdalah not later than the method's havdalah is hidden`() {
+        // Owner decision (TASK-133.1). Sephardi abroad: 72 seasonal minutes against 7.165°, and
+        // on Shabbat 19 Dec 2026 the seasonal minutes are shorter in London and Manchester
+        val shabbat = LocalDate.of(2026, 12, 19)
+        val manchester = Location(53.4808, -2.2426, timezoneId = "Europe/London", name = "Manchester", countryCode = "GB")
+        for (place in listOf(london, manchester)) {
+            val kj = kj(place, on = shabbat)
+            assertTrue(place.name, kj.tzais72Zmanis < kj.getSunsetOffsetByDegrees(97.165))
+            val info = repo.getShabbatInfo(shabbat, place, method = SEPHARDI_RAV_OVADIA)
+            assertEquals(place.name, kj.getSunsetOffsetByDegrees(97.165), info.havdalahTime!!.exact.toInstant())
+            assertNull(place.name, info.havdalahRabbeinuTamTime)
+            // The daily line is still there: it is later than Tzeit (13.5 seasonal minutes)
+            assertEquals(place.name, kj.tzais72Zmanis, zmanim(SEPHARDI_RAV_OVADIA, place, shabbat).at(ZmanimRepository.RABBEINU_TAM))
+            // Methods whose Rabbeinu Tam is later keep the line
+            assertNotNull(place.name, repo.getShabbatInfo(shabbat, place, method = ASHKENAZ_DEGREES).havdalahRabbeinuTamTime)
+        }
+        // New York keeps it in winter
+        assertNotNull(repo.getShabbatInfo(shabbat, newYork, method = SEPHARDI_RAV_OVADIA).havdalahRabbeinuTamTime)
+    }
+
+    @Test
+    fun `a Rabbeinu Tam line is shown only when later than the time it accompanies`() {
+        // London at midsummer: sunset + 72 comes before the sun reaches 8.5°
+        val june = LocalDate.of(2027, 6, 19)
+        val kj = kj(london, on = june)
+        assertTrue(kj.tzais72Minutes < kj.tzaisGeonim8Point5Degrees)
+        assertNull(zmanim(ASHKENAZ_DEGREES, london, june).at(ZmanimRepository.RABBEINU_TAM))
+        assertNull(repo.getShabbatInfo(june, london, method = ASHKENAZ_DEGREES).havdalahRabbeinuTamTime)
+        // Every shown line is later than its main time, all year, in every method and city
+        for (method in ZmanimMethod.entries) for (place in listOf(jerusalem, newYork, london)) {
+            var day = LocalDate.of(2027, 1, 2)
+            while (day.year == 2027) {
+                val z = zmanim(method, place, day)
+                z.at(ZmanimRepository.RABBEINU_TAM)?.let { assertTrue("$method ${place.name} $day", it > z.at(ZmanimRepository.NIGHTFALL)!!) }
+                val info = repo.getShabbatInfo(day, place, method = method)
+                info.havdalahRabbeinuTamTime?.let { assertTrue("$method ${place.name} $day", it.exact > info.havdalahTime!!.exact) }
+                day = day.plusWeeks(1)
+            }
+        }
+    }
+
+    @Test
     fun `each method's minor fast`() {
         fun fast(method: ZmanimMethod, place: Location) = repo.getFastTimes(seventeenTammuz, place, method)!!
         val ny = kj(newYork, on = seventeenTammuz)

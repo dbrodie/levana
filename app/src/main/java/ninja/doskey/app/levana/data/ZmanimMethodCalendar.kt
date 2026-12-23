@@ -124,6 +124,15 @@ internal class ZmanimMethodCalendar(
 
     private fun Instant?.plusMinutes(minutes: Long): Instant? = this?.plus(Duration.ofMinutes(minutes))
 
+    /**
+     * This second line of a time (Rabbeinu Tam, a second fast end), or null when it isn't later
+     * than [main], the line it accompanies. Owner decision (TASK-133.1): such a line is hidden
+     * like every time we can't show well; it happens to Sephardi's seasonal 72 minutes against
+     * 7.165° on short days far north, and to sunset + 72 against 8.5° on long ones.
+     */
+    private fun Instant?.ifLaterThan(main: Instant?): Instant? =
+        this?.takeIf { main == null || it > main }
+
     /** [hours] seasonal hours of method 5's day after (positive) or before its sunset or sunrise. */
     private fun seasonalFromSunset(hours: Double): Instant? {
         val hour = sephardi.shaahZmanisGRA ?: return null
@@ -202,6 +211,9 @@ internal class ZmanimMethodCalendar(
 
     val hasRabbeinuTam: Boolean get() = method in setOf(ASHKENAZ_DEGREES, ERETZ_YISRAEL_ASHKENAZ, SEPHARDI_RAV_OVADIA)
 
+    /** The daily Rabbeinu Tam line under Tzeit hakochavim: shown only when later than [nightfall]. */
+    private val rabbeinuTamLine: Instant? get() = rabbeinuTam.ifLaterThan(nightfall)
+
     /**
      * When Shabbat and Yom Tov (and Yom Kippur) end on this evening: 8.5° in methods 1, 3 and 4,
      * sunset + 72 in method 2, and in method 5 sunset + 30 in Israel, the sun at 7.165° abroad.
@@ -213,6 +225,12 @@ internal class ZmanimMethodCalendar(
             SEPHARDI_RAV_OVADIA -> if (inIsrael) sunset.plusMinutes(30) else dusk(7.165)
         }
     }
+
+    /**
+     * The Rabbeinu Tam line under havdalah, in the methods that have one, shown only when it is
+     * later than [shabbatEnd] (owner decision, TASK-133.1).
+     */
+    val havdalahRabbeinuTam: Instant? get() = if (hasRabbeinuTam) rabbeinuTam.ifLaterThan(shabbatEnd) else null
 
     /** When a minor fast ends, and its second end line where the method has one. */
     val fastEnd: Instant? by lazy {
@@ -230,7 +248,7 @@ internal class ZmanimMethodCalendar(
             ASHKENAZ_72_MINUTES -> sunset.plusMinutes(72)
             ERETZ_YISRAEL_ASHKENAZ -> dusk(6.45)
             else -> null
-        }
+        }.ifLaterThan(fastEnd)
     }
 
     val fastSecondEndName: ZmanName? get() = when (method) {
@@ -292,7 +310,7 @@ internal class ZmanimMethodCalendar(
             afternoon(PLAG_HAMINCHA, sea.plagHaminchaGRA),
             evening(SUNSET, sunset),
             evening(NIGHTFALL, nightfall),
-            evening(RABBEINU_TAM, rabbeinuTam),
+            evening(RABBEINU_TAM, rabbeinuTamLine),
             night(),
         )
     }
@@ -337,7 +355,7 @@ internal class ZmanimMethodCalendar(
         if (height > 0) add(evening(SUNSET_FROM_HEIGHT, high.sunset))
         add(evening(NIGHTFALL, nightfall))
         add(evening(NIGHTFALL_LECHUMRA, dusk(6.45)))
-        add(evening(RABBEINU_TAM, rabbeinuTam))
+        add(evening(RABBEINU_TAM, rabbeinuTamLine))
         add(night())
     }
 
@@ -377,7 +395,7 @@ internal class ZmanimMethodCalendar(
             afternoon(PLAG_HAMINCHA, if (tzeit != null && hour != null) tzeit.minus(Duration.ofNanos((hour.toNanos() * 1.25).toLong())) else null),
             evening(SUNSET, sunset),
             evening(NIGHTFALL, tzeit),
-            evening(RABBEINU_TAM, rabbeinuTam),
+            evening(RABBEINU_TAM, rabbeinuTamLine),
             night(),
         )
     }

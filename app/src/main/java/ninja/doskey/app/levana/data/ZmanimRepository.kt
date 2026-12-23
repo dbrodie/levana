@@ -195,7 +195,7 @@ class ZmanimRepository {
         }
         if (createCalendar(lightingDay, location).seaLevelSunset == null) return HolyDayEnd(null, null)
         val day = ZmanimMethodCalendar(method, lastDay, location)
-        return HolyDayEnd(day.shabbatEnd, if (day.hasRabbeinuTam) day.rabbeinuTam else null)
+        return HolyDayEnd(day.shabbatEnd, day.havdalahRabbeinuTam)
     }
 
     /**

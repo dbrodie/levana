@@ -5,11 +5,11 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-23T12:39:16Z'
-updated_date: '2026-12-23T15:06:49Z'
+updated_date: '2026-12-23T15:13:01Z'
 field_updated_at:
   status: '2026-12-23T12:39:24.450Z'
   assignee: '2026-12-23T12:39:24.450Z'
-  content: '2026-12-23T15:06:49.213Z'
+  content: '2026-12-23T15:13:01.491Z'
 labels:
   - zmanim
   - halacha
@@ -96,4 +96,6 @@ Verification (all on the final tree):
 - Open question for the owner, in the handover: under Sephardi outside Israel in winter at high latitude, Havdalah (Rabbeinu Tam) can be earlier than the 7.165° havdalah (London, 19 Dec 2026: 16:40 against 16:42).
 
 Tested commit: 637fd5bf. The gate and Roborazzi ran on its tree except for one KDoc-only merge in PreferencesRepository.toggleSelectedZman, after which :app:compileDebugKotlin was re-run.
+
+Owner decision 2026-12-23 (via the coordinator): a Rabbeinu Tam line is shown only when it is later than the main time it accompanies, otherwise hidden like every time we can't show well. Implemented in ZmanimMethodCalendar.ifLaterThan for: Havdalah (Rabbeinu Tam) against the method's havdalah (havdalahRabbeinuTam); the daily Tzeit hakochavim (Rabbeinu Tam) against the method's Tzeit; and a fast's second end against its first end, which doesn't happen with today's rules but is guarded. Cases it hides: Sephardi abroad, Shabbat 19 Dec 2026 in London and Manchester (72 seasonal minutes before 7.165°); Ashkenaz – degrees in London at midsummer (sunset + 72 before 8.5°). Tests in ZmanimRepositoryTest cover both, plus a year-wide check that every shown line is later than its main time. The handover file was removed: the coordinator recorded its other drafts in TASK-133.2/133.3, and this was its last section.
 <!-- SECTION:NOTES:END -->
