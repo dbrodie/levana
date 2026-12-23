@@ -1,15 +1,15 @@
 ---
 id: TASK-133.1
 title: 'Zmanim methods engine: the five methods replacing Standard'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-23T12:39:16Z'
-updated_date: '2026-12-23T15:21:08Z'
+updated_date: '2026-12-23T15:31:37Z'
 field_updated_at:
-  status: '2026-12-23T12:39:24.450Z'
+  status: '2026-12-23T15:31:37.792Z'
   assignee: '2026-12-23T12:39:24.450Z'
-  content: '2026-12-23T15:21:08.488Z'
+  content: '2026-12-23T15:31:37.792Z'
 labels:
   - zmanim
   - halacha
@@ -27,6 +27,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-23T15:04:18Z'
     checked: {ac: [1, 2, 3, 4, 5, 6]}
+  - at: '2026-12-23T15:31:37Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -104,4 +107,6 @@ Re-verified after merging origin/master (TASK-136, TASK-57.38) and the Rabbeinu 
 - verifyRoborazziDebug: passes; only settings_developer_{en_light,he_dark} were re-recorded on master's icon-free Settings rows (/tmp/t1331/roborazzi7.log).
 - dayinfo, Sephardi, Shabbat 19 Dec 2026: London shows Havdalah 16:42 and Manchester 16:43, with no Rabbeinu Tam line; Brooklyn shows Havdalah 17:09 and Havdalah (Rabbeinu Tam) 17:27 (/tmp/t1331/dayinfo/rt.txt).
 - specs/DESIGN.md: DayCard now shows every key time.
+
+CI run 51368032988 passed on master (319f99475ac888c77f8b9fb747f97a66823e8258).
 <!-- SECTION:NOTES:END -->
