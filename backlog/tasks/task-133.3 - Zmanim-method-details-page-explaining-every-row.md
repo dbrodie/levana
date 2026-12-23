@@ -5,11 +5,11 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-23T12:39:16Z'
-updated_date: '2026-12-23T16:23:08Z'
+updated_date: '2026-12-23T17:57:34Z'
 field_updated_at:
   status: '2026-12-23T15:56:33.513Z'
   assignee: '2026-12-23T15:56:33.513Z'
-  content: '2026-12-23T16:23:08.375Z'
+  content: '2026-12-23T17:57:34.144Z'
 labels:
   - zmanim
   - halacha
@@ -26,6 +26,8 @@ workflow_history:
   - at: '2026-12-23T15:56:33Z'
     from: To Do
     status: In Progress
+  - at: '2026-12-23T17:57:34Z'
+    checked: {ac: [3, 4]}
 ---
 
 ## Description
@@ -44,8 +46,8 @@ A details page the user can open that explains, for each zmanim method (parent t
 <!-- AC:BEGIN -->
 - [ ] #1 For each method, every row it shows has a plain explanation of what the time is for and how this method computes it, in English and Hebrew
 - [ ] #2 The page opens from the method chooser and the Zmanim screen
-- [ ] #3 The rule wording agrees with the engine's table
-- [ ] #4 Build, unit tests, lint and Roborazzi verification pass
+- [x] #3 The rule wording agrees with the engine's table
+- [x] #4 Build, unit tests, lint and Roborazzi verification pass
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -63,18 +65,20 @@ A details page the user can open that explains, for each zmanim method (parent t
 
 <!-- SECTION:NOTES:BEGIN -->
 Implementation (TASK-133.3):
-- One source of truth: each line in `ZmanimMethodCalendar.lines()` carries a `rule` (string resource + args), chosen beside its calculation, with the place variants where the calculation varies (method 3 in Jerusalem: Shkia (from height), Rabbeinu Tam and the start of Tisha B'Av from 786 m; method 5: height sunset and 30-minute havdalah in Israel, sea level and 7.165° abroad). The Shabbat, fast and Tisha B'Av rules sit beside `shabbatEnd`, `fastEnd`, `fastSecondEnd`, `tishaBavEnd`, `fastSunset`, `alot`. `details()` builds the page from `lines()` plus those, so the page lists exactly what the engine computes. "What it is for" is one string per row name (`data/ZmanPurposes.kt`; an unknown row name fails).
-- Page: `ZmanimMethodDetailsRoute(method: String = "")` (a ZmanimMethod constant name; empty = the stored method), `ui/zmanim/methoddetails/ZmanimMethodDetailsScreen` + view model, title "Zmanim method" / "שיטת הזמנים". Cards as on the Zmanim screen: the method's summary, then Morning, Afternoon, Evening, Night, Shabbat and Yom Tov, Fasts, Tisha B'Av, then "About these times" notes. Each row: name (Hebrew secondary in English), what it is for (bodyMedium), how the method computes it (bodyMedium, onSurfaceVariant). Rules read at the selected city (the Zmanim screen's).
-- Entry: the Zmanim screen has a row at the top naming the method ("How each time is calculated") that opens it. TASK-133.2's chooser navigates with the same route.
-- Strings: values/ and values-iw/method_details_strings.xml. Hebrew degree values carry an LRM after "°" so they render "19.75°", not "°19.75", in RTL.
-- No source names; coordinator Q1 answer: the page summary stays separate from 133.2's one-liner. Coordinator corrections applied: method 2 Tzeit rule, Alot (72 min.) purpose. Texts for review: /tmp/task-133.3/TEXTS.md.
+- Owner decision (relayed by the coordinator; supersedes the "what the time is for" part of the description and AC #1): the page gives each method's rules only, concise and factual. A 1–2 line factual summary of the method's basis; one rule per row; no purpose texts; notes only for hidden-below-depth (degree methods), rounding, and candle lighting from Settings (a note, no row); the misheyakir order as the engine has it. No source names. Texts v2 approved by the coordinator (/tmp/task-133.3/TEXTS.md; v1 in TEXTS-v1.md).
+- One source of truth: each line in `ZmanimMethodCalendar.lines()` carries a `rule: ZmanText` (string resource + args, args may be ZmanTexts), composed beside its calculation from the same numbers it uses (degrees, minutes, seasonal hours, the basis: sea level or the city's height). Place variants where the calculation varies: method 3 in Jerusalem (Shkia from 786 m, Rabbeinu Tam, the start of Tisha B'Av), method 5 in Israel (height, 30-minute havdalah) and abroad (sea level, 7.165°). The Shabbat, fast and Tisha B'Av rules sit beside their properties. `details()` builds the page from `lines()` plus those, so the page lists exactly what the engine computes. Sephardi Mincha gedolah now reads "6½ seasonal hours after sunrise, from the city's height" (the GRA calculation it already used); no calculation changed.
+- Page: `ZmanimMethodDetailsRoute(method: String = "")` (ZmanimMethod constant name; empty = stored method). `ZmanimMethodDetailsScreen(method, modifier, onClose: (() -> Unit)? = null, viewModel)`: as a route the app's top bar gives the title "Zmanim method" / "שיטת הזמנים" and back; with onClose (TASK-133.2's walkthrough overlay) it draws its own TopAppBar (title, LevanaIcons.Back with "Back") and a BackHandler, both calling onClose. Cards as on the Zmanim screen: summary, Morning, Afternoon, Evening, Night, Shabbat and Yom Tov, Fasts, Tisha B'Av, "About these times". Row: name (Hebrew secondary in English), rule (bodyMedium, onSurfaceVariant). Rules at the selected city.
+- Entry: a row at the top of the Zmanim screen naming the method ("How each time is calculated"). TASK-133.2's chooser links with the same route / the overlay (AC #2's chooser half lands with 133.2).
+- Strings: values/ and values-iw/method_details_strings.xml. Hebrew degree values carry an LRM after "°"; Hebrew hour counts are decimals (6.5), English fractions (6½), as approved.
 
 Store listing: the Zmanim screen gains the method row at its top (store screenshot of Halachic times).
 
-Verification (commit 5ea495b3):
-- Gate `:app:assembleDebug :app:testDebugUnitTest :app:lintDebug`: BUILD SUCCESSFUL, 1443 tests, 0 failed, 9 skipped (/tmp/task-133.3/gate2.log).
-- `ZmanimMethodDetailsTest`: the page's day rows equal the engine's lines (names, rules, groups) for every method in Jerusalem, Bnei Brak, New York and London, winter and midsummer; Shabbat/fast rows follow the engine; the Jerusalem and Israel/abroad variants; degree notes only where the method uses degrees.
-- `:app:verifyRoborazziDebug`: passes. New baselines: method_details_{ashkenaz_degrees, ashkenaz_72_minutes, chabad, sephardi_abroad} (New York), method_details_{eretz_yisrael_ashkenaz_jerusalem, sephardi_jerusalem}, app_zmanim_method_details (opened from the Zmanim row), EN light + HE dark. Changed: app_zmanim_{en_light,he_dark} and foldable_zmanim_* (the new method row; nothing else moved). Before images: /tmp/task-133.3/before/.
-- Renders of every method in all four variants (EN/HE × light/dark): /tmp/task-133.3/renders/; at 200% font: /tmp/task-133.3/renders-200/ (`-Plevana.audit.dir`, `-Plevana.audit.fontScale=2` on MethodDetailsScreenshotTest). Compared with specs/DESIGN.md: surfaceContainer cards with the zman group label style, type per the table (names bodyLarge, Hebrew secondary bodySmall onSurfaceVariant, text bodyMedium, rule onSurfaceVariant), 16dp padding, Hebrew fully mirrored and Hebrew-only, 200% rows grow without truncation, the entry row uses LevanaIcons.OpenDetail.
-- Limitation: JVM renders only; no emulator needed (no widget, notification or lifecycle change).
+Verification (commits ea80023e + 861c3fbd):
+- Gate `:app:assembleDebug :app:testDebugUnitTest :app:lintDebug` on 861c3fbd: BUILD SUCCESSFUL, 1446 tests, 0 failed, 9 skipped (/tmp/task-133.3/gate4.log).
+- `:app:verifyRoborazziDebug` on 861c3fbd: BUILD SUCCESSFUL (/tmp/task-133.3/verify3.log).
+- `ZmanimMethodDetailsTest`: day rows equal the engine's lines (names, rules, groups) for every method in Jerusalem, Bnei Brak, New York and London, winter and midsummer; rules carry the calculation's numbers; Shabbat/fast rows follow the engine; Jerusalem and Israel/abroad variants; degree notes only for degree methods.
+- `MethodDetailsOverlayTest`: the overlay shows its title; the back arrow and system back each call onClose.
+- Baselines: method_details_{ashkenaz_degrees, ashkenaz_72_minutes, chabad, sephardi_abroad} (New York), method_details_{eretz_yisrael_ashkenaz_jerusalem, sephardi_jerusalem}, app_zmanim_method_details (opened from the Zmanim row), EN light + HE dark. Changed: app_zmanim_{en_light,he_dark} and foldable_zmanim_* (the new method row only). Before images: /tmp/task-133.3/before/.
+- Renders of every method in EN/HE × light/dark with text dumps: /tmp/task-133.3/renders/; at 200% font: /tmp/task-133.3/renders-200/ (v2). Compared with specs/DESIGN.md: surfaceContainer cards with the zman group label style, type per the table, 16dp padding, Hebrew fully mirrored and Hebrew-only, 200% rows wrap without truncation, entry row uses LevanaIcons.OpenDetail.
+- Limitation: JVM renders only; the overlay top bar has no baseline (unused in this branch; 133.2 renders it). No emulator needed.
 <!-- SECTION:NOTES:END -->
