@@ -1,11 +1,11 @@
 package ninja.doskey.app.levana.ui.zmanim
 
+import ninja.doskey.app.levana.domain.model.displayCalendar
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ninja.doskey.app.levana.data.PreferencesRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.device.DeviceContext
-import ninja.doskey.app.levana.domain.model.displayCity
 import ninja.doskey.app.levana.ui.otherClockCityName
 import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,14 +42,15 @@ class ZmanimViewModel(
             _state.value = _state.value.copy(isLoading = true)
             val prefs = preferencesRepository.preferences.first()
             // The one screen that shows the selected city: its zmanim on the device's date
-            val location = prefs.displayCity
-            val zmanim = zmanimRepository.getZmanim(date, location, prefs.zmanimMethod)
+            val calendar = prefs.displayCalendar
+            val location = calendar.location
+            val zmanim = zmanimRepository.getZmanim(date, location, calendar.method)
             _state.value = _state.value.copy(
                 date = date,
                 zmanim = zmanim,
                 locationName = location.name,
                 otherClockCityName = otherClockCityName(location, deviceContext.now(prefs).zone),
-                method = prefs.zmanimMethod,
+                method = calendar.method,
                 isLoading = false
             )
         }

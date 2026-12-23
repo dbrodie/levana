@@ -12,6 +12,7 @@ import kotlinx.coroutines.runBlocking
 import ninja.doskey.app.levana.data.CalendarRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
+import ninja.doskey.app.levana.domain.model.IsraelMode
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import org.junit.Assert.assertEquals
@@ -201,7 +202,7 @@ class ErevCandleLightingReschedulingTest {
         boot()
         // The device moves to Jerusalem before Friday morning there and switches to Israel
         now = ZonedDateTime.of(friday, LocalTime.of(6, 0), jerusalemZone)
-        prefs.value = prefs.value.copy(currentLocation = jerusalem, isInIsrael = true)
+        prefs.value = prefs.value.copy(currentLocation = jerusalem, israelMode = IsraelMode.ISRAEL)
         replan()
         assertOnlyTheErevIsScheduled(saturdayNight(jerusalem, jerusalemZone, inIsrael = true))
         assertEquals(ZonedDateTime.of(friday, LocalTime.of(8, 0), jerusalemZone).toInstant(), triggerOf(friday))
@@ -218,7 +219,7 @@ class ErevCandleLightingReschedulingTest {
         assertTrue(candleIntents().none { it.date() == thursday || it.date() == LocalDate.of(2026, 4, 4) })
         assertTrue(candleIntents().none { it.date() == friday })
 
-        prefs.value = prefs.value.copy(isInIsrael = true)
+        prefs.value = prefs.value.copy(israelMode = IsraelMode.ISRAEL)
         replan()
         // In Israel Friday is Chol Hamoed: a plain erev Shabbat of its own
         assertTrue(candleIntents().single { it.date() == erev }.later().isEmpty())

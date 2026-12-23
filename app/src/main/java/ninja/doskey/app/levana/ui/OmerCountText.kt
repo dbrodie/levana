@@ -2,6 +2,7 @@ package ninja.doskey.app.levana.ui
 
 import android.content.Context
 import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
+import ninja.doskey.app.levana.domain.model.HebrewCalendar
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.domain.model.HebrewDateText
 import ninja.doskey.app.levana.notifications.isHebrewLanguage
@@ -48,11 +49,12 @@ fun omerCardText(context: Context, omerDay: Int): String {
 
 /** KosherJava's Hebrew Omer day, e.g. "ח׳ בעומר", via a calendar date on that day. */
 private fun hebrewOmerDay(omerDay: Int): String {
-    // 16 Nisan is day 1. Nisan always has 30 days and Iyar 29, so any year works
-    val jc = when {
-        omerDay <= 15 -> JewishCalendar(5786, JewishCalendar.NISSAN, 15 + omerDay)
-        omerDay <= 44 -> JewishCalendar(5786, JewishCalendar.IYAR, omerDay - 15)
-        else -> JewishCalendar(5786, JewishCalendar.SIVAN, omerDay - 44)
+    // 16 Nisan is day 1. Nisan always has 30 days and Iyar 29, so any year works; the count is
+    // the same in Israel and the Diaspora, so either mode gives it
+    val (month, day) = when {
+        omerDay <= 15 -> JewishCalendar.NISSAN to 15 + omerDay
+        omerDay <= 44 -> JewishCalendar.IYAR to omerDay - 15
+        else -> JewishCalendar.SIVAN to omerDay - 44
     }
-    return HebrewDateText.hebrewOmer(jc)
+    return HebrewDateText.hebrewOmer(HebrewCalendar.of(5786, month, day, inIsrael = false, useModernHolidays = false))
 }

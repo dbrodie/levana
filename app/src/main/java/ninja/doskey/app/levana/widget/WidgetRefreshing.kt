@@ -2,9 +2,9 @@ package ninja.doskey.app.levana.widget
 
 import android.content.Context
 import ninja.doskey.app.levana.data.PreferencesRepository
-import ninja.doskey.app.levana.domain.model.CandleLightingSetting
-import ninja.doskey.app.levana.domain.model.Location
+import ninja.doskey.app.levana.domain.model.CalendarContext
 import ninja.doskey.app.levana.domain.model.UserPreferences
+import ninja.doskey.app.levana.domain.model.deviceCalendar
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -31,11 +31,11 @@ object WidgetRefreshing : KoinComponent {
 
 /** The settings the widgets show, compared to skip unrelated preference changes. */
 internal data class WidgetSettings(
-    /** The device position, whose times the widget shows. */
-    val devicePosition: Location,
-    val isInIsrael: Boolean,
-    val showModernIsraeliHolidays: Boolean,
-    val candleLighting: CandleLightingSetting,
+    /**
+     * The device's calendar context: its position, whose times the widget shows, the Israel
+     * mode, the modern holidays, the candle lighting and the zmanim method.
+     */
+    val calendar: CalendarContext,
     val selectedZmanim: Set<String>,
     val dynamicHolidayTheme: Boolean,
     val materialYou: Boolean,
@@ -44,10 +44,7 @@ internal data class WidgetSettings(
 )
 
 internal fun UserPreferences.widgetSettings() = WidgetSettings(
-    devicePosition = currentLocation,
-    isInIsrael = isInIsrael,
-    showModernIsraeliHolidays = showModernIsraeliHolidays,
-    candleLighting = candleLighting,
+    calendar = deviceCalendar,
     selectedZmanim = selectedZmanim,
     dynamicHolidayTheme = dynamicHolidayTheme,
     materialYou = materialYou,

@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import ninja.doskey.app.levana.data.CalendarRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
+import ninja.doskey.app.levana.domain.model.IsraelMode
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import org.junit.After
@@ -51,7 +52,7 @@ class ShiftedWindowReconciliationTest {
     private val newYork = Location(40.7128, -74.0060, timezoneId = nyZone.id, name = "New York")
 
     private val omer = UserPreferences(
-        isInIsrael = false,
+        israelMode = IsraelMode.DIASPORA,
         notifyCandleLighting = false,
         notifyOmer = true,
         notifyOmerTzait = true,

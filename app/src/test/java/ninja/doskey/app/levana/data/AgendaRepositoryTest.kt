@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.data
 
+import ninja.doskey.app.levana.israelMode
 import android.Manifest
 import android.app.Application
 import android.content.ContentProvider
@@ -93,7 +94,7 @@ class AgendaRepositoryTest {
         currentLocation = newYork,
         savedLocations = listOf(SavedLocation("jlm", Location.JERUSALEM)),
         activeLocationId = "jlm".takeIf { selectJerusalem },
-        isInIsrael = inIsrael,
+        israelMode = israelMode(inIsrael),
         selectedCalendarIds = setOf(CAL_ID)
     )
 

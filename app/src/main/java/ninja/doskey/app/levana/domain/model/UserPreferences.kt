@@ -15,13 +15,16 @@ data class UserPreferences(
     val activeLocationId: String? = null,
     /** How many minutes before sunset candles are lit (TASK-125.2). */
     val candleLighting: CandleLightingSetting = CandleLightingSetting.LocalCustom,
-    /** The Israel / Diaspora setting, chosen in the walkthrough or Settings (TASK-126). */
+    /**
+     * The Israel / Diaspora setting, chosen in the walkthrough or Settings (TASK-126). Outside
+     * the screens that edit it, read it through a [CalendarContext] ([deviceCalendar],
+     * [displayCalendar]), whose `inIsrael` is the one resolved Israel mode (TASK-138).
+     */
     val israelMode: IsraelMode = IsraelMode.DIASPORA,
-    /** Whether Israel's calendar applies: [israelMode] is [IsraelMode.ISRAEL]. */
-    val isInIsrael: Boolean = israelMode == IsraelMode.ISRAEL,
     /**
      * The zmanim method every displayed halachic time follows (TASK-133). Reminders keep one
      * nightfall of their own ([ninja.doskey.app.levana.data.ZmanimRepository.getReminderNightfall]).
+     * Outside the screens that edit it, read it through a [CalendarContext] (TASK-138).
      */
     val zmanimMethod: ZmanimMethod = ZmanimMethod.DEFAULT,
     val showModernIsraeliHolidays: Boolean = true,

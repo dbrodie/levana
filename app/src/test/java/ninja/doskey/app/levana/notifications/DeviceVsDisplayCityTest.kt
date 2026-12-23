@@ -6,6 +6,7 @@ import ninja.doskey.app.levana.data.CalendarRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.device.DeviceContext
 import ninja.doskey.app.levana.device.fixedClock
+import ninja.doskey.app.levana.domain.model.IsraelMode
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.SavedLocation
 import ninja.doskey.app.levana.domain.model.UserPreferences
@@ -39,7 +40,7 @@ class DeviceVsDisplayCityTest {
 
     private val base = UserPreferences(
         currentLocation = newYork,
-        isInIsrael = false,
+        israelMode = IsraelMode.DIASPORA,
         notifyCandleLighting = true,
         candleLightingNotifyMode = CandleLightingNotifyMode.HOURS_BEFORE,
         candleLightingHoursBefore = 2,

@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.ui.datepicker
 
+import ninja.doskey.app.levana.domain.model.deviceCalendar
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
@@ -46,8 +47,9 @@ class DatePickerViewModel(
         openJob?.cancel()
         openJob = viewModelScope.launch {
             val prefs = preferencesRepository.preferences.first()
-            inIsrael = prefs.isInIsrael
-            showModernIsraeli = prefs.showModernIsraeliHolidays
+            val calendar = prefs.deviceCalendar
+            inIsrael = calendar.inIsrael
+            showModernIsraeli = calendar.showModernIsraeliHolidays
             val today = deviceContext.now(prefs).today
             publish(
                 DatePickerReducer.initial(intent.initialDate, intent.leading, today, intent.session),

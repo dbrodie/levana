@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.domain.model.CalendarContext
 import ninja.doskey.app.levana.domain.model.ZmanClock
 import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import ninja.doskey.app.levana.data.CalendarRepository
@@ -9,6 +10,7 @@ import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.ObservanceEnd
 import ninja.doskey.app.levana.domain.model.OccurrenceLabel
 import ninja.doskey.app.levana.domain.model.UserPreferences
+import ninja.doskey.app.levana.domain.model.deviceCalendar
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -164,7 +166,8 @@ internal fun planReminderAlarms(
     val today = device.today
     val now = device.instant
     val deviceZone = device.zone
-    val location = device.position
+    val calendar = prefs.deviceCalendar(device)
+    val location = calendar.location
     val start = today
     // The override's fixed date never advances, so later days would never come
     val end = today.plusDays(if (device.devOverride) 0L else lookaheadDays.toLong())
@@ -188,14 +191,14 @@ internal fun planReminderAlarms(
     }
     // ... and so can its candle lighting at nightfall; once lit, its reminder is stale
     if (prefs.notifyCandleLighting) {
-        candleLightingAlarm(previousEvening, deviceZone, location, prefs, zmanimRepository)
+        candleLightingAlarm(previousEvening, deviceZone, calendar, prefs, zmanimRepository)
             ?.takeIf { it.candleLightingAt.isAfter(now) }
             ?.let { if (it.triggerAt.isAfter(now)) alarms += it else overdue += it }
     }
 
     for (date in window) {
         if (prefs.notifyCandleLighting) {
-            candleLightingAlarm(date, deviceZone, location, prefs, zmanimRepository)?.let {
+            candleLightingAlarm(date, deviceZone, calendar, prefs, zmanimRepository)?.let {
                 when {
                     it.triggerAt.isAfter(now) -> alarms += it
                     // Due late only while the candles are still to be lit, as its alarm expires
@@ -237,28 +240,30 @@ internal fun planReminderAlarms(
     return ReminderAlarmPlan(window, alarms, dueCandleLighting, overdue, previousEvening)
 }
 
+/** [prefs] give the notice's timing; [calendar] (the device's) its candle lighting and havdalah. */
 private fun candleLightingAlarm(
     date: LocalDate,
     deviceZone: ZoneId,
-    location: Location,
+    calendar: CalendarContext,
     prefs: UserPreferences,
     zmanimRepository: ZmanimRepository
 ): ReminderAlarm.CandleLighting? {
-    if (!zmanimRepository.hasCandles(date, prefs.isInIsrael)) return null
+    val inIsrael = calendar.inIsrael
+    if (!zmanimRepository.hasCandles(date, inIsrael)) return null
     // Never on Shabbat or Yom Tov itself: the erev reminder lists the run's later lightings
-    if (zmanimRepository.isHolyDay(date, prefs.isInIsrael)) return null
+    if (zmanimRepository.isHolyDay(date, inIsrael)) return null
     // The actual instant: at nightfall it can be after midnight, on the next civil date
     val candleLighting = zmanimRepository.getCandleLighting(
         date,
-        location,
-        prefs.candleLighting,
-        prefs.isInIsrael,
-        prefs.zmanimMethod,
+        calendar.location,
+        calendar.candleLighting,
+        inIsrael,
+        calendar.method,
     )?.inZone(deviceZone) ?: return null
     val candleLightingAt = candleLighting.exact.toInstant()
 
     // Havdalah after the last of consecutive Shabbat / Yom Tov days
-    val end = zmanimRepository.getObservanceEnd(date, location, prefs.isInIsrael, prefs.zmanimMethod)
+    val end = zmanimRepository.getObservanceEnd(date, calendar.location, inIsrael, calendar.method)
 
     val trigger = when (prefs.candleLightingNotifyMode) {
         CandleLightingNotifyMode.MORNING -> ZonedDateTime.of(
@@ -276,7 +281,7 @@ private fun candleLightingAlarm(
         end,
         expiresAt = candleLightingAt.atZone(deviceZone).toLocalDateTime(),
         candleLightingAt = candleLightingAt,
-        laterLightings = laterCandleLightings(date, deviceZone, location, prefs, zmanimRepository)
+        laterLightings = laterCandleLightings(date, deviceZone, calendar, zmanimRepository)
     )
 }
 
@@ -288,23 +293,22 @@ private fun candleLightingAlarm(
 private fun laterCandleLightings(
     date: LocalDate,
     deviceZone: ZoneId,
-    location: Location,
-    prefs: UserPreferences,
+    calendar: CalendarContext,
     zmanimRepository: ZmanimRepository
 ): List<LaterCandleLighting> = generateSequence(date.plusDays(1)) { it.plusDays(1) }
-    .takeWhile { zmanimRepository.hasCandles(it, prefs.isInIsrael) }
+    .takeWhile { zmanimRepository.hasCandles(it, calendar.inIsrael) }
     .mapNotNull { evening ->
         zmanimRepository.getCandleLighting(
             evening,
-            location,
-            prefs.candleLighting,
-            prefs.isInIsrael,
-            prefs.zmanimMethod,
+            calendar.location,
+            calendar.candleLighting,
+            calendar.inIsrael,
+            calendar.method,
         )?.let {
             LaterCandleLighting(
                 evening,
                 it.inZone(deviceZone),
-                afterNightfall = zmanimRepository.lightsAfterNightfall(evening, prefs.isInIsrael)
+                afterNightfall = zmanimRepository.lightsAfterNightfall(evening, calendar.inIsrael)
             )
         }
     }

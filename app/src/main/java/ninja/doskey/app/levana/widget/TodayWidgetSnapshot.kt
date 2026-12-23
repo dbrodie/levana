@@ -3,11 +3,12 @@ package ninja.doskey.app.levana.widget
 import ninja.doskey.app.levana.data.CalendarRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.device.DeviceNow
+import ninja.doskey.app.levana.domain.model.CalendarContext
 import ninja.doskey.app.levana.domain.model.Holiday
 import ninja.doskey.app.levana.domain.model.HebrewDay
 import ninja.doskey.app.levana.domain.model.UserPreferences
-import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.ZmanClock
+import ninja.doskey.app.levana.domain.model.deviceCalendar
 import ninja.doskey.app.levana.ui.theme.HolidayTheme
 import ninja.doskey.app.levana.ui.theme.activeHolidayTheme
 import java.time.Instant
@@ -52,31 +53,32 @@ class TodayWidgetSnapshots(
      */
     fun build(prefs: UserPreferences, device: DeviceNow): TodayWidgetSnapshot {
         val today = device.today
-        val position = device.position
-        val dayInfo = calendarRepository.getDayInfo(today, prefs.isInIsrael, prefs.showModernIsraeliHolidays)
-        val nextZman = nextZman(prefs, position, today, device.instant)
+        val calendar = prefs.deviceCalendar(device)
+        val dayInfo = calendarRepository.getDayInfo(today, calendar.inIsrael, calendar.showModernIsraeliHolidays)
+        val nextZman = nextZman(prefs, calendar, today, device.instant)
         return TodayWidgetSnapshot(
             today = today,
             hebrewDay = dayInfo.hebrewDay,
             holiday = dayInfo.holidays.firstOrNull(),
-            locationName = position.name,
+            locationName = calendar.location.name,
             nextZman = nextZman,
-            shabbat = shabbatTimes(prefs, position, today),
+            shabbat = shabbatTimes(calendar, today),
             holidayTheme = activeHolidayTheme(prefs, today),
             refreshAt = widgetRefreshAt(device, nextZman),
         )
     }
 
     /** The first selected zman after [now], from [today]'s list and then tomorrow's. */
-    internal fun nextZman(prefs: UserPreferences, location: Location, today: LocalDate, now: Instant): NextZman? =
-        zmanimRepository.nextSelectedZman(prefs, location, today, now)
+    internal fun nextZman(prefs: UserPreferences, calendar: CalendarContext, today: LocalDate, now: Instant): NextZman? =
+        zmanimRepository.nextSelectedZman(prefs, calendar, today, now)
 
     /**
      * The run of Shabbat / Yom Tov days shown on [today]: the first whose havdalah falls on
      * [today] or later, so it stays through the civil day of havdalah and then rolls on.
      */
-    internal fun shabbatTimes(prefs: UserPreferences, location: Location, today: LocalDate): ShabbatTimes? {
-        val inIsrael = prefs.isInIsrael
+    internal fun shabbatTimes(calendar: CalendarContext, today: LocalDate): ShabbatTimes? {
+        val inIsrael = calendar.inIsrael
+        val location = calendar.location
         // A run starts on an evening with candles that isn't itself a holy day's evening
         // continuing an earlier run. Runs are at most a few days, so a week back suffices.
         var date = today.minusDays(SEARCH_BACK_DAYS)
@@ -85,14 +87,14 @@ class TodayWidgetSnapshots(
             if (zmanimRepository.hasCandles(date, inIsrael) &&
                 !zmanimRepository.hasCandles(date.minusDays(1), inIsrael)
             ) {
-                val end = zmanimRepository.getObservanceEnd(date, location, inIsrael, prefs.zmanimMethod)
+                val end = zmanimRepository.getObservanceEnd(date, location, inIsrael, calendar.method)
                 if (end != null && end.date >= today) {
                     val candles = zmanimRepository.getCandleLighting(
                         date,
                         location,
-                        prefs.candleLighting,
+                        calendar.candleLighting,
                         inIsrael,
-                        prefs.zmanimMethod,
+                        calendar.method,
                     )
                     return ShabbatTimes(
                         candleLightingDate = date,

@@ -4,7 +4,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import android.content.pm.PackageManager.ComponentEnabledSetting
-import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
+import com.kosherjava.zmanim.hebrewcalendar.JewishDate
 import java.time.LocalDate
 
 /**
@@ -49,7 +49,7 @@ object DynamicIconManager {
     }
 
     internal fun update(pkg: String, today: LocalDate, store: ComponentStore) {
-        val day = JewishCalendar(today).jewishDayOfMonth // 1..30
+        val day = JewishDate(today).jewishDayOfMonth // 1..30, the same in Israel and the Diaspora
         val target = dayAlias(pkg, day)
 
         // The manifest enables LauncherActivity and disables every alias, so DEFAULT means "on"

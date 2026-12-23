@@ -12,6 +12,7 @@ import ninja.doskey.app.levana.domain.model.UserPreferences
 import ninja.doskey.app.levana.domain.model.ZmanName
 import ninja.doskey.app.levana.domain.model.ZmanTime
 import ninja.doskey.app.levana.domain.model.ZmanimMethod
+import ninja.doskey.app.levana.domain.model.calendarAt
 import ninja.doskey.app.levana.notifications.ReminderAlarm
 import ninja.doskey.app.levana.notifications.planReminderAlarms
 import ninja.doskey.app.levana.widget.nextSelectedZman
@@ -163,10 +164,10 @@ class ZmanimHighLatitudeTest {
         val zone = ZoneId.of(longyearbyen.timezoneId)
         val morning = ZonedDateTime.of(polarShabbat, LocalTime.of(6, 0), zone).toInstant()
         val prefs = UserPreferences(selectedZmanim = setOf("Netz hachama", "Shkia", "Tzeit hakochavim"))
-        assertNull(repo.nextSelectedZman(prefs, longyearbyen, polarShabbat, morning))
+        assertNull(repo.nextSelectedZman(prefs, prefs.calendarAt(longyearbyen), polarShabbat, morning))
 
         val withChatzot = prefs.copy(selectedZmanim = prefs.selectedZmanim + ZmanimRepository.CHATZOT.english)
-        assertEquals(ZmanimRepository.CHATZOT.english, repo.nextSelectedZman(withChatzot, longyearbyen, polarShabbat, morning)?.name)
+        assertEquals(ZmanimRepository.CHATZOT.english, repo.nextSelectedZman(withChatzot, withChatzot.calendarAt(longyearbyen), polarShabbat, morning)?.name)
     }
 
     @Test

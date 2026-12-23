@@ -13,7 +13,7 @@ import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.device.DeviceContext
 import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import ninja.doskey.app.levana.domain.model.ZmanimMethodDetails
-import ninja.doskey.app.levana.domain.model.displayCity
+import ninja.doskey.app.levana.domain.model.displayCalendar
 
 data class ZmanimMethodDetailsState(
     /** Null until loaded. */
@@ -51,8 +51,9 @@ class ZmanimMethodDetailsViewModel(
                 // Another method opened in the same view model (the walkthrough's) shows none of the last one's
                 _state.value = ZmanimMethodDetailsState()
                 val prefs = preferencesRepository.preferences.first()
-                val method = intent.method ?: prefs.zmanimMethod
-                val details = zmanimRepository.getMethodDetails(method, deviceContext.now(prefs).today, prefs.displayCity)
+                val calendar = prefs.displayCalendar
+                val method = intent.method ?: calendar.method
+                val details = zmanimRepository.getMethodDetails(method, deviceContext.now(prefs).today, calendar.location)
                 _state.value = ZmanimMethodDetailsState(details)
             }
         }

@@ -1,7 +1,9 @@
 package ninja.doskey.app.levana.widget
 
 import java.time.LocalDate
+import ninja.doskey.app.levana.domain.model.IsraelMode
 import ninja.doskey.app.levana.domain.model.UserPreferences
+import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import ninja.doskey.app.levana.ui.theme.HolidayTheme
 import ninja.doskey.app.levana.ui.theme.activeHolidayTheme
 import ninja.doskey.app.levana.ui.theme.levanaColorScheme
@@ -51,5 +53,28 @@ class WidgetThemeTest {
         // Widgets take wallpaper colors but keep the launcher's light/dark (TASK-13)
         assert(base.widgetSettings() != base.copy(materialYou = true).widgetSettings())
         assertEquals(base.widgetSettings(), base.copy(themeMode = ninja.doskey.app.levana.domain.model.ThemeMode.DARK).widgetSettings())
+        // The widgets' times follow the zmanim method and their holidays the Israel mode (TASK-138)
+        assert(base.widgetSettings() != base.copy(zmanimMethod = ZmanimMethod.CHABAD).widgetSettings())
+        assert(base.widgetSettings() != base.copy(israelMode = IsraelMode.ISRAEL).widgetSettings())
+    }
+
+    /** The Diaspora's extra festival days (TASK-138): festival colors only where it is Yom Tov. */
+    private val extraDays = mapOf(
+        LocalDate.of(2026, 4, 9) to HolidayTheme.PESACH, // 22 Nisan: the eighth day of Pesach
+        LocalDate.of(2026, 5, 23) to HolidayTheme.SHAVUOT, // 7 Sivan: the second day of Shavuot
+        LocalDate.of(2026, 10, 4) to HolidayTheme.SHMINI_ATZERET, // 23 Tishrei: Simchat Torah
+    )
+
+    @Test
+    fun `holiday theme follows the Israel mode on the Diaspora's extra festival days`() {
+        val israel = UserPreferences(israelMode = IsraelMode.ISRAEL)
+        val diaspora = UserPreferences(israelMode = IsraelMode.DIASPORA)
+        for ((date, theme) in extraDays) {
+            assertEquals("$date in the Diaspora", theme, activeHolidayTheme(diaspora, date))
+            assertNull("$date in Israel (Isru Chag)", activeHolidayTheme(israel, date))
+            // The day before is the festival in both
+            assertEquals("${date.minusDays(1)} in Israel", theme, activeHolidayTheme(israel, date.minusDays(1)))
+            assertEquals("${date.minusDays(1)} in the Diaspora", theme, activeHolidayTheme(diaspora, date.minusDays(1)))
+        }
     }
 }

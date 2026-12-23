@@ -5,6 +5,7 @@ import ninja.doskey.app.levana.device.DeviceNow
 import ninja.doskey.app.levana.domain.model.HebrewDay
 import ninja.doskey.app.levana.domain.model.HebrewYearMonth
 import ninja.doskey.app.levana.domain.model.UserPreferences
+import ninja.doskey.app.levana.domain.model.deviceCalendar
 import ninja.doskey.app.levana.ui.calendar.monthGridWeeks
 import ninja.doskey.app.levana.ui.theme.HolidayTheme
 import ninja.doskey.app.levana.ui.theme.activeHolidayTheme
@@ -33,7 +34,8 @@ class MonthWidgetSnapshots(private val calendarRepository: CalendarRepository) {
     fun build(prefs: UserPreferences, device: DeviceNow): MonthWidgetSnapshot {
         val today = device.today
         val month = HebrewYearMonth.from(today)
-        val days = calendarRepository.getHebrewMonthDays(month, prefs.isInIsrael, prefs.showModernIsraeliHolidays)
+        val calendar = prefs.deviceCalendar(device)
+        val days = calendarRepository.getHebrewMonthDays(month, calendar.inIsrael, calendar.showModernIsraeliHolidays)
         return MonthWidgetSnapshot(
             today = today,
             month = month,

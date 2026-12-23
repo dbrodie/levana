@@ -20,6 +20,7 @@ import kotlinx.coroutines.runBlocking
 import ninja.doskey.app.levana.data.CalendarRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.device.DeviceContext
+import ninja.doskey.app.levana.domain.model.IsraelMode
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import org.junit.After
@@ -81,7 +82,7 @@ class VerifyTimeZoneCrossingTest {
     private val prefs = MutableStateFlow(
         UserPreferences(
             currentLocation = newYork,
-            isInIsrael = false,
+            israelMode = IsraelMode.DIASPORA,
             notifyCandleLighting = true,
             candleLightingNotifyMode = CandleLightingNotifyMode.MORNING,
             candleLightingMorningTime = 9 * 60,

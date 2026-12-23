@@ -2,9 +2,11 @@ package ninja.doskey.app.levana.notifications
 
 import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
+import ninja.doskey.app.levana.domain.model.IsraelMode
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.SavedLocation
 import ninja.doskey.app.levana.domain.model.UserPreferences
+import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -83,7 +85,13 @@ class AlarmSettingsTest {
     @Test
     fun devOverrideAndIsraelAreAlarmSettings() {
         assertTrue(base.alarmSettings() != base.copy(devDateOverride = java.time.LocalDate.of(2030, 1, 4)).alarmSettings())
-        assertTrue(base.alarmSettings() != base.copy(isInIsrael = !base.isInIsrael).alarmSettings())
+        assertTrue(base.alarmSettings() != base.copy(israelMode = IsraelMode.ISRAEL).alarmSettings())
+    }
+
+    @Test
+    fun theZmanimMethodIsAnAlarmSetting() {
+        // Candle lighting at nightfall and havdalah follow the method (TASK-138)
+        assertTrue(base.alarmSettings() != base.copy(zmanimMethod = ZmanimMethod.CHABAD).alarmSettings())
     }
 
     @Test

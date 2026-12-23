@@ -7,6 +7,7 @@ import java.time.ZoneId
 import ninja.doskey.app.levana.data.CalendarRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.device.DeviceNow
+import ninja.doskey.app.levana.domain.model.IsraelMode
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.SavedLocation
 import ninja.doskey.app.levana.domain.model.UserPreferences
@@ -22,7 +23,7 @@ class ZmanimWidgetSnapshotsTest {
     private val jerusalemZone = ZoneId.of("Asia/Jerusalem")
     private val jerusalem = UserPreferences(
         currentLocation = Location.JERUSALEM,
-        isInIsrael = true,
+        israelMode = IsraelMode.ISRAEL,
         selectedZmanim = setOf("Alot hashachar", "Netz hachama", "Chatzot hayom", "Shkia", "Tzeit hakochavim", "Chatzot halaylah"),
     )
     private val newYork = Location(40.7128, -74.006, "America/New_York", "New York")

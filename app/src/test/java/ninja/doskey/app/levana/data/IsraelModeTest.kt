@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import ninja.doskey.app.levana.domain.model.IsraelMode
 import ninja.doskey.app.levana.domain.model.Location
+import ninja.doskey.app.levana.domain.model.deviceCalendar
 import java.time.ZoneId
 import java.util.TimeZone
 import org.junit.Before
@@ -92,13 +93,13 @@ class IsraelModeTest {
         TimeZone.setDefault(TimeZone.getTimeZone("Asia/Jerusalem"))
         // A Diaspora visitor whose phone switches to Israel time keeps the second day
         assertEquals(IsraelMode.DIASPORA, repository.preferences.first().israelMode)
-        assertFalse(repository.preferences.first().isInIsrael)
+        assertFalse(repository.preferences.first().deviceCalendar.inIsrael)
 
         repository.saveIsraelMode(IsraelMode.ISRAEL)
         TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"))
         // An Israeli abroad keeps one day
         assertEquals(IsraelMode.ISRAEL, repository.preferences.first().israelMode)
-        assertTrue(repository.preferences.first().isInIsrael)
+        assertTrue(repository.preferences.first().deviceCalendar.inIsrael)
     }
 
     @Test
@@ -108,9 +109,9 @@ class IsraelModeTest {
         repository.addSavedLocation(Location.JERUSALEM)
         val id = repository.preferences.first().savedLocations.single().id
         repository.setActiveLocation(id)
-        assertFalse(repository.preferences.first().isInIsrael)
+        assertFalse(repository.preferences.first().deviceCalendar.inIsrael)
         repository.updateCurrentLocation(Location.JERUSALEM)
-        assertFalse(repository.preferences.first().isInIsrael)
+        assertFalse(repository.preferences.first().deviceCalendar.inIsrael)
     }
 
     @Test

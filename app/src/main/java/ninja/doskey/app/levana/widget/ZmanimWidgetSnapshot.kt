@@ -10,6 +10,7 @@ import ninja.doskey.app.levana.ui.theme.activeHolidayTheme
 import java.time.Instant
 import java.time.LocalDate
 import ninja.doskey.app.levana.domain.model.ZmanClock
+import ninja.doskey.app.levana.domain.model.deviceCalendar
 
 /** Where a zman stands against now: passed (dimmed), the next one (highlighted), or later. */
 enum class ZmanState { PAST, NEXT, UPCOMING }
@@ -45,10 +46,11 @@ class ZmanimWidgetSnapshots(
      */
     fun build(prefs: UserPreferences, device: DeviceNow): ZmanimWidgetSnapshot {
         val today = device.today
-        val position = device.position
+        val calendar = prefs.deviceCalendar(device)
+        val position = calendar.location
         val now = device.instant
-        val next = zmanimRepository.nextSelectedZman(prefs, position, today, now)
-        val rows = zmanimRepository.selectedZmanimOn(prefs, position, today).map { zman ->
+        val next = zmanimRepository.nextSelectedZman(prefs, calendar, today, now)
+        val rows = zmanimRepository.selectedZmanimOn(prefs, calendar, today).map { zman ->
             val state = when {
                 zman.at == null -> ZmanState.UPCOMING
                 next != null && zman.name == next.name && zman.at == next.at -> ZmanState.NEXT
@@ -59,7 +61,7 @@ class ZmanimWidgetSnapshots(
         }
         return ZmanimWidgetSnapshot(
             today = today,
-            hebrewDay = calendarRepository.getDayInfo(today, prefs.isInIsrael, prefs.showModernIsraeliHolidays).hebrewDay,
+            hebrewDay = calendarRepository.getDayInfo(today, calendar.inIsrael, calendar.showModernIsraeliHolidays).hebrewDay,
             locationName = position.name,
             rows = rows,
             holidayTheme = activeHolidayTheme(prefs, today),

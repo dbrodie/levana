@@ -2,6 +2,7 @@ package ninja.doskey.app.levana.notifications
 
 import androidx.work.Data
 import ninja.doskey.app.levana.domain.model.UserPreferences
+import ninja.doskey.app.levana.domain.model.deviceCalendar
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -22,10 +23,13 @@ enum class DailyCategory {
     /** The settings this category's notifications are calculated from, or null while it is off. */
     internal fun settings(prefs: UserPreferences): Any? {
         if (!isEnabled(prefs)) return null
+        // Holidays and fasts follow the device's Israel mode; their times its position and method
+        val calendar = prefs.deviceCalendar
+        val times = listOf(calendar.inIsrael, calendar.location, calendar.method)
         return when (this) {
-            HOLIDAYS -> listOf(prefs.holidayNotifyDaysBefore, prefs.isInIsrael, prefs.devDateOverride)
+            HOLIDAYS -> listOf(prefs.holidayNotifyDaysBefore, times, prefs.devDateOverride)
             // Fast times are at the device position; the selected city does not matter
-            FASTS -> listOf(prefs.isInIsrael, prefs.currentLocation, prefs.devDateOverride)
+            FASTS -> listOf(times, prefs.devDateOverride)
             PERSONAL_EVENTS -> listOf(prefs.yahrzeitRules, prefs.devDateOverride)
         }
     }

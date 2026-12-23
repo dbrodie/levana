@@ -183,7 +183,6 @@ class PreferencesRepository(
             activeLocationId = activeLocationId,
             candleLighting = prefs.candleLightingSetting(),
             israelMode = israelMode,
-            isInIsrael = israelMode == IsraelMode.ISRAEL,
             zmanimMethod = ZmanimMethod.parse(prefs[Keys.ZMANIM_METHOD]),
             showModernIsraeliHolidays = prefs[Keys.SHOW_MODERN_ISRAELI] ?: true,
             calendarHebrewMode = prefs[Keys.CALENDAR_HEBREW_MODE] ?: false,
