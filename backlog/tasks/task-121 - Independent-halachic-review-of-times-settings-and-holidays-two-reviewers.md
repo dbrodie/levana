@@ -5,9 +5,9 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-20T21:52:46Z'
-updated_date: '2026-12-23T09:44:44Z'
+updated_date: '2026-12-23T09:59:00Z'
 field_updated_at:
-  content: '2026-12-23T09:44:44.860Z'
+  content: '2026-12-23T09:59:00.868Z'
 labels:
   - review
   - halacha
@@ -109,4 +109,6 @@ Finding 8 (presets), owner decisions 2026-12-23 on preset 2:
 - Rows (research section 2.2): dawn sunrise − 72; sea level; MGA Shema/tefillah on the 72-to-72 day (listed first) plus GRA; chatzot midpoint; mincha gedolah and ketanah on the MGA day, no 30-minute floor; weekday tzeit and end of Shabbat/Yom Tov sunset + 72 (no separate Rabbeinu Tam line); fast start sunrise − 72; Yom Kippur candle lighting to sunset + 72; Tisha B'Av from sunset; chatzot halaylah 12 h after midday.
 - Rows the luachs don't print are shown, computed on the same system (owner: don't hide): plag on the 72-to-72 day. Misheyakir and the fast end (minor fasts and Tisha B'Av) wait for a small research pass under way (/tmp/preset2-fastend/).
 - Offered everywhere; verified against US luachs only. Candle lighting follows the city's custom (community 15-minute customs not supported).
+
+Owner decision (2026-12-23), preset 2 "Ashkenaz – 72 minutes", fast end: show both printed times, as HaMefarsem and Luach Hatzibur Lakewood print them (/tmp/preset2-fastend/REPORT.md). "Fast ends" = sea-level sunset + 60 fixed minutes (getTzais60); a second row "Fast ends (Rabbeinu Tam)" = sunset + 72 (getTzais72). Applies to every minor fast and Tisha B'Av (Taanit Esther too, same system). Yom Kippur ends at sunset + 72 like Shabbat. Fast start = the preset's dawn (sunrise − 72); Tisha B'Av starts at sea-level sunset. Implementation note: FastTimes today has one end; add an optional second end, shown as an extra row on the fast card and the Tisha B'Av eve card; the fast notification keeps the first (60) time only. Build it in the presets engine, together with preset 1's Rabbeinu Tam line for the end of Shabbat. Still open for preset 2: misheyakir (60 before sunrise recommended) and plag (72-to-72 day recommended, vs Ezras Torah's GRA plag).
 <!-- SECTION:NOTES:END -->
