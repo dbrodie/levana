@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.domain.model.ThemeMode
+import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import ninja.doskey.app.levana.domain.model.YahrzeitFirstYear
 import ninja.doskey.app.levana.domain.model.YahrzeitLeapYearAdar
 import ninja.doskey.app.levana.domain.model.YahrzeitMissingDay
@@ -37,6 +38,8 @@ fun SettingsScreen(
     onDeveloperSettings: () -> Unit,
     onAbout: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Opens a method's details page from the chooser; null hides its info buttons. */
+    onZmanimMethodDetails: ((ZmanimMethod) -> Unit)? = null,
     viewModel: SettingsViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -49,7 +52,8 @@ fun SettingsScreen(
         onHalachicTimesSettings = onHalachicTimesSettings,
         onDeveloperSettings = onDeveloperSettings,
         onAbout = onAbout,
-        modifier = modifier
+        modifier = modifier,
+        onZmanimMethodDetails = onZmanimMethodDetails
     )
 }
 
@@ -62,8 +66,10 @@ fun SettingsContent(
     onHalachicTimesSettings: () -> Unit,
     onDeveloperSettings: () -> Unit,
     onAbout: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onZmanimMethodDetails: ((ZmanimMethod) -> Unit)? = null
 ) {
+    var showZmanimMethodDialog by rememberSaveable { mutableStateOf(false) }
     var showYahrzeitLeapDialog by rememberSaveable { mutableStateOf(false) }
     var showYahrzeitFirstYearDialog by rememberSaveable { mutableStateOf(false) }
     var showYahrzeitMissingDayDialog by rememberSaveable { mutableStateOf(false) }
@@ -95,6 +101,14 @@ fun SettingsContent(
                 Icon(LevanaIcons.OpenDetail, contentDescription = null)
             },
             modifier = Modifier.clickable(onClick = onSystemCalendars)
+        )
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.settings_zmanim_method_label)) },
+            supportingContent = { Text(zmanimMethodName(state.zmanimMethod)) },
+            trailingContent = {
+                Icon(LevanaIcons.OpenDetail, contentDescription = null)
+            },
+            modifier = Modifier.clickable { showZmanimMethodDialog = true }
         )
         ListItem(
             headlineContent = { Text(stringResource(R.string.settings_halachic_times_title)) },
@@ -232,6 +246,23 @@ fun SettingsContent(
             modifier = Modifier.clickable(onClick = onAbout)
         )
         }
+    }
+
+    if (showZmanimMethodDialog) {
+        ZmanimMethodDialog(
+            selected = state.zmanimMethod,
+            onSelect = {
+                onIntent(SettingsIntent.SetZmanimMethod(it))
+                showZmanimMethodDialog = false
+            },
+            onDetails = onZmanimMethodDetails?.let { open ->
+                { method: ZmanimMethod ->
+                    showZmanimMethodDialog = false
+                    open(method)
+                }
+            },
+            onDismiss = { showZmanimMethodDialog = false }
+        )
     }
 
     if (showYahrzeitLeapDialog) {

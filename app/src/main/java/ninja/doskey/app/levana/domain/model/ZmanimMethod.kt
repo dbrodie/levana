@@ -26,6 +26,13 @@ enum class ZmanimMethod(val english: String, val hebrew: String) {
         /** What new and existing users have until they choose (TASK-133). */
         val DEFAULT = ERETZ_YISRAEL_ASHKENAZ
 
+        /**
+         * The walkthrough's preselection on a new install, by the Israel / Diaspora choice
+         * (owner, TASK-133.2): Eretz Yisrael – Ashkenaz in Israel, Ashkenaz – degrees abroad.
+         */
+        fun preselectedFor(mode: IsraelMode): ZmanimMethod =
+            if (mode == IsraelMode.ISRAEL) ERETZ_YISRAEL_ASHKENAZ else ASHKENAZ_DEGREES
+
         /** The stored [value]'s method; unset or unknown reads as [DEFAULT]. */
         fun parse(value: String?): ZmanimMethod = entries.firstOrNull { it.name == value } ?: DEFAULT
     }

@@ -158,6 +158,8 @@ object LevanaIcons {
     val Clear = Icons.Filled.Close
     val Delete = Icons.Outlined.Delete
     val Selected = Icons.Filled.Check
+    /** A zmanim method's details page, from its row in the method chooser (TASK-133.2). */
+    val MethodDetails = Icons.Outlined.Info
     /** A row that opens another screen. */
     val OpenDetail = Icons.AutoMirrored.Outlined.ArrowForwardIos
     val Previous = Icons.AutoMirrored.Filled.KeyboardArrowLeft

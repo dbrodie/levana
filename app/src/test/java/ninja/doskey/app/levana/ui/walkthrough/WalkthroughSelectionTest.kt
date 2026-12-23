@@ -8,7 +8,7 @@ import org.junit.Test
 class WalkthroughSelectionTest {
 
     private val approved = listOf(
-        "welcome-hebrew-calendar", "zmanim-location", "israel-diaspora", "days-shabbat-holidays", "agenda", "personal-events",
+        "welcome-hebrew-calendar", "zmanim-location", "israel-diaspora", "zmanim-method", "days-shabbat-holidays", "agenda", "personal-events",
         "reminders", "device-calendars", "widgets", "appearance",
     )
     private val registry = WalkthroughRegistry.screens
@@ -40,6 +40,14 @@ class WalkthroughSelectionTest {
     @Test
     fun israelDiasporaIsAllAnUpdatedUserSees() {
         assertEquals(listOf("israel-diaspora"), onLaunch(seen = (approved - "israel-diaspora").toSet()))
+    }
+
+    /** TASK-133.2: existing users get the zmanim method step alone, once, after Israel / Diaspora. */
+    @Test
+    fun theZmanimMethodIsAllAnUpdatedUserSees() {
+        assertEquals(approved.indexOf("israel-diaspora") + 1, approved.indexOf("zmanim-method"))
+        assertEquals(listOf("zmanim-method"), onLaunch(seen = (approved - "zmanim-method").toSet()))
+        assertTrue(onLaunch(seen = approved.toSet()).isEmpty())
     }
 
     @Test

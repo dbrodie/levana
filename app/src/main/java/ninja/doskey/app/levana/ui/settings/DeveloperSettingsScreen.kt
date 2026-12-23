@@ -81,7 +81,7 @@ fun DeveloperSettingsScreen(
                 onSelect = { viewModel.onIntent(SettingsIntent.SetDevForceHolidayTheme(it)) }
             )
             Spacer(modifier = Modifier.height(16.dp))
-            // Until the user-facing choice (TASK-133.2), the only place to change the method
+            // Also in Settings (TASK-133.2); kept here beside the other developer overrides
             Text(
                 text = stringResource(R.string.dev_zmanim_method),
                 style = MaterialTheme.typography.labelLarge,

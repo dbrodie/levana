@@ -4,6 +4,7 @@ import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import ninja.doskey.app.levana.domain.model.IsraelMode
+import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.SavedLocation
 import ninja.doskey.app.levana.domain.model.ThemeMode
 import ninja.doskey.app.levana.domain.model.YahrzeitRules
@@ -46,5 +47,7 @@ data class SettingsState(
     val notifyOmerMorningTime: Int = 420,
     val selectedZmanim: Set<String> = setOf("Netz hachama", "Shkia", "Tzeit hakochavim"),
     val zmanimMethod: ZmanimMethod = ZmanimMethod.DEFAULT,
+    /** The selected city, whose lines Settings → Halachic times offers. */
+    val zmanimCity: Location = Location.JERUSALEM,
     val yahrzeitRules: YahrzeitRules = YahrzeitRules()
 )

@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ninja.doskey.app.levana.data.PreferencesRepository
 import ninja.doskey.app.levana.device.DeviceContext
+import ninja.doskey.app.levana.domain.model.displayCity
 import ninja.doskey.app.levana.ui.theme.supportsMaterialYou
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -140,6 +141,7 @@ class SettingsViewModel(
                     notifyOmerMorningTime = prefs.notifyOmerMorningTime,
                     selectedZmanim = prefs.selectedZmanim,
                     zmanimMethod = prefs.zmanimMethod,
+                    zmanimCity = prefs.displayCity,
                     yahrzeitRules = prefs.yahrzeitRules
                 )
             }

@@ -324,11 +324,13 @@ class ZmanimRepository {
     }
 
     /**
-     * The lines Settings → Halachic times offers for the day panel and widget under [method], in
-     * display order, each with the `selectedZmanim` keys that select it.
+     * The lines Settings → Halachic times offers for the day panel and widget under [method] at
+     * [location], the selected city (TASK-133.2), in display order, each with the
+     * `selectedZmanim` keys that select it. A line only some places have (method 3's
+     * "Shkia (from height)", Jerusalem's) is offered only there. Jerusalem has every line.
      */
-    fun selectableZmanim(method: ZmanimMethod): List<SelectableZman> =
-        ZmanimMethodCalendar(method, SAMPLE_DATE, Location.JERUSALEM).lines()
+    fun selectableZmanim(method: ZmanimMethod, location: Location = Location.JERUSALEM): List<SelectableZman> =
+        ZmanimMethodCalendar(method, SAMPLE_DATE, location).lines()
             .map { SelectableZman(it.name, it.keys) }
 
     private fun createJewishCalendar(date: LocalDate, inIsrael: Boolean = false): JewishCalendar =

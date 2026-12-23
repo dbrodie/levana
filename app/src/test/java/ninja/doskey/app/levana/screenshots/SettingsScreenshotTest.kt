@@ -84,6 +84,15 @@ class SettingsScreenshotTest(variant: Variant) : ScreenshotTest(variant) {
         dialog(R.string.settings_notify_mode, "candle_mode")
     }
 
+    /** TASK-133.2: the chooser, each method with its rule and its details button; the stored method checked. */
+    @Test
+    fun zmanimMethod() {
+        openSettings()
+        clickable(string(R.string.settings_zmanim_method_label)).performClick()
+        awaitText(string(R.string.settings_zmanim_method_description))
+        capture("settings_dialog_zmanim_method")
+    }
+
     @Test
     fun appearance() {
         openSettings()

@@ -94,6 +94,7 @@ Build new UI from these; add a shared composable only for a pattern that appears
 - `DayCard` (`ui/daydetail/DayDetailScreen.kt`): a day's observance card (Shabbat, holiday, Rosh Chodesh, Omer, fast, Tonight) with every key time it has: a fast with a second end, or a havdalah with a Rabbeinu Tam line, shows three (TASK-133.1).
 - `AgendaCard` (`ui/agenda/AgendaScreen.kt`): an Agenda entry in its outlined, tonal or tinted style.
 - `SettingsSection`, `SettingsSwitchRow`, `SettingsCheckboxRow`, `SettingsStepperRow`, `OptionDialog` (`ui/settings/`): settings and any list of options.
+- `ZmanimMethodOptions`, `ZmanimMethodDialog` (`ui/settings/ZmanimMethodChooser.kt`): the five zmanim methods as two-line radio rows (name, then its rule in `bodyMedium` `onSurfaceVariant`), each with a trailing info button to its details page in the Settings chooser; the walkthrough's `ZmanimMethodPanel` puts the same rows, without the info buttons, in its panel container (TASK-133.2).
 - `HebrewDatePickerDialog`, `HebrewDateField` (`ui/datepicker/`): the one date picker and the field that opens it.
 - `PermissionButton`, `PermissionBlockedNote`, `NotificationsBlockedDialog` (`ui/PermissionSettings.kt`): permission asks.
 - `CenteredMessage` (`ui/SearchTopBar.kt`): empty and no-result states.
