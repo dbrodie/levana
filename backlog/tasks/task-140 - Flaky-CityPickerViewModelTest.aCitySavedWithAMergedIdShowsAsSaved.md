@@ -1,15 +1,15 @@
 ---
 id: TASK-140
 title: Flaky CityPickerViewModelTest.aCitySavedWithAMergedIdShowsAsSaved
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-23T16:20:29Z'
-updated_date: '2026-12-23T18:05:11Z'
+updated_date: '2026-12-23T18:16:26Z'
 field_updated_at:
-  status: '2026-12-23T17:53:16.009Z'
+  status: '2026-12-23T18:16:26.160Z'
   assignee: '2026-12-23T17:53:16.009Z'
-  content: '2026-12-23T18:05:11.266Z'
+  content: '2026-12-23T18:16:26.160Z'
 labels:
   - tests
   - flaky
@@ -22,6 +22,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-23T18:05:11Z'
     checked: {ac: [1, 2]}
+  - at: '2026-12-23T18:16:26Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -57,4 +60,6 @@ Verification (worktree with the change, on top of e32faf4d):
 - ZmanToggleTest x20 (--rerun): 20/20 pass.
 - Full gate :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug with the daemon registry flag: BUILD SUCCESSFUL; 1427 tests, 9 skipped, 0 failures. Log: /tmp/task140/gate.log.
 - Limitation: the original CI failure was not reproduced locally (it passed before the fix too), so the evidence is the 50 clean runs plus the code-path reasoning above.
+
+CI run 51402781093 passed on master (5c701b310449c8ded4379d7168010fa2c2474bfc).
 <!-- SECTION:NOTES:END -->
