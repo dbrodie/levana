@@ -5,9 +5,9 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-20T21:52:46Z'
-updated_date: '2026-12-23T09:20:35Z'
+updated_date: '2026-12-23T09:24:38Z'
 field_updated_at:
-  content: '2026-12-23T09:20:35.038Z'
+  content: '2026-12-23T09:24:38.987Z'
 labels:
   - review
   - halacha
@@ -101,4 +101,6 @@ Finding 8 (presets), owner decisions 2026-12-23 on preset 1 'Ashkenaz, degrees' 
 - Rows: dawn 16.1°; misheyakir 10.2°; sunrise/sunset sea level (also for users in Israel; elevation stays with candle lighting and the Israeli presets); MGA Shema/tefillah on the 16.1° day plus GRA; chatzot midday; mincha gedolah = later of 6½ seasonal hours and chatzot + 30 (MyZmanim default); mincha ketanah and plag GRA; weekday tzeit 8.5°; end of Shabbat and Yom Tov 8.5° with the Rabbeinu Tam line at 72 min; fast start 16.1° dawn; fast end and Tisha B'Av end 6.45° only; Yom Kippur from candle lighting to the Shabbat end; chatzot halaylah 12 h after midday.
 - When 16.1° does not occur (UK summer): dawn and the MGA rows are hidden, and a minor fast shows no start time (the OU and MyZmanim show none).
 - Chametz times are separate, after the presets (DRAFT-60). Hide any row that isn't supported well (owner rule).
+
+Finding 8 (presets), owner decision 2026-12-23 on preset 4 'Chabad': implement Chabad.org's system everywhere, Israel included (research section 2.4): dawn 16.9° (getAlosBaalHatanya); misheyakir 10.2°; Shema and tefillah on the Baal HaTanya day only, no MGA line; chatzot = midpoint of sea-level sunrise and sunset (getChatzosHayomAsHalfDay); mincha gedolah, ketanah and plag on the Baal HaTanya day, no 30-minute floor; weekday tzeit 6° (getTzaisBaalHatanya); end of Shabbat and Yom Tov 8.5°, no Rabbeinu Tam line; fasts from 16.9° dawn to 6°; Tisha B'Av from sea-level sunset to 6°; Yom Kippur from candle lighting to 8.5°; chatzot halaylah = midpoint of sunset and the next sunrise; sea level throughout. The Israeli Hiskashrus weekly differs on dawn, misheyakir and mincha gedolah; not followed.
 <!-- SECTION:NOTES:END -->
