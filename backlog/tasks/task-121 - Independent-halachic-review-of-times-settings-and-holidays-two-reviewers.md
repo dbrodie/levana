@@ -5,7 +5,9 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-20T21:52:46Z'
-updated_date: '2026-12-21T13:42:36Z'
+updated_date: '2026-12-23T09:20:35Z'
+field_updated_at:
+  content: '2026-12-23T09:20:35.038Z'
 labels:
   - review
   - halacha
@@ -94,4 +96,9 @@ Combined comparison presented to the owner 2026-12-21. Outcomes so far:
 - Finding 6, rounding: TASK-124. The starred directions await the owner.
 - Finding 7, tonight/tomorrow wording: TASK-123
 Open: opinion labels and rulings on MGA, misheyakir, mincha gedolah and the fast end; the small holiday items; Astra-only findings (widget tap city, Omer link, hours-before-sunset string, chatzot halaylah next, HolidayTheme mode). Fable's dayinfo tool commit 04d92076 on task-121-review-fable is not yet merged.
+
+Finding 8 (presets), owner decisions 2026-12-23 on preset 1 'Ashkenaz, degrees' (the MyZmanim/OU system; research /tmp/zmanim-presets-v3/REPORT.md section 2.1):
+- Rows: dawn 16.1°; misheyakir 10.2°; sunrise/sunset sea level (also for users in Israel; elevation stays with candle lighting and the Israeli presets); MGA Shema/tefillah on the 16.1° day plus GRA; chatzot midday; mincha gedolah = later of 6½ seasonal hours and chatzot + 30 (MyZmanim default); mincha ketanah and plag GRA; weekday tzeit 8.5°; end of Shabbat and Yom Tov 8.5° with the Rabbeinu Tam line at 72 min; fast start 16.1° dawn; fast end and Tisha B'Av end 6.45° only; Yom Kippur from candle lighting to the Shabbat end; chatzot halaylah 12 h after midday.
+- When 16.1° does not occur (UK summer): dawn and the MGA rows are hidden, and a minor fast shows no start time (the OU and MyZmanim show none).
+- Chametz times are separate, after the presets (DRAFT-60). Hide any row that isn't supported well (owner rule).
 <!-- SECTION:NOTES:END -->
