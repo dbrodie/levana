@@ -160,9 +160,6 @@ internal fun LocationsSettingsContent(
                         ).takeIf { it.isNotEmpty() }?.let { lines ->
                             { Column { lines.forEach { Text(it) } } }
                         },
-                        leadingContent = {
-                            Icon(LevanaIcons.Location, contentDescription = null)
-                        },
                         trailingContent = {
                             IconButton(onClick = { onDelete(saved.id) }) {
                                 Icon(

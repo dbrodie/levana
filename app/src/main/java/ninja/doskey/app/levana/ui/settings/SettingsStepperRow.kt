@@ -1,8 +1,6 @@
 package ninja.doskey.app.levana.ui.settings
 
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -59,7 +57,7 @@ internal fun SettingsStepperRow(
     ListItem(
         headlineContent = { Text(title) },
         supportingContent = { Text(valueText) },
-        leadingContent = { Spacer(modifier = Modifier.padding(start = 16.dp)) },
+        leadingContent = SettingsSubRowIndent,
         trailingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 StepperButton(

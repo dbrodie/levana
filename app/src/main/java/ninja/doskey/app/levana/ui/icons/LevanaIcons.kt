@@ -28,8 +28,6 @@ import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ViewAgenda
-import androidx.compose.material.icons.outlined.AutoStories
-import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Cake
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CalendarToday
@@ -38,7 +36,6 @@ import androidx.compose.material.icons.outlined.Celebration
 import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.EditCalendar
 import androidx.compose.material.icons.outlined.Event
@@ -47,7 +44,6 @@ import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.GpsFixed
 import androidx.compose.material.icons.outlined.GpsNotFixed
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.LocationDisabled
 import androidx.compose.material.icons.outlined.LocationOn
@@ -57,17 +53,10 @@ import androidx.compose.material.icons.outlined.NightsStay
 import androidx.compose.material.icons.outlined.NoFood
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.NotificationsActive
-import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.PrivacyTip
-import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.RestartAlt
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Stars
-import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.ViewAgenda
-import androidx.compose.material.icons.outlined.Wallpaper
 import androidx.compose.material.icons.outlined.WbTwilight
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -129,7 +118,7 @@ object LevanaIcons {
 
     // ── Events and people ──────────────────────────────────────────────────────────────────
 
-    /** Yahrzeit rules in Settings and the walkthrough's sample yahrzeit; kept as is pending the Settings-icons task. */
+    /** The walkthrough's sample yahrzeit. */
     val Yahrzeit = Icons.Outlined.WbTwilight
     val Anniversary = Icons.Outlined.FavoriteBorder
     val Birthday = Icons.Outlined.Cake
@@ -137,14 +126,13 @@ object LevanaIcons {
     val Contact = Icons.Outlined.Person
     /** A contact without a photo, as a large placeholder. */
     val ContactAvatar = Icons.Filled.Person
-    /** Personal events: the notification setting. The drawer has [MyEvents]. */
-    val PersonalEvents = Icons.Outlined.Event
     val ShowInCalendar = Icons.Outlined.CalendarMonth
     val Reminder = Icons.Outlined.Notifications
 
-    // ── Settings, About, walkthrough ───────────────────────────────────────────────────────
+    // ── Cities, permissions, walkthrough ───────────────────────────────────────────────────
+    // Settings rows and its sub-screens have no leading icons (TASK-57.38); Cities keeps its
+    // device-location status, and Add city its plus.
 
-    val Location = Icons.Outlined.LocationOn
     val DeviceLocation = Icons.Outlined.GpsFixed
     val DeviceLocationNoFix = Icons.Outlined.GpsNotFixed
     val DeviceLocationDenied = Icons.Outlined.LocationDisabled
@@ -152,32 +140,7 @@ object LevanaIcons {
     val DeviceCalendars = Icons.Outlined.CalendarMonth
     val ContactsPermission = Icons.Outlined.Contacts
     val NotificationsPermission = Icons.Outlined.NotificationsActive
-    val HalachicTimes = Icons.Outlined.Schedule
-    val IsraelDiaspora = Icons.Outlined.Public
-    /** The modern-Israeli-holidays setting: the same flag as the holidays themselves. */
-    val ModernIsraeliHolidays = ModernIsraeliHoliday
-    /** The holiday notification setting: the same icon as the holidays themselves. */
-    val HolidayNotifications = Holiday
-    /** The fast notification setting. */
-    val FastNotifications = Fast
-    /** The Omer notification setting. */
-    val OmerNotifications = Omer
-    val Language = Icons.Outlined.Language
-    val Theme = Icons.Outlined.DarkMode
-    val DynamicColor = Icons.Outlined.Wallpaper
-    val HolidayTheming = Icons.Outlined.Palette
-    val About = Icons.Outlined.Info
     val Note = Icons.Outlined.Info
-    val CheckForUpdates = Icons.Outlined.SystemUpdate
-    val Walkthrough = Icons.Outlined.AutoStories
-    val Privacy = Icons.Outlined.PrivacyTip
-    val Licenses = Icons.Outlined.Description
-    val CityData = Icons.Outlined.Public
-    val DateOverride = Icons.Outlined.CalendarMonth
-    val ResetWalkthrough = Icons.Outlined.RestartAlt
-    val TestCrash = Icons.Outlined.BugReport
-    /** The Developer settings row (debug builds and after unlocking). */
-    val DeveloperSettings = Icons.Outlined.Person
     val ReadOnly = Icons.Outlined.Lock
     val PermissionGranted = Icons.Filled.CheckCircle
     val Checked = Icons.Filled.CheckBox
