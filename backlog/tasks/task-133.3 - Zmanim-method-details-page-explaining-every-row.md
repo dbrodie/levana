@@ -5,11 +5,11 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-23T12:39:16Z'
-updated_date: '2026-12-23T17:57:34Z'
+updated_date: '2026-12-23T17:58:05Z'
 field_updated_at:
   status: '2026-12-23T15:56:33.513Z'
   assignee: '2026-12-23T15:56:33.513Z'
-  content: '2026-12-23T17:57:34.144Z'
+  content: '2026-12-23T17:58:05.337Z'
 labels:
   - zmanim
   - halacha
@@ -28,6 +28,8 @@ workflow_history:
     status: In Progress
   - at: '2026-12-23T17:57:34Z'
     checked: {ac: [3, 4]}
+  - at: '2026-12-23T17:58:05Z'
+    checked: {ac: [1]}
 ---
 
 ## Description
@@ -44,7 +46,7 @@ A details page the user can open that explains, for each zmanim method (parent t
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 For each method, every row it shows has a plain explanation of what the time is for and how this method computes it, in English and Hebrew
+- [x] #1 For each method, every row it shows gives its name and its rule in that method, concise and factual, in English and Hebrew, with no "what it is for" lines
 - [ ] #2 The page opens from the method chooser and the Zmanim screen
 - [x] #3 The rule wording agrees with the engine's table
 - [x] #4 Build, unit tests, lint and Roborazzi verification pass
@@ -71,7 +73,7 @@ Implementation (TASK-133.3):
 - Entry: a row at the top of the Zmanim screen naming the method ("How each time is calculated"). TASK-133.2's chooser links with the same route / the overlay (AC #2's chooser half lands with 133.2).
 - Strings: values/ and values-iw/method_details_strings.xml. Hebrew degree values carry an LRM after "°"; Hebrew hour counts are decimals (6.5), English fractions (6½), as approved.
 
-Store listing: the Zmanim screen gains the method row at its top (store screenshot of Halachic times).
+Store listing: the Zmanim screen gains the method row at its top.
 
 Verification (commits ea80023e + 861c3fbd):
 - Gate `:app:assembleDebug :app:testDebugUnitTest :app:lintDebug` on 861c3fbd: BUILD SUCCESSFUL, 1446 tests, 0 failed, 9 skipped (/tmp/task-133.3/gate4.log).
