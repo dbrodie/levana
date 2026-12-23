@@ -4,9 +4,10 @@ title: Zmanim methods (שיטות הזמנים) replacing the Standard set
 status: In Progress
 assignee: []
 created_date: '2026-12-23T12:39:15Z'
-updated_date: '2026-12-23T12:39:24Z'
+updated_date: '2026-12-23T14:31:02Z'
 field_updated_at:
   status: '2026-12-23T12:39:24.631Z'
+  content: '2026-12-23T14:31:02.214Z'
 labels:
   - zmanim
   - halacha
@@ -66,3 +67,9 @@ Method names in English are the owner's; the Hebrew names above are proposals to
 
 Store listing: the zmanim screen, day cards and walkthrough change, all in store screenshots and walkthrough features.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+TASK-7 (Add configurable zmanim calculation methods, from the original backlog #14) folded into this task and TASK-134, owner 2026-12-23; TASK-7 archived.
+<!-- SECTION:NOTES:END -->
