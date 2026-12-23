@@ -7,11 +7,12 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-23T12:39:16Z'
-updated_date: '2026-12-23T18:24:05Z'
+updated_date: '2026-12-23T18:24:27Z'
 field_updated_at:
   status: '2026-12-23T18:24:05.533Z'
   assignee: '2026-12-23T15:56:33.257Z'
-  content: '2026-12-23T18:24:05.533Z'
+  labels: '2026-12-23T18:24:27.020Z'
+  content: '2026-12-23T18:24:20.292Z'
 labels:
   - zmanim
   - settings
@@ -113,4 +114,6 @@ Rebase on master 247fc705 (TASK-133.3 merged), 2026-12-23: the 8 commits rebased
 - Gate on the rebased tree, the tree of the commit after 97a7b384: BUILD SUCCESSFUL, 1478 tests, 0 failed, 9 skipped (/tmp/t1332/gate-rebased.log). `:app:verifyRoborazziDebug`: BUILD SUCCESSFUL (/tmp/t1332/verify-rebased.log).
 
 CI run 51404419790 passed on master (5773f83ea117cb4ed98ec48ffc3edc3804d377bb).
+
+Store listing: adds the Zmanim method walkthrough step and the Settings row.
 <!-- SECTION:NOTES:END -->

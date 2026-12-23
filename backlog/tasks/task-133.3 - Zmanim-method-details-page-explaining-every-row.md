@@ -1,15 +1,15 @@
 ---
 id: TASK-133.3
 title: Zmanim method details page explaining every row
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-23T12:39:16Z'
-updated_date: '2026-12-23T17:58:05Z'
+updated_date: '2026-12-23T18:24:19Z'
 field_updated_at:
-  status: '2026-12-23T15:56:33.513Z'
+  status: '2026-12-23T18:24:19.993Z'
   assignee: '2026-12-23T15:56:33.513Z'
-  content: '2026-12-23T17:58:05.337Z'
+  content: '2026-12-23T18:24:19.993Z'
 labels:
   - zmanim
   - halacha
@@ -30,6 +30,10 @@ workflow_history:
     checked: {ac: [3, 4]}
   - at: '2026-12-23T17:58:05Z'
     checked: {ac: [1]}
+  - at: '2026-12-23T18:24:19Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [2]}
 ---
 
 ## Description
@@ -47,7 +51,7 @@ A details page the user can open that explains, for each zmanim method (parent t
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 For each method, every row it shows gives its name and its rule in that method, concise and factual, in English and Hebrew, with no "what it is for" lines
-- [ ] #2 The page opens from the method chooser and the Zmanim screen
+- [x] #2 The page opens from the method chooser and the Zmanim screen
 - [x] #3 The rule wording agrees with the engine's table
 - [x] #4 Build, unit tests, lint and Roborazzi verification pass
 <!-- AC:END -->
@@ -83,4 +87,6 @@ Verification (commits ea80023e + 861c3fbd):
 - Baselines: method_details_{ashkenaz_degrees, ashkenaz_72_minutes, chabad, sephardi_abroad} (New York), method_details_{eretz_yisrael_ashkenaz_jerusalem, sephardi_jerusalem}, app_zmanim_method_details (opened from the Zmanim row), EN light + HE dark. Changed: app_zmanim_{en_light,he_dark} and foldable_zmanim_* (the new method row only). Before images: /tmp/task-133.3/before/.
 - Renders of every method in EN/HE × light/dark with text dumps: /tmp/task-133.3/renders/; at 200% font: /tmp/task-133.3/renders-200/ (v2). Compared with specs/DESIGN.md: surfaceContainer cards with the zman group label style, type per the table, 16dp padding, Hebrew fully mirrored and Hebrew-only, 200% rows wrap without truncation, entry row uses LevanaIcons.OpenDetail.
 - Limitation: JVM renders only; the overlay top bar has no baseline (unused in this branch; 133.2 renders it). No emulator needed.
+
+AC #2 verified by TASK-133.2's SettingsScreenshotTest.zmanimMethodDetailsFromTheChooser (chooser info button opens Chabad's page through the real NavHost). CI run 51401403032 passed on master (247fc705); TASK-133.2 merged and passed CI.
 <!-- SECTION:NOTES:END -->

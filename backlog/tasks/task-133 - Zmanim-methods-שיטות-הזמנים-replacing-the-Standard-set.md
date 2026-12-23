@@ -1,13 +1,13 @@
 ---
 id: TASK-133
 title: Zmanim methods (שיטות הזמנים) replacing the Standard set
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-23T12:39:15Z'
-updated_date: '2026-12-23T14:31:02Z'
+updated_date: '2026-12-23T18:24:33Z'
 field_updated_at:
-  status: '2026-12-23T12:39:24.631Z'
-  content: '2026-12-23T14:31:02.214Z'
+  status: '2026-12-23T18:24:33.757Z'
+  content: '2026-12-23T18:24:33.758Z'
 labels:
   - zmanim
   - halacha
@@ -22,6 +22,9 @@ workflow_history:
   - at: '2026-12-23T12:39:24Z'
     from: To Do
     status: In Progress
+  - at: '2026-12-23T18:24:33Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -72,4 +75,6 @@ Store listing: the zmanim screen, day cards and walkthrough change, all in store
 
 <!-- SECTION:NOTES:BEGIN -->
 TASK-7 (Add configurable zmanim calculation methods, from the original backlog #14) folded into this task and TASK-134, owner 2026-12-23; TASK-7 archived.
+
+All three subtasks merged with CI passing on master (133.1, 133.3 247fc705, 133.2 5773f83e). TASK-134 (Custom) is next for this feature.
 <!-- SECTION:NOTES:END -->
