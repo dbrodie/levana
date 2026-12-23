@@ -1,15 +1,15 @@
 ---
 id: TASK-137
 title: About's city-data row links only to GeoNames
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T20:36:43Z'
-updated_date: '2026-12-23T15:23:31Z'
+updated_date: '2026-12-23T15:33:42Z'
 field_updated_at:
-  status: '2026-12-23T15:18:04.443Z'
+  status: '2026-12-23T15:33:42.705Z'
   assignee: '2026-12-23T15:18:04.443Z'
-  content: '2026-12-23T15:23:31.705Z'
+  content: '2026-12-23T15:33:42.705Z'
 labels:
   - about
   - licensing
@@ -22,6 +22,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-23T15:23:31Z'
     checked: {ac: [1, 2]}
+  - at: '2026-12-23T15:33:42Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -63,4 +66,6 @@ Verification:
 - Compared with DESIGN.md: plain M3 ListItems with dividers, no row icons (TASK-57.38), secondary lines onSurfaceVariant, sentence case, Hebrew fully mirrored with Latin runs (geonames.org, OpenStreetMap, ODbL) in the right order, no clipping. At 200% the rows wrap and the list scrolls; the new rows are below the fold in that capture. Nothing else on the screen changed from the previous baseline.
 - Gate: assembleDebug, testDebugUnitTest, lintDebug and verifyRoborazziDebug, run with the daemon-registry flag, exit 0. 1407 tests, 0 failures. Log: /tmp/task-137/gate.log.
 - Not covered: the link taps (uriHandler.openUri) were not exercised on a device. The URLs are constants.
+
+CI run 51368533186 passed on master (ec422308e176a1ccbbbdbcde611347f543d3a7b1).
 <!-- SECTION:NOTES:END -->
