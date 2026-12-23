@@ -3,12 +3,15 @@ id: TASK-133.2
 title: >-
   Zmanim method choice in settings and the walkthrough, with existing-user
   migration
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-23T12:39:16Z'
-updated_date: '2026-12-23T15:07:46Z'
+updated_date: '2026-12-23T15:56:33Z'
 field_updated_at:
   content: '2026-12-23T15:07:46.917Z'
+  status: '2026-12-23T15:56:33.257Z'
+  assignee: '2026-12-23T15:56:33.257Z'
 labels:
   - zmanim
   - settings
@@ -23,6 +26,9 @@ ordinal: 152000
 workflow_history:
   - at: '2026-12-23T12:39:16Z'
     status: To Do
+  - at: '2026-12-23T15:56:33Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description

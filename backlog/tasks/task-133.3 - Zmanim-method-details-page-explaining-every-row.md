@@ -1,12 +1,15 @@
 ---
 id: TASK-133.3
 title: Zmanim method details page explaining every row
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-23T12:39:16Z'
-updated_date: '2026-12-23T15:07:47Z'
+updated_date: '2026-12-23T15:56:33Z'
 field_updated_at:
   content: '2026-12-23T15:07:47.200Z'
+  status: '2026-12-23T15:56:33.513Z'
+  assignee: '2026-12-23T15:56:33.513Z'
 labels:
   - zmanim
   - halacha
@@ -20,6 +23,9 @@ ordinal: 153000
 workflow_history:
   - at: '2026-12-23T12:39:16Z'
     status: To Do
+  - at: '2026-12-23T15:56:33Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description

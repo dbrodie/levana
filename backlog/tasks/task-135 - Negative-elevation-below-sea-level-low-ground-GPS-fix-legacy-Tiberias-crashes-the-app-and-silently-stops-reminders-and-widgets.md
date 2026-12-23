@@ -3,12 +3,15 @@ id: TASK-135
 title: >-
   Negative elevation (below sea level, low-ground GPS fix, legacy Tiberias)
   crashes the app and silently stops reminders and widgets
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T13:28:34Z'
-updated_date: '2026-12-23T14:29:58Z'
+updated_date: '2026-12-23T15:56:33Z'
 field_updated_at:
   content: '2026-12-23T14:29:58.810Z'
+  status: '2026-12-23T15:56:33.740Z'
+  assignee: '2026-12-23T15:56:33.740Z'
 labels:
   - bug
   - zmanim
@@ -19,6 +22,9 @@ dependencies:
 workflow_history:
   - at: '2026-12-23T14:26:55Z'
     status: To Do
+  - at: '2026-12-23T15:56:33Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
