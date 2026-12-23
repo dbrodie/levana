@@ -1,16 +1,16 @@
 ---
 id: TASK-57.38
 title: 'Settings: drop row icons that don''t help'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-18T08:00:02Z'
-updated_date: '2026-12-23T15:07:41Z'
+updated_date: '2026-12-23T15:17:46Z'
 field_updated_at:
-  status: '2026-12-23T14:42:05.850Z'
+  status: '2026-12-23T15:17:46.824Z'
   assignee: '2026-12-23T14:42:05.850Z'
-  content: '2026-12-23T15:07:41.086Z'
   labels: '2026-12-23T15:07:41.086Z'
+  content: '2026-12-23T15:17:46.824Z'
 labels:
   - design-review
   - ui
@@ -25,6 +25,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-23T15:07:41Z'
     checked: {ac: [1, 2, 3]}
+  - at: '2026-12-23T15:17:46Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -86,4 +89,6 @@ Implemented (cec3afc0, merged with master incl. TASK-136 in c9f64e3d; DESIGN.md 
 Verification on c9f64e3d (merge with master): assembleDebug, testDebugUnitTest (1407 tests, 0 failures, 9 skipped), lintDebug and verifyRoborazziDebug all pass. 46 Settings baselines re-recorded (settings_*, foldable_settings_*); no other baseline changed, no orphans. Renders of the final screens in all four variants (EN/HE x light/dark): /Users/daniel/.paseo/evidence/task-57.38/final/; design renders and comparison sheets: /Users/daniel/.paseo/evidence/task-57.38/ (copied from /tmp/task-57.38/). No emulator: Robolectric renders cover a static row-layout change.
 
 Store listing: the Cities store screenshot (fastlane .../phoneScreenshots/8_cities.png) shows saved-city pins that are now gone; refresh at release.
+
+CI run 51365099667 passed on master (3741ea18caca314a3ef6e3f0b776b72a0ea89766).
 <!-- SECTION:NOTES:END -->
