@@ -31,6 +31,14 @@ object WalkthroughRegistry {
             asksIsraelMode = true,
             illustration = { actions -> HolidaysIllustration(actions.israelMode) },
         ),
+        // After Israel / Diaspora, whose choice a new install's preselection follows (TASK-133.2)
+        FeatureScreen(
+            id = "zmanim-method",
+            title = R.string.walkthrough_method_title,
+            body = R.string.walkthrough_method_body,
+            asksZmanimMethod = true,
+            illustration = { actions -> ZmanimMethodIllustration(actions.zmanimMethod) },
+        ),
         FeatureScreen(
             id = "days-shabbat-holidays",
             title = R.string.walkthrough_days_title,

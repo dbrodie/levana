@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,6 +39,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.domain.model.IsraelMode
+import ninja.doskey.app.levana.domain.model.ZmanimMethod
+import ninja.doskey.app.levana.ui.settings.ZmanimMethodOptions
 import ninja.doskey.app.levana.ui.icons.LevanaIcons
 
 /** The large rounded card that holds a screen's live mini-UI. */
@@ -109,6 +112,31 @@ internal fun IsraelModePanel(selected: IsraelMode, onSelect: (IsraelMode) -> Uni
                 }
             }
         }
+    }
+}
+
+/**
+ * The zmanim method choice (TASK-133.2): Settings' five rows, each the name, its rule and its
+ * details button, in the permission panel's container. [selected] starts as the preselection.
+ */
+@Composable
+internal fun ZmanimMethodPanel(
+    selected: ZmanimMethod,
+    onSelect: (ZmanimMethod) -> Unit,
+    onDetails: (ZmanimMethod) -> Unit,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        ZmanimMethodOptions(
+            selected = selected,
+            onSelect = onSelect,
+            onDetails = onDetails,
+            modifier = Modifier.padding(vertical = 8.dp),
+            rowPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        )
     }
 }
 

@@ -64,6 +64,9 @@ import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.domain.model.ZmanCategory
 import ninja.doskey.app.levana.domain.model.ZmanName
 import ninja.doskey.app.levana.domain.model.ZmanTime
+import ninja.doskey.app.levana.domain.model.ZmanimMethod
+import ninja.doskey.app.levana.domain.model.Location
+import ninja.doskey.app.levana.domain.model.isSelectedIn
 import ninja.doskey.app.levana.ui.daydetail.DayCard
 import ninja.doskey.app.levana.ui.daydetail.festivalSpan
 import ninja.doskey.app.levana.domain.model.HolidayCategory
@@ -890,6 +893,34 @@ internal fun AgendaIllustration() {
                     )
                 }
             }
+        }
+    }
+}
+
+// ── Zmanim method: the sample day's dawn, sunrise, sunset and nightfall by the chosen method ──
+
+/** The rows the method step shows: each method's main line of these, by its key (TASK-133.2). */
+private val METHOD_SAMPLE_KEYS = setOf(
+    ZmanimRepository.ALOT_HASHACHAR.english, ZmanimRepository.SUNRISE.english,
+    ZmanimRepository.SUNSET.english, ZmanimRepository.NIGHTFALL.english,
+)
+
+/**
+ * The method step (TASK-133.2): the sample day in the sample city, its four main times
+ * calculated live by [method], so choosing a method shows the times move.
+ */
+@Composable
+internal fun ZmanimMethodIllustration(method: ZmanimMethod) {
+    val rows = remember(method) {
+        ZmanimRepository().getZmanim(SAMPLE_DAY, Location.JERUSALEM, method)
+            .filter { it.isSelectedIn(METHOD_SAMPLE_KEYS) }
+            .map { ZmanRow(it) }
+    }
+    Decorative {
+        SheetScale {
+            SampleSheetHeader(SAMPLE_DAY)
+            Spacer(Modifier.height(8.dp))
+            HalachicTimesSection(rows = rows, onShowAll = null)
         }
     }
 }

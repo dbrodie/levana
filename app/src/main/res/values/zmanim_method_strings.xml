@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The zmanim method choice (TASK-133.2): Settings, its chooser and the walkthrough step.
+     The names match ZmanimMethod's english/hebrew (ZmanimMethodStringsTest); each rule is the
+     method's rule in one line, no source names (owner). Terms: specs/TERMINOLOGY.md. -->
+<resources>
+    <string name="settings_zmanim_method_label">Zmanim method</string>
+    <string name="settings_zmanim_method_description">Which system calculates the halachic times</string>
+    <!-- The info button on a chooser row; opens that method's details page. %1$s: the method's name -->
+    <string name="settings_zmanim_method_details">How %1$s calculates the times</string>
+
+    <string name="zmanim_method_name_ashkenaz_degrees">Ashkenaz – degrees</string>
+    <string name="zmanim_method_name_ashkenaz_72_minutes">Ashkenaz – 72 minutes</string>
+    <string name="zmanim_method_name_eretz_yisrael_ashkenaz">Eretz Yisrael – Ashkenaz</string>
+    <string name="zmanim_method_name_chabad">Chabad</string>
+    <string name="zmanim_method_name_sephardi_rav_ovadia">Sephardi – Rav Ovadia Yosef</string>
+
+    <string name="zmanim_method_rule_ashkenaz_degrees">Dawn 16.1° and nightfall 8.5° below the horizon, at sea level</string>
+    <string name="zmanim_method_rule_ashkenaz_72_minutes">Dawn 72 minutes before sunrise and nightfall 72 minutes after sunset</string>
+    <string name="zmanim_method_rule_eretz_yisrael_ashkenaz">Dawn 19.75° and nightfall 4.65° below the horizon; Shabbat ends at 8.5°</string>
+    <string name="zmanim_method_rule_chabad">Dawn 16.9° and nightfall 6° below the horizon, the Baal HaTanya\'s day</string>
+    <string name="zmanim_method_rule_sephardi_rav_ovadia">Dawn 72 and nightfall 13½ seasonal minutes from sunrise and sunset; the city\'s height in Israel</string>
+
+    <string name="walkthrough_method_title">How should the times be calculated?</string>
+    <string name="walkthrough_method_body">Halachic times, fasts and the end of Shabbat follow the method you choose. In Settings you can change it and see how each method calculates every time.</string>
+</resources>

@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ninja.doskey.app.levana.data.SelectableZman
 import ninja.doskey.app.levana.data.ZmanimRepository
+import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import ninja.doskey.app.levana.domain.model.displayName
 import ninja.doskey.app.levana.R
@@ -36,6 +37,7 @@ fun HalachicTimesSettingsScreen(
         HalachicTimesSection(
             selectedZmanim = state.selectedZmanim,
             method = state.zmanimMethod,
+            city = state.zmanimCity,
             onToggle = { zman, enabled ->
                 viewModel.onIntent(SettingsIntent.ToggleZman(zman.keys, enabled))
             }
@@ -47,6 +49,7 @@ fun HalachicTimesSettingsScreen(
 internal fun HalachicTimesSection(
     selectedZmanim: Set<String>,
     method: ZmanimMethod = ZmanimMethod.DEFAULT,
+    city: Location = Location.JERUSALEM,
     onToggle: (zman: SelectableZman, enabled: Boolean) -> Unit
 ) {
     Column(
@@ -55,9 +58,9 @@ internal fun HalachicTimesSection(
     ) {
         Text(stringResource(R.string.zmanim_selection_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         val hebrewUi = LocalConfiguration.current.locales[0].language in setOf("he", "iw")
-        // Single line: the name in the app language. The method's lines, each checked by any of
-        // its keys (TASK-133.1)
-        ZmanimRepository().selectableZmanim(method).forEach { zman ->
+        // Single line: the name in the app language. The method's lines at the selected city, each
+        // checked by any of its keys (TASK-133.1, TASK-133.2)
+        ZmanimRepository().selectableZmanim(method, city).forEach { zman ->
             val zmanName = zman.name
             val checked = zman.keys.any { it in selectedZmanim }
             Card(

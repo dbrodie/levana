@@ -48,10 +48,12 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
     // The two Israel migrations are a chain: the legacy switch first, then Auto (or no value) is
     // saved as the zone's choice. The candle-lighting one reads and writes only its own keys, so
     // its place is free; it stays where TASK-125.2 appended it. The city heights (TASK-132) touch
-    // only the saved cities, after the location migration
+    // only the saved cities, after the location migration. The zmanim method's (TASK-133.2) comes
+    // first: it tells an upgrade from a new install by whether the store had anything at all, before
+    // the Israel choice is saved into a new install's empty store
     produceMigrations = { context ->
         listOf(
-            LocationModeMigration, IsraelModeMigration, IsraelModeChoiceMigration(), CandleLightingModeMigration,
+            ZmanimMethodMigration, LocationModeMigration, IsraelModeMigration, IsraelModeChoiceMigration(), CandleLightingModeMigration,
             CityHeightMigration(CityRepository(context).let { cities -> { saved -> cities.heightOf(saved.location) } }),
         )
     }
@@ -84,7 +86,9 @@ class PreferencesRepository(
         // contain it; it is deliberately left unread and in place (DataStore keeps unknown keys).
         val ISRAEL_MODE = stringPreferencesKey(ISRAEL_MODE_KEY)
         // The zmanim method's constant name (TASK-133); unset reads as ZmanimMethod.DEFAULT
-        val ZMANIM_METHOD = stringPreferencesKey("zmanim_method")
+        val ZMANIM_METHOD = stringPreferencesKey(ZMANIM_METHOD_KEY)
+        // A new install whose method isn't chosen yet (ZmanimMethodMigration); saving one removes it
+        val ZMANIM_METHOD_UNCHOSEN = booleanPreferencesKey(ZMANIM_METHOD_UNCHOSEN_KEY)
         val SHOW_MODERN_ISRAELI =
             booleanPreferencesKey("show_modern_israeli")
         val CALENDAR_HEBREW_MODE = booleanPreferencesKey("hebrew_primary")
@@ -308,7 +312,18 @@ class PreferencesRepository(
     suspend fun saveZmanimMethod(method: ZmanimMethod) {
         context.dataStore.edit { prefs ->
             prefs[Keys.ZMANIM_METHOD] = method.name
+            prefs.remove(Keys.ZMANIM_METHOD_UNCHOSEN)
         }
+    }
+
+    /**
+     * The stored zmanim method, or null on a new install that hasn't chosen one yet: the
+     * walkthrough then preselects by the Israel / Diaspora choice (TASK-133.2). The times use
+     * [ZmanimMethod.DEFAULT] until then ([UserPreferences.zmanimMethod]).
+     */
+    suspend fun storedZmanimMethod(): ZmanimMethod? {
+        val prefs = context.dataStore.data.first()
+        return prefs[Keys.ZMANIM_METHOD]?.let(ZmanimMethod::parse)
     }
 
     suspend fun saveIsraelMode(mode: IsraelMode) {
@@ -529,6 +544,33 @@ internal object LocationModeMigration : DataMigration<Preferences> {
 }
 
 private const val ISRAEL_MODE_KEY = "israel_mode"
+private const val ZMANIM_METHOD_KEY = "zmanim_method"
+private const val ZMANIM_METHOD_UNCHOSEN_KEY = "zmanim_method_unchosen"
+
+/**
+ * TASK-133.2: the zmanim method becomes the user's choice. Runs once, while no method is stored
+ * and no new-install marker either. A store that already holds anything is an existing user's:
+ * they keep Eretz Yisrael – Ashkenaz, the method the times used since TASK-133.1, now stored, so
+ * the walkthrough's new method step preselects it. An empty store is a new install: it gets only
+ * the marker, so a later launch before the choice isn't mistaken for an upgrade, and the
+ * walkthrough preselects by the Israel / Diaspora choice. Nothing else is touched.
+ */
+internal object ZmanimMethodMigration : DataMigration<Preferences> {
+    private val method = stringPreferencesKey(ZMANIM_METHOD_KEY)
+    private val unchosen = booleanPreferencesKey(ZMANIM_METHOD_UNCHOSEN_KEY)
+
+    override suspend fun shouldMigrate(currentData: Preferences) =
+        method !in currentData && unchosen !in currentData
+
+    override suspend fun migrate(currentData: Preferences): Preferences {
+        val prefs = currentData.toMutablePreferences()
+        if (currentData.asMap().isEmpty()) prefs[unchosen] = true
+        else prefs[method] = ZmanimMethod.ERETZ_YISRAEL_ASHKENAZ.name
+        return prefs.toPreferences()
+    }
+
+    override suspend fun cleanUp() = Unit
+}
 
 /**
  * Replaces the old "In Israel" switch (`is_in_israel`, made manual for good by

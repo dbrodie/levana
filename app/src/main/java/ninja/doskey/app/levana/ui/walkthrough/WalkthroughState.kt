@@ -1,6 +1,7 @@
 package ninja.doskey.app.levana.ui.walkthrough
 
 import ninja.doskey.app.levana.domain.model.IsraelMode
+import ninja.doskey.app.levana.domain.model.ZmanimMethod
 
 /**
  * The walkthrough for this activity. [decided] is false until the launch check has read the
@@ -24,7 +25,27 @@ data class WalkthroughState(
      * Null until read.
      */
     val israelMode: IsraelMode? = null,
+    /**
+     * The zmanim method step (TASK-133.2): the stored method, null on a new install that hasn't
+     * chosen; [zmanimMethodRead] once read. [zmanimMethodChoice] is a method picked in this run.
+     */
+    val storedZmanimMethod: ZmanimMethod? = null,
+    val zmanimMethodRead: Boolean = false,
+    val zmanimMethodChoice: ZmanimMethod? = null,
+    /** The method whose details page is open over the method step (TASK-133.2), else null. */
+    val methodDetails: ZmanimMethod? = null,
 ) {
+    /**
+     * The method the step shows: the one picked in this run, else the stored one, else (a new
+     * install) the preselection for the Israel / Diaspora choice, which it follows until a
+     * method is picked. Null until read.
+     */
+    val zmanimMethod: ZmanimMethod?
+        get() = when {
+            !zmanimMethodRead -> null
+            else -> zmanimMethodChoice ?: storedZmanimMethod ?: israelMode?.let(ZmanimMethod::preselectedFor)
+        }
+
     val showing: Boolean get() = screens.isNotEmpty()
     val indicator: PageIndicator get() = PageIndicator.forCount(screens.size)
     val isLastPage: Boolean get() = page == screens.lastIndex
@@ -57,5 +78,12 @@ sealed interface WalkthroughIntent {
 
     /** Israel or Diaspora picked on its screen; saved when the screen is left. */
     data class ChooseIsraelMode(val mode: IsraelMode) : WalkthroughIntent
+
+    /** A zmanim method picked on its screen; saved when the screen is left. */
+    data class ChooseZmanimMethod(val method: ZmanimMethod) : WalkthroughIntent
+
+    /** A method's info button: its details page opens over the step; back returns to it. */
+    data class OpenMethodDetails(val method: ZmanimMethod) : WalkthroughIntent
+    data object CloseMethodDetails : WalkthroughIntent
     data object CloseCityPicker : WalkthroughIntent
 }

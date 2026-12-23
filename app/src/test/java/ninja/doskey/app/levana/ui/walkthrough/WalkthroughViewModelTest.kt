@@ -10,6 +10,7 @@ import ninja.doskey.app.levana.data.CityRepository
 import ninja.doskey.app.levana.data.LocationService
 import ninja.doskey.app.levana.data.PreferencesRepository
 import ninja.doskey.app.levana.domain.model.IsraelMode
+import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import ninja.doskey.app.levana.domain.model.Location
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -101,7 +102,7 @@ class WalkthroughViewModelTest {
         assertEquals(allIds, state.screens.map { it.id })
         assertEquals(0, state.page)
         assertTrue(state.shownOnLaunch)
-        // Ten screens since TASK-126 added Israel / Diaspora: "n of m" (ARCHITECTURE_SPEC)
+        // Eleven screens since TASK-133.2 added the zmanim method: "n of m" (ARCHITECTURE_SPEC)
         assertEquals(PageIndicator.COUNTER, state.indicator)
         assertEquals(setOf(allIds[0]), awaitSeen(setOf(allIds[0])))
     }
@@ -334,5 +335,112 @@ class WalkthroughViewModelTest {
         vm.onIntent(WalkthroughIntent.ChooseIsraelMode(IsraelMode.DIASPORA))
         vm.onIntent(WalkthroughIntent.Finish)
         assertEquals(IsraelMode.DIASPORA, awaitMode(IsraelMode.DIASPORA))
+    }
+
+    // ── TASK-133.2: zmanim method ────────────────────────────────────────────────────────
+
+    private val methodPage = allIds.indexOf("zmanim-method")
+
+    private fun storedMethod() = runBlocking { preferences.storedZmanimMethod() }
+
+    /** The stored method once it is [expected] (writes run off the main thread). */
+    private fun awaitMethod(expected: ZmanimMethod): ZmanimMethod? {
+        val deadline = System.currentTimeMillis() + 10_000
+        while (storedMethod() != expected && System.currentTimeMillis() < deadline) {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(10))
+            Thread.sleep(5)
+        }
+        return storedMethod()
+    }
+
+    @Test
+    fun theMethodComesRightAfterIsraelDiaspora() {
+        assertEquals(israelPage + 1, methodPage)
+        assertEquals(listOf("zmanim-method"), WalkthroughRegistry.screens.filter { it.asksZmanimMethod }.map { it.id })
+    }
+
+    @Test
+    fun aNewInstallsPreselectionFollowsTheIsraelChoiceUntilAMethodIsPicked() {
+        // A cleared store has no method: a new install's
+        runBlocking { preferences.saveIsraelMode(IsraelMode.DIASPORA) }
+        val vm = viewModel()
+        assertEquals(ZmanimMethod.ASHKENAZ_DEGREES, vm.started().zmanimMethod)
+        vm.onIntent(WalkthroughIntent.PageShown(israelPage))
+        vm.onIntent(WalkthroughIntent.ChooseIsraelMode(IsraelMode.ISRAEL))
+        assertEquals(ZmanimMethod.ERETZ_YISRAEL_ASHKENAZ, vm.state.value.zmanimMethod)
+        vm.onIntent(WalkthroughIntent.ChooseIsraelMode(IsraelMode.DIASPORA))
+        assertEquals(ZmanimMethod.ASHKENAZ_DEGREES, vm.state.value.zmanimMethod)
+        // Once picked, the Israel choice no longer moves it
+        vm.onIntent(WalkthroughIntent.ChooseZmanimMethod(ZmanimMethod.CHABAD))
+        vm.onIntent(WalkthroughIntent.ChooseIsraelMode(IsraelMode.ISRAEL))
+        assertEquals(ZmanimMethod.CHABAD, vm.state.value.zmanimMethod)
+    }
+
+    @Test
+    fun theMethodIsSavedOnLeavingItsPage() {
+        val vm = viewModel()
+        vm.started()
+        vm.onIntent(WalkthroughIntent.PageShown(methodPage))
+        vm.onIntent(WalkthroughIntent.ChooseZmanimMethod(ZmanimMethod.SEPHARDI_RAV_OVADIA))
+        // Not saved while still on the page
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+        Thread.sleep(100)
+        assertEquals(null, storedMethod())
+        vm.onIntent(WalkthroughIntent.Next)
+        assertEquals(ZmanimMethod.SEPHARDI_RAV_OVADIA, awaitMethod(ZmanimMethod.SEPHARDI_RAV_OVADIA))
+    }
+
+    @Test
+    fun skippingBeforeTheMethodPageSavesThePreselection() {
+        runBlocking { preferences.saveIsraelMode(IsraelMode.ISRAEL) }
+        val vm = viewModel()
+        vm.started()
+        vm.onIntent(WalkthroughIntent.Skip)
+        assertEquals(ZmanimMethod.ERETZ_YISRAEL_ASHKENAZ, awaitMethod(ZmanimMethod.ERETZ_YISRAEL_ASHKENAZ))
+    }
+
+    /** An existing user abroad: the migration stored Eretz Yisrael – Ashkenaz, and the step starts from it. */
+    @Test
+    fun anExistingUserSeesOnlyTheMethodStepStartingFromTheStoredMethod() {
+        runBlocking {
+            preferences.saveIsraelMode(IsraelMode.DIASPORA)
+            preferences.saveZmanimMethod(ZmanimMethod.ERETZ_YISRAEL_ASHKENAZ)
+            preferences.markWalkthroughSeen(allIds - "zmanim-method")
+        }
+        val vm = viewModel()
+        val state = vm.started()
+        assertEquals(listOf("zmanim-method"), state.screens.map { it.id })
+        assertEquals(PageIndicator.NONE, state.indicator)
+        assertEquals(ZmanimMethod.ERETZ_YISRAEL_ASHKENAZ, state.zmanimMethod)
+        vm.onIntent(WalkthroughIntent.ChooseZmanimMethod(ZmanimMethod.ASHKENAZ_72_MINUTES))
+        vm.onIntent(WalkthroughIntent.Finish)
+        assertEquals(ZmanimMethod.ASHKENAZ_72_MINUTES, awaitMethod(ZmanimMethod.ASHKENAZ_72_MINUTES))
+        assertEquals(allIds.toSet(), awaitSeen(allIds.toSet()))
+    }
+
+    @Test
+    fun aReplayStartsFromTheStoredMethod() {
+        runBlocking {
+            preferences.saveIsraelMode(IsraelMode.ISRAEL)
+            preferences.saveZmanimMethod(ZmanimMethod.CHABAD)
+        }
+        val vm = viewModel(showOnLaunch = false)
+        vm.onIntent(WalkthroughIntent.Replay)
+        assertEquals(ZmanimMethod.CHABAD, vm.awaitState { it.zmanimMethod != null }.zmanimMethod)
+    }
+
+    @Test
+    fun aMethodsDetailsOpenOverTheStepAndCloseBackToIt() {
+        runBlocking { preferences.markWalkthroughSeen(allIds - "zmanim-method") }
+        val vm = viewModel()
+        vm.started()
+        vm.onIntent(WalkthroughIntent.OpenMethodDetails(ZmanimMethod.CHABAD))
+        assertEquals(ZmanimMethod.CHABAD, vm.state.value.methodDetails)
+        // Looking at a method's details doesn't choose it
+        assertEquals(null, vm.state.value.zmanimMethodChoice)
+        vm.onIntent(WalkthroughIntent.CloseMethodDetails)
+        assertEquals(null, vm.state.value.methodDetails)
+        assertEquals(listOf("zmanim-method"), vm.state.value.screens.map { it.id })
+        assertEquals(0, vm.state.value.page)
     }
 }

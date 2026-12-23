@@ -50,7 +50,9 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.domain.model.IsraelMode
+import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import ninja.doskey.app.levana.ui.location.CityPickerScreen
+import ninja.doskey.app.levana.ui.zmanim.methoddetails.ZmanimMethodDetailsScreen
 import ninja.doskey.app.levana.ui.contentWidth
 import ninja.doskey.app.levana.ui.CappedFontScale
 import ninja.doskey.app.levana.ui.rememberPermissionRequester
@@ -83,6 +85,12 @@ fun WalkthroughScreen(state: WalkthroughState, onIntent: (WalkthroughIntent) -> 
         CityPickerLayer(onClose = { onIntent(WalkthroughIntent.CloseCityPicker) })
         return
     }
+    state.methodDetails?.let { method ->
+        // Likewise, TASK-133.3's page in its overlay mode (its own bar and back): back returns
+        // to the method step (TASK-133.2)
+        ZmanimMethodDetailsScreen(method = method, onClose = { onIntent(WalkthroughIntent.CloseMethodDetails) })
+        return
+    }
     WalkthroughContent(
         state = state,
         onIntent = onIntent,
@@ -110,8 +118,13 @@ fun WalkthroughContent(
     val pagerState = rememberPagerState(initialPage = state.page) { count }
     PagerSync(pagerState, state.page, reducedMotion) { onIntent(WalkthroughIntent.PageShown(it)) }
     val israelMode = state.israelMode ?: IsraelMode.DIASPORA
-    val actions = remember(onIntent, israelMode) {
-        WalkthroughActions(onAddCity = { onIntent(WalkthroughIntent.AddCity) }, israelMode = israelMode)
+    val zmanimMethod = state.zmanimMethod ?: ZmanimMethod.DEFAULT
+    val actions = remember(onIntent, israelMode, zmanimMethod) {
+        WalkthroughActions(
+            onAddCity = { onIntent(WalkthroughIntent.AddCity) },
+            israelMode = israelMode,
+            zmanimMethod = zmanimMethod,
+        )
     }
     // Each composed page's scroll, by screen id, so the bottom bar can see the current one's
     val pageScrolls = remember { mutableStateMapOf<String, ScrollState>() }
@@ -158,10 +171,13 @@ fun WalkthroughContent(
                     permissionStatus = screen.permission?.let(state::status),
                     permissionBlocked = screen.permission in blockedPermissions,
                     israelMode = state.israelMode,
+                    zmanimMethod = state.zmanimMethod,
                     actions = actions,
                     onAllow = onRequestPermission,
                     onNotNow = { onIntent(WalkthroughIntent.NotNow) },
                     onChooseIsraelMode = { onIntent(WalkthroughIntent.ChooseIsraelMode(it)) },
+                    onChooseZmanimMethod = { onIntent(WalkthroughIntent.ChooseZmanimMethod(it)) },
+                    onMethodDetails = { onIntent(WalkthroughIntent.OpenMethodDetails(it)) },
                 )
             }
             WalkthroughBottomBar(
@@ -218,10 +234,13 @@ private fun WalkthroughPage(
     permissionStatus: PermissionStatus?,
     permissionBlocked: Boolean,
     israelMode: IsraelMode?,
+    zmanimMethod: ZmanimMethod?,
     actions: WalkthroughActions,
     onAllow: (WalkthroughPermission) -> Unit,
     onNotNow: () -> Unit,
     onChooseIsraelMode: (IsraelMode) -> Unit,
+    onChooseZmanimMethod: (ZmanimMethod) -> Unit,
+    onMethodDetails: (ZmanimMethod) -> Unit,
 ) {
     val title = stringResource(screen.title)
     Column(
@@ -264,6 +283,10 @@ private fun WalkthroughPage(
         if (screen.asksIsraelMode && israelMode != null) {
             Spacer(Modifier.height(20.dp))
             IsraelModePanel(selected = israelMode, onSelect = onChooseIsraelMode)
+        }
+        if (screen.asksZmanimMethod && zmanimMethod != null) {
+            Spacer(Modifier.height(20.dp))
+            ZmanimMethodPanel(selected = zmanimMethod, onSelect = onChooseZmanimMethod, onDetails = onMethodDetails)
         }
         Spacer(Modifier.height(24.dp))
     }

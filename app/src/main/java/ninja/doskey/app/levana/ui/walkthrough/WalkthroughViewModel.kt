@@ -53,6 +53,9 @@ class WalkthroughViewModel(
             WalkthroughIntent.AddCity -> _state.update { it.copy(addingCity = true) }
             WalkthroughIntent.CloseCityPicker -> _state.update { it.copy(addingCity = false) }
             is WalkthroughIntent.ChooseIsraelMode -> _state.update { it.copy(israelMode = intent.mode) }
+            is WalkthroughIntent.ChooseZmanimMethod -> _state.update { it.copy(zmanimMethodChoice = intent.method) }
+            is WalkthroughIntent.OpenMethodDetails -> _state.update { it.copy(methodDetails = intent.method) }
+            WalkthroughIntent.CloseMethodDetails -> _state.update { it.copy(methodDetails = null) }
         }
     }
 
@@ -70,6 +73,8 @@ class WalkthroughViewModel(
                 permissions = permissions(emptyMap()),
                 shownOnLaunch = run.isNotEmpty(),
                 israelMode = storedIsraelMode(),
+                storedZmanimMethod = preferencesRepository.storedZmanimMethod(),
+                zmanimMethodRead = true,
             )
             markSeen(run.take(1))
         }
@@ -83,24 +88,40 @@ class WalkthroughViewModel(
                 page = 0,
                 permissions = permissions(it.permissions),
                 addingCity = false,
-                // Read afresh: Settings may have changed it since an earlier run
+                methodDetails = null,
+                // Read afresh: Settings may have changed them since an earlier run
                 israelMode = null,
+                storedZmanimMethod = null,
+                zmanimMethodRead = false,
+                zmanimMethodChoice = null,
             )
         }
         viewModelScope.launch {
             val mode = storedIsraelMode()
+            val method = preferencesRepository.storedZmanimMethod()
             // A choice made before the read lands is kept
-            _state.update { it.copy(israelMode = it.israelMode ?: mode) }
+            _state.update {
+                it.copy(israelMode = it.israelMode ?: mode, storedZmanimMethod = method, zmanimMethodRead = true)
+            }
         }
     }
 
     private suspend fun storedIsraelMode(): IsraelMode = preferencesRepository.preferences.first().israelMode
 
-    /** Leaving the Israel / Diaspora screen saves its choice, changed or as preselected. */
+    /**
+     * Leaving the Israel / Diaspora or the zmanim method screen saves its choice, changed or as
+     * preselected.
+     */
     private fun leavePage(state: WalkthroughState) {
-        val mode = state.israelMode ?: return
-        if (state.screens.getOrNull(state.page)?.asksIsraelMode != true) return
-        viewModelScope.launch(writeDispatcher) { preferencesRepository.saveIsraelMode(mode) }
+        val screen = state.screens.getOrNull(state.page) ?: return
+        val mode = state.israelMode
+        if (screen.asksIsraelMode && mode != null) {
+            viewModelScope.launch(writeDispatcher) { preferencesRepository.saveIsraelMode(mode) }
+        }
+        val method = state.zmanimMethod
+        if (screen.asksZmanimMethod && method != null) {
+            viewModelScope.launch(writeDispatcher) { preferencesRepository.saveZmanimMethod(method) }
+        }
     }
 
     private fun showPage(index: Int) {
@@ -122,13 +143,20 @@ class WalkthroughViewModel(
         markSeen(current.screens)
         // Skip saves the choice too: the one on screen, or the preselection if not reached
         saveIsraelModeIfInRun(current)
-        _state.value = current.copy(screens = emptyList(), replay = false, page = 0, addingCity = false)
+        saveZmanimMethodIfInRun(current)
+        _state.value = current.copy(screens = emptyList(), replay = false, page = 0, addingCity = false, methodDetails = null)
     }
 
     private fun saveIsraelModeIfInRun(state: WalkthroughState) {
         val mode = state.israelMode ?: return
         if (state.screens.none { it.asksIsraelMode }) return
         viewModelScope.launch(writeDispatcher) { preferencesRepository.saveIsraelMode(mode) }
+    }
+
+    private fun saveZmanimMethodIfInRun(state: WalkthroughState) {
+        val method = state.zmanimMethod ?: return
+        if (state.screens.none { it.asksZmanimMethod }) return
+        viewModelScope.launch(writeDispatcher) { preferencesRepository.saveZmanimMethod(method) }
     }
 
     private fun markSeen(screens: List<FeatureScreen>) {

@@ -8,6 +8,7 @@ import ninja.doskey.app.levana.data.CityRepository
 import kotlinx.coroutines.runBlocking
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -82,6 +83,34 @@ class SettingsScreenshotTest(variant: Variant) : ScreenshotTest(variant) {
         dialog(R.string.settings_yahrzeit_missing_day_label, "yahrzeit_missing_day")
         dialog(R.string.settings_app_language_label, "app_language")
         dialog(R.string.settings_notify_mode, "candle_mode")
+    }
+
+    /** TASK-133.2: the chooser, each method with its rule and its details button; the stored method checked. */
+    @Test
+    fun zmanimMethod() {
+        openSettings()
+        clickable(string(R.string.settings_zmanim_method_label)).performClick()
+        awaitText(string(R.string.settings_zmanim_method_description))
+        capture("settings_dialog_zmanim_method")
+    }
+
+    /**
+     * TASK-133.3 AC #2 from the chooser (TASK-133.2): a method's info button opens its details
+     * page (Chabad's, not the stored method's), and back returns to Settings.
+     */
+    @Test
+    fun zmanimMethodDetailsFromTheChooser() {
+        openSettings()
+        clickable(string(R.string.settings_zmanim_method_label)).performClick()
+        awaitText(string(R.string.settings_zmanim_method_description))
+        val chabad = string(R.string.zmanim_method_name_chabad)
+        compose.onNode(hasContentDescription(string(R.string.settings_zmanim_method_details, chabad))).performClick()
+        // The dialog closes and the page names the method it explains
+        awaitGone(hasText(string(R.string.settings_zmanim_method_description)))
+        awaitText(chabad)
+        capture("settings_zmanim_method_details_chabad")
+        compose.onNode(hasContentDescription(string(R.string.back))).performClick()
+        awaitText(string(R.string.settings_zmanim_method_label))
     }
 
     @Test

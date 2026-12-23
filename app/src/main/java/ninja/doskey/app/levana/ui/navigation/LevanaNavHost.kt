@@ -144,6 +144,10 @@ internal fun LevanaNavHost(
                 onHalachicTimesSettings = {
                     navController.navigate(HalachicTimesSettingsRoute)
                 },
+                // Each method's details page (TASK-133.3)
+                onZmanimMethodDetails = { method ->
+                    navController.navigate(ZmanimMethodDetailsRoute(method.name))
+                },
                 onDeveloperSettings = {
                     navController.navigate(DeveloperSettingsRoute)
                 },

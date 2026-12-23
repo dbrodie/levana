@@ -1,8 +1,11 @@
 package ninja.doskey.app.levana.screenshots
 
 import android.Manifest
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import kotlinx.coroutines.runBlocking
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.data.LocationService
@@ -23,7 +26,7 @@ import org.robolectric.annotation.Config
  * The feature walkthrough (TASK-43) as it opens in [ninja.doskey.app.levana.MainActivity]:
  * each screen with its permission asks, the granted states, and runs of 1, 3 and 12 screens
  * for the page indicator (the run of 1 is the agenda screen after an update). The full run is
- * ten screens since TASK-126, so it counts "n of 10".
+ * eleven screens since TASK-133.2, so it counts "n of 11".
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @Config(application = android.app.Application::class, qualifiers = ScreenshotTest.DEVICE)
@@ -79,6 +82,48 @@ class WalkthroughScreenshotTest(variant: Variant) : ScreenshotTest(variant) {
         clickable(string(R.string.settings_israel_mode_israel)).performClick()
         compose.waitForIdle()
         capture("walkthrough_israel_diaspora_israel")
+    }
+
+    /**
+     * TASK-133.2: an existing user after the update gets the method step alone, starting from the
+     * stored Eretz Yisrael – Ashkenaz (Diaspora on the New York device); picking another method
+     * moves the sample times.
+     */
+    @Test
+    fun zmanimMethodAfterUpdate() {
+        runBlocking {
+            preferences.saveZmanimMethod(ZmanimMethod.ERETZ_YISRAEL_ASHKENAZ)
+            preferences.markWalkthroughSeen(ids - "zmanim-method")
+        }
+        launch(hasText(string(R.string.walkthrough_method_title)))
+        capture("walkthrough_zmanim_method_update")
+        clickable(string(R.string.zmanim_method_name_sephardi_rav_ovadia)).performScrollTo().performClick()
+        compose.waitForIdle()
+        capture("walkthrough_zmanim_method_sephardi")
+    }
+
+    /**
+     * TASK-133.2: a method's info button opens its details page over the step (TASK-133.3's
+     * screen), and back returns to the step.
+     */
+    @Test
+    fun zmanimMethodDetails() {
+        runBlocking {
+            preferences.saveZmanimMethod(ZmanimMethod.ERETZ_YISRAEL_ASHKENAZ)
+            preferences.markWalkthroughSeen(ids - "zmanim-method")
+        }
+        launch(hasText(string(R.string.walkthrough_method_title)))
+        val info = hasContentDescription(
+            string(R.string.settings_zmanim_method_details, string(R.string.zmanim_method_name_eretz_yisrael_ashkenaz))
+        )
+        compose.onNode(info).performScrollTo().performClick()
+        // The page in its overlay mode, with its own bar and back arrow
+        val back = hasContentDescription(string(R.string.back))
+        await(back)
+        capture("walkthrough_zmanim_method_details")
+        compose.onNode(back).performClick()
+        // Back on the step, the method unchanged
+        awaitText(string(R.string.walkthrough_method_title))
     }
 
     @Test

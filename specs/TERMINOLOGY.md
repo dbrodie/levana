@@ -27,6 +27,9 @@ Use sentence case for headings, actions and labels, preserving proper names (Sha
 | Nightfall | Tzeit hakochavim (short: Tzeit) | צאת הכוכבים |
 | Havdalah | Havdalah | הבדלה |
 | Midnight | Chatzot halaylah | חצות הלילה |
+| A method's second line of a row, named by its basis in parentheses as GRA/MGA are | Alot hashachar (90 min.) / (72 min.); Misheyakir (lechatchila) / (bedieved); Netz hachama (sea level); Sof zman Shema / tefillah (Baal HaTanya); Mincha gedolah, Mincha ketanah, Plag hamincha (MGA) / (GRA); Shkia (from height); Tzeit hakochavim (lechumra) / (Rabbeinu Tam); Havdalah (Rabbeinu Tam); Fast ends (Rabbeinu Tam) / (lechumra) | עלות השחר (90 דק׳) / (72 דק׳); משיכיר (לכתחילה) / (בדיעבד); הנץ החמה (מישורי); סוף זמן שמע / תפילה (בעל התניא); מנחה גדולה, מנחה קטנה, פלג המנחה (מג״א) / (גר״א); שקיעה (מהגובה); צאת הכוכבים (לחומרא) / (ר״ת); הבדלה (ר״ת); סוף הצום (ר״ת) / (לחומרא) |
+| The system that calculates every time (Settings row, chooser, walkthrough step) | Zmanim method | שיטת הזמנים |
+| The five methods | Ashkenaz – degrees; Ashkenaz – 72 minutes; Eretz Yisrael – Ashkenaz; Chabad; Sephardi – Rav Ovadia Yosef | אשכנז – מעלות; אשכנז – 72 דקות; ארץ ישראל – אשכנז; חב״ד; ספרדי – הרב עובדיה יוסף |
 | Torah portion category / named reading / plural | Torah reading / Parashat Vayera / Torah readings | פרשה / פרשת וירא / פרשות |
 | Death anniversary | Yahrzeit | יארצייט |
 | Event editor switch for a yahrzeit / My events row tag | This is a yahrzeit / Yahrzeit | זהו יארצייט / יארצייט |
@@ -41,6 +44,8 @@ Use sentence case for headings, actions and labels, preserving proper names (Sha
 | Holiday notice at 0 days before (the eve, before sunset) / personal-event reminder at 0 | On the eve / On the day | בערב החג / ביום עצמו |
 
 TASK-129 owner decision, 2026-12-21: in Hebrew the halachic Israel/Diaspora distinction is always ארץ ישראל / חוץ לארץ, never ישראל on its own or the abbreviation חו״ל. This covers Settings, the walkthrough, the day sheet count ("יום 2 מתוך 8 · חוץ לארץ"), notifications and widgets. ישראל alone remains correct only as a country name in a place label (ירושלים, ישראל). English keeps Israel / Diaspora.
+
+TASK-133.2 owner decisions, 2026-12-23: the five method names stay as listed above, in English and Hebrew. The chooser describes each method by its rule in one short line (the angles or minutes of dawn and nightfall, and the height it uses), never by the luachs or websites it was checked against. The second-line labels above were confirmed as TASK-133.1 named them; a new line follows the same pattern.
 
 “Location” is reserved for physical position, permission and coordinates; “city” is a saved/display choice. Bundled city and country names are localized at presentation time, including saved cities, search results, zone labels and widgets. Searching either English or Hebrew names works. Persisted identity and coordinates do not change when the UI language changes. Geocoder/user names remain as supplied.
 
