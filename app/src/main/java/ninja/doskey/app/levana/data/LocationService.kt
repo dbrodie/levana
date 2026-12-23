@@ -35,7 +35,9 @@ class LocationService(
             Location(
                 latitude = fix.latitude,
                 longitude = fix.longitude,
-                elevation = fix.altitude,
+                // No time reads a fix's height (TASK-132), and GPS altitude is ellipsoid height,
+                // below 0 on low ground; it is not stored (TASK-135)
+                elevation = 0.0,
                 // A fix is in the device zone (TASK-5 case 10); it is re-zoned on every read (TASK-46)
                 timezoneId = DeviceContext.realZone().id,
                 // Replaced by the app language's name on every read (TASK-44)
@@ -86,5 +88,5 @@ class PlatformLocationSource(context: Context) : LocationSource {
     }
 
     private fun android.location.Location.toFix() =
-        Fix(latitude, longitude, altitude, elapsedRealtimeNanos)
+        Fix(latitude, longitude, elapsedRealtimeNanos)
 }

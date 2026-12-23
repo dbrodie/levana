@@ -7,6 +7,10 @@ import kotlinx.serialization.Transient
 data class Location(
     val latitude: Double,
     val longitude: Double,
+    /**
+     * A legacy height: older fixes stored the GPS altitude here and pre-v0.4.7 cities their list's
+     * height (Tiberias −200). No time reads it; a new fix stores 0 (TASK-135).
+     */
     val elevation: Double = 0.0,
     val timezoneId: String,
     /**
@@ -26,7 +30,7 @@ data class Location(
     /**
      * A bundled city's height in metres: GeoNames' DEM at its point, 0 below sea level (TASK-132).
      * Only a fixed number of candle-lighting minutes counted from elevation reads it. Null for a
-     * fix and for a place GeoNames has no height for. Not [elevation], which a fix fills from GPS.
+     * fix and for a place GeoNames has no height for. Not [elevation], which no time reads.
      */
     val placeHeight: Int? = null,
     /** ISO 3166 country code of a bundled city; empty for a fix and older saved cities. */

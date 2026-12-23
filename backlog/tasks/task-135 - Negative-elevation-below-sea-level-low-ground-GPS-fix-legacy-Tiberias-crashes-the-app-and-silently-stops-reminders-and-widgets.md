@@ -7,11 +7,11 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-21T13:28:34Z'
-updated_date: '2026-12-23T15:56:33Z'
+updated_date: '2026-12-23T16:04:41Z'
 field_updated_at:
-  content: '2026-12-23T14:29:58.810Z'
   status: '2026-12-23T15:56:33.740Z'
   assignee: '2026-12-23T15:56:33.740Z'
+  content: '2026-12-23T16:04:41.121Z'
 labels:
   - bug
   - zmanim
@@ -59,8 +59,39 @@ Levana stores the raw GPS altitude (`LocationService.kt:38,89`, `Location.getAlt
 Originating task: TASK-121.
 <!-- SECTION:DESCRIPTION:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Re-checked after TASK-133.1 (base ad7e4359): the Dead Sea repro already works (exit 0, full report), because every calendar now goes through ZmanimMethodCalendar.calendar(date, location, height) with the city data's Int height, and its callers only use a height when > 0 (Method 5's high calendar, candle lighting from elevation). Location.elevation (GPS altitude) is no longer read by any time.
+2. Harden the one place a GeoLocation is built (ZmanimMethodCalendar.calendar): coerce the height to >= 0, so a negative GeoNames height (Tiberias, Dead Sea) or a future caller can never throw. Heights are Int there, so NaN cannot reach it.
+3. LocationService: stop storing the GPS altitude; a fix is stored with elevation 0 (nothing reads it). Drop Fix.altitude.
+4. dayinfo: an argument error (or a calculation's IllegalArgumentException) still prints the error and usage, but the script exits 2; --help still exits 0.
+5. Tests: ZmanimRepositoryTest — a location at -430 m (elevation) and with placeHeight -430 gives the same times as 0 m in every method, including candle lighting from elevation; NaN elevation doesn't throw; calendar() with a negative height equals sea level; a legacy Tiberias saved at -200 m (stored prefs JSON) loads and computes. LocationServiceTest — a fix at -430 m altitude is stored with elevation 0.
+6. Gate + verifyRoborazziDebug + dayinfo repro; evidence in notes.
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Coordinator (2026-12-23): re-checked on master a1628288; the Dead Sea repro still fails ("Elevation cannot be negative"). Since TASK-132 the GPS altitude is never used for any time (city heights come from the bundled data), but LocationService still stores fix.altitude and ZmanimRepository.createCalendar still passes location.elevation to GeoLocation. Owner: run after TASK-133.1, which rewrites createCalendar and adds per-row elevation; re-read the code after it merges and apply the fix there (never pass a negative height; store GPS altitude as 0 or ≥ 0).
+Task agent (2026-12-23), base ad7e4359.
+
+Finding: after TASK-133.1 the Dead Sea repro already worked on this base (exit 0, full report): every calendar is built by ZmanimMethodCalendar.calendar(date, location, height) with the city data's Int height, and its two height callers (Method 5's high calendar, candle lighting from elevation) only use a height > 0. Location.elevation (the GPS altitude) was no longer read by any time, but a fix still stored it.
+
+Changes:
+- ZmanimMethodCalendar.calendar: height.coerceAtLeast(0) — the single place the app builds a GeoLocation (sea-level and height calendars, candle lighting, dayinfo all go through it), so no negative height can reach KosherJava. Heights there are Int, so NaN can't reach it either.
+- LocationService: a fix is stored with elevation 0 (GPS altitude is ellipsoid height, can be below 0, and nothing reads it); Fix.altitude dropped. Location.elevation documented as legacy.
+- dayinfo: an argument/calculation error (IllegalArgumentException) still prints the error and usage, and now the script exits 2 (DayInfoTool writes app/build/dayinfo/failed); --help exits 0. README notes it. --batch unchanged (a failing line is reported, exit 0) — see handover draft.
+
+Tests (new):
+- ZmanimRepositoryTest 'a height below sea level gives the sea-level times and never throws': Dead Sea at elevation -430, NaN, placeHeight -430 and both give the same zmanim, Shabbat card (local custom and own 20 min from elevation), candle-lighting instant and fast as 0 m, in every method; a legacy Tiberias at -200 equals it at 0.
+- ZmanimRepositoryTest 'a calendar below sea level is the sea-level calendar': calendar(…, -430) has elevation 0 and the sea-level sunrise/sunset even with useElevation on.
+- LocationServiceTest 'a fix below sea level is stored at 0 m' (altitude -430 → elevation 0, and it computes); the existing stored-fix test now expects 0.
+- SavedCitiesUpgradeTest 'aCitySavedBelowSeaLevelAndAFixBelowItLoadAndCompute': prefs JSON with Tiberias saved at -200 and a stored fix at -430 load, and every method computes the same zmanim as at 0 with candle lighting.
+
+Verification (working tree on ad7e4359 + this change):
+- Gate with :app:verifyRoborazziDebug: BUILD SUCCESSFUL; 1427 unit tests, 0 failures, 9 skipped; lint and Roborazzi verify pass (log /tmp/t135/gate.log).
+- scripts/dayinfo 2026-12-25 --location "31.2,35.4,-400,Asia/Jerusalem,Dead Sea": exit 0, full report (/tmp/t135/deadsea.txt). scripts/dayinfo 2026-12-25 --clock 13: exit 2 with the error and usage. scripts/dayinfo --help: exit 0.
+- Not checked: a physical phone's altitude fields (task proposal 4) and Play vitals — owner/coordinator follow-ups. No emulator needed: the crash path is pure JVM code.
+
+Handover: backlog/handover/TASK-135.md (2 drafts: remove Location.elevation; dayinfo --batch exit code).
 <!-- SECTION:NOTES:END -->

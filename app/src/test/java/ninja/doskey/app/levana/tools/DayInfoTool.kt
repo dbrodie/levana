@@ -12,7 +12,7 @@ import org.robolectric.annotation.Config
 /**
  * The entry point of scripts/dayinfo (TASK-120), not a regular test: skipped unless the
  * `levana.dayinfo` Gradle property names a file of arguments, one per line. Writes the report
- * (or the error and usage) next to it as report.txt.
+ * (or the error and usage) next to it as report.txt; on an error it also writes `failed`.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)
@@ -36,6 +36,8 @@ class DayInfoTool {
                     dayInfoReport(RuntimeEnvironment.getApplication(), args)
                 }
             } catch (e: IllegalArgumentException) {
+                // scripts/dayinfo exits non-zero when this file exists (TASK-135)
+                if (e.message != "help") File(argsFile.parentFile, "failed").writeText("${e.message}\n")
                 (if (e.message == "help") "" else "dayinfo: ${e.message}\n\n") + DAYINFO_USAGE + "\n"
             }
         )

@@ -8,7 +8,6 @@ import kotlinx.coroutines.withTimeoutOrNull
 data class Fix(
     val latitude: Double,
     val longitude: Double,
-    val altitude: Double,
     val elapsedRealtimeNanos: Long
 )
 
