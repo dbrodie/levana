@@ -5,9 +5,9 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-20T21:52:46Z'
-updated_date: '2026-12-23T09:24:38Z'
+updated_date: '2026-12-23T09:44:44Z'
 field_updated_at:
-  content: '2026-12-23T09:24:38.987Z'
+  content: '2026-12-23T09:44:44.860Z'
 labels:
   - review
   - halacha
@@ -103,4 +103,10 @@ Finding 8 (presets), owner decisions 2026-12-23 on preset 1 'Ashkenaz, degrees' 
 - Chametz times are separate, after the presets (DRAFT-60). Hide any row that isn't supported well (owner rule).
 
 Finding 8 (presets), owner decision 2026-12-23 on preset 4 'Chabad': implement Chabad.org's system everywhere, Israel included (research section 2.4): dawn 16.9° (getAlosBaalHatanya); misheyakir 10.2°; Shema and tefillah on the Baal HaTanya day only, no MGA line; chatzot = midpoint of sea-level sunrise and sunset (getChatzosHayomAsHalfDay); mincha gedolah, ketanah and plag on the Baal HaTanya day, no 30-minute floor; weekday tzeit 6° (getTzaisBaalHatanya); end of Shabbat and Yom Tov 8.5°, no Rabbeinu Tam line; fasts from 16.9° dawn to 6°; Tisha B'Av from sea-level sunset to 6°; Yom Kippur from candle lighting to 8.5°; chatzot halaylah = midpoint of sunset and the next sunrise; sea level throughout. The Israeli Hiskashrus weekly differs on dawn, misheyakir and mincha gedolah; not followed.
+
+Finding 8 (presets), owner decisions 2026-12-23 on preset 2:
+- Name: 'Ashkenaz – 72 minutes' / 'אשכנז – 72 דקות', described as 'Day and night counted as 72 clock minutes, as in printed Charedi luachs (HaMefarsem, Ezras Torah)'. Not 'Rabbeinu Tam' (that names only the night, and it has several versions) and not 'strict' (its Shema is later than preset 1's).
+- Rows (research section 2.2): dawn sunrise − 72; sea level; MGA Shema/tefillah on the 72-to-72 day (listed first) plus GRA; chatzot midpoint; mincha gedolah and ketanah on the MGA day, no 30-minute floor; weekday tzeit and end of Shabbat/Yom Tov sunset + 72 (no separate Rabbeinu Tam line); fast start sunrise − 72; Yom Kippur candle lighting to sunset + 72; Tisha B'Av from sunset; chatzot halaylah 12 h after midday.
+- Rows the luachs don't print are shown, computed on the same system (owner: don't hide): plag on the 72-to-72 day. Misheyakir and the fast end (minor fasts and Tisha B'Av) wait for a small research pass under way (/tmp/preset2-fastend/).
+- Offered everywhere; verified against US luachs only. Candle lighting follows the city's custom (community 15-minute customs not supported).
 <!-- SECTION:NOTES:END -->
