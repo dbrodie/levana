@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.ui.settings
 
+import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import android.app.Application
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -127,18 +128,20 @@ class SettingsCheckboxRowTest {
     @Test
     fun halachicTimesSectionExposesOneCheckboxPerZman() {
         val toggles = mutableListOf<Pair<String, Boolean>>()
-        val first = ZmanimRepository.SELECTABLE_ZMAN_NAMES.first().english
+        val lines = ZmanimRepository().selectableZmanim(ZmanimMethod.DEFAULT)
+        val first = lines.first().keys.first()
         compose.setContent {
             MaterialTheme {
                 var selected by remember { mutableStateOf(setOf(first)) }
-                HalachicTimesSection(selectedZmanim = selected) { name, enabled ->
+                HalachicTimesSection(selectedZmanim = selected) { zman, enabled ->
+                    val name = zman.keys.first()
                     toggles += name to enabled
-                    selected = if (enabled) selected + name else selected - name
+                    selected = if (enabled) selected + name else selected - zman.keys
                 }
             }
         }
 
-        compose.onAllNodes(isToggleable()).assertCountEquals(ZmanimRepository.SELECTABLE_ZMAN_NAMES.size)
+        compose.onAllNodes(isToggleable()).assertCountEquals(lines.size)
         val firstRow = compose.onAllNodes(isToggleable())[0]
         firstRow.assertIsOn().performClick()
         assertEquals(listOf(first to false), toggles)

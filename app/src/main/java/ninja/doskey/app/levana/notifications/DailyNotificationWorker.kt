@@ -15,6 +15,7 @@ import ninja.doskey.app.levana.data.PreferencesRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.device.DeviceContext
 import ninja.doskey.app.levana.device.DeviceNow
+import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import ninja.doskey.app.levana.domain.model.ZmanClock
 import ninja.doskey.app.levana.domain.model.Holiday
 import ninja.doskey.app.levana.domain.model.HolidayCategory
@@ -83,7 +84,7 @@ class DailyNotificationWorker(
                 calendarRepository.getDayInfo(date, prefs.isInIsrael, showModernIsraeli = false).holidays
             },
             // Where the device is, like the other reminders
-            startOf = { date -> zmanimRepository.getObservanceStart(date, device.position) }
+            startOf = { date -> zmanimRepository.getObservanceStart(date, device.position, prefs.zmanimMethod) }
         )
         for (reminder in reminders) {
             NotificationPoster.postHoliday(localized, deliveryLog, reminder)
@@ -93,7 +94,7 @@ class DailyNotificationWorker(
     private suspend fun handleFasts(
         localized: Context,
         today: LocalDate, devicePosition: Location, prefs: UserPreferences) {
-        for (fast in fastReminders(today, devicePosition, prefs.isInIsrael, calendarRepository, zmanimRepository)) {
+        for (fast in fastReminders(today, devicePosition, prefs.isInIsrael, calendarRepository, zmanimRepository, prefs.zmanimMethod)) {
             NotificationPoster.postFast(localized, deliveryLog, fast.date, fast.holiday, fast.start, fast.end)
         }
     }
@@ -243,13 +244,14 @@ internal fun fastReminders(
     devicePosition: Location,
     inIsrael: Boolean,
     calendarRepository: CalendarRepository,
-    zmanimRepository: ZmanimRepository
+    zmanimRepository: ZmanimRepository,
+    method: ZmanimMethod = ZmanimMethod.DEFAULT,
 ): List<FastReminder> {
     val tomorrow = today.plusDays(1)
     return calendarRepository.getDayInfo(tomorrow, inIsrael = inIsrael).holidays
         .filter { it.category == HolidayCategory.FAST }
         .map { holiday ->
-            val fastTimes = zmanimRepository.getFastTimes(tomorrow, devicePosition)
+            val fastTimes = zmanimRepository.getFastTimes(tomorrow, devicePosition, method)
             FastReminder(tomorrow, holiday, fastTimes?.start, fastTimes?.end)
         }
 }

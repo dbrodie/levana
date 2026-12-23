@@ -11,6 +11,11 @@ import java.time.LocalDate
 data class ShabbatInfo(
     val candleLightingTime: ZmanClock?,
     val havdalahTime: ZmanClock?,
+    /**
+     * Rabbeinu Tam's end of Shabbat or Yom Tov, under havdalah on the day card, in the methods
+     * that show it (1, 3 and 5); null otherwise or when no havdalah is made this evening.
+     */
+    val havdalahRabbeinuTamTime: ZmanClock? = null,
     val isErevShabbat: Boolean,
     val isShabbat: Boolean,
     val isErevYomTov: Boolean,

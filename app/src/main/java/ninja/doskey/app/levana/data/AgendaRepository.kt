@@ -57,7 +57,7 @@ class AgendaRepository(
             generateSequence(start) { it.plusDays(1) }.takeWhile { !it.isAfter(end) }.mapNotNull { date ->
                 AgendaAssembler.day(
                     dayInfo = dayInfo(date),
-                    shabbatInfo = zmanimRepository.getShabbatInfo(date, city, prefs.candleLighting, prefs.isInIsrael),
+                    shabbatInfo = zmanimRepository.getShabbatInfo(date, city, prefs.candleLighting, prefs.isInIsrael, prefs.zmanimMethod),
                     events = events[date].orEmpty(),
                     birthdays = birthdays[date].orEmpty(),
                     deviceEvents = deviceEvents[date].orEmpty(),

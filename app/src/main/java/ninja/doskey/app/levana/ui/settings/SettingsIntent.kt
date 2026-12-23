@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.ui.settings
 
+import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import ninja.doskey.app.levana.domain.model.IsraelMode
@@ -36,5 +37,7 @@ sealed interface SettingsIntent {
     data class SetYahrzeitFirstYear(val value: YahrzeitFirstYear) : SettingsIntent
     data class SetYahrzeitAdarI30AlsoNisan1(val enabled: Boolean) : SettingsIntent
     data class SetYahrzeitMissingDay(val value: YahrzeitMissingDay) : SettingsIntent
-    data class ToggleZman(val name: String, val enabled: Boolean) : SettingsIntent
+    /** Checks a line by its first key, or unchecks it by all of them ([ninja.doskey.app.levana.data.SelectableZman.keys]). */
+    data class ToggleZman(val keys: Set<String>, val enabled: Boolean) : SettingsIntent
+    data class SetZmanimMethod(val method: ZmanimMethod) : SettingsIntent
 }

@@ -103,7 +103,7 @@ class DeviceVsDisplayCityTest {
     @Test
     fun `rows 3 and 4 - Omer at the device position's nightfall, morning in the device zone`() {
         val plan = plan(jerusalemSelected, omerDay)
-        assertEquals(zmanim.getTzaitInstant(omerDay, newYork), plan.evening(omerDay).triggerAt)
+        assertEquals(zmanim.getReminderNightfall(omerDay, newYork), plan.evening(omerDay).triggerAt)
         assertEquals(
             ZonedDateTime.of(omerDay, LocalTime.of(7, 0), nyZone).toInstant(),
             plan.morning(omerDay).triggerAt

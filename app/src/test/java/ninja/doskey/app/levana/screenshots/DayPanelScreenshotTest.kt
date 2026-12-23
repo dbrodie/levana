@@ -14,6 +14,7 @@ import ninja.doskey.app.levana.data.CalendarRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.domain.model.DayInfo
 import ninja.doskey.app.levana.domain.model.SystemCalendarEvent
+import ninja.doskey.app.levana.domain.model.isSelectedIn
 import ninja.doskey.app.levana.ui.daydetail.DayDetailContent
 import ninja.doskey.app.levana.ui.daydetail.DayDetailState
 import ninja.doskey.app.levana.ui.daydetail.buildDayCards
@@ -66,12 +67,12 @@ class DayPanelScreenshotTest(private val variant: ScreenshotTest.Variant) {
         val day = info(date)
         val next = info(date.plusDays(1))
         val all = zmanim.getZmanim(date, NEW_YORK)
-        val times = all.filter { it.name in selected }
+        val times = all.filter { it.isSelectedIn(selected) }
         val instant = now?.let { ZonedDateTime.of(date, it, zone).toInstant() }
         val sunset = all.first { it.name == ZmanimRepository.SUNSET.english }.time!!.exactTime
         val rows = zmanRows(times, instant)
         // As the view model does: once today's rows are all past, Tonight names tomorrow's first
-        val nextZman = zmanim.getZmanim(date.plusDays(1), NEW_YORK).firstOrNull { it.name in selected }
+        val nextZman = zmanim.getZmanim(date.plusDays(1), NEW_YORK).firstOrNull { it.isSelectedIn(selected) }
             .takeIf { rows.none { it.status == ZmanRowStatus.NEXT } }
         return DayDetailState(
             dayInfo = day,

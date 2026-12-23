@@ -234,8 +234,9 @@ class DayInfoRender(private val job: RenderJob) : ScreenshotTest(job.variant, jo
             saveNotifyOmerTzait(prefs.notifyOmerTzait)
             saveNotifyOmerMorning(prefs.notifyOmerMorning)
             saveNotifyOmerMorningTime(prefs.notifyOmerMorningTime)
-            (defaults.selectedZmanim - prefs.selectedZmanim).forEach { toggleSelectedZman(it, false) }
-            (prefs.selectedZmanim - defaults.selectedZmanim).forEach { toggleSelectedZman(it, true) }
+            (defaults.selectedZmanim - prefs.selectedZmanim).forEach { toggleSelectedZman(setOf(it), false) }
+            (prefs.selectedZmanim - defaults.selectedZmanim).forEach { toggleSelectedZman(setOf(it), true) }
+            saveZmanimMethod(prefs.zmanimMethod)
             saveYahrzeitLeapYearAdar(prefs.yahrzeitRules.leapYearAdar)
             saveYahrzeitFirstYear(prefs.yahrzeitRules.firstYear)
             saveYahrzeitMissingDay(prefs.yahrzeitRules.missingDay)

@@ -5,6 +5,7 @@ import ninja.doskey.app.levana.device.DeviceNow
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import ninja.doskey.app.levana.domain.model.ZmanClock
+import ninja.doskey.app.levana.domain.model.isSelectedIn
 import java.time.Instant
 import java.time.LocalDate
 
@@ -19,8 +20,8 @@ internal fun ZmanimRepository.selectedZmanimOn(
     prefs: UserPreferences,
     location: Location,
     date: LocalDate,
-): List<DatedZman> = getZmanim(date, location)
-    .filter { it.name in prefs.selectedZmanim }
+): List<DatedZman> = getZmanim(date, location, prefs.zmanimMethod)
+    .filter { it.isSelectedIn(prefs.selectedZmanim) }
     .map { zman -> DatedZman(zman.name, zman.hebrewName, zman.time) }
 
 /** The first selected zman after [now], from [today]'s list and then tomorrow's. */

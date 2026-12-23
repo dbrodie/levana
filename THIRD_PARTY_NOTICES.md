@@ -61,6 +61,27 @@ government's open-data portal, which lists the dataset's licence as "Other (Open
 data.gov.il, Ministry of Religious Services, dataset 6cf71066-ee7e-4da6-bfa7-0d0fa007fd5a,
 updated 2025-09-11, fetched 2026-12-22.
 
+## Published zmanim of other luachs (test data only)
+
+`app/src/test/resources/zmanim/*.tsv`, used only by the unit tests and not part of the app,
+hold a few hundred times copied from the luachs each zmanim method was checked against
+(TASK-133.1), to pin the methods' calculations. Each file's header names the pages, the
+fetch dates and how the source rounds. None of these sources states a licence for its times;
+the files keep only the times the tests compare, not the sources' layout or text.
+
+- **Ashkenaz – degrees:** the [MyZmanim](https://www.myzmanim.com/) app (Brooklyn, London,
+  Manchester, Bnei Brak; read 2026-12-22) and the [OU](https://www.ou.org/) zmanim API,
+  zmanim.ou.org (Brooklyn, Toronto, Los Angeles; fetched 2026-12-21).
+- **Ashkenaz – 72 minutes:** the HaMefarsem daily sheets for Boro Park (kikvinkel.com) and the
+  Luach Hatzibur for Lakewood (lakewooddaily.com); fetched 2026-12-21 and 2026-12-23.
+- **Eretz Yisrael – Ashkenaz:** [Itim LeBina](https://itimlabina.co.il/) (עתים לבינה), the
+  Jerusalem and Bnei Brak city luachs; read 2026-12-21 and 2026-12-23.
+- **Chabad:** [Chabad.org](https://www.chabad.org/)'s zmanim (Brooklyn, London, Jerusalem,
+  Melbourne); fetched 2026-12-21.
+- **Sephardi – Rav Ovadia Yosef:** [Moreshet Maran](https://moreshet-maran.com/)'s "Chazon
+  Yosef" table of the day's times (Jerusalem, Tel Aviv, Haifa, Bnei Brak, New York, Los
+  Angeles); read 2026-12-23.
+
 ## Material Symbols icon (Apache-2.0)
 
 The candle-lighting glyph (`app/src/main/res/drawable/ic_candle.xml`) is the "candle" icon

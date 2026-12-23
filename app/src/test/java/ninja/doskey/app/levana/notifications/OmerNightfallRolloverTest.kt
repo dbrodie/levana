@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.data.reminderNightfallTime
 import ninja.doskey.app.levana.data.CalendarRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.domain.model.Location
@@ -75,7 +76,7 @@ class OmerNightfallRolloverTest {
         val local = evening.local(spbZone)
         assertEquals(may(25), local.toLocalDate())
         assertEquals(LocalTime.of(0, 2), local.toLocalTime().withSecond(0).withNano(0))
-        assertEquals(zmanim.getTzaitInstant(may(24), stPetersburg), evening.triggerAt)
+        assertEquals(zmanim.getReminderNightfall(may(24), stPetersburg), evening.triggerAt)
         // Not the same-date join of the clock time, almost a day earlier
         assertTrue(evening.triggerAt.isAfter(ZonedDateTime.of(may(24), LocalTime.of(23, 0), spbZone).toInstant()))
         // Only the previous evening, whose nightfall has passed, is overdue
@@ -96,7 +97,7 @@ class OmerNightfallRolloverTest {
         assertEquals((0..7L).map { LocalDate.of(2027, 5, 2).plusDays(it) }, evenings.map { it.date })
         evenings.forEach {
             assertEquals(it.date, it.local(zone).toLocalDate())
-            assertEquals(ZonedDateTime.of(it.date, zmanim.getTzaitTime(it.date, jerusalem)!!, zone).toInstant(), it.triggerAt)
+            assertEquals(ZonedDateTime.of(it.date, zmanim.reminderNightfallTime(it.date, jerusalem)!!, zone).toInstant(), it.triggerAt)
             assertEquals((it.date.toEpochDay() - firstNight2027.toEpochDay() + 1).toInt(), it.omerDay)
         }
     }
@@ -112,7 +113,7 @@ class OmerNightfallRolloverTest {
         evenings.forEach {
             val expectedDate = if (it.date >= may(24)) it.date.plusDays(1) else it.date
             assertEquals(it.date.toString(), expectedDate, it.local(spbZone).toLocalDate())
-            assertEquals(zmanim.getTzaitInstant(it.date, stPetersburg), it.triggerAt)
+            assertEquals(zmanim.getReminderNightfall(it.date, stPetersburg), it.triggerAt)
         }
         evenings.zipWithNext().forEach { (a, b) ->
             val gap = Duration.between(a.triggerAt, b.triggerAt)
@@ -130,7 +131,7 @@ class OmerNightfallRolloverTest {
         assertEquals(may(25), beforeNightfall.window.first())
         val lastNight = beforeNightfall.evening(may(24))
         assertEquals(33, lastNight.omerDay)
-        assertEquals(zmanim.getTzaitInstant(may(24), stPetersburg), lastNight.triggerAt)
+        assertEquals(zmanim.getReminderNightfall(may(24), stPetersburg), lastNight.triggerAt)
         assertEquals(34, beforeNightfall.evening(may(25)).omerDay)
         assertTrue(beforeNightfall.overdue.none { it.date == may(24) })
         // Today's morning is still ahead and counts the day that begins at that nightfall
@@ -183,7 +184,7 @@ class OmerNightfallRolloverTest {
         val last = result.evening(lastEve)
         assertEquals(49, last.omerDay)
         assertEquals(LocalDate.of(2027, 6, 10), last.local(rigaZone).toLocalDate())
-        assertEquals(zmanim.getTzaitInstant(lastEve, riga), last.triggerAt)
+        assertEquals(zmanim.getReminderNightfall(lastEve, riga), last.triggerAt)
         assertEquals(48, result.evening(lastEve.minusDays(1)).omerDay)
         assertTrue(result.evenings().none { it.date > lastEve })
         assertEquals(49, result.mornings().single { it.date == LocalDate.of(2027, 6, 10) }.omerDay)
@@ -197,7 +198,7 @@ class OmerNightfallRolloverTest {
     fun `missing nightfall keeps morning reminders to the end of the Omer`() {
         val result = plan(LocalDate.of(2027, 6, 3), LocalTime.of(6, 0))
 
-        assertNull(zmanim.getTzaitInstant(LocalDate.of(2027, 6, 9), stPetersburg))
+        assertNull(zmanim.getReminderNightfall(LocalDate.of(2027, 6, 9), stPetersburg))
         assertTrue(result.evenings().isEmpty())
         assertTrue(result.overdue.none { it is ReminderAlarm.OmerEvening })
         assertEquals((3..10).map { LocalDate.of(2027, 6, it) }, result.mornings().map { it.date })
@@ -218,7 +219,7 @@ class OmerNightfallRolloverTest {
             assertEquals(it.date, zoned.toLocalDate())
             val offset = if (it.date < LocalDate.of(2026, 4, 5)) -3 else -4
             assertEquals(ZoneOffset.ofHours(offset), zoned.offset)
-            assertEquals(zmanim.getTzaitInstant(it.date, santiago), it.triggerAt)
+            assertEquals(zmanim.getReminderNightfall(it.date, santiago), it.triggerAt)
         }
     }
 
@@ -236,7 +237,7 @@ class OmerNightfallRolloverTest {
         val zoned = evening.triggerAt.atZone(helsinkiZone)
         assertEquals(may(25), zoned.toLocalDate())
         assertEquals(ZoneOffset.ofHours(3), zoned.offset)
-        assertEquals(zmanim.getTzaitInstant(may(24), helsinki), evening.triggerAt)
+        assertEquals(zmanim.getReminderNightfall(may(24), helsinki), evening.triggerAt)
         // Mornings follow the device zone
         assertEquals(LocalTime.of(7, 0), result.mornings().first().triggerAt.atZone(tokyo).toLocalTime())
     }

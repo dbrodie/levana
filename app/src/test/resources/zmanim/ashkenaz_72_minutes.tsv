@@ -1,0 +1,115 @@
+# Method: ashkenaz_72_minutes (Ashkenaz, 72 minutes). Reports: /tmp/zmanim-presets-v3/REPORT.md 2.2 and
+#   sources/chabad_chassidish/EVIDENCE_chassidish.md; /tmp/preset2-fastend/REPORT.md 1.2-1.3 (fast lines).
+# Source hamefarsem: HaMefarsem daily sheets (Boro Park), https://kikvinkel.com/wp-content/uploads/<yyyy>/<mm>/<issue>.pdf:
+#   HAMEFARSEM-12-26-25, HAMEFARSEM-03-20-2026, HAMEFARSEM-6-19-2026, HA-12-18-2026 (daily boxes, fetched 2026-12-21);
+#   HAMEFARSEM-9-25, HAMEFARSEM-12-30-25, HAMEFARSEM-7-02-2026, HAMEFARSEM-7-22-2026, HA-9-14-2026, HA-12-20-2026
+#   (fast lines, fetched 2026-12-23). Coordinates assumed (Boro Park, sea level); nearest-minute rounding (fitted).
+# Source luach-hatzibur: Luach Hatzibur Lakewood, https://lakewooddaily.com/wp-content/uploads/2025/12/issue-22.pdf,
+#   .../2026/03/issue-17.pdf, .../2026/06/issue-17.pdf (fetched 2026-12-21), .../2025/09/issue.pdf (fast line, fetched
+#   2026-12-23). Coordinates assumed (Lakewood, sea level); minutes truncated, motzei Shabbat rounded up (fitted).
+# Tisha B'Av start row's date is the eve; end rows are on the fast day.
+# Not included: jewishluach.com to-the-second times (no saved copy of its times exists; only its rules pages were saved).
+# Test data only: published times copied from the sources above to pin Levana's zmanim methods in unit tests
+# (TASK-133.1). Not for display or redistribution; see THIRD_PARTY_NOTICES.md.
+# Columns: time is the published local time (HH:mm:ss when the source gives seconds, else HH:mm).
+# resolution: s = to the second; floor / ceil / nearest = how the source rounds whole minutes.
+# d in a note = published minus computed (s) as measured by the research report named in the header.
+source	city	lat	lon	zone	height	country	date	row	time	resolution	note
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2025-12-26	alot	06:06	nearest	HaMefarsem daily box 'alos'; d -29 vs alot.72m
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2025-12-26	netz	07:18	nearest	HaMefarsem daily box 'netz'; d -29 vs sunrise
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2025-12-26	shema_mga	09:02	nearest	HaMefarsem daily box 'shemaMGA'; d +22 vs shema.MGA72m
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2025-12-26	shema_gra	09:38	nearest	HaMefarsem daily box 'shemaGRA'; d +22 vs shema.GRA
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2025-12-26	tefillah_mga	10:00	nearest	HaMefarsem daily box 'tefMGA'; d -1 vs tefila.MGA72m
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2025-12-26	tefillah_gra	10:24	nearest	HaMefarsem daily box 'tefGRA'; d -1 vs tefila.GRA
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2025-12-26	chatzot	11:57	nearest	HaMefarsem daily box 'chatzos'; d +13 vs chatzot.halfday
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2025-12-26	mincha_gedolah	12:26	nearest	HaMefarsem daily box 'mgedola'; d +1 vs mgedola.MGA72m
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2025-12-26	shkia	16:35	nearest	HaMefarsem daily box 'shkia'; d -5 vs sunset
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2025-12-26	tzeit	17:47	nearest	HaMefarsem daily box 'tzeisRT'; d -5 vs tzeit.72m
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2025-12-27	shabbat_end	17:48	nearest	HaMefarsem daily box 'motzei'; d +14 vs tzeit.72m
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-03-20	alot	05:47	nearest	HaMefarsem daily box 'alos'; d -14 vs alot.72m
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-03-20	netz	06:59	nearest	HaMefarsem daily box 'netz'; d -14 vs sunrise
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-03-20	shema_mga	09:25	nearest	HaMefarsem daily box 'shemaMGA'; d -28 vs shema.MGA72m
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-03-20	shema_gra	10:01	nearest	HaMefarsem daily box 'shemaGRA'; d -28 vs shema.GRA
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-03-20	tefillah_mga	10:38	nearest	HaMefarsem daily box 'tefMGA'; d -12 vs tefila.MGA72m
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-03-20	tefillah_gra	11:02	nearest	HaMefarsem daily box 'tefGRA'; d -12 vs tefila.GRA
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-03-20	chatzot	13:04	nearest	HaMefarsem daily box 'chatzos'; d +18 vs chatzot.halfday
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-03-20	mincha_gedolah	13:40	nearest	HaMefarsem daily box 'mgedola'; d -4 vs mgedola.MGA72m
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-03-20	shkia	19:08	nearest	HaMefarsem daily box 'shkia'; d -9 vs sunset
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-03-20	tzeit	20:20	nearest	HaMefarsem daily box 'tzeisRT'; d -9 vs tzeit.72m
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-03-21	shabbat_end	20:21	nearest	HaMefarsem daily box 'motzei'; d -12 vs tzeit.72m
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-06-19	alot	04:13	nearest	HaMefarsem daily box 'alos'; d +8 vs alot.72m
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-06-19	netz	05:25	nearest	HaMefarsem daily box 'netz'; d +8 vs sunrise
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-06-19	shema_mga	08:35	nearest	HaMefarsem daily box 'shemaMGA'; d -9 vs shema.MGA72m
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-06-19	shema_gra	09:11	nearest	HaMefarsem daily box 'shemaGRA'; d -9 vs shema.GRA
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-06-19	tefillah_mga	10:03	nearest	HaMefarsem daily box 'tefMGA'; d +26 vs tefila.MGA72m
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-06-19	tefillah_gra	10:27	nearest	HaMefarsem daily box 'tefGRA'; d +26 vs tefila.GRA
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-06-19	chatzot	12:57	nearest	HaMefarsem daily box 'chatzos'; d -26 vs chatzot.halfday
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-06-19	mincha_gedolah	13:41	nearest	HaMefarsem daily box 'mgedola'; d -8 vs mgedola.MGA72m
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-06-19	shkia	20:30	nearest	HaMefarsem daily box 'shkia'; d +0 vs sunset
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-06-19	tzeit	21:42	nearest	HaMefarsem daily box 'tzeisRT'; d +0 vs tzeit.72m
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-06-20	shabbat_end	21:43	nearest	HaMefarsem daily box 'motzei'; d +46 vs tzeit.72m
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-12-18	alot	06:03	nearest	HaMefarsem daily box 'alos'; d +23 vs alot.72m
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-12-18	netz	07:15	nearest	HaMefarsem daily box 'netz'; d +23 vs sunrise
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-12-18	shema_mga	08:58	nearest	HaMefarsem daily box 'shemaMGA'; d +22 vs shema.MGA72m
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-12-18	shema_gra	09:34	nearest	HaMefarsem daily box 'shemaGRA'; d +22 vs shema.GRA
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-12-18	tefillah_mga	09:56	nearest	HaMefarsem daily box 'tefMGA'; d +2 vs tefila.MGA72m
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-12-18	tefillah_gra	10:20	nearest	HaMefarsem daily box 'tefGRA'; d +2 vs tefila.GRA
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-12-18	chatzot	11:53	nearest	HaMefarsem daily box 'chatzos'; d +21 vs chatzot.halfday
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-12-18	mincha_gedolah	12:22	nearest	HaMefarsem daily box 'mgedola'; d +11 vs mgedola.MGA72m
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-12-18	shkia	16:31	nearest	HaMefarsem daily box 'shkia'; d +18 vs sunset
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-12-18	tzeit	17:43	nearest	HaMefarsem daily box 'tzeisRT'; d +18 vs tzeit.72m
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-12-19	shabbat_end	17:43	nearest	HaMefarsem daily box 'motzei'; d -6 vs tzeit.72m
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2025-12-26	alot	06:05	floor	Luach Hatzibur Lakewood daily box 'alos'; d -38 vs alot.72m
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2025-12-26	netz	07:17	floor	Luach Hatzibur Lakewood daily box 'netz'; d -38 vs sunrise
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2025-12-26	shema_mga	09:01	floor	Luach Hatzibur Lakewood daily box 'shemaMGA'; d -38 vs shema.MGA72m
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2025-12-26	shema_gra	09:37	floor	Luach Hatzibur Lakewood daily box 'shemaGRA'; d -38 vs shema.GRA
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2025-12-26	tefillah_mga	10:00	floor	Luach Hatzibur Lakewood daily box 'tefMGA'; d -18 vs tefila.MGA72m
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2025-12-26	tefillah_gra	10:24	floor	Luach Hatzibur Lakewood daily box 'tefGRA'; d -18 vs tefila.GRA
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2025-12-26	chatzot	11:57	floor	Luach Hatzibur Lakewood daily box 'chatzos'; d -38 vs chatzot.halfday
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2025-12-26	mincha_gedolah	12:27	floor	Luach Hatzibur Lakewood daily box 'mgedola'; d +2 vs mgedola.MGA72m
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2025-12-26	mincha_ketanah	15:22	floor	Luach Hatzibur Lakewood daily box 'mketana'; d -59 vs mketana.MGA72m
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2025-12-26	shkia	16:37	floor	Luach Hatzibur Lakewood daily box 'shkia'; d -39 vs sunset
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2025-12-26	tzeit	17:49	floor	Luach Hatzibur Lakewood daily box 'tzeisRT'; d -39 vs tzeit.72m
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2025-12-27	shabbat_end	17:51	ceil	Luach Hatzibur Lakewood daily box 'motzei'; d +40 vs tzeit.72m
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2026-03-20	alot	05:48	floor	Luach Hatzibur Lakewood daily box 'alos'; d -7 vs alot.72m
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2026-03-20	netz	07:00	floor	Luach Hatzibur Lakewood daily box 'netz'; d -7 vs sunrise
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2026-03-20	shema_mga	09:26	floor	Luach Hatzibur Lakewood daily box 'shemaMGA'; d -20 vs shema.MGA72m
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2026-03-20	shema_gra	10:02	floor	Luach Hatzibur Lakewood daily box 'shemaGRA'; d -20 vs shema.GRA
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2026-03-20	tefillah_mga	10:39	floor	Luach Hatzibur Lakewood daily box 'tefMGA'; d -4 vs tefila.MGA72m
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2026-03-20	tefillah_gra	11:03	floor	Luach Hatzibur Lakewood daily box 'tefGRA'; d -4 vs tefila.GRA
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2026-03-20	chatzot	13:04	floor	Luach Hatzibur Lakewood daily box 'chatzos'; d -32 vs chatzot.halfday
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2026-03-20	mincha_gedolah	13:40	floor	Luach Hatzibur Lakewood daily box 'mgedola'; d -54 vs mgedola.MGA72m
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2026-03-20	mincha_ketanah	17:19	floor	Luach Hatzibur Lakewood daily box 'mketana'; d -7 vs mketana.MGA72m
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2026-03-20	shkia	19:09	floor	Luach Hatzibur Lakewood daily box 'shkia'; d +3 vs sunset
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2026-03-20	tzeit	20:21	floor	Luach Hatzibur Lakewood daily box 'tzeisRT'; d +3 vs tzeit.72m
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2026-06-19	alot	04:15	floor	Luach Hatzibur Lakewood daily box 'alos'; d -32 vs alot.72m
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2026-06-19	netz	05:27	floor	Luach Hatzibur Lakewood daily box 'netz'; d -32 vs sunrise
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2026-06-19	shema_mga	08:36	floor	Luach Hatzibur Lakewood daily box 'shemaMGA'; d -55 vs shema.MGA72m
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2026-06-19	shema_gra	09:12	floor	Luach Hatzibur Lakewood daily box 'shemaGRA'; d -55 vs shema.GRA
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2026-06-19	tefillah_mga	10:04	floor	Luach Hatzibur Lakewood daily box 'tefMGA'; d -2 vs tefila.MGA72m
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2026-06-19	tefillah_gra	10:28	floor	Luach Hatzibur Lakewood daily box 'tefGRA'; d -2 vs tefila.GRA
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2026-06-19	chatzot	12:58	floor	Luach Hatzibur Lakewood daily box 'chatzos'; d -17 vs chatzot.halfday
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2026-06-19	mincha_gedolah	13:41	floor	Luach Hatzibur Lakewood daily box 'mgedola'; d -50 vs mgedola.MGA72m
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2026-06-19	mincha_ketanah	18:03	floor	Luach Hatzibur Lakewood daily box 'mketana'; d -13 vs mketana.MGA72m
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2026-06-19	shkia	20:29	floor	Luach Hatzibur Lakewood daily box 'shkia'; d -1 vs sunset
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2026-06-19	tzeit	21:41	floor	Luach Hatzibur Lakewood daily box 'tzeisRT'; d -1 vs tzeit.72m
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2026-06-20	shabbat_end	21:42	ceil	Luach Hatzibur Lakewood daily box 'motzei'; d +44 vs tzeit.72m
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2025-12-30	fast_start	06:08	nearest	10 Tevet 5786, HAMEFARSEM-12-30-25 fast line, dawn (sunrise-72)
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2025-12-30	fast_end	17:38	nearest	10 Tevet 5786, HAMEFARSEM-12-30-25 fast line '(60)'; d -3 vs sunset+60
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2025-12-30	fast_end_2	17:50	nearest	10 Tevet 5786, HAMEFARSEM-12-30-25 fast line '(72)' zman R"T; d -3 vs sunset+72
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2025-09-25	fast_start	05:35	nearest	Tzom Gedaliah 5786, HAMEFARSEM-9-25 fast line, dawn (sunrise-72)
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2025-09-25	fast_end	19:48	nearest	Tzom Gedaliah 5786, HAMEFARSEM-9-25 fast line '(60)'; d +25 vs sunset+60
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2025-09-25	fast_end_2	20:00	nearest	Tzom Gedaliah 5786, HAMEFARSEM-9-25 fast line '(72)' zman R"T; d +25 vs sunset+72
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-07-02	fast_start	04:17	nearest	17 Tammuz 5786, HAMEFARSEM-7-02-2026 fast line, dawn (sunrise-72)
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-07-02	fast_end_2	21:43	nearest	17 Tammuz 5786, HAMEFARSEM-7-02-2026 fast line '(72)' zman R"T; d +22 vs sunset+72
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-09-14	fast_start	05:24	nearest	Tzom Gedaliah 5787, HA-9-14-2026 fast line, dawn (sunrise-72)
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-09-14	fast_end	20:07	nearest	Tzom Gedaliah 5787, HA-9-14-2026 fast line '(60)'; d +29 vs sunset+60
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-09-14	fast_end_2	20:19	nearest	Tzom Gedaliah 5787, HA-9-14-2026 fast line '(72)' zman R"T; d +29 vs sunset+72
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-12-20	fast_start	06:04	nearest	10 Tevet 5787, HA-12-20-2026 fast line, dawn (sunrise-72)
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-12-20	fast_end	17:32	nearest	10 Tevet 5787, HA-12-20-2026 fast line '(60)'; d +25 vs sunset+60
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-12-20	fast_end_2	17:44	nearest	10 Tevet 5787, HA-12-20-2026 fast line '(72)' zman R"T; d +25 vs sunset+72
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-07-22	tisha_bav_start	20:21	nearest	Tisha B'Av 5786, HAMEFARSEM-7-22-2026 (eve's issue) fast line, sunset (shkia)
+hamefarsem	Boro Park	40.6339	-73.9965	America/New_York	0	US	2026-07-23	tisha_bav_end	21:20	nearest	Tisha B'Av 5786 fast line '(60)'; d +10 vs the fast day's sunset+60
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2025-09-25	fast_start	05:35	floor	Luach Hatzibur Lakewood, Tzom Gedaliah 5786 'סו"ז תענית' line, dawn; d -38 vs sunrise-72
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2025-09-25	fast_end	19:48	floor	Luach Hatzibur Lakewood, Tzom Gedaliah 5786 fast line '(60)'; d -28 vs sunset+60
+luach-hatzibur	Lakewood	40.0821	-74.2097	America/New_York	0	US	2025-09-25	fast_end_2	20:00	floor	Luach Hatzibur Lakewood, Tzom Gedaliah 5786 fast line '(72)'; d -28 vs sunset+72

@@ -16,6 +16,7 @@ import ninja.doskey.app.levana.domain.model.ZmanClock
 import ninja.doskey.app.levana.domain.model.ZmanCategory
 import ninja.doskey.app.levana.domain.model.ZmanName
 import ninja.doskey.app.levana.domain.model.ZmanTime
+import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -37,7 +38,8 @@ class ZmanimRepository {
         date: LocalDate,
         location: Location,
         candleLighting: CandleLightingSetting = CandleLightingSetting.LocalCustom,
-        inIsrael: Boolean = false
+        inIsrael: Boolean = false,
+        method: ZmanimMethod = ZmanimMethod.DEFAULT,
     ): ShabbatInfo {
         val today = createJewishCalendar(date, inIsrael)
         val tomorrow = createJewishCalendar(date.plusDays(1), inIsrael)
@@ -46,18 +48,16 @@ class ZmanimRepository {
         val isHolyToday = today.isAssurBemelacha
         val isHolyTomorrow = tomorrow.isAssurBemelacha
 
-        val lighting = candleLighting(date, location, candleLighting, isHolyToday, isHolyTomorrow)
+        val lighting = candleLighting(date, location, candleLighting, isHolyToday, isHolyTomorrow, method)
 
         val hasHavdalah = isHolyToday && !isHolyTomorrow
-        val havdalahTime = if (hasHavdalah) {
-            clock(havdalah(date, location, inIsrael), HAVDALAH.rounding, location)
-        } else {
-            null
-        }
+        val end = if (hasHavdalah) havdalah(date, location, inIsrael, method) else null
+        val havdalahTime = clock(end?.time, HAVDALAH.rounding, location)
 
         return ShabbatInfo(
             candleLightingTime = lighting?.let { clock(it.time, it.basis.rounding, location) },
             havdalahTime = havdalahTime,
+            havdalahRabbeinuTamTime = clock(end?.rabbeinuTam, HAVDALAH_RABBEINU_TAM.rounding, location),
             isErevShabbat = date.dayOfWeek == DayOfWeek.FRIDAY,
             isShabbat = isShabbat,
             isErevYomTov = tomorrow.isYomTovAssurBemelacha,
@@ -96,13 +96,15 @@ class ZmanimRepository {
         date: LocalDate,
         location: Location,
         candleLighting: CandleLightingSetting = CandleLightingSetting.LocalCustom,
-        inIsrael: Boolean = false
+        inIsrael: Boolean = false,
+        method: ZmanimMethod = ZmanimMethod.DEFAULT,
     ): Instant? = candleLighting(
         date,
         location,
         candleLighting,
         isHolyToday = createJewishCalendar(date, inIsrael).isAssurBemelacha,
-        isHolyTomorrow = createJewishCalendar(date.plusDays(1), inIsrael).isAssurBemelacha
+        isHolyTomorrow = createJewishCalendar(date.plusDays(1), inIsrael).isAssurBemelacha,
+        method = method,
     )?.time
 
     /**
@@ -114,13 +116,15 @@ class ZmanimRepository {
         date: LocalDate,
         location: Location,
         candleLighting: CandleLightingSetting = CandleLightingSetting.LocalCustom,
-        inIsrael: Boolean = false
+        inIsrael: Boolean = false,
+        method: ZmanimMethod = ZmanimMethod.DEFAULT,
     ): ZmanClock? = candleLighting(
         date,
         location,
         candleLighting,
         isHolyToday = createJewishCalendar(date, inIsrael).isAssurBemelacha,
-        isHolyTomorrow = createJewishCalendar(date.plusDays(1), inIsrael).isAssurBemelacha
+        isHolyTomorrow = createJewishCalendar(date.plusDays(1), inIsrael).isAssurBemelacha,
+        method = method,
     )?.let { clock(it.time, it.basis.rounding, location) }
 
     /** A candle-lighting time ([time] null when it can't be computed) and what it is based on. */
@@ -132,20 +136,22 @@ class ZmanimRepository {
         location: Location,
         setting: CandleLightingSetting,
         isHolyToday: Boolean,
-        isHolyTomorrow: Boolean
+        isHolyTomorrow: Boolean,
+        method: ZmanimMethod,
     ): Lighting? {
         if (!isHolyTomorrow) return null
         val rule = setting.ruleAt(location)
         val minutes = rule.minutes
         val czc = createCalendar(date, location)
-        // Lighting on Shabbat, or from Yom Tov into Yom Tov, waits for nightfall (see
-        // lightsAfterNightfall)
+        // Lighting on Shabbat, or from Yom Tov into Yom Tov, waits for the first day's end by
+        // the method (see lightsAfterNightfall)
         if (isHolyToday && date.plusDays(1).dayOfWeek != DayOfWeek.SATURDAY) {
-            return Lighting(czc.nightfall, rule, CandleLightingBasis.AfterNightfall)
+            return Lighting(ZmanimMethodCalendar(method, date, location).shabbatEnd, rule, CandleLightingBasis.AfterNightfall)
         }
         val beforeSunset = candleLightingSunset(date, location, rule, czc)?.minusSeconds(minutes * 60L)
         val plag = czc.plagHaminchaGRA
-        // Never before plag hamincha (TASK-125): a large own number in a short winter day
+        // Never before plag hamincha (TASK-125): a large own number in a short winter day. The
+        // GRA plag at sea level in every method: method 2's and 5's later plag isn't the floor
         return if (beforeSunset != null && plag != null && plag.isAfter(beforeSunset)) {
             Lighting(plag, rule, CandleLightingBasis.AtPlag)
         } else {
@@ -168,51 +174,29 @@ class ZmanimRepository {
     ): Instant? {
         val seaLevelSunset = seaLevel.seaLevelSunset ?: return null
         if (rule.sunsetHeight <= 0) return seaLevelSunset
-        return createCalendar(date, location.copy(elevation = rule.sunsetHeight.toDouble())).sunset
+        return ZmanimMethodCalendar.calendar(date, location, rule.sunsetHeight).sunset
     }
 
+    /** Havdalah and, where [ZmanimMethodCalendar.hasRabbeinuTam], its Rabbeinu Tam line. */
+    private class HolyDayEnd(val time: Instant?, val rabbeinuTam: Instant?)
+
     /**
-     * Havdalah on the evening of [lastDay], the last of consecutive holy days. Null when it
-     * can't be computed: no nightfall after sunset that day (white nights, polar day/night),
-     * or no sunset on the evening the holy days began (polar), when candle lighting is missing
-     * too. In the polar night the sun still crosses 8.5° below the horizon around midday;
-     * that crossing is never taken as havdalah.
+     * Havdalah on the evening of [lastDay], the last of consecutive holy days: the method's end
+     * of Shabbat and Yom Tov ([ZmanimMethodCalendar.shabbatEnd]), which is also when Yom Kippur
+     * ends. Null when it can't be computed: no nightfall after sunset that day (white nights,
+     * polar day/night), or no sunset on the evening the holy days began (polar), when candle
+     * lighting is missing too. In the polar night the sun still crosses 8.5° below the horizon
+     * around midday; that crossing is never taken as havdalah.
      */
-    private fun havdalah(lastDay: LocalDate, location: Location, inIsrael: Boolean): Instant? {
+    private fun havdalah(lastDay: LocalDate, location: Location, inIsrael: Boolean, method: ZmanimMethod): HolyDayEnd {
         var lightingDay = lastDay.minusDays(1)
         while (createJewishCalendar(lightingDay, inIsrael).isAssurBemelacha) {
             lightingDay = lightingDay.minusDays(1)
         }
-        if (createCalendar(lightingDay, location).seaLevelSunset == null) return null
-        return createCalendar(lastDay, location).nightfall
+        if (createCalendar(lightingDay, location).seaLevelSunset == null) return HolyDayEnd(null, null)
+        val day = ZmanimMethodCalendar(method, lastDay, location)
+        return HolyDayEnd(day.shabbatEnd, if (day.hasRabbeinuTam) day.rabbeinuTam else null)
     }
-
-    /**
-     * A polar day has no sunrise and/or no sunset. In the polar night the sun still crosses
-     * 16.1°, 11° and 8.5° below the horizon around midday, but those crossings aren't dawn
-     * or nightfall, so on a polar day Alot, Misheyakir and Nightfall are null for every
-     * consumer (zmanim lists, widgets, fasts, reminders). White nights are already null
-     * where the depression isn't reached.
-     */
-    private val ComprehensiveZmanimCalendar.isPolarDay: Boolean
-        get() = seaLevelSunrise == null || seaLevelSunset == null
-
-    private val ComprehensiveZmanimCalendar.alot: Instant?
-        get() = if (isPolarDay) null else alos16Point1Degrees
-
-    private val ComprehensiveZmanimCalendar.misheyakir: Instant?
-        get() = if (isPolarDay) null else misheyakir11Degrees
-
-    private val ComprehensiveZmanimCalendar.nightfall: Instant?
-        get() = if (isPolarDay) null else tzaisGeonim8Point5Degrees
-
-    /**
-     * A fast's end: 7.083° below the horizon (owner decision, TASK-122), as Hebcal's Diaspora
-     * minor fasts and the United Synagogue and Manchester Beth Din luachs have it. Null like
-     * [nightfall]: on a polar day, and in a white night when the sun doesn't reach 7.083°.
-     */
-    private val ComprehensiveZmanimCalendar.fastEnd: Instant?
-        get() = if (isPolarDay) null else tzaisGeonim7Point083Degrees
 
     /**
      * When the holy days that begin on the evening of [date] end: the havdalah of the last
@@ -223,7 +207,8 @@ class ZmanimRepository {
     fun getObservanceEnd(
         date: LocalDate,
         location: Location,
-        inIsrael: Boolean = false
+        inIsrael: Boolean = false,
+        method: ZmanimMethod = ZmanimMethod.DEFAULT,
     ): ObservanceEnd? {
         var day = date.plusDays(1)
         var jc = createJewishCalendar(day, inIsrael)
@@ -236,7 +221,7 @@ class ZmanimRepository {
             day = day.plusDays(1)
             jc = next
         }
-        val havdalah = clock(havdalah(day, location, inIsrael), HAVDALAH.rounding, location)
+        val havdalah = clock(havdalah(day, location, inIsrael, method).time, HAVDALAH.rounding, location)
         return ObservanceEnd(
             date = havdalah?.exact?.toLocalDate() ?: day,
             time = havdalah,
@@ -246,66 +231,53 @@ class ZmanimRepository {
     }
 
     /**
-     * [date]'s zmanim at [location] for the Zmanim screen, the day sheet and the widget.
-     * Candle lighting and havdalah aren't among them (TASK-125.4): they are on the Shabbat /
-     * Yom Tov card from [getShabbatInfo], and havdalah would repeat the Tzeit hakochavim row.
+     * [date]'s zmanim at [location] by [method] for the Zmanim screen, the day sheet and the
+     * widget: each row's lines in the method's order ([ZmanimMethodCalendar.lines]). A line whose
+     * time doesn't occur there and then (a dawn angle the sun doesn't reach, a polar day) is left
+     * out, not shown without a time (TASK-133). Candle lighting and havdalah aren't among them
+     * (TASK-125.4): they are on the Shabbat / Yom Tov card from [getShabbatInfo].
      */
-    fun getZmanim(date: LocalDate, location: Location): List<ZmanTime> {
+    fun getZmanim(date: LocalDate, location: Location, method: ZmanimMethod = ZmanimMethod.DEFAULT): List<ZmanTime> =
+        ZmanimMethodCalendar(method, date, location).lines()
+            .filter { it.time != null }
+            .map { ZmanTime(it.name.english, it.name.hebrew, clock(it.time, it.name.rounding, location), it.category, it.keys) }
+
+    /**
+     * Nightfall for reminders: when the Omer evening reminder fires and the Omer morning
+     * reminder expires. A reminder is a prompt, not a halachic time, so it is one rule for every
+     * zmanim method (owner, TASK-133.1): the sun 8.5° below the horizon at sea level, the
+     * nightfall the app used before the methods, so reminders don't move. Never shown as a time:
+     * every displayed nightfall is the method's ([getZmanim], [getShabbatInfo], [getFastTimes]).
+     * Null on a polar day and where the sun doesn't reach 8.5°. At high latitudes it can fall
+     * after the following civil midnight.
+     */
+    fun getReminderNightfall(date: LocalDate, location: Location): Instant? {
         val czc = createCalendar(date, location)
-        // Added in their fixed chronological order, matching ZMAN_NAMES, so no sort is needed.
-        // One known exception: Tefillah (MGA) is sunrise + day/3 - 24 min and Shema (GRA) is
-        // sunrise + day/4, so Tefillah (MGA) comes first when the day is shorter than 4.8
-        // hours (polar winter, roughly north of 60°). That order is accepted, not sorted.
-        return buildList {
-            add(zman(ALOT_HASHACHAR, czc.alot, ZmanCategory.MORNING, location))
-            add(zman(MISHEYAKIR, czc.misheyakir, ZmanCategory.MORNING, location))
-            add(zman(SUNRISE, czc.seaLevelSunrise, ZmanCategory.MORNING, location))
-            add(zman(SOF_ZMAN_SHEMA_MGA, czc.sofZmanShmaMGA72Minutes, ZmanCategory.MORNING, location))
-            add(zman(SOF_ZMAN_SHEMA_GRA, czc.sofZmanShmaGRA, ZmanCategory.MORNING, location))
-            add(zman(SOF_ZMAN_TEFILLAH_MGA, czc.sofZmanTfilaMGA72Minutes, ZmanCategory.MORNING, location))
-            add(zman(SOF_ZMAN_TEFILLAH_GRA, czc.sofZmanTfilaGRA, ZmanCategory.MORNING, location))
-            add(zman(CHATZOT, czc.chatzosHayom, ZmanCategory.AFTERNOON, location))
-            add(zman(MINCHA_GEDOLAH, czc.minchaGedolaGRA, ZmanCategory.AFTERNOON, location))
-            add(zman(MINCHA_KETANAH, czc.minchaKetanaGRA, ZmanCategory.AFTERNOON, location))
-            add(zman(PLAG_HAMINCHA, czc.plagHaminchaGRA, ZmanCategory.AFTERNOON, location))
-            add(zman(SUNSET, czc.seaLevelSunset, ZmanCategory.EVENING, location))
-            add(zman(NIGHTFALL, czc.nightfall, ZmanCategory.EVENING, location))
-            add(zman(CHATZOT_HALAYLAH, czc.chatzosHalayla, ZmanCategory.NIGHT, location))
-        }
+        return if (czc.seaLevelSunrise == null || czc.seaLevelSunset == null) null else czc.tzaisGeonim8Point5Degrees
     }
 
-    /** Nightfall's exact wall time on [date], seconds kept; for alarms and checks, never shown. */
-    fun getTzaitTime(date: LocalDate, location: Location): LocalTime? =
-        clock(createCalendar(date, location).nightfall, NIGHTFALL.rounding, location)?.exactTime
-
     /**
-     * Nightfall computed for [date] as an absolute instant. At high latitudes it can fall
-     * after the following civil midnight, which [getTzaitTime] does not show.
+     * When an observance whose civil date is [date] begins at [location]: the method's sunset
+     * shown as Shkia on the previous day (sea level, or the place's height in method 5 in Israel),
+     * since a Hebrew day begins at the sunset before it. The one rule for "tonight" in the app:
+     * the Tonight card shows tomorrow from it, and the holiday notices say "begins tonight" /
+     * "has begun" by it (TASK-123). Null where the sun does not set.
      */
-    fun getTzaitInstant(date: LocalDate, location: Location): Instant? =
-        createCalendar(date, location).nightfall
-
-    /**
-     * When an observance whose civil date is [date] begins at [location]: the sea-level sunset
-     * shown as Shkia on the previous day, since a Hebrew day begins at the sunset before it.
-     * The one rule for "tonight" in the app: the Tonight card shows tomorrow from it, and the
-     * holiday notices say "begins tonight" / "has begun" by it (TASK-123). Null where the sun
-     * does not set.
-     */
-    fun getObservanceStart(date: LocalDate, location: Location): Instant? =
-        createCalendar(date.minusDays(1), location).seaLevelSunset
+    fun getObservanceStart(date: LocalDate, location: Location, method: ZmanimMethod = ZmanimMethod.DEFAULT): Instant? =
+        ZmanimMethodCalendar(method, date.minusDays(1), location).sunset
 
     /** Sea-level sunrise of [date] as an absolute instant; null where the sun does not rise. */
     fun getSunriseInstant(date: LocalDate, location: Location): Instant? =
         createCalendar(date, location).seaLevelSunrise
 
     /**
-     * When the fast on [date] begins and ends at [location]; null when [date] isn't a fast day.
-     * Minor fasts begin at dawn (Alot, 16.1°); Tisha B'Av, also when postponed to Sunday, at the
-     * previous evening's sunset. Every fast ends at 7.083° ([fastEnd]), not the 8.5° nightfall.
+     * When the fast on [date] begins and ends at [location] by [method]; null when [date] isn't a
+     * fast day. Minor fasts begin at the method's dawn; Tisha B'Av, also when postponed to Sunday,
+     * at the previous evening's sunset (in method 3 the height sunset in Jerusalem). The end and,
+     * in methods 2 and 3, a second end line are the method's ([ZmanimMethodCalendar.fastEnd]).
      * Yom Kippur isn't one: its Yom Tov candle lighting and havdalah stand for it.
      */
-    fun getFastTimes(date: LocalDate, location: Location): FastTimes? {
+    fun getFastTimes(date: LocalDate, location: Location, method: ZmanimMethod = ZmanimMethod.DEFAULT): FastTimes? {
         val jc = createJewishCalendar(date)
         val yomTovIndex = jc.yomTovIndex
         if (yomTovIndex < 0) return null
@@ -318,21 +290,37 @@ class ZmanimRepository {
 
         if (!isFast) return null
 
-        val czc = createCalendar(date, location)
+        val day = ZmanimMethodCalendar(method, date, location)
         val isTishaBav = yomTovIndex == JewishCalendar.TISHA_BEAV
+        val secondEndName = day.fastSecondEndName
 
-        val startTime = if (isTishaBav) {
-            // Tisha B'Av (also when nidcheh to Sunday) starts at the previous day's sunset:
-            // the sea-level sunset shown as Shkia, like every sunset in the app
-            val prevCzc = createCalendar(date.minusDays(1), location)
-            clock(prevCzc.seaLevelSunset, FAST_BEGINS.rounding, location)
+        return if (isTishaBav) {
+            // Tisha B'Av (also when nidcheh to Sunday) starts at the previous day's sunset
+            val eve = ZmanimMethodCalendar(method, date.minusDays(1), location)
+            FastTimes(
+                start = clock(eve.fastSunset, FAST_BEGINS.rounding, location),
+                end = clock(day.tishaBavEnd, FAST_ENDS.rounding, location),
+                startsDayBefore = true,
+                secondEnd = day.tishaBavSecondEnd?.let { clock(it, secondEndName!!.rounding, location) },
+                secondEndName = secondEndName.takeIf { day.tishaBavSecondEnd != null },
+            )
         } else {
-            // Minor fasts start at dawn (alot hashachar)
-            clock(czc.alot, FAST_BEGINS.rounding, location)
+            FastTimes(
+                start = clock(day.alot, FAST_BEGINS.rounding, location),
+                end = clock(day.fastEnd, FAST_ENDS.rounding, location),
+                secondEnd = day.fastSecondEnd?.let { clock(it, secondEndName!!.rounding, location) },
+                secondEndName = secondEndName.takeIf { day.fastSecondEnd != null },
+            )
         }
-
-        return FastTimes(startTime, clock(czc.fastEnd, FAST_ENDS.rounding, location), startsDayBefore = isTishaBav)
     }
+
+    /**
+     * The lines Settings → Halachic times offers for the day panel and widget under [method], in
+     * display order, each with the `selectedZmanim` keys that select it.
+     */
+    fun selectableZmanim(method: ZmanimMethod): List<SelectableZman> =
+        ZmanimMethodCalendar(method, SAMPLE_DATE, Location.JERUSALEM).lines()
+            .map { SelectableZman(it.name, it.keys) }
 
     private fun createJewishCalendar(date: LocalDate, inIsrael: Boolean = false): JewishCalendar =
         JewishCalendar(date).apply { setInIsrael(inIsrael) }
@@ -342,26 +330,9 @@ class ZmanimRepository {
         ZmanClock(it.atZone(ZoneId.of(location.timezoneId)), rounding)
     }
 
-    private fun createCalendar(date: LocalDate, location: Location): ComprehensiveZmanimCalendar {
-        val geoLocation = GeoLocation(
-            location.name,
-            location.latitude,
-            location.longitude,
-            location.elevation,
-            ZoneId.of(location.timezoneId)
-        )
-        val cal = ComprehensiveZmanimCalendar(geoLocation)
-        cal.localDate = date
-        cal.astronomicalCalculator.isUseApparentSolarRadius = USE_APPARENT_SOLAR_RADIUS
-        return cal
-    }
-
-    private fun zman(
-        name: ZmanName,
-        time: Instant?,
-        category: ZmanCategory,
-        location: Location
-    ): ZmanTime = ZmanTime(name.english, name.hebrew, clock(time, name.rounding, location), category)
+    /** A sea-level calendar; never at [Location.elevation], a GPS fix's altitude. */
+    private fun createCalendar(date: LocalDate, location: Location): ComprehensiveZmanimCalendar =
+        ZmanimMethodCalendar.calendar(date, location, 0)
 
     companion object {
         /**
@@ -399,12 +370,47 @@ class ZmanimRepository {
         val FAST_ENDS = ZmanName("Fast ends", "סוף הצום", TimeRounding.LATER)
         val CHATZOT_HALAYLAH = ZmanName("Chatzot halaylah", "חצות הלילה", TimeRounding.EARLIER)
 
+        // The lines only some methods have (TASK-133.1). A second line of a row is named by its
+        // basis in parentheses, as MGA and GRA are; a method's main line keeps the row's key.
+        /** Method 3's two dawns: 19.75° (90 minutes as degrees, the fast start) and 16.01°. */
+        val ALOT_HASHACHAR_90 = ZmanName("Alot hashachar (90 min.)", "עלות השחר (90 דק׳)", TimeRounding.EARLIER)
+        val ALOT_HASHACHAR_72 = ZmanName("Alot hashachar (72 min.)", "עלות השחר (72 דק׳)", TimeRounding.EARLIER)
+        /** Method 5's two misheyakir times: 60 and 66 seasonal minutes before sunrise. */
+        val MISHEYAKIR_LECHATCHILA = ZmanName("Misheyakir (lechatchila)", "משיכיר (לכתחילה)", TimeRounding.LATER)
+        val MISHEYAKIR_BEDIEVED = ZmanName("Misheyakir (bedieved)", "משיכיר (בדיעבד)", TimeRounding.LATER)
+        /** Method 5's sunrise: the luachs print a visible sunrise the app can't compute. */
+        val SUNRISE_SEA_LEVEL = ZmanName("Netz hachama (sea level)", "הנץ החמה (מישורי)", TimeRounding.LATER)
+        /** Chabad's one Shema and tefillah line, on the Baal HaTanya day. */
+        val SOF_ZMAN_SHEMA_BAAL_HATANYA = ZmanName("Sof zman Shema (Baal HaTanya)", "סוף זמן שמע (בעל התניא)", TimeRounding.EARLIER)
+        val SOF_ZMAN_TEFILLAH_BAAL_HATANYA = ZmanName("Sof zman tefillah (Baal HaTanya)", "סוף זמן תפילה (בעל התניא)", TimeRounding.EARLIER)
+        /** Method 2's mincha rows: on the 72-to-72 day, with a GRA line under each. */
+        val MINCHA_GEDOLAH_MGA = ZmanName("Mincha gedolah (MGA)", "מנחה גדולה (מג״א)", TimeRounding.LATER)
+        val MINCHA_GEDOLAH_GRA = ZmanName("Mincha gedolah (GRA)", "מנחה גדולה (גר״א)", TimeRounding.LATER)
+        val MINCHA_KETANAH_MGA = ZmanName("Mincha ketanah (MGA)", "מנחה קטנה (מג״א)", TimeRounding.EARLIER)
+        val MINCHA_KETANAH_GRA = ZmanName("Mincha ketanah (GRA)", "מנחה קטנה (גר״א)", TimeRounding.EARLIER)
+        val PLAG_HAMINCHA_MGA = ZmanName("Plag hamincha (MGA)", "פלג המנחה (מג״א)", TimeRounding.LATER)
+        val PLAG_HAMINCHA_GRA = ZmanName("Plag hamincha (GRA)", "פלג המנחה (גר״א)", TimeRounding.LATER)
+        /** Method 3 in Jerusalem: the sunset seen from the city's height, beside the sea-level one. */
+        val SUNSET_FROM_HEIGHT = ZmanName("Shkia (from height)", "שקיעה (מהגובה)", TimeRounding.EARLIER)
+        /** Method 3's stringent weekday nightfall, 6.45°. */
+        val NIGHTFALL_LECHUMRA = ZmanName("Tzeit hakochavim (lechumra)", "צאת הכוכבים (לחומרא)", TimeRounding.LATER)
+        /** Rabbeinu Tam's nightfall, a daily row in methods 1, 3 and 5. */
+        val RABBEINU_TAM = ZmanName("Tzeit hakochavim (Rabbeinu Tam)", "צאת הכוכבים (ר״ת)", TimeRounding.LATER)
+        /** Rabbeinu Tam's end of Shabbat and Yom Tov, under havdalah on the day card. */
+        val HAVDALAH_RABBEINU_TAM = ZmanName("Havdalah (Rabbeinu Tam)", "הבדלה (ר״ת)", TimeRounding.LATER)
+        /** A fast's second end: method 2's sunset + 72, method 3's 6.45°. */
+        val FAST_ENDS_RABBEINU_TAM = ZmanName("Fast ends (Rabbeinu Tam)", "סוף הצום (ר״ת)", TimeRounding.LATER)
+        val FAST_ENDS_LECHUMRA = ZmanName("Fast ends (lechumra)", "סוף הצום (לחומרא)", TimeRounding.LATER)
+
+        /** Any date: [selectableZmanim] lists a method's lines, which don't depend on it. */
+        private val SAMPLE_DATE: LocalDate = LocalDate.of(2027, 3, 21)
+
         /**
          * Latitude beyond which some day of the year has no sunrise, sunset, candle lighting or
          * nightfall: the sun's lowest point at the summer solstice, |latitude| + 23.44° − 90°,
          * stays above the 8.5° nightfall depression (≈ 58.06°), and from ≈ 65.7° there are
-         * days without sunrise or sunset. Below it only the deeper Alot (16.1°) and
-         * Misheyakir (11°) can be missing, which isn't flagged. Validated against a full-year
+         * days without sunrise or sunset. Below it only the deeper dawn, misheyakir and
+         * Magen Avraham times can be missing, which isn't flagged. Validated against a full-year
          * calculation in ZmanimHighLatitudeTest.
          */
         const val INCALCULABLE_TIMES_LATITUDE = 90.0 - 8.5 - 23.44
@@ -414,9 +420,10 @@ class ZmanimRepository {
             kotlin.math.abs(latitude) > INCALCULABLE_TIMES_LATITUDE
 
         /**
-         * Every zman row, in display order. The single source for zman names: the zmanim
-         * screen, the day panel and Settings → Halachic Times all read from here. Candle
-         * lighting and havdalah aren't rows; they are key times on the day card.
+         * The rows every method has, by their main line's name and key, in display order. Each
+         * method's own lines are [ZmanimMethodCalendar.lines]; Settings → Halachic times lists
+         * them by [selectableZmanim]. Candle lighting and havdalah aren't rows; they are key times
+         * on the day card.
          */
         val ZMAN_NAMES: List<ZmanName> = listOf(
             ALOT_HASHACHAR, MISHEYAKIR, SUNRISE,
@@ -430,9 +437,6 @@ class ZmanimRepository {
          * saved selection that still has them drops them on read.
          */
         val DAY_CARD_TIMES: Set<String> = setOf(CANDLE_LIGHTING.english, HAVDALAH.english)
-
-        /** The zmanim Settings → Halachic times offers for the day panel, in display order. */
-        val SELECTABLE_ZMAN_NAMES: List<ZmanName> = ZMAN_NAMES
 
         /**
          * Persisted `selectedZmanim` keys of zmanim that were renamed, mapped to their
@@ -457,3 +461,9 @@ class ZmanimRepository {
         )
     }
 }
+
+/**
+ * A line Settings → Halachic times offers under a method: [name] as shown, and the
+ * `selectedZmanim` [keys] that select it; checking it stores the first.
+ */
+data class SelectableZman(val name: ZmanName, val keys: Set<String>)

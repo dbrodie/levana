@@ -364,8 +364,9 @@ private val CHOL_HAMOED_FESTIVALS = mapOf(
 
 /**
  * A day card (Figma `Day sheet / Day card`): 24dp primary icon beside the title (titleSmall
- * bold) and subtitle lines, then up to two [KeyTimeRow]s, a tertiary highlight and a detail
- * line, 8dp apart. [tonal] is the Tonight card's container.
+ * bold) and subtitle lines, then its [KeyTimeRow]s, a tertiary highlight and a detail line, 8dp
+ * apart. [tonal] is the Tonight card's container. Figma has up to two key times; a method's
+ * second fast end or Rabbeinu Tam havdalah makes a third (TASK-133.1).
  */
 @Composable
 internal fun DayCard(
@@ -398,7 +399,7 @@ internal fun DayCard(
                     }
                 }
             }
-            keyTimes.take(2).forEach { KeyTimeRow(it) }
+            keyTimes.forEach { KeyTimeRow(it) }
             highlight?.let {
                 Text(it, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.tertiary)
             }

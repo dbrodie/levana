@@ -1,0 +1,194 @@
+# Method: chabad (Chabad.org). Report: /tmp/zmanim-presets-v3/sources/chabad_chassidish/EVIDENCE_chabad.md 2.1.
+# Source chabad-org: Chabad.org zmanim JSON, https://www.chabad.org/webservices/zmanim/zmanim/Get_Zmanim?locationid=<id>
+#   &locationtype=<1 city | 2 US zip>&tdate=MM-DD-YYYY (Brooklyn zip 11213, London 300, Jerusalem 247, Melbourne 327),
+#   fetched 2026-12-21. Coordinates are the ones the JSON states; all rows sea level.
+#   Whole minutes, rounded to the strict side as fitted in the evidence (floor or ceil per row; sunrise, sunset and
+#   Shabbat end nearest). shema/tefillah/mincha/plag are Baal HaTanya (1.583deg day); chatzot and chatzot_halaylah are
+#   midpoints of the 1.583deg sunrise/sunset (within seconds of the sea-level midpoints).
+#   London 2027-06-25/26 dawn is omitted: 16.9deg is not reached and Chabad.org prints chatzot with a note.
+# Tisha B'Av start row's date is the eve (Chabad.org relabels that day's sunset 'Fast Begins').
+# Test data only: published times copied from the sources above to pin Levana's zmanim methods in unit tests
+# (TASK-133.1). Not for display or redistribution; see THIRD_PARTY_NOTICES.md.
+# Columns: time is the published local time (HH:mm:ss when the source gives seconds, else HH:mm).
+# resolution: s = to the second; floor / ceil / nearest = how the source rounds whole minutes.
+# d in a note = published minus computed (s) as measured by the research report named in the header.
+source	city	lat	lon	zone	height	country	date	row	time	resolution	note
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2027-03-20	shabbat_end	19:48	nearest	Chabad.org 'Shabbat Ends'; d -14 vs tzeit.8.5d
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2027-03-22	alot	05:30	floor	Chabad.org 'Dawn (Alot Hashachar) | Fast Begins'; d -15 vs alot.16.9d
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2027-03-22	fast_start	05:30	floor	Chabad.org 'Dawn (Alot Hashachar) | Fast Begins'; d -15 vs alot.16.9d
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2027-03-22	misheyakir	06:07	ceil	Chabad.org 'Earliest Tallit and Tefillin (Misheyakir)'; d +32 vs mish.10.2d
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2027-03-22	netz	06:56	nearest	Chabad.org 'Sunrise (Hanetz Hachamah)'; d -5 vs sunrise
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2027-03-22	shema	09:57	floor	Chabad.org 'Latest Shema'; d -32 vs kj.getSofZmanShmaBaalHatanya
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2027-03-22	tefillah	10:59	floor	Chabad.org 'Latest Shacharit'; d -20 vs kj.getSofZmanTfilaBaalHatanya
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2027-03-22	chatzot	13:02	floor	Chabad.org 'Midday (Chatzot Hayom)'; d -56 vs x.chatzot.BT
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2027-03-22	mincha_gedolah	13:34	ceil	Chabad.org 'Earliest Mincha (Mincha Gedolah)'; d +10 vs kj.getMinchaGedolaBaalHatanya
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2027-03-22	mincha_ketanah	16:40	ceil	Chabad.org 'Mincha Ketanah (“Small Mincha”)'; d +46 vs kj.getMinchaKetanaBaalHatanya
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2027-03-22	plag	17:57	ceil	Chabad.org 'Plag Hamincha (“Half of Mincha”)'; d +31 vs kj.getPlagHaminchaBaalHatanya
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2027-03-22	shkia	19:10	nearest	Chabad.org 'Sunset (Shkiah)'; d +14 vs sunset
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2027-03-22	fast_end	19:38	ceil	Chabad.org 'Nightfall (Tzeit Hakochavim) | Fast Ends'; d +53 vs kj.getTzaisBaalHatanya
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2027-03-22	chatzot_halaylah	01:02	floor	Chabad.org 'Midnight (Chatzot HaLailah)'; d -6 vs x.midnight.BT; the night after this date (time falls on the next civil day)
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2027-06-25	alot	03:29	floor	Chabad.org 'Dawn (Alot Hashachar)'; d -52 vs alot.16.9d
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2027-06-25	misheyakir	04:24	ceil	Chabad.org 'Earliest Tallit and Tefillin (Misheyakir)'; d +41 vs mish.10.2d
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2027-06-25	netz	05:26	nearest	Chabad.org 'Sunrise (Hanetz Hachamah)'; d +6 vs sunrise
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2027-06-25	shema	09:09	floor	Chabad.org 'Latest Shema'; d -47 vs kj.getSofZmanShmaBaalHatanya
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2027-06-25	tefillah	10:25	floor	Chabad.org 'Latest Shacharit'; d -59 vs kj.getSofZmanTfilaBaalHatanya
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2027-06-25	chatzot	12:58	floor	Chabad.org 'Midday (Chatzot Hayom)'; d -22 vs x.chatzot.BT
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2027-06-25	mincha_gedolah	13:37	ceil	Chabad.org 'Earliest Mincha (Mincha Gedolah)'; d +32 vs kj.getMinchaGedolaBaalHatanya
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2027-06-25	mincha_ketanah	17:26	ceil	Chabad.org 'Mincha Ketanah (“Small Mincha”)'; d +56 vs kj.getMinchaKetanaBaalHatanya
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2027-06-25	plag	19:01	ceil	Chabad.org 'Plag Hamincha (“Half of Mincha”)'; d +42 vs kj.getPlagHaminchaBaalHatanya
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2027-06-25	shkia	20:31	nearest	Chabad.org 'Sunset (Shkiah)'; d +9 vs sunset
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2027-06-25	tzeit	21:05	ceil	Chabad.org 'Nightfall (Tzeit Hakochavim)'; d +48 vs kj.getTzaisBaalHatanya
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2027-06-25	chatzot_halaylah	00:58	floor	Chabad.org 'Midnight (Chatzot HaLailah)'; d -33 vs x.midnight.BT; the night after this date (time falls on the next civil day)
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2027-06-26	shabbat_end	21:21	nearest	Chabad.org 'Shabbat Ends'; d -19 vs tzeit.8.5d
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2027-07-22	fast_start	03:55	floor	Chabad.org 'Dawn (Alot Hashachar) | Fast Begins'; d -54 vs alot.16.9d
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2027-07-22	fast_end	20:53	ceil	Chabad.org 'Nightfall (Tzeit Hakochavim) | Fast Ends'; d +40 vs kj.getTzaisBaalHatanya
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2027-08-11	tisha_bav_start	19:59	nearest	Chabad.org 'Sunset (Shkiah) | Fast Begins'; d -13 vs sunset
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2027-08-12	tisha_bav_end	20:28	ceil	Chabad.org 'Nightfall (Tzeit Hakochavim) | Fast Ends'; d +32 vs kj.getTzaisBaalHatanya
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2026-12-20	alot	05:42	floor	Chabad.org 'Dawn (Alot Hashachar) | Fast Begins'; d -54 vs alot.16.9d
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2026-12-20	fast_start	05:42	floor	Chabad.org 'Dawn (Alot Hashachar) | Fast Begins'; d -54 vs alot.16.9d
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2026-12-20	misheyakir	06:21	ceil	Chabad.org 'Earliest Tallit and Tefillin (Misheyakir)'; d +36 vs mish.10.2d
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2026-12-20	netz	07:16	nearest	Chabad.org 'Sunrise (Hanetz Hachamah)'; d +22 vs sunrise
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2026-12-20	shema	09:32	floor	Chabad.org 'Latest Shema'; d -14 vs kj.getSofZmanShmaBaalHatanya
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2026-12-20	tefillah	10:19	floor	Chabad.org 'Latest Shacharit'; d -17 vs kj.getSofZmanTfilaBaalHatanya
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2026-12-20	chatzot	11:53	floor	Chabad.org 'Midday (Chatzot Hayom)'; d -25 vs x.chatzot.BT
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2026-12-20	mincha_gedolah	12:17	ceil	Chabad.org 'Earliest Mincha (Mincha Gedolah)'; d +4 vs kj.getMinchaGedolaBaalHatanya
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2026-12-20	mincha_ketanah	14:39	ceil	Chabad.org 'Mincha Ketanah (“Small Mincha”)'; d +53 vs kj.getMinchaKetanaBaalHatanya
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2026-12-20	plag	15:37	ceil	Chabad.org 'Plag Hamincha (“Half of Mincha”)'; d +3 vs kj.getPlagHaminchaBaalHatanya
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2026-12-20	shkia	16:31	nearest	Chabad.org 'Sunset (Shkiah)'; d -11 vs sunset
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2026-12-20	fast_end	17:03	ceil	Chabad.org 'Nightfall (Tzeit Hakochavim) | Fast Ends'; d +50 vs kj.getTzaisBaalHatanya
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2026-12-20	chatzot_halaylah	23:53	floor	Chabad.org 'Midnight (Chatzot HaLailah)'; d -40 vs x.midnight.BT; the night after this date (time falls on the next civil day)
+chabad-org	Brooklyn	40.671767	-73.935934	America/New_York	0	US	2026-12-26	shabbat_end	17:20	nearest	Chabad.org 'Shabbat Ends'; d -1 vs tzeit.8.5d
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2027-03-20	shabbat_end	18:27	nearest	Chabad.org 'Shabbat Ends'; d +28 vs tzeit.8.5d
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2027-03-22	alot	04:24	floor	Chabad.org 'Dawn (Alot Hashachar) | Fast Begins'; d -55 vs alot.16.9d
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2027-03-22	fast_start	04:24	floor	Chabad.org 'Dawn (Alot Hashachar) | Fast Begins'; d -55 vs alot.16.9d
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2027-03-22	misheyakir	04:57	ceil	Chabad.org 'Earliest Tallit and Tefillin (Misheyakir)'; d +10 vs mish.10.2d
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2027-03-22	netz	05:41	nearest	Chabad.org 'Sunrise (Hanetz Hachamah)'; d +0 vs sunrise
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2027-03-22	shema	08:41	floor	Chabad.org 'Latest Shema'; d -56 vs kj.getSofZmanShmaBaalHatanya
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2027-03-22	tefillah	09:43	floor	Chabad.org 'Latest Shacharit'; d -25 vs kj.getSofZmanTfilaBaalHatanya
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2027-03-22	chatzot	11:46	floor	Chabad.org 'Midday (Chatzot Hayom)'; d -23 vs x.chatzot.BT
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2027-03-22	mincha_gedolah	12:18	ceil	Chabad.org 'Earliest Mincha (Mincha Gedolah)'; d +53 vs kj.getMinchaGedolaBaalHatanya
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2027-03-22	mincha_ketanah	15:22	ceil	Chabad.org 'Mincha Ketanah (“Small Mincha”)'; d +26 vs kj.getMinchaKetanaBaalHatanya
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2027-03-22	plag	16:39	ceil	Chabad.org 'Plag Hamincha (“Half of Mincha”)'; d +35 vs kj.getPlagHaminchaBaalHatanya
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2027-03-22	shkia	17:52	nearest	Chabad.org 'Sunset (Shkiah)'; d +15 vs sunset
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2027-03-22	fast_end	18:17	ceil	Chabad.org 'Nightfall (Tzeit Hakochavim) | Fast Ends'; d +54 vs kj.getTzaisBaalHatanya
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2027-03-22	chatzot_halaylah	23:45	floor	Chabad.org 'Midnight (Chatzot HaLailah)'; d -44 vs x.midnight.BT; the night after this date (time falls on the next civil day)
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2027-06-25	alot	04:02	floor	Chabad.org 'Dawn (Alot Hashachar)'; d -19 vs alot.16.9d
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2027-06-25	misheyakir	04:44	ceil	Chabad.org 'Earliest Tallit and Tefillin (Misheyakir)'; d +59 vs mish.10.2d
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2027-06-25	netz	05:35	nearest	Chabad.org 'Sunrise (Hanetz Hachamah)'; d -5 vs sunrise
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2027-06-25	shema	09:06	floor	Chabad.org 'Latest Shema'; d -25 vs kj.getSofZmanShmaBaalHatanya
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2027-06-25	tefillah	10:18	floor	Chabad.org 'Latest Shacharit'; d -12 vs kj.getSofZmanTfilaBaalHatanya
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2027-06-25	chatzot	12:41	floor	Chabad.org 'Midday (Chatzot Hayom)'; d -47 vs x.chatzot.BT
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2027-06-25	mincha_gedolah	13:18	ceil	Chabad.org 'Earliest Mincha (Mincha Gedolah)'; d +20 vs kj.getMinchaGedolaBaalHatanya
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2027-06-25	mincha_ketanah	16:54	ceil	Chabad.org 'Mincha Ketanah (“Small Mincha”)'; d +58 vs kj.getMinchaKetanaBaalHatanya
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2027-06-25	plag	18:23	ceil	Chabad.org 'Plag Hamincha (“Half of Mincha”)'; d +14 vs kj.getPlagHaminchaBaalHatanya
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2027-06-25	shkia	19:48	nearest	Chabad.org 'Sunset (Shkiah)'; d -29 vs sunset
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2027-06-25	tzeit	20:17	ceil	Chabad.org 'Nightfall (Tzeit Hakochavim)'; d +21 vs kj.getTzaisBaalHatanya
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2027-06-25	chatzot_halaylah	00:41	floor	Chabad.org 'Midnight (Chatzot HaLailah)'; d -56 vs x.midnight.BT; the night after this date (time falls on the next civil day)
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2027-06-26	shabbat_end	20:31	nearest	Chabad.org 'Shabbat Ends'; d +10 vs tzeit.8.5d
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2027-07-22	fast_start	04:19	floor	Chabad.org 'Dawn (Alot Hashachar) | Fast Begins'; d -44 vs alot.16.9d
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2027-07-22	fast_end	20:10	ceil	Chabad.org 'Nightfall (Tzeit Hakochavim) | Fast Ends'; d +6 vs kj.getTzaisBaalHatanya
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2027-08-11	tisha_bav_start	19:27	nearest	Chabad.org 'Sunset (Shkiah) | Fast Begins'; d -18 vs sunset
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2027-08-12	tisha_bav_end	19:53	ceil	Chabad.org 'Nightfall (Tzeit Hakochavim) | Fast Ends'; d +51 vs kj.getTzaisBaalHatanya
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2026-12-20	alot	05:12	floor	Chabad.org 'Dawn (Alot Hashachar) | Fast Begins'; d -40 vs alot.16.9d
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2026-12-20	fast_start	05:12	floor	Chabad.org 'Dawn (Alot Hashachar) | Fast Begins'; d -40 vs alot.16.9d
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2026-12-20	misheyakir	05:47	ceil	Chabad.org 'Earliest Tallit and Tefillin (Misheyakir)'; d +53 vs mish.10.2d
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2026-12-20	netz	06:35	nearest	Chabad.org 'Sunrise (Hanetz Hachamah)'; d +30 vs sunrise
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2026-12-20	shema	09:03	floor	Chabad.org 'Latest Shema'; d -38 vs kj.getSofZmanShmaBaalHatanya
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2026-12-20	tefillah	09:54	floor	Chabad.org 'Latest Shacharit'; d -39 vs kj.getSofZmanTfilaBaalHatanya
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2026-12-20	chatzot	11:36	floor	Chabad.org 'Midday (Chatzot Hayom)'; d -43 vs x.chatzot.BT
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2026-12-20	mincha_gedolah	12:03	ceil	Chabad.org 'Earliest Mincha (Mincha Gedolah)'; d +46 vs kj.getMinchaGedolaBaalHatanya
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2026-12-20	mincha_ketanah	14:36	ceil	Chabad.org 'Mincha Ketanah (“Small Mincha”)'; d +41 vs kj.getMinchaKetanaBaalHatanya
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2026-12-20	plag	15:40	ceil	Chabad.org 'Plag Hamincha (“Half of Mincha”)'; d +54 vs kj.getPlagHaminchaBaalHatanya
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2026-12-20	shkia	16:39	nearest	Chabad.org 'Sunset (Shkiah)'; d +4 vs sunset
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2026-12-20	fast_end	17:06	ceil	Chabad.org 'Nightfall (Tzeit Hakochavim) | Fast Ends'; d +6 vs kj.getTzaisBaalHatanya
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2026-12-20	chatzot_halaylah	23:36	floor	Chabad.org 'Midnight (Chatzot HaLailah)'; d -58 vs x.midnight.BT; the night after this date (time falls on the next civil day)
+chabad-org	Jerusalem	31.7890224	35.2010765	Asia/Jerusalem	0	IL	2026-12-26	shabbat_end	17:22	nearest	Chabad.org 'Shabbat Ends'; d +7 vs tzeit.8.5d
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2027-03-20	shabbat_end	19:03	nearest	Chabad.org 'Shabbat Ends'; d +27 vs tzeit.8.5d
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2027-03-22	alot	04:12	floor	Chabad.org 'Dawn (Alot Hashachar) | Fast Begins'; d -58 vs alot.16.9d
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2027-03-22	fast_start	04:12	floor	Chabad.org 'Dawn (Alot Hashachar) | Fast Begins'; d -58 vs alot.16.9d
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2027-03-22	misheyakir	04:59	ceil	Chabad.org 'Earliest Tallit and Tefillin (Misheyakir)'; d +38 vs mish.10.2d
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2027-03-22	netz	05:59	nearest	Chabad.org 'Sunrise (Hanetz Hachamah)'; d -9 vs sunrise
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2027-03-22	shema	09:01	floor	Chabad.org 'Latest Shema'; d -2 vs kj.getSofZmanShmaBaalHatanya
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2027-03-22	tefillah	10:03	floor	Chabad.org 'Latest Shacharit'; d -16 vs kj.getSofZmanTfilaBaalHatanya
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2027-03-22	chatzot	12:07	floor	Chabad.org 'Midday (Chatzot Hayom)'; d -44 vs x.chatzot.BT
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2027-03-22	mincha_gedolah	12:39	ceil	Chabad.org 'Earliest Mincha (Mincha Gedolah)'; d +9 vs kj.getMinchaGedolaBaalHatanya
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2027-03-22	mincha_ketanah	15:46	ceil	Chabad.org 'Mincha Ketanah (“Small Mincha”)'; d +27 vs kj.getMinchaKetanaBaalHatanya
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2027-03-22	plag	17:04	ceil	Chabad.org 'Plag Hamincha (“Half of Mincha”)'; d +40 vs kj.getPlagHaminchaBaalHatanya
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2027-03-22	shkia	18:16	nearest	Chabad.org 'Sunset (Shkiah)'; d -18 vs sunset
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2027-03-22	fast_end	18:50	ceil	Chabad.org 'Nightfall (Tzeit Hakochavim) | Fast Ends'; d +17 vs kj.getTzaisBaalHatanya
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2027-03-22	chatzot_halaylah	00:06	floor	Chabad.org 'Midnight (Chatzot HaLailah)'; d -35 vs x.midnight.BT; the night after this date (time falls on the next civil day)
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2027-06-25	misheyakir	03:09	ceil	Chabad.org 'Earliest Tallit and Tefillin (Misheyakir)'; d +43 vs mish.10.2d
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2027-06-25	netz	04:44	nearest	Chabad.org 'Sunrise (Hanetz Hachamah)'; d -3 vs sunrise
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2027-06-25	shema	08:50	floor	Chabad.org 'Latest Shema'; d -14 vs kj.getSofZmanShmaBaalHatanya
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2027-06-25	tefillah	10:14	floor	Chabad.org 'Latest Shacharit'; d -27 vs kj.getSofZmanTfilaBaalHatanya
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2027-06-25	chatzot	13:02	floor	Chabad.org 'Midday (Chatzot Hayom)'; d -52 vs x.chatzot.BT
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2027-06-25	mincha_gedolah	13:45	ceil	Chabad.org 'Earliest Mincha (Mincha Gedolah)'; d +1 vs kj.getMinchaGedolaBaalHatanya
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2027-06-25	mincha_ketanah	17:58	ceil	Chabad.org 'Mincha Ketanah (“Small Mincha”)'; d +23 vs kj.getMinchaKetanaBaalHatanya
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2027-06-25	plag	19:43	ceil	Chabad.org 'Plag Hamincha (“Half of Mincha”)'; d +7 vs kj.getPlagHaminchaBaalHatanya
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2027-06-25	shkia	21:22	nearest	Chabad.org 'Sunset (Shkiah)'; d +17 vs sunset
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2027-06-25	tzeit	22:10	ceil	Chabad.org 'Nightfall (Tzeit Hakochavim)'; d +39 vs kj.getTzaisBaalHatanya
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2027-06-25	chatzot_halaylah	01:03	floor	Chabad.org 'Midnight (Chatzot HaLailah)'; d -5 vs x.midnight.BT; the night after this date (time falls on the next civil day)
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2027-06-26	shabbat_end	22:36	nearest	Chabad.org 'Shabbat Ends'; d -12 vs tzeit.8.5d
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2027-07-22	fast_start	02:08	floor	Chabad.org 'Dawn (Alot Hashachar) | Fast Begins'; d -9 vs alot.16.9d
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2027-07-22	fast_end	21:47	ceil	Chabad.org 'Nightfall (Tzeit Hakochavim) | Fast Ends'; d +41 vs kj.getTzaisBaalHatanya
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2027-08-11	tisha_bav_start	20:31	nearest	Chabad.org 'Sunset (Shkiah) | Fast Begins'; d -4 vs sunset
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2027-08-12	tisha_bav_end	21:08	ceil	Chabad.org 'Nightfall (Tzeit Hakochavim) | Fast Ends'; d +48 vs kj.getTzaisBaalHatanya
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2026-12-20	alot	06:05	floor	Chabad.org 'Dawn (Alot Hashachar) | Fast Begins'; d -59 vs alot.16.9d
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2026-12-20	fast_start	06:05	floor	Chabad.org 'Dawn (Alot Hashachar) | Fast Begins'; d -59 vs alot.16.9d
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2026-12-20	misheyakir	06:53	ceil	Chabad.org 'Earliest Tallit and Tefillin (Misheyakir)'; d +54 vs mish.10.2d
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2026-12-20	netz	08:03	nearest	Chabad.org 'Sunrise (Hanetz Hachamah)'; d +2 vs sunrise
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2026-12-20	shema	09:57	floor	Chabad.org 'Latest Shema'; d -23 vs kj.getSofZmanShmaBaalHatanya
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2026-12-20	tefillah	10:37	floor	Chabad.org 'Latest Shacharit'; d -33 vs kj.getSofZmanTfilaBaalHatanya
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2026-12-20	chatzot	11:57	floor	Chabad.org 'Midday (Chatzot Hayom)'; d -53 vs x.chatzot.BT
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2026-12-20	mincha_gedolah	12:18	ceil	Chabad.org 'Earliest Mincha (Mincha Gedolah)'; d +2 vs kj.getMinchaGedolaBaalHatanya
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2026-12-20	mincha_ketanah	14:19	ceil	Chabad.org 'Mincha Ketanah (“Small Mincha”)'; d +32 vs kj.getMinchaKetanaBaalHatanya
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2026-12-20	plag	15:09	ceil	Chabad.org 'Plag Hamincha (“Half of Mincha”)'; d +20 vs kj.getPlagHaminchaBaalHatanya
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2026-12-20	shkia	15:53	nearest	Chabad.org 'Sunset (Shkiah)'; d +13 vs sunset
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2026-12-20	fast_end	16:34	ceil	Chabad.org 'Nightfall (Tzeit Hakochavim) | Fast Ends'; d +53 vs kj.getTzaisBaalHatanya
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2026-12-20	chatzot_halaylah	23:58	floor	Chabad.org 'Midnight (Chatzot HaLailah)'; d -9 vs x.midnight.BT; the night after this date (time falls on the next civil day)
+chabad-org	London	51.503347	-0.079396	Europe/London	0	GB	2026-12-26	shabbat_end	16:55	nearest	Chabad.org 'Shabbat Ends'; d +3 vs tzeit.8.5d
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2027-03-20	shabbat_end	20:11	nearest	Chabad.org 'Shabbat Ends'; d -23 vs tzeit.8.5d
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2027-03-22	alot	06:02	floor	Chabad.org 'Dawn (Alot Hashachar) | Fast Begins'; d -7 vs alot.16.9d
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2027-03-22	fast_start	06:02	floor	Chabad.org 'Dawn (Alot Hashachar) | Fast Begins'; d -7 vs alot.16.9d
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2027-03-22	misheyakir	06:37	ceil	Chabad.org 'Earliest Tallit and Tefillin (Misheyakir)'; d +22 vs mish.10.2d
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2027-03-22	netz	07:24	nearest	Chabad.org 'Sunrise (Hanetz Hachamah)'; d -14 vs sunrise
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2027-03-22	shema	10:23	floor	Chabad.org 'Latest Shema'; d -38 vs kj.getSofZmanShmaBaalHatanya
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2027-03-22	tefillah	11:24	floor	Chabad.org 'Latest Shacharit'; d -42 vs kj.getSofZmanTfilaBaalHatanya
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2027-03-22	chatzot	13:26	floor	Chabad.org 'Midday (Chatzot Hayom)'; d -50 vs x.chatzot.BT
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2027-03-22	mincha_gedolah	13:58	ceil	Chabad.org 'Earliest Mincha (Mincha Gedolah)'; d +38 vs kj.getMinchaGedolaBaalHatanya
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2027-03-22	mincha_ketanah	17:01	ceil	Chabad.org 'Mincha Ketanah (“Small Mincha”)'; d +25 vs kj.getMinchaKetanaBaalHatanya
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2027-03-22	plag	18:17	ceil	Chabad.org 'Plag Hamincha (“Half of Mincha”)'; d +5 vs kj.getPlagHaminchaBaalHatanya
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2027-03-22	shkia	19:29	nearest	Chabad.org 'Sunset (Shkiah)'; d -27 vs sunset
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2027-03-22	fast_end	19:56	ceil	Chabad.org 'Nightfall (Tzeit Hakochavim) | Fast Ends'; d +24 vs kj.getTzaisBaalHatanya
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2027-03-22	chatzot_halaylah	01:27	floor	Chabad.org 'Midnight (Chatzot HaLailah)'; d -18 vs x.midnight.BT; the night after this date (time falls on the next civil day)
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2027-06-25	alot	06:07	floor	Chabad.org 'Dawn (Alot Hashachar)'; d -42 vs alot.16.9d
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2027-06-25	misheyakir	06:44	ceil	Chabad.org 'Earliest Tallit and Tefillin (Misheyakir)'; d +21 vs mish.10.2d
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2027-06-25	netz	07:36	nearest	Chabad.org 'Sunrise (Hanetz Hachamah)'; d -16 vs sunrise
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2027-06-25	shema	09:57	floor	Chabad.org 'Latest Shema'; d -19 vs kj.getSofZmanShmaBaalHatanya
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2027-06-25	tefillah	10:45	floor	Chabad.org 'Latest Shacharit'; d -46 vs kj.getSofZmanTfilaBaalHatanya
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2027-06-25	chatzot	12:22	floor	Chabad.org 'Midday (Chatzot Hayom)'; d -42 vs x.chatzot.BT
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2027-06-25	mincha_gedolah	12:47	ceil	Chabad.org 'Earliest Mincha (Mincha Gedolah)'; d +5 vs kj.getMinchaGedolaBaalHatanya
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2027-06-25	mincha_ketanah	15:13	ceil	Chabad.org 'Mincha Ketanah (“Small Mincha”)'; d +41 vs kj.getMinchaKetanaBaalHatanya
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2027-06-25	plag	16:13	ceil	Chabad.org 'Plag Hamincha (“Half of Mincha”)'; d +7 vs kj.getPlagHaminchaBaalHatanya
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2027-06-25	shkia	17:09	nearest	Chabad.org 'Sunset (Shkiah)'; d -7 vs sunset
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2027-06-25	tzeit	17:39	ceil	Chabad.org 'Nightfall (Tzeit Hakochavim)'; d +27 vs kj.getTzaisBaalHatanya
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2027-06-25	chatzot_halaylah	00:22	floor	Chabad.org 'Midnight (Chatzot HaLailah)'; d -45 vs x.midnight.BT; the night after this date (time falls on the next civil day)
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2027-06-26	shabbat_end	17:53	nearest	Chabad.org 'Shabbat Ends'; d +16 vs tzeit.8.5d
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2027-07-22	fast_start	06:02	floor	Chabad.org 'Dawn (Alot Hashachar) | Fast Begins'; d -41 vs alot.16.9d
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2027-07-22	fast_end	17:54	ceil	Chabad.org 'Nightfall (Tzeit Hakochavim) | Fast Ends'; d +57 vs kj.getTzaisBaalHatanya
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2027-08-11	tisha_bav_start	17:41	nearest	Chabad.org 'Sunset (Shkiah) | Fast Begins'; d +9 vs sunset
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2027-08-12	tisha_bav_end	18:09	ceil	Chabad.org 'Nightfall (Tzeit Hakochavim) | Fast Ends'; d +1 vs kj.getTzaisBaalHatanya
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2026-12-20	alot	04:07	floor	Chabad.org 'Dawn (Alot Hashachar) | Fast Begins'; d -20 vs alot.16.9d
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2026-12-20	fast_start	04:07	floor	Chabad.org 'Dawn (Alot Hashachar) | Fast Begins'; d -20 vs alot.16.9d
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2026-12-20	misheyakir	04:56	ceil	Chabad.org 'Earliest Tallit and Tefillin (Misheyakir)'; d +36 vs mish.10.2d
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2026-12-20	netz	05:54	nearest	Chabad.org 'Sunrise (Hanetz Hachamah)'; d +8 vs sunrise
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2026-12-20	shema	09:33	floor	Chabad.org 'Latest Shema'; d -29 vs kj.getSofZmanShmaBaalHatanya
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2026-12-20	tefillah	10:48	floor	Chabad.org 'Latest Shacharit'; d -10 vs kj.getSofZmanTfilaBaalHatanya
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2026-12-20	chatzot	13:17	floor	Chabad.org 'Midday (Chatzot Hayom)'; d -31 vs x.chatzot.BT
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2026-12-20	mincha_gedolah	13:55	ceil	Chabad.org 'Earliest Mincha (Mincha Gedolah)'; d +8 vs kj.getMinchaGedolaBaalHatanya
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2026-12-20	mincha_ketanah	17:39	ceil	Chabad.org 'Mincha Ketanah (“Small Mincha”)'; d +5 vs kj.getMinchaKetanaBaalHatanya
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2026-12-20	plag	19:13	ceil	Chabad.org 'Plag Hamincha (“Half of Mincha”)'; d +44 vs kj.getPlagHaminchaBaalHatanya
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2026-12-20	shkia	20:41	nearest	Chabad.org 'Sunset (Shkiah)'; d -11 vs sunset
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2026-12-20	fast_end	21:13	ceil	Chabad.org 'Nightfall (Tzeit Hakochavim) | Fast Ends'; d +27 vs kj.getTzaisBaalHatanya
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2026-12-20	chatzot_halaylah	01:17	floor	Chabad.org 'Midnight (Chatzot HaLailah)'; d -45 vs x.midnight.BT; the night after this date (time falls on the next civil day)
+chabad-org	Melbourne	-37.8167	144.9667	Australia/Melbourne	0	AU	2026-12-26	shabbat_end	21:31	nearest	Chabad.org 'Shabbat Ends'; d -6 vs tzeit.8.5d

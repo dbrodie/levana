@@ -99,7 +99,9 @@ class SettingsViewModel(
                 is SettingsIntent.SetYahrzeitMissingDay ->
                     preferencesRepository.saveYahrzeitMissingDay(intent.value)
                 is SettingsIntent.ToggleZman ->
-                    preferencesRepository.toggleSelectedZman(intent.name, intent.enabled)
+                    preferencesRepository.toggleSelectedZman(intent.keys, intent.enabled)
+                is SettingsIntent.SetZmanimMethod ->
+                    preferencesRepository.saveZmanimMethod(intent.method)
             }
         }
     }
@@ -137,6 +139,7 @@ class SettingsViewModel(
                     notifyOmerMorning = prefs.notifyOmerMorning,
                     notifyOmerMorningTime = prefs.notifyOmerMorningTime,
                     selectedZmanim = prefs.selectedZmanim,
+                    zmanimMethod = prefs.zmanimMethod,
                     yahrzeitRules = prefs.yahrzeitRules
                 )
             }

@@ -11,6 +11,7 @@ import ninja.doskey.app.levana.data.PreferencesRepository
 import ninja.doskey.app.levana.data.SystemCalendarRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.device.DeviceContext
+import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import ninja.doskey.app.levana.domain.model.HebrewDay
 import ninja.doskey.app.levana.domain.model.HebrewYearMonth
@@ -290,7 +291,7 @@ class CalendarViewModel(
                 birthdays[date].orEmpty().map { it.birthday.contactName }
             // The Agenda's and day sheet's order (TASK-116), not the provider's start order.
             val deviceEvents = systemEvents[date].orEmpty().inDayOrder(date)
-            day.withEveningTimes(zmanimRepository, city, prefs.candleLighting, prefs.isInIsrael).copy(
+            day.withEveningTimes(zmanimRepository, city, prefs.candleLighting, prefs.isInIsrael, prefs.zmanimMethod).copy(
                 hasPersonalEvent = personalTitles.isNotEmpty(),
                 personalEventTitles = personalTitles,
                 systemEventColors = deviceEvents.map { it.calendarColor }.distinct().take(SystemCalendarRepository.MAX_DOTS),
@@ -411,13 +412,14 @@ internal fun HebrewDay.withEveningTimes(
     zmanimRepository: ZmanimRepository,
     city: Location,
     candleLighting: CandleLightingSetting,
-    inIsrael: Boolean
+    inIsrael: Boolean,
+    method: ZmanimMethod = ZmanimMethod.DEFAULT,
 ): HebrewDay {
     val date = gregorianDate
     if (!zmanimRepository.hasCandles(date, inIsrael) && !zmanimRepository.hasCandles(date.minusDays(1), inIsrael)) {
         return this
     }
-    val info = zmanimRepository.getShabbatInfo(date, city, candleLighting, inIsrael)
+    val info = zmanimRepository.getShabbatInfo(date, city, candleLighting, inIsrael, method)
     return copy(
         candleLightingTime = info.candleLightingTime.takeIf { info.hasCandleLighting },
         hasHavdalah = info.hasHavdalah,

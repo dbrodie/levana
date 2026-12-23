@@ -24,12 +24,18 @@ import java.time.LocalDate
 internal fun festivalSpan(holiday: Holiday, date: LocalDate, dayInfoOn: (LocalDate) -> DayInfo): Pair<Int, Int> =
     DaySpan.ofHoliday(holiday, date) { dayInfoOn(it).holidays }.let { it.number to it.count }
 
-/** Candle lighting, with its basis, and havdalah of a day, as key times. */
+/**
+ * Candle lighting, with its basis, and havdalah of a day, as key times; under havdalah its
+ * Rabbeinu Tam line in the zmanim methods that have one (TASK-133.1).
+ */
 internal fun keyTimes(info: ShabbatInfo?): List<KeyTime> = buildList {
     if (info?.showCandleLighting == true) {
         add(KeyTime(ZmanimRepository.CANDLE_LIGHTING, info.candleLightingTime, basis = info.candleLightingBasis))
     }
-    if (info?.showHavdalah == true) add(KeyTime(ZmanimRepository.HAVDALAH, info.havdalahTime))
+    if (info?.showHavdalah == true) {
+        add(KeyTime(ZmanimRepository.HAVDALAH, info.havdalahTime))
+        info.havdalahRabbeinuTamTime?.let { add(KeyTime(ZmanimRepository.HAVDALAH_RABBEINU_TAM, it)) }
+    }
 }
 
 /**
@@ -43,13 +49,24 @@ private val PILGRIM_FESTIVALS = setOf(
 
 /**
  * A fast's times on its own card: "Fast begins · Fast ends", or for Tisha B'Av, which began at
- * the previous evening's sunset, "Fast began, <weekday> · Fast ends" (TASK-122).
+ * the previous evening's sunset, "Fast began, <weekday> · Fast ends" (TASK-122), then the
+ * method's second end where it has one (TASK-133.1). A start that doesn't occur (no dawn on a
+ * northern summer night) is left out.
  */
-internal fun fastKeyTimes(fast: FastTimes, date: LocalDate): List<KeyTime> = listOf(
-    if (fast.startsDayBefore) KeyTime(ZmanimRepository.FAST_BEGAN, fast.start, weekday = date.minusDays(1).dayOfWeek)
-    else KeyTime(ZmanimRepository.FAST_BEGINS, fast.start),
-    KeyTime(ZmanimRepository.FAST_ENDS, fast.end),
-)
+internal fun fastKeyTimes(fast: FastTimes, date: LocalDate): List<KeyTime> = buildList {
+    if (fast.start != null) {
+        add(
+            if (fast.startsDayBefore) KeyTime(ZmanimRepository.FAST_BEGAN, fast.start, weekday = date.minusDays(1).dayOfWeek)
+            else KeyTime(ZmanimRepository.FAST_BEGINS, fast.start)
+        )
+    }
+    add(KeyTime(ZmanimRepository.FAST_ENDS, fast.end))
+    secondFastEnd(fast)?.let { add(it) }
+}
+
+/** The method's second fast end as a key time; null when the method has none or it doesn't occur. */
+private fun secondFastEnd(fast: FastTimes, tomorrow: Boolean = false): KeyTime? =
+    fast.secondEndName?.let { name -> fast.secondEnd?.let { KeyTime(name, it, tomorrow = tomorrow) } }
 
 /**
  * [day]'s cards, in order: Shabbat (on Friday the coming one, from [nextDay]), Yom Tov / Chol
@@ -83,7 +100,11 @@ internal fun buildDayCards(
         fastTimesOn(nextDay.gregorianDate)?.takeIf { it.startsDayBefore }?.let { times ->
             DayCardModel.Observance(
                 Holiday("Erev ${fast.name}", "ערב ${fast.hebrewName}", HolidayCategory.FAST),
-                keyTimes = listOf(KeyTime(ZmanimRepository.FAST_BEGINS, times.start), KeyTime(ZmanimRepository.FAST_ENDS, times.end, tomorrow = true)),
+                keyTimes = listOfNotNull(
+                    KeyTime(ZmanimRepository.FAST_BEGINS, times.start),
+                    KeyTime(ZmanimRepository.FAST_ENDS, times.end, tomorrow = true),
+                    secondFastEnd(times, tomorrow = true),
+                ),
             )
         }
     }

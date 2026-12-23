@@ -18,7 +18,9 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ninja.doskey.app.levana.data.SelectableZman
 import ninja.doskey.app.levana.data.ZmanimRepository
+import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import ninja.doskey.app.levana.domain.model.displayName
 import ninja.doskey.app.levana.R
 import org.koin.androidx.compose.koinViewModel
@@ -33,8 +35,9 @@ fun HalachicTimesSettingsScreen(
     Column(modifier = modifier.verticalScroll(rememberScrollState()).contentWidth()) {
         HalachicTimesSection(
             selectedZmanim = state.selectedZmanim,
-            onToggle = { name, enabled ->
-                viewModel.onIntent(SettingsIntent.ToggleZman(name, enabled))
+            method = state.zmanimMethod,
+            onToggle = { zman, enabled ->
+                viewModel.onIntent(SettingsIntent.ToggleZman(zman.keys, enabled))
             }
         )
     }
@@ -43,7 +46,8 @@ fun HalachicTimesSettingsScreen(
 @Composable
 internal fun HalachicTimesSection(
     selectedZmanim: Set<String>,
-    onToggle: (name: String, enabled: Boolean) -> Unit
+    method: ZmanimMethod = ZmanimMethod.DEFAULT,
+    onToggle: (zman: SelectableZman, enabled: Boolean) -> Unit
 ) {
     Column(
         modifier = Modifier.background(MaterialTheme.colorScheme.background).padding(16.dp),
@@ -51,10 +55,11 @@ internal fun HalachicTimesSection(
     ) {
         Text(stringResource(R.string.zmanim_selection_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         val hebrewUi = LocalConfiguration.current.locales[0].language in setOf("he", "iw")
-        // Single line: the name in the app language. Keys are the English names
-        ZmanimRepository.SELECTABLE_ZMAN_NAMES.forEach { zmanName ->
-            val name = zmanName.english
-            val checked = name in selectedZmanim
+        // Single line: the name in the app language. The method's lines, each checked by any of
+        // its keys (TASK-133.1)
+        ZmanimRepository().selectableZmanim(method).forEach { zman ->
+            val zmanName = zman.name
+            val checked = zman.keys.any { it in selectedZmanim }
             Card(
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
@@ -62,7 +67,7 @@ internal fun HalachicTimesSection(
                 SettingsCheckboxRow(
                     title = zmanName.displayName(hebrewUi).primary,
                     checked = checked,
-                    onCheckedChange = { onToggle(name, it) }
+                    onCheckedChange = { onToggle(zman, it) }
                 )
             }
         }

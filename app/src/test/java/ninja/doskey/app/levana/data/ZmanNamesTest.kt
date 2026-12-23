@@ -2,6 +2,7 @@ package ninja.doskey.app.levana.data
 
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.ZmanDisplayName
+import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import ninja.doskey.app.levana.domain.model.displayName
 import ninja.doskey.app.levana.domain.model.zmanDisplayName
 import org.junit.Assert.assertEquals
@@ -31,19 +32,19 @@ class ZmanNamesTest {
     }
 
     @Test
-    fun `every zman comes from the single name list, in its order`() {
+    fun `every zman comes from its method's name list, in its order`() {
         // A Friday and a Shabbat: candle lighting and havdalah are day-card times, in neither
         val repo = ZmanimRepository()
-        val friday = repo.getZmanim(LocalDate.of(2026, 7, 24), Location.JERUSALEM)
-        val shabbat = repo.getZmanim(LocalDate.of(2026, 7, 25), Location.JERUSALEM)
-        val shown = (friday + shabbat).map { it.name to it.hebrewName }.toSet()
-        val names = ZmanimRepository.ZMAN_NAMES.map { it.english to it.hebrew }
+        for (method in ZmanimMethod.entries) {
+            val friday = repo.getZmanim(LocalDate.of(2026, 7, 24), Location.JERUSALEM, method)
+            val shabbat = repo.getZmanim(LocalDate.of(2026, 7, 25), Location.JERUSALEM, method)
+            val names = repo.selectableZmanim(method).map { it.name.english to it.name.hebrew }
 
-        assertEquals(names.toSet(), shown)
-        assertEquals(names.map { it.first }, friday.map { it.name })
-        assertEquals(names.map { it.first }, shabbat.map { it.name })
+            assertEquals("$method", names.map { it.first }, friday.map { it.name })
+            assertEquals("$method", names, shabbat.map { it.name to it.hebrewName })
+        }
 
-        val zman = shabbat.first { it.name == "Netz hachama" }
+        val zman = repo.getZmanim(LocalDate.of(2026, 7, 25), Location.JERUSALEM).first { it.name == "Netz hachama" }
         assertEquals(ZmanDisplayName("הנץ החמה", ""), zman.displayName(hebrewUi = true))
     }
 }

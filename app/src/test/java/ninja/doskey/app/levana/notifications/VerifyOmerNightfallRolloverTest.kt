@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.data.reminderNightfallTime
 import android.Manifest
 import android.app.AlarmManager
 import android.app.Application
@@ -173,7 +174,7 @@ class VerifyOmerNightfallRolloverTest {
         assertEquals(Instant.parse("2020-05-26T22:11:46Z"),
             nightfall(LocalDate.of(2020, 5, 26), helsinki)!!.truncatedTo(ChronoUnit.SECONDS))
         // The production repository agrees on the wall-clock time; only the date was lost
-        assertEquals(LocalTime.of(0, 2, 42), zmanim.getTzaitTime(LocalDate.of(2027, 5, 24), stPetersburg)!!.withNano(0))
+        assertEquals(LocalTime.of(0, 2, 42), zmanim.reminderNightfallTime(LocalDate.of(2027, 5, 24), stPetersburg)!!.withNano(0))
         assertEquals(33, calendar.getDayInfo(LocalDate.of(2027, 5, 25), inIsrael = false).omerDay)
     }
 
