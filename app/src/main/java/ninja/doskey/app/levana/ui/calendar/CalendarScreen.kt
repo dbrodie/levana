@@ -47,7 +47,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -61,6 +61,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Constraints
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ninja.doskey.app.levana.ui.datepicker.HebrewDatePickerDialog
@@ -512,38 +513,88 @@ private fun MonthGrid(
 
 private val DAY_HEADER_HEIGHT = 28.dp
 
-/**
- * The today marker's height: the day number's line height, so it grows with the font size but
- * not with the Hebrew font's taller text box. A circle, or a pill around a wider Hebrew number.
- */
-private val TODAY_MARKER_SIZE = 24.sp
-
-/** A day number's minimum width, so the today marker around a one-digit day is a circle too. */
+/** A day number's minimum width, so one- and two-digit days line up. */
 private val DAY_NUMBER_MIN_WIDTH = 22.sp
 
-/**
- * How far the today marker reaches past each side of the day number. The content's 4dp start
- * padding keeps it clear of the selected outline and the cell's rounded corner.
- */
-private val TODAY_MARKER_OVERHANG = 1.dp
+/** The content's padding inside the cell. */
+private val CELL_CONTENT_TOP = 5.dp
+private val CELL_CONTENT_START = 4.dp
+private val CELL_CONTENT_END = 3.dp
 
 /**
- * Draws today's filled [color] circle behind the day number without changing the layout, so
- * every cell's chips start at the same height. A wide number (Hebrew letters) gets a pill. It
- * reaches at most [TODAY_MARKER_OVERHANG] past the number, so the cell never clips it.
+ * How far today's pill reaches above the number row: it ends 3dp from the cell's top, 1dp clear
+ * of the 2dp selected outline. At the sides it stays inside the content padding, as clear.
  */
-private fun Modifier.todayMarker(color: Color): Modifier = drawBehind {
-    val height = TODAY_MARKER_SIZE.toPx()
-    val width = maxOf(height, size.width + 2 * TODAY_MARKER_OVERHANG.toPx())
-    drawRoundRect(
-        color = color,
-        topLeft = Offset((size.width - width) / 2, (size.height - height) / 2),
-        size = Size(width, height),
-        cornerRadius = CornerRadius(height / 2)
-    )
+private val TODAY_PILL_TOP_OVERHANG = 2.dp
+
+/**
+ * The space between today's pill's edge and a number's text box. The digits' boxes add about
+ * 1dp beside the ink, so the space shows as about 4.5dp.
+ */
+private val TODAY_PILL_PADDING = 3.5.dp
+
+/**
+ * The same beside the small Hebrew number (Gregorian mode): its letters' box already holds about
+ * 3dp beside the ink, so this shows as about as much space as [TODAY_PILL_PADDING] does by digits.
+ */
+private val TODAY_PILL_PADDING_BY_SMALL_HEBREW = 2.dp
+
+/** The space between today's two numbers inside the pill. */
+private val TODAY_PILL_GAP = 1.dp
+
+/**
+ * Today's day numbers in one [color] pill (TASK-144), as wide as the numbers plus
+ * [TODAY_PILL_PADDING] at each side ([TODAY_PILL_PADDING_BY_SMALL_HEBREW] beside a small Hebrew
+ * number). When both don't fit with that padding (Hebrew-month mode's
+ * wide two-letter days, large fonts), the pill holds the [main] number alone, and the [other]
+ * number is left out: today's date is in the header and the day sheet. Only a main number wider
+ * than the cell itself gets less padding. The pill keeps the number row's height, so every
+ * cell's chips start at the same height; it reaches [TODAY_PILL_TOP_OVERHANG] above the row, and
+ * the day number's line box leaves room under the digits.
+ */
+@Composable
+private fun TodayPill(
+    color: Color,
+    main: @Composable () -> Unit,
+    other: @Composable () -> Unit,
+    otherIsHebrew: Boolean,
+    modifier: Modifier = Modifier
+) {
+    Layout(
+        contents = listOf(main, other),
+        modifier = modifier.drawBehind {
+            val top = TODAY_PILL_TOP_OVERHANG.toPx()
+            val height = size.height + top
+            drawRoundRect(
+                color = color,
+                topLeft = Offset(0f, -top),
+                size = Size(size.width, height),
+                cornerRadius = CornerRadius(height / 2)
+            )
+        }
+    ) { (mainMeasurables, otherMeasurables), constraints ->
+        val padding = TODAY_PILL_PADDING.roundToPx()
+        val gap = TODAY_PILL_GAP.roundToPx()
+        val mainNumber = mainMeasurables.single()
+        val otherNumber = otherMeasurables.single()
+        val mainWidth = mainNumber.maxIntrinsicWidth(constraints.maxHeight)
+        val otherWidth = otherNumber.maxIntrinsicWidth(constraints.maxHeight)
+        val otherPadding = if (otherIsHebrew) TODAY_PILL_PADDING_BY_SMALL_HEBREW.roundToPx() else padding
+        val both = padding + mainWidth + gap + otherWidth + otherPadding <= constraints.maxWidth
+        val main = mainNumber.measure(Constraints(maxWidth = if (both) mainWidth else constraints.maxWidth))
+        val other = if (both) otherNumber.measure(Constraints(maxWidth = otherWidth)) else null
+        // Alone, the main number keeps its padding unless it is wider than the cell allows
+        val start = if (both) padding else ((constraints.maxWidth - main.width) / 2).coerceIn(0, padding)
+        val end = if (both) otherPadding else start
+        val width = start + main.width + (other?.let { gap + it.width } ?: 0) + end
+        layout(width, maxOf(main.height, other?.height ?: 0)) {
+            main.placeRelative(start, 0)
+            other?.placeRelative(start + main.width + gap, 0)
+        }
+    }
 }
 
-/** The selected day's 2dp [color] outline, drawn over the cell's content so today's circle tucks under it. */
+/** The selected day's 2dp [color] outline, drawn over the cell's content. */
 private fun Modifier.selectedOutline(color: Color): Modifier = drawWithContent {
     drawContent()
     val stroke = SELECTED_OUTLINE_WIDTH.toPx()
@@ -579,13 +630,37 @@ internal fun DayCell(
         isYomTov = day.isYomTov,
         scheme = scheme
     )
-    // Today is the strongest mark, a filled primary circle behind the day number; selection is
-    // an outline, so a holy day's tint stays visible when it is selected (TASK-57.4.11)
-    val primaryTextColor = if (isToday) scheme.onPrimary else scheme.onSurface
-    val secondaryTextColor = scheme.onSurfaceVariant
-    // Every day number has the same minimum width, so today's sits where the others do
-    val todayMarker = Modifier.widthIn(min = with(LocalDensity.current) { DAY_NUMBER_MIN_WIDTH.toDp() })
-        .then(if (isToday) Modifier.todayMarker(scheme.primary) else Modifier)
+    // Today's day numbers are bold, in a primaryContainer pill (TASK-144); selection is an
+    // outline, so a holy day's tint stays visible when it is selected (TASK-57.4.11)
+    val numberColor = if (isToday) scheme.onPrimaryContainer else scheme.onSurface
+    val otherNumberColor = if (isToday) scheme.onPrimaryContainer else scheme.onSurfaceVariant
+    // Every day number has the same minimum width, so a one-digit day sits centred over two digits'
+    // space; today's pill fits its numbers instead
+    val dayNumberWidth = if (isToday) Modifier else Modifier.widthIn(min = with(LocalDensity.current) { DAY_NUMBER_MIN_WIDTH.toDp() })
+    // The cell's main number is the Hebrew letter in Hebrew-month mode, else the Gregorian day.
+    // The other one is small; in Hebrew-month mode it is the compact Gregorian day, since
+    // month/day wraps in narrow RTL cells.
+    val mainNumber: @Composable () -> Unit = {
+        Text(
+            text = if (calendarHebrewMode) day.hebrewDayOfMonthFormatted else day.gregorianDate.dayOfMonth.toString(),
+            style = MaterialTheme.typography.titleMedium,
+            fontSize = 18.sp,
+            fontWeight = if (isToday || isSelected) FontWeight.Bold else FontWeight.Normal,
+            color = numberColor,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            modifier = dayNumberWidth
+        )
+    }
+    val otherNumber: @Composable () -> Unit = {
+        Text(
+            text = if (calendarHebrewMode) day.gregorianDate.dayOfMonth.toString() else day.hebrewDayOfMonthFormatted,
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 11.sp),
+            color = otherNumberColor,
+            maxLines = 1,
+            overflow = TextOverflow.Clip
+        )
+    }
 
     Box(
         modifier = Modifier
@@ -599,48 +674,15 @@ internal fun DayCell(
         contentAlignment = Alignment.TopCenter
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(top = 5.dp, start = 4.dp, end = 3.dp),
+            modifier = Modifier.fillMaxSize().padding(top = CELL_CONTENT_TOP, start = CELL_CONTENT_START, end = CELL_CONTENT_END),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                if (calendarHebrewMode) {
-                // Hebrew letter is primary
-                Text(
-                    text = day.hebrewDayOfMonthFormatted,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontSize = 18.sp,
-                    fontWeight = if (isToday || isSelected) FontWeight.Bold else FontWeight.Normal,
-                    color = primaryTextColor,
-                    textAlign = TextAlign.Center,
-                    modifier = todayMarker
-                )
-                Text(
-                    // The Hebrew-primary reference uses the compact Gregorian day;
-                    // including month/day here wraps in narrow RTL cells.
-                    text = day.gregorianDate.dayOfMonth.toString(),
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 11.sp),
-                    color = secondaryTextColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Clip
-                )
-                } else {
-                // Gregorian day is primary
-                Text(
-                    text = day.gregorianDate.dayOfMonth.toString(),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontSize = 18.sp,
-                    fontWeight = if (isToday || isSelected) FontWeight.Bold else FontWeight.Normal,
-                    color = primaryTextColor,
-                    textAlign = TextAlign.Center,
-                    modifier = todayMarker
-                )
-                Text(
-                    text = day.hebrewDayOfMonthFormatted,
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 11.sp),
-                    maxLines = 1,
-                    overflow = TextOverflow.Clip,
-                    color = secondaryTextColor
-                )
+            if (isToday) {
+                TodayPill(scheme.primaryContainer, mainNumber, otherNumber, otherIsHebrew = !calendarHebrewMode, modifier = Modifier.align(Alignment.Start))
+            } else {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    mainNumber()
+                    otherNumber()
                 }
             }
             val holiday = day.holidayCategory?.let { category ->
