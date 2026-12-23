@@ -114,8 +114,10 @@
     <string name="about_privacy_text">Levana has no ads, no account and no analytics. Calendar and halachic time calculations run on your device. Your events, cities and settings are stored on it, and Android may include them in your device backup if backup is on.\n\nLevana goes online only to:\n• Check GitHub for a new version, when it was installed from GitHub rather than an app store\n• Name your current location, using Android\'s place-name lookup\n\nCrash reports are sent only if you choose to email one.</string>
     <string name="about_licenses">Open-source licenses</string>
     <string name="about_licenses_summary">Levana is MIT-licensed. View the third-party licenses</string>
-    <string name="about_city_data">City data</string>
-    <string name="about_city_data_summary">GeoNames (geonames.org), CC BY 4.0\n© OpenStreetMap contributors, ODbL</string>
+    <string name="about_geonames">GeoNames</string>
+    <string name="about_geonames_summary">City names, coordinates and heights\ngeonames.org, CC BY 4.0</string>
+    <string name="about_openstreetmap">OpenStreetMap</string>
+    <string name="about_openstreetmap_summary">Municipal boundaries for candle lighting\n© OpenStreetMap contributors, ODbL</string>
 
     <!-- Yahrzeit options -->
     <string name="settings_yahrzeit_leap_label">Yahrzeit for Adar in a leap year</string>
