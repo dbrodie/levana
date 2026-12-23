@@ -5,9 +5,9 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-20T21:52:46Z'
-updated_date: '2026-12-23T12:28:00Z'
+updated_date: '2026-12-23T12:28:53Z'
 field_updated_at:
-  content: '2026-12-23T12:28:00.657Z'
+  content: '2026-12-23T12:28:53.034Z'
 labels:
   - review
   - halacha
@@ -123,4 +123,6 @@ Owner decision (2026-12-23), preset 3 "Eretz Yisrael, Ashkenaz", after the Itim 
 Owner decision (2026-12-23), preset 5 "Sephardi – Rav Ovadia Yosef": follow Moreshet Maran's "Chazon Yosef" zmanim (moreshet-maran.com/todays-times, royzmanim.com/hazon-yosef-calendar; R' Nachum Hanan for R' Yitzchak Yosef), in Israel and abroad. Verified (/tmp/preset5-sephardi/REPORT.md): 6 Israeli + 5 US cities, 19 dates incl. 4 fasts, Tisha B'Av, Yom Kippur, every row within about ±1 min. Rows: seasonal minutes of the GRA day; dawn 72z before sunrise; misheyakir two lines, 60z (לכתחילה) and 66z (בדיעבד); MGA day 72z to 72z; chatzot; mincha gedolah 30 seasonal minutes after chatzot (Moreshet Maran's display, its code's "Ikar"; not the luach text's later-of rule, up to ~5 min earlier Oct-Mar); mincha ketana GRA; plag 1¼ seasonal hours before 13½z nightfall; weekday nightfall 13½z; Rabbeinu Tam 72z; minor fasts from dawn to sunset + 20 fixed minutes, Tisha B'Av from sunset to sunset + 20; Yom Kippur from candle lighting to the Shabbat end. Elevation: in Israel the city's height (GeoNames, bundled) on every sunrise- and sunset-based row; abroad sea level. Shabbat / Yom Tov / Yom Kippur end: sunset + 30 fixed in Israel, the sun at 7.165° abroad. Sunrise row: sea level, labelled as such (the luachs' visible sunrise needs horizon data we don't have). Candle lighting stays the city's custom (Moreshet Maran shows 20 in Jerusalem; DRAFT-68). Known gap: Haifa height, GeoNames 101 m vs Moreshet Maran 40 m vs ~300 m fitting the 2020 print; keep GeoNames. Outside the US no Moreshet Maran output exists to check against. Other Sephardi systems abroad (Zemaneh Yosef / Amudei Horaah) go to a draft.
 
 Owner decisions (2026-12-23), presets rollout: (1) Custom is a separate task, after the presets ship. (2) The walkthrough lets the user choose the preset. (3) Existing users are moved to "Eretz Yisrael, Ashkenaz" and still get the walkthrough (so they can choose). (4) A "more details" page the user can open: for each preset, an explanation of every row (what the time is for and how this preset computes it). (5) The feature needs a better user-facing name than "presets" (naming in progress).
+
+Owner decision (2026-12-23): the user-facing name for the presets is "Zmanim method" / "שיטת הזמנים" (settings row, walkthrough step, details page). Add it to specs/TERMINOLOGY.md in the implementing task.
 <!-- SECTION:NOTES:END -->
