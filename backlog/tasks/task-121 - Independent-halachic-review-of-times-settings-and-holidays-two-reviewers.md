@@ -5,9 +5,9 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-20T21:52:46Z'
-updated_date: '2026-12-23T10:35:28Z'
+updated_date: '2026-12-23T11:00:40Z'
 field_updated_at:
-  content: '2026-12-23T10:35:28.321Z'
+  content: '2026-12-23T11:00:40.458Z'
 labels:
   - review
   - halacha
@@ -117,4 +117,6 @@ Owner decisions (2026-12-23), preset 2 "Ashkenaz – 72 minutes", last rows: fol
 Owner decisions (2026-12-23), preset 3 "Eretz Yisrael, Ashkenaz": it is sky-view's (Chazon Shamayim) "Ashkenazim" method, with Itim LeBina as the second calculator of the same Tukachinsky system. Weekday nightfall follows Itim LeBina (its definitions describe 6.45°, "medium stars, about 30 minutes"); the exact printed default is being pinned down by a browser check of Itim LeBina and sky-view (/tmp/preset3-itim/REPORT.md), which also covers its fast end, sunrise and elevation rows. Kipa / Yeshiva.org.il (Dati-Leumi sites) are not this system and are not a preset.
 
 Owner decision (2026-12-23), preset 5: named "Sephardi – Rav Ovadia Yosef" (not "Sephardi" in general; other Sephardi systems, e.g. Ben Ish Chai or R' Ben Tzion Abba Shaul, are not covered). A verification pass is running (/tmp/preset5-sephardi/REPORT.md): more printed Israeli data, elevation rows, fast end, mincha gedolah, misheyakir, sunrise, and what Rav Ovadia-following communities print abroad (New York, Paris/Amudei Horaah, London, Montreal).
+
+Owner decision (2026-12-23), preset 3 "Eretz Yisrael, Ashkenaz", after the Itim LeBina / sky-view browser check (/tmp/preset3-itim/REPORT.md: every row within 31 s of Itim's website luach, Jerusalem and Bnei Brak, 15 dates incl. 4 fasts and Yom Kippur; sky-view site = its API, 476 rows): weekday nightfall = Itim's default "צאה"כ גאונים – 18 במע'" as a fixed 4.65° (18 minutes after sea-level sunset at the equinox in central Israel; fits Itim within 2 s on its own sunset, 0-30 s on Levana's), with a second, stringent line (לחומרא) at 6.45°. Minor fast end the same: "Fast ends" 4.65° (Itim's "צאת הצום (הנהוג)") plus a 6.45° line for stringency (Itim's "וי"א"; Chazon Shamayim's only time). Tisha B'Av ends at 6.45° (Itim shows only that); it begins at the luach's sunset (the height sunset in Jerusalem). Sunrise stays sea level (Itim's visible sunrise is not shown; Bnei Brak's is 4-7 min later). Jerusalem height stays 786 m (fits within 14 s; Itim uses 798 m). Sunset from the height in Jerusalem only; Bnei Brak sea level.
 <!-- SECTION:NOTES:END -->
