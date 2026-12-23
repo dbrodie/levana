@@ -4,7 +4,6 @@ import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import android.Manifest
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.clickable
@@ -78,9 +77,6 @@ internal fun NotificationsSection(
     // Candle Lighting
     SettingsSwitchRow(
         title = stringResource(R.string.settings_notify_candle_lighting),
-        leadingContent = {
-            Icon(LevanaIcons.CandleLighting, contentDescription = null)
-        },
         checked = state.notifyCandleLighting,
         onCheckedChange = { setNotificationSwitch(NotificationSwitch.CandleLighting, it) }
     )
@@ -93,7 +89,7 @@ internal fun NotificationsSection(
         ListItem(
             headlineContent = { Text(stringResource(R.string.settings_notify_mode)) },
             supportingContent = { Text(modeLabel) },
-            leadingContent = { Spacer(modifier = Modifier.padding(start = 16.dp)) },
+            leadingContent = SettingsSubRowIndent,
             trailingContent = {
                 Icon(LevanaIcons.OpenDetail, contentDescription = null)
             },
@@ -131,9 +127,6 @@ internal fun NotificationsSection(
     // Holidays
     SettingsSwitchRow(
         title = stringResource(R.string.settings_notify_holidays),
-        leadingContent = {
-            Icon(LevanaIcons.HolidayNotifications, contentDescription = null)
-        },
         checked = state.notifyHolidays,
         onCheckedChange = { setNotificationSwitch(NotificationSwitch.Holidays, it) }
     )
@@ -154,9 +147,6 @@ internal fun NotificationsSection(
     // Fasts
     SettingsSwitchRow(
         title = stringResource(R.string.settings_notify_fasts),
-        leadingContent = {
-            Icon(LevanaIcons.FastNotifications, contentDescription = null)
-        },
         checked = state.notifyFasts,
         onCheckedChange = { setNotificationSwitch(NotificationSwitch.Fasts, it) }
     )
@@ -164,9 +154,6 @@ internal fun NotificationsSection(
     // Personal Events
     SettingsSwitchRow(
         title = stringResource(R.string.settings_notify_personal_events),
-        leadingContent = {
-            Icon(LevanaIcons.PersonalEvents, contentDescription = null)
-        },
         checked = state.notifyPersonalEvents,
         onCheckedChange = { setNotificationSwitch(NotificationSwitch.PersonalEvents, it) }
     )
@@ -174,9 +161,6 @@ internal fun NotificationsSection(
     // Omer
     SettingsSwitchRow(
         title = stringResource(R.string.settings_notify_omer),
-        leadingContent = {
-            Icon(LevanaIcons.OmerNotifications, contentDescription = null)
-        },
         checked = state.notifyOmer,
         onCheckedChange = { setNotificationSwitch(NotificationSwitch.Omer, it) }
     )
@@ -184,14 +168,14 @@ internal fun NotificationsSection(
     if (state.notifyOmer) {
         SettingsSwitchRow(
             title = stringResource(R.string.settings_omer_at_tzait),
-            leadingContent = { Spacer(modifier = Modifier.padding(start = 16.dp)) },
+            leadingContent = SettingsSubRowIndent,
             checked = state.notifyOmerTzait,
             onCheckedChange = { setNotificationSwitch(NotificationSwitch.OmerTzait, it) }
         )
 
         SettingsSwitchRow(
             title = stringResource(R.string.settings_omer_morning_reminder),
-            leadingContent = { Spacer(modifier = Modifier.padding(start = 16.dp)) },
+            leadingContent = SettingsSubRowIndent,
             checked = state.notifyOmerMorning,
             onCheckedChange = { setNotificationSwitch(NotificationSwitch.OmerMorning, it) }
         )

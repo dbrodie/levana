@@ -84,9 +84,6 @@ fun SettingsContent(
         SettingsSection(stringResource(R.string.settings_group_calendar), divider = false) {
         ListItem(
             headlineContent = { Text(stringResource(R.string.settings_location_label)) },
-            leadingContent = {
-                Icon(LevanaIcons.Location, contentDescription = null)
-            },
             trailingContent = {
                 Icon(LevanaIcons.OpenDetail, contentDescription = null)
             },
@@ -94,9 +91,6 @@ fun SettingsContent(
         )
         ListItem(
             headlineContent = { Text(stringResource(R.string.settings_system_calendars_label)) },
-            leadingContent = {
-                Icon(LevanaIcons.DeviceCalendars, contentDescription = null)
-            },
             trailingContent = {
                 Icon(LevanaIcons.OpenDetail, contentDescription = null)
             },
@@ -105,9 +99,6 @@ fun SettingsContent(
         ListItem(
             headlineContent = { Text(stringResource(R.string.settings_halachic_times_title)) },
             supportingContent = { Text(stringResource(R.string.settings_halachic_times_shown)) },
-            leadingContent = {
-                Icon(LevanaIcons.HalachicTimes, contentDescription = null)
-            },
             trailingContent = {
                 Icon(LevanaIcons.OpenDetail, contentDescription = null)
             },
@@ -124,9 +115,6 @@ fun SettingsContent(
                     Text(stringResource(R.string.settings_israel_diaspora_description))
                 }
             },
-            leadingContent = {
-                Icon(LevanaIcons.IsraelDiaspora, contentDescription = null)
-            },
             trailingContent = {
                 Icon(LevanaIcons.OpenDetail, contentDescription = null)
             },
@@ -135,18 +123,12 @@ fun SettingsContent(
         SettingsSwitchRow(
             title = stringResource(R.string.settings_modern_holidays_label),
             description = stringResource(R.string.settings_modern_holidays_description),
-            leadingContent = {
-                Icon(LevanaIcons.ModernIsraeliHolidays, contentDescription = null)
-            },
             checked = state.showModernIsraeliHolidays,
             onCheckedChange = { onIntent(SettingsIntent.SetShowModernIsraeli(it)) }
         )
         ListItem(
             headlineContent = { Text(stringResource(R.string.settings_candle_lighting_label)) },
             supportingContent = { Text(candleLightingSummary(state.candleLighting)) },
-            leadingContent = {
-                Icon(LevanaIcons.CandleLighting, contentDescription = null)
-            },
             trailingContent = {
                 Icon(LevanaIcons.OpenDetail, contentDescription = null)
             },
@@ -158,9 +140,6 @@ fun SettingsContent(
         ListItem(
             headlineContent = { Text(stringResource(R.string.settings_yahrzeit_leap_label)) },
             supportingContent = { Text(yahrzeitLeapLabel(state.yahrzeitRules.leapYearAdar)) },
-            leadingContent = {
-                Icon(LevanaIcons.Yahrzeit, contentDescription = null)
-            },
             trailingContent = {
                 Icon(LevanaIcons.OpenDetail, contentDescription = null)
             },
@@ -169,9 +148,6 @@ fun SettingsContent(
         ListItem(
             headlineContent = { Text(stringResource(R.string.settings_yahrzeit_first_year_label)) },
             supportingContent = { Text(yahrzeitFirstYearLabel(state.yahrzeitRules.firstYear)) },
-            leadingContent = {
-                Icon(LevanaIcons.Yahrzeit, contentDescription = null)
-            },
             trailingContent = {
                 Icon(LevanaIcons.OpenDetail, contentDescription = null)
             },
@@ -180,18 +156,12 @@ fun SettingsContent(
         SettingsSwitchRow(
             title = stringResource(R.string.settings_yahrzeit_nisan_label),
             description = stringResource(R.string.settings_yahrzeit_nisan_description),
-            leadingContent = {
-                Icon(LevanaIcons.Yahrzeit, contentDescription = null)
-            },
             checked = state.yahrzeitRules.adarI30AlsoNisan1,
             onCheckedChange = { onIntent(SettingsIntent.SetYahrzeitAdarI30AlsoNisan1(it)) }
         )
         ListItem(
             headlineContent = { Text(stringResource(R.string.settings_yahrzeit_missing_day_label)) },
             supportingContent = { Text(yahrzeitMissingDayShortLabel(state.yahrzeitRules.missingDay)) },
-            leadingContent = {
-                Icon(LevanaIcons.Yahrzeit, contentDescription = null)
-            },
             trailingContent = {
                 Icon(LevanaIcons.OpenDetail, contentDescription = null)
             },
@@ -207,9 +177,6 @@ fun SettingsContent(
         ListItem(
             headlineContent = { Text(stringResource(R.string.settings_app_language_label)) },
             supportingContent = { Text(appLanguageLabel) },
-            leadingContent = {
-                Icon(LevanaIcons.Language, contentDescription = null)
-            },
             trailingContent = {
                 Icon(LevanaIcons.OpenDetail, contentDescription = null)
             },
@@ -218,9 +185,6 @@ fun SettingsContent(
         ListItem(
             headlineContent = { Text(stringResource(R.string.settings_theme_label)) },
             supportingContent = { Text(themeModeLabel(state.themeMode)) },
-            leadingContent = {
-                Icon(LevanaIcons.Theme, contentDescription = null)
-            },
             trailingContent = {
                 Icon(LevanaIcons.OpenDetail, contentDescription = null)
             },
@@ -230,9 +194,6 @@ fun SettingsContent(
             SettingsSwitchRow(
                 title = stringResource(R.string.settings_material_you_label),
                 description = stringResource(R.string.settings_material_you_description),
-                leadingContent = {
-                    Icon(LevanaIcons.DynamicColor, contentDescription = null)
-                },
                 checked = state.materialYou,
                 onCheckedChange = { onIntent(SettingsIntent.SetMaterialYou(it)) }
             )
@@ -240,9 +201,6 @@ fun SettingsContent(
         SettingsSwitchRow(
             title = stringResource(R.string.settings_holiday_theming_label),
             description = stringResource(R.string.settings_holiday_theming_description),
-            leadingContent = {
-                Icon(LevanaIcons.HolidayTheming, contentDescription = null)
-            },
             checked = state.dynamicHolidayTheme,
             onCheckedChange = { onIntent(SettingsIntent.SetDynamicHolidayTheme(it)) }
         )
@@ -260,9 +218,6 @@ fun SettingsContent(
         if (state.showDeveloperSettings) {
             ListItem(
                 headlineContent = { Text(stringResource(R.string.settings_developer_settings)) },
-                leadingContent = {
-                    Icon(LevanaIcons.DeveloperSettings, contentDescription = null)
-                },
                 trailingContent = {
                     Icon(LevanaIcons.OpenDetail, contentDescription = null)
                 },
@@ -271,9 +226,6 @@ fun SettingsContent(
         }
         ListItem(
             headlineContent = { Text(stringResource(R.string.settings_about)) },
-            leadingContent = {
-                Icon(LevanaIcons.About, contentDescription = null)
-            },
             trailingContent = {
                 Icon(LevanaIcons.OpenDetail, contentDescription = null)
             },
