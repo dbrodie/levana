@@ -5,14 +5,16 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-18T08:00:02Z'
-updated_date: '2026-12-23T14:48:46Z'
+updated_date: '2026-12-23T15:07:41Z'
 field_updated_at:
   status: '2026-12-23T14:42:05.850Z'
   assignee: '2026-12-23T14:42:05.850Z'
-  content: '2026-12-23T14:48:46.610Z'
+  content: '2026-12-23T15:07:41.086Z'
+  labels: '2026-12-23T15:07:41.086Z'
 labels:
   - design-review
   - ui
+  - store-listing
 dependencies:
   - TASK-57.37
 parent_task_id: TASK-57
@@ -21,6 +23,8 @@ workflow_history:
   - at: '2026-12-23T14:42:05Z'
     from: To Do
     status: In Progress
+  - at: '2026-12-23T15:07:41Z'
+    checked: {ac: [1, 2, 3]}
 ---
 
 ## Description
@@ -41,10 +45,21 @@ Runs after TASK-57.37, which touches the same code.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Owner picked a Settings icon approach on a Figma task page
-- [ ] #2 Settings and its sub-screens follow it, in English and Hebrew, light and dark; unused icon-map entries removed
-- [ ] #3 Baselines re-recorded; full gate passes; Figma updated
+- [x] #1 Owner picked a Settings icon approach on a Figma task page
+- [x] #2 Settings and its sub-screens follow it, in English and Hebrew, light and dark; unused icon-map entries removed
+- [x] #3 Baselines re-recorded; full gate passes; Figma updated
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Owner picked option A (2026-12-23): no leading icons on Settings rows or on its sub-screens (Notifications section, Developer, About, Cities); Cities keeps its device-location status icon (shows state) and the Add city plus.
+1. Remove the leading icons in SettingsScreen, NotificationsSection, DeveloperSettingsScreen, AboutScreen and the saved-city pin in LocationsSettingsScreen; drop SettingsSwitchRow's leadingContent parameter.
+2. The notification sub-rows keep their indent, as a named SettingsSubRowIndent in SettingsComponents instead of a spacer sized to the old icon column.
+3. Remove LevanaIcons entries nothing uses any more (keep Yahrzeit if the walkthrough uses it).
+4. Re-record Settings baselines, delete orphans; full gate + :app:verifyRoborazziDebug.
+5. After TASK-136 lands on master: merge master, update specs/DESIGN.md's icon map and Settings rule.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
@@ -59,4 +74,16 @@ Every icon is now a single entry in `ui/icons/LevanaIcons.kt`, so whatever is de
 Coordinator (2026-12-23): Figma is being retired (TASK-136). Instead of a Figma page, show the current Settings and 2-3 options as renders (Roborazzi or scripts/dayinfo --render; English and Hebrew, light and dark) for the owner to pick from; then implement the pick. AC #1 and #3's Figma parts are replaced by: owner picked from the renders; checked against specs/DESIGN.md once TASK-136 lands.
 
 Design step (2026-12-23, renders instead of Figma): current Settings, Cities, Notifications, Developer and About, plus three options, rendered with Roborazzi (SettingsScreenshotTest main/developer/about/locations, all four variants EN/HE x light/dark) from a throwaway source transform that was reverted (tools in /tmp/task-57.38/tools/; branch source unchanged). Files: /tmp/task-57.38/{current,optionA,optionB,optionC}_<screen>_<variant>.png and side-by-side sheets /tmp/task-57.38/compare/<screen>_<variant>.png. A = no row icons (Cities keeps its device-location status icon, which shows state, and the Add city plus). B = icons only on rows that open another screen (Cities, System calendars, Halachic times, Developer settings, About); sub-screens as A. C = an icon beside each section header, no row icons. Recommendation: A. Waiting for the owner's pick.
+
+Owner picked option A (relayed by the coordinator, 2026-12-23): no row icons; Cities keeps the device-location status icon and the Add city plus.
+
+Implemented (cec3afc0, merged with master incl. TASK-136 in c9f64e3d; DESIGN.md in the next commit):
+- Leading icons removed from Settings, its Notifications section, Developer settings, About, and the saved-city rows in Cities. Cities keeps the device-location status icon and Add city's plus.
+- Notification sub-rows (notify mode, notification time, days before, Omer's nightfall/morning/time) keep their indent through SettingsSubRowIndent (SettingsComponents.kt), the same 16dp spacer as before, now named; SettingsSwitchRow's leadingContent is optional and used only for it.
+- LevanaIcons: removed PersonalEvents, Location, HalachicTimes, IsraelDiaspora, ModernIsraeliHolidays, HolidayNotifications, FastNotifications, OmerNotifications, Language, Theme, DynamicColor, HolidayTheming, About, CheckForUpdates, Walkthrough, Privacy, Licenses, CityData, DateOverride, ResetWalkthrough, TestCrash, DeveloperSettings and their unused imports. Yahrzeit stays (walkthrough sample yahrzeit). The TASK-57.37 open points (shared yahrzeit glyph, person glyph for Developer, Theme = Tonight glyph) are gone with the rows' icons.
+- specs/DESIGN.md: Lists rule no longer says rows have a leading icon; new 'No row icons in Settings' rule; icon-map rows for the removed Settings entries removed or reworded.
+
+Verification on c9f64e3d (merge with master): assembleDebug, testDebugUnitTest (1407 tests, 0 failures, 9 skipped), lintDebug and verifyRoborazziDebug all pass. 46 Settings baselines re-recorded (settings_*, foldable_settings_*); no other baseline changed, no orphans. Renders of the final screens in all four variants (EN/HE x light/dark): /Users/daniel/.paseo/evidence/task-57.38/final/; design renders and comparison sheets: /Users/daniel/.paseo/evidence/task-57.38/ (copied from /tmp/task-57.38/). No emulator: Robolectric renders cover a static row-layout change.
+
+Store listing: the Cities store screenshot (fastlane .../phoneScreenshots/8_cities.png) shows saved-city pins that are now gone; refresh at release.
 <!-- SECTION:NOTES:END -->
