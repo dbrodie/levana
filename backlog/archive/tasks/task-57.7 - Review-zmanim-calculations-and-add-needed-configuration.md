@@ -4,7 +4,9 @@ title: Review zmanim calculations and add needed configuration
 status: To Do
 assignee: []
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-11-03T22:59:00Z'
+updated_date: '2026-12-23T14:37:27Z'
+field_updated_at:
+  content: '2026-12-23T14:37:27.765Z'
 labels:
   - design-review
 dependencies: []
@@ -46,4 +48,6 @@ Report: /Users/daniel/.paseo/evidence/task-57.31/high-latitude-zmanim-research.m
 - No polar-region method (Ben Ish Chai 6/18, Sternbuch, Tiferes Yisrael) in v1; show "ask your rabbi".
 - Note: Levana's Sof Zman Shema/Tefillah (MGA) use KosherJava's fixed 72-minute alos/tzais (getSofZmanShmaMGA), not 16.1°, so they stay available in white nights; the Z1 method label should say "72 min".
 - Decisions needed before implementation are listed in the report, section 3.7 (defaults, alot fallback, Omer reminder behaviour, label wording).
+
+Folded (owner, 2026-12-23): Z1 opinion per time → TASK-133 (methods) and TASK-133.3 (details page); Z3 havdalah offset → each method's Shabbat/Yom Tov end, and TASK-134 Custom; Z4 candle-lighting presets → done in TASK-125 / TASK-132; S4 selection screen → names in the app language, candle lighting and havdalah removed (TASK-125.4); the list follows the chosen method's rows as part of TASK-133. High-latitude fallback superseded by the owner's rule to hide rows that don't occur. Today's-time preview and reordering dropped. Archived.
 <!-- SECTION:NOTES:END -->
