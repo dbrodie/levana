@@ -1,15 +1,15 @@
 ---
 id: TASK-142
 title: User-facing README with store screenshots
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-23T20:09:02Z'
-updated_date: '2026-12-23T20:18:05Z'
+updated_date: '2026-12-23T20:28:46Z'
 field_updated_at:
-  status: '2026-12-23T20:09:02.993Z'
+  status: '2026-12-23T20:28:46.200Z'
   assignee: '2026-12-23T20:09:02.993Z'
-  content: '2026-12-23T20:18:05.751Z'
+  content: '2026-12-23T20:28:46.200Z'
 labels:
   - docs
   - store-listing
@@ -24,6 +24,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-23T20:18:05Z'
     checked: {ac: [1, 2, 3, 4]}
+  - at: '2026-12-23T20:28:46Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -73,4 +76,6 @@ Changes:
 Verification (tested on the working tree over 131b7d44):
 - gh api markdown (gfm, context dbrodie/levana) for README.md and docs/DEVELOPMENT.md: 9 <img> kept with their repo-relative src; every relative link/image target exists; external links (releases/latest -> v0.4.8, KosherJava, GeoNames, OSM copyright) and raw master URLs of the images return 200. Visual render with headless Chrome: /tmp/task142/readme.png (graphic, 2x4 screenshots, sections all render).
 - Gradle :app:assembleDebug :app:testDebugUnitTest :app:lintDebug (daemon registry flag): BUILD SUCCESSFUL, 1494 tests, 0 failures, 9 skipped. Log: /tmp/task142/gradle-verify.log.
+
+CI run 51429444253 passed on master (bf9d07fdb4646b170cf0f593a4dcc97a5cae571b).
 <!-- SECTION:NOTES:END -->
