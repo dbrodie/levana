@@ -13,6 +13,7 @@ class TopBarTitlesTest {
             ZmanimRoute::class to R.string.nav_zmanim,
             ZmanimMethodDetailsRoute::class to R.string.method_details_title,
             HalachicTimesSettingsRoute::class to R.string.design_halachic_times,
+            CandleLightingCustomsRoute::class to R.string.candle_customs_title,
             DeveloperSettingsRoute::class to R.string.design_developer_settings,
             AboutRoute::class to R.string.design_about,
             SettingsRoute::class to R.string.nav_settings,

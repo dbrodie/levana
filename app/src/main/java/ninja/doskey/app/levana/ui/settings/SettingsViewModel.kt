@@ -112,6 +112,7 @@ class SettingsViewModel(
             preferencesRepository.preferences.collect { prefs ->
                 val device = deviceContext.now(prefs)
                 _state.value = _state.value.copy(
+                    loaded = true,
                     currentLocationName = prefs.currentLocation.name,
                     currentLocationLatitude = prefs.currentLocation.latitude,
                     currentLocationIsFix = prefs.currentLocationIsFix,

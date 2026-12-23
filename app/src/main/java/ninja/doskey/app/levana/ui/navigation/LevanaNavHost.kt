@@ -20,6 +20,7 @@ import ninja.doskey.app.levana.ui.events.AddEditEventScreen
 import ninja.doskey.app.levana.ui.events.EventsScreen
 import ninja.doskey.app.levana.ui.location.CityPickerScreen
 import ninja.doskey.app.levana.ui.settings.AboutScreen
+import ninja.doskey.app.levana.ui.settings.CandleLightingCustomsScreen
 import ninja.doskey.app.levana.ui.settings.DeveloperSettingsScreen
 import ninja.doskey.app.levana.ui.settings.HalachicTimesSettingsScreen
 import ninja.doskey.app.levana.ui.settings.LocationsSettingsScreen
@@ -153,8 +154,16 @@ internal fun LevanaNavHost(
                 },
                 onAbout = {
                     navController.navigate(AboutRoute)
+                },
+                // The candle-lighting dialog's customs table (TASK-143)
+                onCandleLightingCustoms = {
+                    navController.navigate(CandleLightingCustomsRoute)
                 }
             )
+        }
+
+        composable<CandleLightingCustomsRoute> {
+            CandleLightingCustomsScreen()
         }
 
         composable<HalachicTimesSettingsRoute> {

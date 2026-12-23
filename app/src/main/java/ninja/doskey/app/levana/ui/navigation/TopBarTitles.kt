@@ -9,6 +9,7 @@ internal val TitledRoutes: List<KClass<*>> = listOf(
     ZmanimRoute::class,
     ZmanimMethodDetailsRoute::class,
     HalachicTimesSettingsRoute::class,
+    CandleLightingCustomsRoute::class,
     DeveloperSettingsRoute::class,
     AboutRoute::class,
     SettingsRoute::class,
@@ -30,6 +31,7 @@ internal fun topBarTitleFor(route: KClass<*>?, eventId: Long = 0L, birthdayEditi
     ZmanimRoute::class -> R.string.nav_zmanim
     ZmanimMethodDetailsRoute::class -> R.string.method_details_title
     HalachicTimesSettingsRoute::class -> R.string.design_halachic_times
+    CandleLightingCustomsRoute::class -> R.string.candle_customs_title
     DeveloperSettingsRoute::class -> R.string.design_developer_settings
     AboutRoute::class -> R.string.design_about
     SettingsRoute::class -> R.string.nav_settings
