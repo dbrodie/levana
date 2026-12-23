@@ -5,12 +5,12 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-23T19:01:23Z'
+updated_date: '2026-12-23T19:05:18Z'
 field_updated_at:
   status: '2026-12-23T18:25:03.444Z'
   assignee: '2026-12-23T18:25:03.444Z'
   labels: '2026-12-23T18:30:29.209Z'
-  content: '2026-12-23T19:01:23.842Z'
+  content: '2026-12-23T19:05:18.813Z'
 labels:
   - design-review
   - store-listing
@@ -91,4 +91,6 @@ Verification (pre-commit tree; the commit is the task branch head):
 
 Store listing: every walkthrough page changed (8 pages instead of 11, language on page 1, merged calendar, reminders + calendars and widgets + appearance pages, real month chips, the app's own sample times); store screenshots unaffected except possibly shot 4 (Agenda) on narrow widths, where the candle-lighting basis now wraps.
 TASK-138 overlap: WalkthroughIllustrations still constructs JewishCalendar directly (jewishDate(), HebrewDateText calls), as before; a TASK-138 guard may list it.
+
+Rebased on origin/master 4dfe2f14 (TASK-138, TASK-139), 2026-12-23: no conflicts. Following TASK-138, the walkthrough samples now read one Jerusalem CalendarContext (SAMPLE_CONTEXT): jewishCalendar() for dates and the parasha, its location/method/candle setting for every time, withEveningTimes(zmanim, context), and the Pesach card a copy with the page's Israel mode. The WalkthroughIllustrations exception is removed from CalendarContextSourceTest, and ARCHITECTURE_SPEC is updated. This does DRAFT-81's proposal, so the coordinator can archive DRAFT-81. Gate on the rebased tree (assembleDebug, testDebugUnitTest, lintDebug, verifyRoborazziDebug): BUILD SUCCESSFUL, 1494 tests, 0 failures, 9 skipped; every baseline verified unchanged.
 <!-- SECTION:NOTES:END -->

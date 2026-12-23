@@ -26,13 +26,7 @@ class CalendarContextSourceTest {
     fun `a JewishCalendar is constructed only by the calendar context`() {
         assertOnlyIn(
             Regex("""\bJewishCalendar\s*\("""),
-            allowed = mapOf(
-                "domain/model/CalendarContext.kt" to "HebrewCalendar, the source",
-                // Fixed sample dates in the Oct-Nov 2026 Shabbatot, whose date text and
-                // parasha are the same in Israel and the Diaspora. Owned by TASK-57.20, which
-                // reorganises the walkthrough; route them through HebrewCalendar after it.
-                "ui/walkthrough/WalkthroughIllustrations.kt" to "the walkthrough's fixed samples",
-            ),
+            allowed = mapOf("domain/model/CalendarContext.kt" to "HebrewCalendar, the source"),
         )
     }
 

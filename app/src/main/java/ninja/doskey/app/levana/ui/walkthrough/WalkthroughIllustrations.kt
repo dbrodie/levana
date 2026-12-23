@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import ninja.doskey.app.levana.ui.calendar.withEveningTimes
 import ninja.doskey.app.levana.ui.calendar.DayCell
 import ninja.doskey.app.levana.domain.model.CandleLightingSetting
+import ninja.doskey.app.levana.domain.model.CalendarContext
 import ninja.doskey.app.levana.domain.model.HebrewDay
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -58,7 +59,6 @@ import ninja.doskey.app.levana.domain.model.SystemCalendarEvent
 import ninja.doskey.app.levana.ui.agenda.DayRow
 import java.time.LocalTime
 import ninja.doskey.app.levana.domain.model.ZmanClock
-import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import com.kosherjava.zmanim.hebrewcalendar.JewishDate
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -98,14 +98,27 @@ import ninja.doskey.app.levana.ui.icons.LevanaIcons
 private val SAMPLE_DAY: LocalDate = LocalDate.of(2026, 10, 30)
 
 /**
- * The sample Friday's and Shabbat's times in Jerusalem as the app calculates them: the default
- * method, Jerusalem's candle-lighting custom, Israel.
+ * The samples' calendar context (TASK-138): Jerusalem in Israel, the default method and
+ * Jerusalem's candle-lighting custom. Every sample date, holiday and time is read through it.
  */
+private val SAMPLE_CONTEXT = CalendarContext(
+    israelMode = IsraelMode.ISRAEL,
+    showModernIsraeliHolidays = true,
+    method = ZmanimMethod.DEFAULT,
+    candleLighting = CandleLightingSetting.LocalCustom,
+    location = Location.JERUSALEM,
+)
+
+/** [context]'s Shabbat and holiday times on [date], as the day sheet has them. */
+private fun ZmanimRepository.shabbatInfo(date: LocalDate, context: CalendarContext = SAMPLE_CONTEXT) =
+    getShabbatInfo(date, context.location, context.candleLighting, context.inIsrael, context.method)
+
+/** The sample Friday's and Shabbat's times in Jerusalem as the app calculates them. */
 private object SampleTimes {
     private val zmanim = ZmanimRepository()
-    private val friday = zmanim.getShabbatInfo(SAMPLE_DAY, Location.JERUSALEM, CandleLightingSetting.LocalCustom, inIsrael = true)
-    private val shabbat = zmanim.getShabbatInfo(SAMPLE_DAY.plusDays(1), Location.JERUSALEM, CandleLightingSetting.LocalCustom, inIsrael = true)
-    private val day = zmanim.getZmanim(SAMPLE_DAY, Location.JERUSALEM)
+    private val friday = zmanim.shabbatInfo(SAMPLE_DAY)
+    private val shabbat = zmanim.shabbatInfo(SAMPLE_DAY.plusDays(1))
+    private val day = zmanim.getZmanim(SAMPLE_DAY, SAMPLE_CONTEXT.location, SAMPLE_CONTEXT.method)
 
     val candles: ZmanClock = checkNotNull(friday.candleLightingTime)
     val candleBasis: CandleLightingBasis = checkNotNull(friday.candleLightingBasis)
@@ -124,7 +137,7 @@ private fun locale(): Locale = LocalConfiguration.current.locales[0]
 
 private fun Locale.isHebrew() = language == "iw" || language == "he"
 
-private fun jewishDate(date: LocalDate) = JewishCalendar(date)
+private fun jewishDate(date: LocalDate) = SAMPLE_CONTEXT.jewishCalendar(date)
 
 /** "19 Cheshvan 5787", or "י״ט חשון תשפ״ז" in Hebrew. */
 private fun hebrewDate(date: LocalDate, hebrew: Boolean): String =
@@ -139,7 +152,7 @@ private fun hebrewDayMonth(day: Int, month: Int): String {
 
 /** The parasha read on [shabbat], in the app language. */
 private fun parasha(shabbat: LocalDate, hebrew: Boolean): String =
-    HebrewDateText.parsha(JewishCalendar(shabbat), hebrew)
+    HebrewDateText.parsha(SAMPLE_CONTEXT.jewishCalendar(shabbat), hebrew)
 
 private fun dayLine(date: LocalDate, locale: Locale): String =
     date.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", locale))
@@ -222,8 +235,7 @@ private fun sampleStripDays(birthdayName: String): List<HebrewDay> {
     val zmanim = ZmanimRepository()
     return (0L until 7L).map { offset ->
         val date = SAMPLE_STRIP_START.plusDays(offset)
-        val day = calendar.getHebrewDay(date, inIsrael = true)
-            .withEveningTimes(zmanim, Location.JERUSALEM, CandleLightingSetting.LocalCustom, inIsrael = true)
+        val day = calendar.getHebrewDay(date, SAMPLE_CONTEXT.inIsrael).withEveningTimes(zmanim, SAMPLE_CONTEXT)
         if (date == SAMPLE_BIRTHDAY) day.copy(hasPersonalEvent = true, personalEventTitles = listOf(birthdayName)) else day
     }
 }
@@ -372,7 +384,8 @@ private val SAMPLE_PESACH: LocalDate = LocalDate.of(2027, 4, 22)
 @Composable
 internal fun HolidaysIllustration(israelMode: IsraelMode) {
     val hebrew = locale().isHebrew()
-    val inIsrael = israelMode == IsraelMode.ISRAEL
+    val context = SAMPLE_CONTEXT.copy(israelMode = israelMode)
+    val inIsrael = context.inIsrael
     val calendar = remember { CalendarRepository() }
     val (pesach, count) = remember(inIsrael) {
         val holidaysOn = { d: LocalDate -> calendar.getDayInfo(d, inIsrael, showModernIsraeli = false) }
@@ -381,7 +394,7 @@ internal fun HolidaysIllustration(israelMode: IsraelMode) {
     }
     // The evening's havdalah in Israel, the second night's candles abroad, as the app has them
     val evening = remember(inIsrael) {
-        ZmanimRepository().getShabbatInfo(SAMPLE_PESACH, Location.JERUSALEM, CandleLightingSetting.LocalCustom, inIsrael)
+        ZmanimRepository().shabbatInfo(SAMPLE_PESACH, context)
     }
     Decorative {
         SheetScale {
@@ -816,12 +829,12 @@ private fun SampleAgenda() {
     val days = listOf(
         AgendaDay(
             SAMPLE_DAY,
-            calendar.getHebrewDay(SAMPLE_DAY),
+            calendar.getHebrewDay(SAMPLE_DAY, SAMPLE_CONTEXT.inIsrael),
             listOf(AgendaItem.CandleLighting(SampleTimes.candles, SampleTimes.candleBasis), AgendaItem.DeviceEventItem(dinner, dinnerStart.toLocalTime())),
         ),
         AgendaDay(
             shabbat,
-            calendar.getHebrewDay(shabbat),
+            calendar.getHebrewDay(shabbat, SAMPLE_CONTEXT.inIsrael),
             listOf(AgendaItem.Shabbat(parasha(shabbat, hebrew = false), parasha(shabbat, hebrew = true), null, SampleTimes.havdalah)),
         ),
     )
@@ -857,7 +870,7 @@ private val METHOD_SAMPLE_KEYS = setOf(
 @Composable
 internal fun ZmanimMethodIllustration(method: ZmanimMethod) {
     val rows = remember(method) {
-        ZmanimRepository().getZmanim(SAMPLE_DAY, Location.JERUSALEM, method)
+        ZmanimRepository().getZmanim(SAMPLE_DAY, SAMPLE_CONTEXT.location, method)
             .filter { it.isSelectedIn(METHOD_SAMPLE_KEYS) }
             .map { ZmanRow(it) }
     }
