@@ -3,15 +3,15 @@ id: TASK-135
 title: >-
   Negative elevation (below sea level, low-ground GPS fix, legacy Tiberias)
   crashes the app and silently stops reminders and widgets
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T13:28:34Z'
-updated_date: '2026-12-23T16:04:41Z'
+updated_date: '2026-12-23T16:20:29Z'
 field_updated_at:
-  status: '2026-12-23T15:56:33.740Z'
+  status: '2026-12-23T16:20:29.479Z'
   assignee: '2026-12-23T15:56:33.740Z'
-  content: '2026-12-23T16:04:41.121Z'
+  content: '2026-12-23T16:20:29.479Z'
 labels:
   - bug
   - zmanim
@@ -25,6 +25,9 @@ workflow_history:
   - at: '2026-12-23T15:56:33Z'
     from: To Do
     status: In Progress
+  - at: '2026-12-23T16:20:29Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -94,4 +97,6 @@ Verification (working tree on ad7e4359 + this change):
 - Not checked: a physical phone's altitude fields (task proposal 4) and Play vitals — owner/coordinator follow-ups. No emulator needed: the crash path is pure JVM code.
 
 Handover: backlog/handover/TASK-135.md (2 drafts: remove Location.elevation; dayinfo --batch exit code).
+
+CI run 51377406060 passed on master (d07a9551) on a re-run of the failed job; the first attempt failed only CityPickerViewModelTest.aCitySavedWithAMergedIdShowsAsSaved, unrelated (timing race, filed as a draft). Drafts from the handover: DRAFT-78, DRAFT-79.
 <!-- SECTION:NOTES:END -->
