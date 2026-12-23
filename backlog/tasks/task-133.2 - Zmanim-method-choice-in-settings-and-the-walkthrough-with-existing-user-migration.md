@@ -7,11 +7,11 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-23T12:39:16Z'
-updated_date: '2026-12-23T15:56:33Z'
+updated_date: '2026-12-23T16:00:00Z'
 field_updated_at:
-  content: '2026-12-23T15:07:46.917Z'
   status: '2026-12-23T15:56:33.257Z'
   assignee: '2026-12-23T15:56:33.257Z'
+  content: '2026-12-23T16:00:00.293Z'
 labels:
   - zmanim
   - settings
@@ -53,6 +53,19 @@ Out of scope: Custom (its own task).
 - [ ] #4 The term and method names are in specs/TERMINOLOGY.md in English and Hebrew
 - [ ] #5 Build, unit tests, lint and Roborazzi verification pass
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Shared chooser UI: `ZmanimMethodOptions` (ui/settings/ZmanimMethodChooser.kt), five radio rows, each the method's name and its one-line description, used by the Settings dialog and the walkthrough panel. Name/description strings in values and values-iw (the enum keeps english/hebrew for dev tools and dayinfo, kept in step).
+2. Settings: a "Zmanim method" / "שיטת הזמנים" row in the Calendar section, above Halachic times (headline, current method as supporting text, OpenDetail chevron, no leading icon). It opens an OptionDialog-style AlertDialog: title, one-line explanation, the five options, applied on tap (like the other choice dialogs), plus a text button that opens the details page (`navController.navigate(ZmanimMethodDetailsRoute(method.name))`, TASK-133.3; only the identical route data class is added to Routes.kt, no NavHost entry).
+3. Walkthrough: a new screen `zmanim-method` placed right after `israel-diaspora` (nothing else reordered). FeatureScreen gains `asksZmanimMethod`; WalkthroughState gains `zmanimMethod`; intent `ChooseZmanimMethod`; the choice is saved when the screen is left, on Skip and on Finish, as the Israel / Diaspora choice is. Illustration: a live sample day's few rows (dawn, sunrise, sunset, nightfall) computed by ZmanimRepository for the chosen method, in the app's own ZmanRow look. Preselection: per the coordinator's answer (proposal: stored method if one is stored, else by the run's Israel / Diaspora choice).
+4. Existing users: `ZmanimMethodMigration` (first in the DataStore migration list): when `zmanim_method` is unset and the store already had data (an existing user), write ERETZ_YISRAEL_ASHKENAZ; a new install's empty store gets a marker so later launches aren't mistaken for an upgrade. Other keys untouched. The new screen ID shows the step once to everyone who hasn't seen it (registry rule); whether the whole walkthrough is replayed is a coordinator question.
+5. Settings → Halachic times: `selectableZmanim(method, location)` from the selected city (`displayCity`), so "Shkia (from height)" is offered only in Jerusalem.
+6. TERMINOLOGY.md: the term, the five method names and the line labels (after the coordinator confirms them).
+7. Tests: migration (existing store → EY-Ashkenaz kept with other keys; new install → unset, preselection rule; second launch not re-migrated); WalkthroughViewModel saves the method on leave/Skip/Finish; selectableZmanim by city; Roborazzi: settings row (existing settings baselines), chooser dialog, walkthrough step, EN light / HE dark plus EN dark / HE light for the new ones.
+8. Verify: full gate + :app:verifyRoborazziDebug; review renders against DESIGN.md; evidence in notes; handover file for discoveries.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
