@@ -6,6 +6,9 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-23T12:39:16Z'
+updated_date: '2026-12-23T15:07:46Z'
+field_updated_at:
+  content: '2026-12-23T15:07:46.917Z'
 labels:
   - zmanim
   - settings
@@ -44,3 +47,9 @@ Out of scope: Custom (its own task).
 - [ ] #4 The term and method names are in specs/TERMINOLOGY.md in English and Hebrew
 - [ ] #5 Build, unit tests, lint and Roborazzi verification pass
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+From TASK-133.1 (coordinator, 2026-12-23): (1) Confirm the labels of the methods' new lines against TERMINOLOGY (defined in ZmanimRepository's companion; agent proposals): "Alot hashachar (90 min.)" / "עלות השחר (90 דק׳)" and "(72 min.)" for method 3's 19.75°/16.01°; "Misheyakir (lechatchila/bedieved)"; "Netz hachama (sea level)" / "הנץ החמה (מישורי)"; "Sof zman Shema/tefillah (Baal HaTanya)"; method 2's mincha/plag "(MGA)"/"(GRA)"; "Shkia (from height)" / "שקיעה (מהגובה)"; "Tzeit hakochavim (lechumra)" / "(לחומרא)", "(Rabbeinu Tam)" / "(ר״ת)", "Havdalah (Rabbeinu Tam)", "Fast ends (Rabbeinu Tam)", "Fast ends (lechumra)". Existing users of the default method now see "Alot hashachar (90 min.)" where they selected Alot hashachar. (2) Settings → Halachic times lists ZmanimRepository.selectableZmanim(method), built from a sample day in Jerusalem, so method 3 offers "Shkia (from height)" everywhere though it exists only in Jerusalem; list the lines for the selected city when reworking the settings screen.
+<!-- SECTION:NOTES:END -->
