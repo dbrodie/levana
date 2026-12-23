@@ -75,8 +75,8 @@ import ninja.doskey.app.levana.domain.model.HolidayCategory
  * these names, never `Icons.*` or `R.drawable.ic_*` (enforced by `IconMapGuardTest`), so the
  * same thing always gets the same icon and changing one is a single edit here. Observance and
  * holiday kinds map to icons only through [observance]. Content icons are Outlined; the
- * drawer's are [Selectable] (Outlined, Filled when selected, per M3). `specs/FIGMA.md` mirrors
- * this file in its "Icon map" table.
+ * drawer's are [Selectable] (Outlined, Filled when selected, per M3). `specs/DESIGN.md` mirrors
+ * this file in its "Icons" table.
  */
 object LevanaIcons {
 
@@ -172,7 +172,7 @@ object LevanaIcons {
     val PickFromCalendar = Icons.Outlined.CalendarToday
     /** A field that opens the date picker. */
     val PickDate = Icons.Outlined.EditCalendar
-    /** The Today action's outline (Figma building block "icon/today (day number)"): a box with two rings; the day number is drawn over it. */
+    /** The Today action's outline: a box with two rings; the day number is drawn over it. */
     val TodayOutline: ImageVector = ImageVector.Builder(
         name = "TodayOutline", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f,
     ).addPath(

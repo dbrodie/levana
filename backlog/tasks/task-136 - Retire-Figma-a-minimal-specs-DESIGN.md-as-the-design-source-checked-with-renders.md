@@ -3,14 +3,15 @@ id: TASK-136
 title: >-
   Retire Figma: a minimal specs/DESIGN.md as the design source, checked with
   renders
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-23T14:39:26Z'
-updated_date: '2026-12-23T14:39:26Z'
+updated_date: '2026-12-23T14:59:45Z'
 field_updated_at:
-  status: '2026-12-23T14:39:26.486Z'
+  status: '2026-12-23T14:59:45.492Z'
   assignee: '2026-12-23T14:39:26.486Z'
+  content: '2026-12-23T14:59:45.492Z'
 labels:
   - design
   - docs
@@ -25,6 +26,11 @@ workflow_history:
   - at: '2026-12-23T14:39:26Z'
     from: To Do
     status: In Progress
+  - at: '2026-12-23T14:48:59Z'
+    checked: {ac: [1, 2, 3, 4]}
+  - at: '2026-12-23T14:59:45Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -58,8 +64,49 @@ Out of scope: redesigning screens; changing the Figma file itself (it stays as i
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 specs/DESIGN.md describes the app's design language and foundations as implemented, briefly, including the icon map and how to check a screen against it with renders
-- [ ] #2 AGENTS.md and the other specs point to DESIGN.md instead of Figma; specs/FIGMA.md is archived with a note
-- [ ] #3 Figma-only open tasks and drafts are archived with a note, and open tasks' Figma criteria are replaced or removed; the list is in the notes
-- [ ] #4 The build, unit tests and lint pass
+- [x] #1 specs/DESIGN.md describes the app's design language and foundations as implemented, briefly, including the icon map and how to check a screen against it with renders
+- [x] #2 AGENTS.md and the other specs point to DESIGN.md instead of Figma; specs/FIGMA.md is archived with a note
+- [x] #3 Figma-only open tasks and drafts are archived with a note, and open tasks' Figma criteria are replaced or removed; the list is in the notes
+- [x] #4 The build, unit tests and lint pass
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Read theme (Theme.kt, Type.kt, HolidayTheme.kt, CalendarColor.kt), LevanaIcons.kt, shared composables (EventRow, LargeScreenLayout, SettingsComponents, DayCard, AgendaCard, LevanaTopBar, SearchTopBar), FIGMA.md, TERMINOLOGY/LANGUAGE_RULES, Roborazzi baselines and scripts/dayinfo --render all (EN light, HE dark, font 2) into /tmp/TASK-136/renders.
+2. Write specs/DESIGN.md as implemented: principles, foundations (colour roles incl. Material You and holiday themes, type scale and use, spacing/shape, surfaces), layout (content width, cards vs flat lists, top bar, sheets/dialogs, RTL/Hebrew, font scaling), components (shared composables, one line each), icon map moved from FIGMA.md without the Figma column, copy pointers, how to check a screen with renders.
+3. git mv specs/FIGMA.md specs/archive/FIGMA.md with a dated retirement note; AGENTS.md points to DESIGN.md (design against it, verify with renders, update it when a rule changes); fix code comments that point to Figma/FIGMA.md; check ARCHITECTURE_SPEC, PROJECT_SPEC, README, skills for links.
+4. Backlog: archive Figma-only open drafts (DRAFT-56, DRAFT-58, DRAFT-67) with the note; replace Figma steps/criteria in open tasks (TASK-57, 57.20, 57.21, 57.21.1-3, 57.38; DRAFT-22's Figma sentence); ask the coordinator about mixed items (TASK-57.22 app icon). TASK-56/95/115 are already Done: untouched. List all changes in the notes.
+5. Gate: assembleDebug, testDebugUnitTest, lintDebug, verifyRoborazziDebug (no visual change). Commit named files on the branch.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Merged origin/master (2439f53a, TASK-57.38's criteria already replaced there) before the backlog sweep; TASK-57.38 left alone on the coordinator's instruction.
+
+Written: specs/DESIGN.md (principles; foundations: colour roles incl. Material You and holiday themes, type table, spacing/shape, surfaces; layout incl. RTL/Hebrew and font scaling; components; icon map moved from FIGMA.md without the Figma column; copy; how to check a screen). Sources: ui/theme/*, LevanaIcons.kt, EventRow.kt, LargeScreenLayout.kt, SettingsComponents.kt, DayCard, AgendaCard, ZmanimScreen, MonthGrid/DayChips, LevanaTopBar, CalendarDaySheet; renders: Roborazzi baselines plus scripts/dayinfo 2026-12-25 --city Jerusalem --render all (EN light, HE dark) and daysheet,month at --font-scale 2, in /tmp/TASK-136/renders/.
+
+Moved: specs/FIGMA.md -> specs/archive/FIGMA.md with a retirement note (link to TERMINOLOGY fixed). AGENTS.md: design-source line now points to DESIGN.md (design against it, verify renders against it, update it when a rule changes); Verification bullet compares renders with DESIGN.md. No Figma links in ARCHITECTURE_SPEC, PROJECT_SPEC, README or the android-debug skill. Code comments that pointed to Figma/FIGMA.md updated (LevanaIcons.kt, Theme.kt, DayChipView.kt, DayDetailScreen.kt, scripts/colour-scheme/generate.mjs); comments only.
+
+Backlog:
+- Archived with the note 'Figma retired (owner, 2026-12-23); see specs/DESIGN.md': DRAFT-56, DRAFT-58 (TASK-125.3 Figma page), DRAFT-67.
+- TASK-56, TASK-95, TASK-115 are Done: untouched.
+- TASK-57.21.1, 57.21.2, 57.21.3: Process step now designs against DESIGN.md with JVM renders (57.21.2/3 note that the render tools draw only the Month widget so far); AC #3 -> 'Checked against specs/DESIGN.md with renders; baselines re-recorded'.
+- TASK-57.20 AC #1 -> 'Changes designed against specs/DESIGN.md, implemented and checked with renders'.
+- TASK-57.21 AC #2 -> 'Checked against specs/DESIGN.md with renders'.
+- TASK-57 description: subtasks design against DESIGN.md and check with renders instead of updating Figma first (title and review references kept as history).
+- DRAFT-22: dropped the sentence 'Same decision needed in the Figma Day cell.'
+- DRAFT-5, DRAFT-43: Figma named only as where the finding came from; unchanged.
+- Asked the coordinator: TASK-57.22 (app icon: 'New icon designed in Figma and the day-variant generator updated') - unchanged pending an answer.
+
+Handover (backlog/handover/TASK-136.md): draft on hardcoded 16dp card radii (Agenda, calendar selection) vs the shape scale; note that archived drafts now hold two DRAFT-58 files (the id collision predates this task).
+
+Gate on the working tree (before commit): :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug - BUILD SUCCESSFUL, no screenshot diffs (log /tmp/TASK-136/gate.log).
+
+Committed df3e7a9a on task-136-design-md (gate above ran on this exact tree; comments and backlog only since).
+
+TASK-57.22 AC #1 -> 'New icon designed as a vector drawable, checked against specs/DESIGN.md with launcher-icon and widget renders, and the day-variant generator updated' (coordinator approved).
+
+CI run 51361225743 passed on master (9926a55263c9cb40655ebeb626d09c450454a8d5).
+<!-- SECTION:NOTES:END -->

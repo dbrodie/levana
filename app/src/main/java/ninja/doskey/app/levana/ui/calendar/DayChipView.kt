@@ -37,7 +37,7 @@ private val ChipShape = RoundedCornerShape(4.dp)
 private val ChipPadding = Modifier.padding(horizontal = 3.dp, vertical = 1.dp)
 private val GlyphGap = 2.dp
 
-/** One [DayChip] in a day cell, filling its width (Figma `Day cell / Event bar`, `Day cell / Time chip`). */
+/** One [DayChip] in a day cell, filling its width. */
 @Composable
 fun DayChipView(chip: DayChip) {
     when (chip) {

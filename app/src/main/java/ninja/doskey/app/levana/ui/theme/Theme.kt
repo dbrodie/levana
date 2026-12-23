@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 // spec 2021, contrast level 0. Core colours: primary #3B4A55, secondary #5A6570, tertiary #7A5B3A,
 // neutral HCT hue 238 chroma 4 and neutral variant hue 238 chroma 6 (cool slate, both modes),
 // M3 default error. Regenerate with scripts/generate-colour-scheme.sh (TASK-57.19) and paste its
-// output here and into Figma's Color variables. Holiday themes replace only the primary family,
+// output here (specs/DESIGN.md, Colour). Holiday themes replace only the primary family,
 // so the neutral surfaces stay the same across holidays.
 internal val LightColorScheme = lightColorScheme(
     primary = Color(0xFF51606C), onPrimary = Color.White,
