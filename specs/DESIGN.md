@@ -129,7 +129,7 @@ Words follow [TERMINOLOGY.md](TERMINOLOGY.md) (glossary, full and compact zman n
 
 ## How to check a screen
 
-The renders run on the JVM, with no emulator (README "Day info", ARCHITECTURE_SPEC "Roborazzi").
+The renders run on the JVM, with no emulator (docs/DEVELOPMENT.md "Day info", ARCHITECTURE_SPEC "Roborazzi").
 
 1. **Render it.**
    - Day-dependent screens (month, day sheet peek and expanded, Agenda, Zmanim, Month widget) for a date that exercises the change: `scripts/dayinfo DATE --city Jerusalem --render all --render-only --out /tmp/<task>/renders`, then again with `--lang he --theme dark`, and `--font-scale 2` (add `--size fold8_cover` for narrow layouts). Pick dates that show the case: an ordinary day, Erev Shabbat, Yom Tov, a fast, Rosh Chodesh, Chanukah.

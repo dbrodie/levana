@@ -35,7 +35,7 @@ set -a && . ./.env && set +a && ./gradlew -Dorg.gradle.daemon.registry.base="$PW
 
 The `-Dorg.gradle.daemon.registry.base` flag gives each checkout its own Gradle daemon. Pass it on every `./gradlew` call. A shared daemon keeps lint's classloader across builds, so a `clean` or an archived workspace in one worktree breaks lint (`NoClassDefFoundError`) in every other worktree on that daemon (TASK-96). A `clean` also breaks lint in the same checkout, so after `clean` run `./gradlew -Dorg.gradle.daemon.registry.base="$PWD/.gradle/daemon" --stop` before the next build (TASK-100). With the flag, `--stop` and `--status` reach only this checkout's daemon. Never run `./gradlew --stop` without the flag: it stops every agent's daemons. A daemon exits after 3 hours idle, or within seconds of its worktree being deleted. Each one uses up to about 2 GB of heap.
 
-To check what the app computes for a date (times, holidays, parasha, candle lighting, fasts, Omer, reminders and their text) under any settings, run `scripts/dayinfo DATE [TO] [--city NAME] [--set field=value ...]` (see README "Day info"). It needs no emulator, so use it before reaching for one.
+To check what the app computes for a date (times, holidays, parasha, candle lighting, fasts, Omer, reminders and their text) under any settings, run `scripts/dayinfo DATE [TO] [--city NAME] [--set field=value ...]` (see docs/DEVELOPMENT.md, "Day info"). It needs no emulator, so use it before reaching for one.
 
 CI (`.github/workflows/ci.yml`) runs the same three tasks on every push to `master` and on the commit of every release tag; a tag publishes nothing unless they pass. Roborazzi screenshot verification is not part of CI (baselines are recorded on macOS), so screenshot changes are checked locally only.
 
