@@ -3,15 +3,15 @@ id: TASK-136
 title: >-
   Retire Figma: a minimal specs/DESIGN.md as the design source, checked with
   renders
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-23T14:39:26Z'
-updated_date: '2026-12-23T14:49:53Z'
+updated_date: '2026-12-23T14:59:45Z'
 field_updated_at:
-  status: '2026-12-23T14:39:26.486Z'
+  status: '2026-12-23T14:59:45.492Z'
   assignee: '2026-12-23T14:39:26.486Z'
-  content: '2026-12-23T14:49:53.419Z'
+  content: '2026-12-23T14:59:45.492Z'
 labels:
   - design
   - docs
@@ -28,6 +28,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-23T14:48:59Z'
     checked: {ac: [1, 2, 3, 4]}
+  - at: '2026-12-23T14:59:45Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -104,4 +107,6 @@ Gate on the working tree (before commit): :app:assembleDebug :app:testDebugUnitT
 Committed df3e7a9a on task-136-design-md (gate above ran on this exact tree; comments and backlog only since).
 
 TASK-57.22 AC #1 -> 'New icon designed as a vector drawable, checked against specs/DESIGN.md with launcher-icon and widget renders, and the day-variant generator updated' (coordinator approved).
+
+CI run 51361225743 passed on master (9926a55263c9cb40655ebeb626d09c450454a8d5).
 <!-- SECTION:NOTES:END -->
