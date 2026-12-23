@@ -1,6 +1,7 @@
 package ninja.doskey.app.levana.ui.zmanim
 
 import ninja.doskey.app.levana.domain.model.ZmanTime
+import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import java.time.LocalDate
 
 data class ZmanimState(
@@ -10,5 +11,7 @@ data class ZmanimState(
     val locationName: String = "",
     /** Set when the city's clock differs from the device's; see [ninja.doskey.app.levana.ui.otherClockCityName]. */
     val otherClockCityName: String? = null,
+    /** The method the times are by, named in the row that opens its details page (TASK-133.3). */
+    val method: ZmanimMethod? = null,
     val isLoading: Boolean = true
 )

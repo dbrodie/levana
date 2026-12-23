@@ -7,6 +7,7 @@ import ninja.doskey.app.levana.R
 /** The routes with their own top-bar title, matched against the current destination. */
 internal val TitledRoutes: List<KClass<*>> = listOf(
     ZmanimRoute::class,
+    ZmanimMethodDetailsRoute::class,
     HalachicTimesSettingsRoute::class,
     DeveloperSettingsRoute::class,
     AboutRoute::class,
@@ -27,6 +28,7 @@ internal val TitledRoutes: List<KClass<*>> = listOf(
 @StringRes
 internal fun topBarTitleFor(route: KClass<*>?, eventId: Long = 0L, birthdayEditing: Boolean = false): Int = when (route) {
     ZmanimRoute::class -> R.string.nav_zmanim
+    ZmanimMethodDetailsRoute::class -> R.string.method_details_title
     HalachicTimesSettingsRoute::class -> R.string.design_halachic_times
     DeveloperSettingsRoute::class -> R.string.design_developer_settings
     AboutRoute::class -> R.string.design_about

@@ -25,6 +25,8 @@ import ninja.doskey.app.levana.ui.settings.HalachicTimesSettingsScreen
 import ninja.doskey.app.levana.ui.settings.LocationsSettingsScreen
 import ninja.doskey.app.levana.ui.settings.SettingsScreen
 import ninja.doskey.app.levana.ui.zmanim.ZmanimScreen
+import ninja.doskey.app.levana.ui.zmanim.methoddetails.ZmanimMethodDetailsScreen
+import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import com.kosherjava.zmanim.hebrewcalendar.JewishDate
 import java.time.LocalDate
 import org.koin.androidx.compose.koinViewModel
@@ -120,7 +122,15 @@ internal fun LevanaNavHost(
             } else {
                 null
             }
-            ZmanimScreen(initialDate = initialDate)
+            ZmanimScreen(
+                initialDate = initialDate,
+                onOpenMethodDetails = { navController.navigate(ZmanimMethodDetailsRoute()) },
+            )
+        }
+
+        composable<ZmanimMethodDetailsRoute> { backStack ->
+            val route = backStack.toRoute<ZmanimMethodDetailsRoute>()
+            ZmanimMethodDetailsScreen(method = ZmanimMethod.entries.firstOrNull { it.name == route.method })
         }
 
         composable<SettingsRoute> {

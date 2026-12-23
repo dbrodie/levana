@@ -2,6 +2,7 @@ package ninja.doskey.app.levana.data
 
 import com.kosherjava.zmanim.ComprehensiveZmanimCalendar
 import com.kosherjava.zmanim.util.GeoLocation
+import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.data.ZmanimRepository.Companion.ALOT_HASHACHAR
 import ninja.doskey.app.levana.data.ZmanimRepository.Companion.ALOT_HASHACHAR_72
 import ninja.doskey.app.levana.data.ZmanimRepository.Companion.ALOT_HASHACHAR_90
@@ -37,6 +38,10 @@ import ninja.doskey.app.levana.domain.candle.CandleLightingCustoms
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.ZmanCategory
 import ninja.doskey.app.levana.domain.model.ZmanName
+import ninja.doskey.app.levana.domain.model.MethodDetailGroup
+import ninja.doskey.app.levana.domain.model.MethodDetailRow
+import ninja.doskey.app.levana.domain.model.ZmanText
+import ninja.doskey.app.levana.domain.model.ZmanimMethodDetails
 import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import ninja.doskey.app.levana.domain.model.ZmanimMethod.ASHKENAZ_72_MINUTES
 import ninja.doskey.app.levana.domain.model.ZmanimMethod.ASHKENAZ_DEGREES
@@ -52,14 +57,19 @@ import java.time.ZoneId
  * One line of a zman row: [name] is its label and rounding, [keys] the `selectedZmanim` keys
  * that show it on the day panel and widget (TASK-133.1: a key keeps meaning the same line in
  * every method that has it). [time] is null when it doesn't occur at the place and date; such a
- * line is hidden.
+ * line is hidden. [rule] says in words how [time] is computed, for the method details page
+ * (TASK-133.3); it is chosen beside the calculation, so the two can't disagree.
  */
 internal data class ZmanLine(
     val name: ZmanName,
     val category: ZmanCategory,
     val time: Instant?,
+    val rule: ZmanText,
     val keys: Set<String> = setOf(name.english),
 )
+
+/** A sentence of the details page: [id] formatted with [args]. */
+private fun text(id: Int, vararg args: Any) = ZmanText(id, args.toList())
 
 /**
  * [date]'s halachic times at [location] by [method] (TASK-133): every row of the method's
@@ -166,6 +176,11 @@ internal class ZmanimMethodCalendar(
         }
     }
 
+    private val chatzotRule: ZmanText get() = when (method) {
+        ASHKENAZ_72_MINUTES, CHABAD -> text(R.string.method_rule_chatzot_half_day)
+        else -> text(R.string.method_rule_chatzot_transit)
+    }
+
     /** The method's (first) dawn, which is also when a minor fast begins. */
     val alot: Instant? by lazy {
         when (method) {
@@ -179,10 +194,30 @@ internal class ZmanimMethodCalendar(
         }
     }
 
+    private val alotRule: ZmanText get() = when (method) {
+        ASHKENAZ_DEGREES -> text(R.string.method_rule_dawn_16_1)
+        ASHKENAZ_72_MINUTES -> text(R.string.method_rule_dawn_72)
+        ERETZ_YISRAEL_ASHKENAZ -> text(R.string.method_rule_dawn_19_75)
+        CHABAD -> text(R.string.method_rule_dawn_16_9)
+        SEPHARDI_RAV_OVADIA -> text(R.string.method_rule_dawn_72z)
+    }
+
+    /** A minor fast begins at [alot]. */
+    private val fastBeginsRule: ZmanText get() = when (method) {
+        ASHKENAZ_DEGREES -> text(R.string.method_rule_fast_begins_16_1)
+        ASHKENAZ_72_MINUTES -> text(R.string.method_rule_fast_begins_72)
+        ERETZ_YISRAEL_ASHKENAZ -> text(R.string.method_rule_fast_begins_19_75)
+        CHABAD -> text(R.string.method_rule_fast_begins_16_9)
+        SEPHARDI_RAV_OVADIA -> text(R.string.method_rule_fast_begins_72z)
+    }
+
     /** The main sunset line: sea level, or in method 5 in Israel from the place's height. */
     val sunset: Instant? by lazy {
         if (method == SEPHARDI_RAV_OVADIA) sephardi.sunsetOrSeaLevel else sea.seaLevelSunset
     }
+
+    private val sunsetRule: ZmanText get() =
+        if (method == SEPHARDI_RAV_OVADIA && height > 0) text(R.string.method_rule_sunset_height, height) else seaSunset
 
     /** The sunset a fast or Rabbeinu Tam counts from: method 3's height sunset in Jerusalem. */
     private val luachSunset: Instant? by lazy {
@@ -200,6 +235,14 @@ internal class ZmanimMethodCalendar(
         }
     }
 
+    private val nightfallRule: ZmanText get() = when (method) {
+        ASHKENAZ_DEGREES -> text(R.string.method_rule_tzeit_8_5)
+        ASHKENAZ_72_MINUTES -> text(R.string.method_rule_tzeit_72)
+        ERETZ_YISRAEL_ASHKENAZ -> text(R.string.method_rule_tzeit_4_65)
+        CHABAD -> text(R.string.method_rule_degrees_6)
+        SEPHARDI_RAV_OVADIA -> text(R.string.method_rule_tzeit_13_5z)
+    }
+
     /** Rabbeinu Tam's nightfall, for the methods that show it (1, 3 and 5); null otherwise. */
     val rabbeinuTam: Instant? by lazy {
         when (method) {
@@ -207,6 +250,23 @@ internal class ZmanimMethodCalendar(
             SEPHARDI_RAV_OVADIA -> sephardi.tzais72Zmanis
             ASHKENAZ_72_MINUTES, CHABAD -> null
         }
+    }
+
+    /**
+     * How [rabbeinuTam] is computed, and that it is shown only after the line it follows: the
+     * weekday Tzeit hakochavim, or Havdalah when [afterHavdalah].
+     */
+    private fun rabbeinuTamRule(afterHavdalah: Boolean): ZmanText = when (method) {
+        ASHKENAZ_DEGREES, ERETZ_YISRAEL_ASHKENAZ ->
+            // Only method 3 in Jerusalem has a height here; its Rabbeinu Tam counts from it
+            if (height > 0) {
+                text(if (afterHavdalah) R.string.method_rule_rabbeinu_tam_72_height_havdalah else R.string.method_rule_rabbeinu_tam_72_height_tzeit, height)
+            } else {
+                text(if (afterHavdalah) R.string.method_rule_rabbeinu_tam_72_havdalah else R.string.method_rule_rabbeinu_tam_72_tzeit)
+            }
+        SEPHARDI_RAV_OVADIA ->
+            text(if (afterHavdalah) R.string.method_rule_rabbeinu_tam_72z_havdalah else R.string.method_rule_rabbeinu_tam_72z_tzeit)
+        ASHKENAZ_72_MINUTES, CHABAD -> error("$method has no Rabbeinu Tam line")
     }
 
     val hasRabbeinuTam: Boolean get() = method in setOf(ASHKENAZ_DEGREES, ERETZ_YISRAEL_ASHKENAZ, SEPHARDI_RAV_OVADIA)
@@ -226,6 +286,13 @@ internal class ZmanimMethodCalendar(
         }
     }
 
+    private val shabbatEndRule: ZmanText get() = when (method) {
+        ASHKENAZ_DEGREES, CHABAD -> text(R.string.method_rule_havdalah_8_5)
+        ERETZ_YISRAEL_ASHKENAZ -> text(if (height > 0) R.string.method_rule_havdalah_8_5_no_height else R.string.method_rule_havdalah_8_5)
+        ASHKENAZ_72_MINUTES -> text(R.string.method_rule_after_sunset_72)
+        SEPHARDI_RAV_OVADIA -> text(if (inIsrael) R.string.method_rule_after_sunset_30 else R.string.method_rule_havdalah_7_165)
+    }
+
     /**
      * The Rabbeinu Tam line under havdalah, in the methods that have one, shown only when it is
      * later than [shabbatEnd] (owner decision, TASK-133.1).
@@ -243,6 +310,14 @@ internal class ZmanimMethodCalendar(
         }
     }
 
+    private val fastEndRule: ZmanText get() = when (method) {
+        ASHKENAZ_DEGREES -> text(R.string.method_rule_degrees_6_45)
+        ASHKENAZ_72_MINUTES -> text(R.string.method_rule_after_sunset_60)
+        ERETZ_YISRAEL_ASHKENAZ -> text(R.string.method_rule_degrees_4_65)
+        CHABAD -> text(R.string.method_rule_degrees_6)
+        SEPHARDI_RAV_OVADIA -> text(R.string.method_rule_after_sunset_20)
+    }
+
     val fastSecondEnd: Instant? by lazy {
         when (method) {
             ASHKENAZ_72_MINUTES -> sunset.plusMinutes(72)
@@ -257,13 +332,29 @@ internal class ZmanimMethodCalendar(
         else -> null
     }
 
+    private val fastSecondEndRule: ZmanText? get() = when (method) {
+        ASHKENAZ_72_MINUTES -> text(R.string.method_rule_after_sunset_72)
+        ERETZ_YISRAEL_ASHKENAZ -> text(R.string.method_rule_degrees_6_45)
+        else -> null
+    }
+
     /** When Tisha B'Av ends: as a minor fast, except method 3, which ends it at 6.45° only. */
     val tishaBavEnd: Instant? by lazy { if (method == ERETZ_YISRAEL_ASHKENAZ) dusk(6.45) else fastEnd }
 
+    private val tishaBavEndRule: ZmanText get() =
+        if (method == ERETZ_YISRAEL_ASHKENAZ) text(R.string.method_rule_tisha_bav_ends_6_45_only) else fastEndRule
+
     val tishaBavSecondEnd: Instant? by lazy { if (method == ASHKENAZ_72_MINUTES) fastSecondEnd else null }
+
+    private val tishaBavSecondEndRule: ZmanText? get() = if (method == ASHKENAZ_72_MINUTES) fastSecondEndRule else null
 
     /** The sunset Tisha B'Av begins at, on the evening before it: the luach's sunset. */
     val fastSunset: Instant? get() = luachSunset
+
+    private val fastSunsetRule: ZmanText get() =
+        // The luach's sunset is from the height wherever the method has one (3 in Jerusalem, 5 in Israel)
+        if (height > 0) text(R.string.method_rule_tisha_bav_begins_height, height)
+        else text(R.string.method_rule_tisha_bav_begins_sea)
 
     /** Chatzot halaylah: 12 hours after chatzot, or in Chabad halfway from sunset to sunrise. */
     private val chatzotHalaylah: Instant? by lazy {
@@ -274,6 +365,9 @@ internal class ZmanimMethodCalendar(
         } else chatzot?.plus(Duration.ofHours(12))
     }
 
+    private val chatzotHalaylahRule: ZmanText get() =
+        text(if (method == CHABAD) R.string.method_rule_chatzot_halaylah_midpoint else R.string.method_rule_chatzot_halaylah_12_hours)
+
     /** Every line of the method, in its display order. */
     fun lines(): List<ZmanLine> = when (method) {
         ASHKENAZ_DEGREES -> degreesLines()
@@ -283,34 +377,115 @@ internal class ZmanimMethodCalendar(
         SEPHARDI_RAV_OVADIA -> sephardiLines()
     }
 
-    private fun morning(name: ZmanName, time: Instant?, keys: Set<String> = setOf(name.english)) =
-        ZmanLine(name, ZmanCategory.MORNING, time, keys)
+    /**
+     * The method details page (TASK-133.3) for this place: every line of [lines] and every
+     * Shabbat, fast and Tisha B'Av time, each with what it is for and the rule its calculation
+     * here uses, then the method's summary and notes. Lines that don't occur today are listed
+     * too: the page explains the method, not the day.
+     */
+    fun details(): ZmanimMethodDetails {
+        val day = lines().map { line ->
+            MethodDetailRow(line.category.detailGroup, line.name, text(purposeOf(line.name)), line.rule)
+        }
+        val shabbat = buildList {
+            add(MethodDetailRow(MethodDetailGroup.SHABBAT, ZmanimRepository.HAVDALAH, text(R.string.method_purpose_havdalah), shabbatEndRule))
+            if (hasRabbeinuTam) {
+                add(MethodDetailRow(MethodDetailGroup.SHABBAT, ZmanimRepository.HAVDALAH_RABBEINU_TAM,
+                    text(R.string.method_purpose_havdalah_rabbeinu_tam), rabbeinuTamRule(afterHavdalah = true)))
+            }
+        }
+        fun secondEnd(group: MethodDetailGroup, rule: ZmanText?) = fastSecondEndName?.let { name ->
+            rule?.let { MethodDetailRow(group, name, text(purposeOf(name)), it) }
+        }
+        val fasts = listOfNotNull(
+            MethodDetailRow(MethodDetailGroup.FASTS, ZmanimRepository.FAST_BEGINS, text(R.string.method_purpose_fast_begins), fastBeginsRule),
+            MethodDetailRow(MethodDetailGroup.FASTS, ZmanimRepository.FAST_ENDS, text(R.string.method_purpose_fast_ends), fastEndRule),
+            secondEnd(MethodDetailGroup.FASTS, fastSecondEndRule),
+            MethodDetailRow(MethodDetailGroup.TISHA_BAV, ZmanimRepository.FAST_BEGINS, text(R.string.method_purpose_tisha_bav_begins), fastSunsetRule),
+            MethodDetailRow(MethodDetailGroup.TISHA_BAV, ZmanimRepository.FAST_ENDS, text(R.string.method_purpose_fast_ends), tishaBavEndRule),
+            secondEnd(MethodDetailGroup.TISHA_BAV, tishaBavSecondEndRule),
+        )
+        return ZmanimMethodDetails(method, summary, day + shabbat + fasts, notes)
+    }
 
-    private fun afternoon(name: ZmanName, time: Instant?, keys: Set<String> = setOf(name.english)) =
-        ZmanLine(name, ZmanCategory.AFTERNOON, time, keys)
+    /** The method in a paragraph, with how it uses heights here. */
+    private val summary: List<ZmanText> get() = when (method) {
+        ASHKENAZ_DEGREES -> listOf(text(R.string.method_summary_degrees))
+        ASHKENAZ_72_MINUTES -> listOf(text(R.string.method_summary_72_minutes))
+        ERETZ_YISRAEL_ASHKENAZ -> listOfNotNull(
+            text(R.string.method_summary_eretz_yisrael),
+            if (height > 0) text(R.string.method_summary_eretz_yisrael_jerusalem, height) else null,
+        )
+        CHABAD -> listOf(text(R.string.method_summary_chabad))
+        SEPHARDI_RAV_OVADIA -> listOfNotNull(
+            text(R.string.method_summary_sephardi),
+            when {
+                height > 0 -> text(R.string.method_summary_sephardi_israel, height)
+                !inIsrael -> text(R.string.method_summary_sephardi_abroad)
+                else -> null
+            },
+        )
+    }
 
-    private fun evening(name: ZmanName, time: Instant?, keys: Set<String> = setOf(name.english)) =
-        ZmanLine(name, ZmanCategory.EVENING, time, keys)
+    /** The notes that apply to the method here: which of its times are in degrees, and the rest. */
+    private val notes: List<ZmanText> get() {
+        val hasDegrees = method != ASHKENAZ_72_MINUTES && !(method == SEPHARDI_RAV_OVADIA && inIsrael)
+        return listOfNotNull(
+            text(R.string.method_note_seasonal_hours),
+            if (method != CHABAD) text(R.string.method_note_gra_mga) else null,
+            if (hasDegrees) text(R.string.method_note_degrees) else null,
+            if (hasDegrees) text(R.string.method_note_not_shown) else null,
+            text(R.string.method_note_sea_level),
+            text(R.string.method_note_rounding),
+            text(R.string.method_note_candle_lighting),
+        )
+    }
 
-    private fun night() = ZmanLine(CHATZOT_HALAYLAH, ZmanCategory.NIGHT, chatzotHalaylah)
+    private val ZmanCategory.detailGroup: MethodDetailGroup get() = when (this) {
+        ZmanCategory.MORNING -> MethodDetailGroup.MORNING
+        ZmanCategory.AFTERNOON -> MethodDetailGroup.AFTERNOON
+        ZmanCategory.EVENING -> MethodDetailGroup.EVENING
+        ZmanCategory.NIGHT -> MethodDetailGroup.NIGHT
+    }
+
+    private fun morning(name: ZmanName, time: Instant?, rule: ZmanText, keys: Set<String> = setOf(name.english)) =
+        ZmanLine(name, ZmanCategory.MORNING, time, rule, keys)
+
+    private fun afternoon(name: ZmanName, time: Instant?, rule: ZmanText, keys: Set<String> = setOf(name.english)) =
+        ZmanLine(name, ZmanCategory.AFTERNOON, time, rule, keys)
+
+    private fun evening(name: ZmanName, time: Instant?, rule: ZmanText, keys: Set<String> = setOf(name.english)) =
+        ZmanLine(name, ZmanCategory.EVENING, time, rule, keys)
+
+    private fun night() = ZmanLine(CHATZOT_HALAYLAH, ZmanCategory.NIGHT, chatzotHalaylah, chatzotHalaylahRule)
+
+    // Rules shared by several methods
+    private val seaSunrise get() = text(R.string.method_rule_sunrise_sea)
+    private val seaSunset get() = text(R.string.method_rule_sunset_sea)
+    private val shemaGra get() = text(R.string.method_rule_shema_gra)
+    private val tefillahGra get() = text(R.string.method_rule_tefillah_gra)
+    private val minchaGedolahGra get() = text(R.string.method_rule_mincha_gedolah_gra)
+    private val minchaGedolahGra30 get() = text(R.string.method_rule_mincha_gedolah_gra_30)
+    private val minchaKetanahGra get() = text(R.string.method_rule_mincha_ketanah_gra)
+    private val plagGra get() = text(R.string.method_rule_plag_gra)
 
     private fun degreesLines(): List<ZmanLine> {
         val tzeit161 = dusk(16.1)
         return listOf(
-            morning(ALOT_HASHACHAR, alot),
-            morning(MISHEYAKIR, dawn(10.2)),
-            morning(SUNRISE, sea.seaLevelSunrise),
-            morning(SOF_ZMAN_SHEMA_MGA, sea.getSofZmanShma(alot, tzeit161, true)),
-            morning(SOF_ZMAN_SHEMA_GRA, sea.sofZmanShmaGRA),
-            morning(SOF_ZMAN_TEFILLAH_MGA, sea.getSofZmanTfila(alot, tzeit161, true)),
-            morning(SOF_ZMAN_TEFILLAH_GRA, sea.sofZmanTfilaGRA),
-            afternoon(CHATZOT, chatzot),
-            afternoon(MINCHA_GEDOLAH, sea.minchaGedolaGRAGreaterThan30),
-            afternoon(MINCHA_KETANAH, sea.minchaKetanaGRA),
-            afternoon(PLAG_HAMINCHA, sea.plagHaminchaGRA),
-            evening(SUNSET, sunset),
-            evening(NIGHTFALL, nightfall),
-            evening(RABBEINU_TAM, rabbeinuTamLine),
+            morning(ALOT_HASHACHAR, alot, alotRule),
+            morning(MISHEYAKIR, dawn(10.2), text(R.string.method_rule_misheyakir_10_2)),
+            morning(SUNRISE, sea.seaLevelSunrise, seaSunrise),
+            morning(SOF_ZMAN_SHEMA_MGA, sea.getSofZmanShma(alot, tzeit161, true), text(R.string.method_rule_shema_mga_16_1)),
+            morning(SOF_ZMAN_SHEMA_GRA, sea.sofZmanShmaGRA, shemaGra),
+            morning(SOF_ZMAN_TEFILLAH_MGA, sea.getSofZmanTfila(alot, tzeit161, true), text(R.string.method_rule_tefillah_mga_16_1)),
+            morning(SOF_ZMAN_TEFILLAH_GRA, sea.sofZmanTfilaGRA, tefillahGra),
+            afternoon(CHATZOT, chatzot, chatzotRule),
+            afternoon(MINCHA_GEDOLAH, sea.minchaGedolaGRAGreaterThan30, minchaGedolahGra30),
+            afternoon(MINCHA_KETANAH, sea.minchaKetanaGRA, minchaKetanahGra),
+            afternoon(PLAG_HAMINCHA, sea.plagHaminchaGRA, plagGra),
+            evening(SUNSET, sunset, sunsetRule),
+            evening(NIGHTFALL, nightfall, nightfallRule),
+            evening(RABBEINU_TAM, rabbeinuTamLine, rabbeinuTamRule(afterHavdalah = false)),
             night(),
         )
     }
@@ -318,60 +493,62 @@ internal class ZmanimMethodCalendar(
     private fun minutesLines(): List<ZmanLine> {
         val tzeit72 = sunset.plusMinutes(72)
         return listOf(
-            morning(ALOT_HASHACHAR, alot),
-            morning(MISHEYAKIR, sea.seaLevelSunrise.plusMinutes(-50)),
-            morning(SUNRISE, sea.seaLevelSunrise),
-            morning(SOF_ZMAN_SHEMA_MGA, sea.getSofZmanShma(alot, tzeit72, true)),
-            morning(SOF_ZMAN_SHEMA_GRA, sea.sofZmanShmaGRA),
-            morning(SOF_ZMAN_TEFILLAH_MGA, sea.getSofZmanTfila(alot, tzeit72, true)),
-            morning(SOF_ZMAN_TEFILLAH_GRA, sea.sofZmanTfilaGRA),
-            afternoon(CHATZOT, chatzot),
-            afternoon(MINCHA_GEDOLAH_MGA, sea.getMinchaGedola(alot, tzeit72, true), setOf(MINCHA_GEDOLAH.english)),
-            afternoon(MINCHA_GEDOLAH_GRA, sea.minchaGedolaGRA),
-            afternoon(MINCHA_KETANAH_MGA, sea.getMinchaKetana(alot, tzeit72, true), setOf(MINCHA_KETANAH.english)),
-            afternoon(MINCHA_KETANAH_GRA, sea.minchaKetanaGRA),
-            afternoon(PLAG_HAMINCHA_MGA, sea.getPlagHamincha(alot, tzeit72, true), setOf(PLAG_HAMINCHA.english)),
-            afternoon(PLAG_HAMINCHA_GRA, sea.plagHaminchaGRA),
-            evening(SUNSET, sunset),
-            evening(NIGHTFALL, nightfall),
+            morning(ALOT_HASHACHAR, alot, alotRule),
+            morning(MISHEYAKIR, sea.seaLevelSunrise.plusMinutes(-50), text(R.string.method_rule_misheyakir_50)),
+            morning(SUNRISE, sea.seaLevelSunrise, seaSunrise),
+            morning(SOF_ZMAN_SHEMA_MGA, sea.getSofZmanShma(alot, tzeit72, true), text(R.string.method_rule_shema_mga_72)),
+            morning(SOF_ZMAN_SHEMA_GRA, sea.sofZmanShmaGRA, shemaGra),
+            morning(SOF_ZMAN_TEFILLAH_MGA, sea.getSofZmanTfila(alot, tzeit72, true), text(R.string.method_rule_tefillah_mga_72)),
+            morning(SOF_ZMAN_TEFILLAH_GRA, sea.sofZmanTfilaGRA, tefillahGra),
+            afternoon(CHATZOT, chatzot, chatzotRule),
+            afternoon(MINCHA_GEDOLAH_MGA, sea.getMinchaGedola(alot, tzeit72, true), text(R.string.method_rule_mincha_gedolah_mga_72), setOf(MINCHA_GEDOLAH.english)),
+            afternoon(MINCHA_GEDOLAH_GRA, sea.minchaGedolaGRA, minchaGedolahGra),
+            afternoon(MINCHA_KETANAH_MGA, sea.getMinchaKetana(alot, tzeit72, true), text(R.string.method_rule_mincha_ketanah_mga_72), setOf(MINCHA_KETANAH.english)),
+            afternoon(MINCHA_KETANAH_GRA, sea.minchaKetanaGRA, minchaKetanahGra),
+            afternoon(PLAG_HAMINCHA_MGA, sea.getPlagHamincha(alot, tzeit72, true), text(R.string.method_rule_plag_mga_72), setOf(PLAG_HAMINCHA.english)),
+            afternoon(PLAG_HAMINCHA_GRA, sea.plagHaminchaGRA, plagGra),
+            evening(SUNSET, sunset, sunsetRule),
+            evening(NIGHTFALL, nightfall, nightfallRule),
             night(),
         )
     }
 
     private fun eretzYisraelLines(): List<ZmanLine> = buildList {
-        add(morning(ALOT_HASHACHAR_90, alot, setOf(ALOT_HASHACHAR.english)))
-        add(morning(ALOT_HASHACHAR_72, dawn(16.01)))
-        add(morning(MISHEYAKIR, dawn(11.5)))
-        add(morning(SUNRISE, sea.seaLevelSunrise))
-        add(morning(SOF_ZMAN_SHEMA_MGA, sea.getSofZmanShma(alot1975, tzeit1975, true)))
-        add(morning(SOF_ZMAN_SHEMA_GRA, sea.sofZmanShmaGRA))
-        add(morning(SOF_ZMAN_TEFILLAH_MGA, sea.getSofZmanTfila(alot1975, tzeit1975, true)))
-        add(morning(SOF_ZMAN_TEFILLAH_GRA, sea.sofZmanTfilaGRA))
-        add(afternoon(CHATZOT, chatzot))
-        add(afternoon(MINCHA_GEDOLAH, sea.minchaGedolaGRAGreaterThan30))
-        add(afternoon(MINCHA_KETANAH, sea.minchaKetanaGRA))
-        add(afternoon(PLAG_HAMINCHA, sea.plagHaminchaGRA))
-        add(evening(SUNSET, sunset))
-        if (height > 0) add(evening(SUNSET_FROM_HEIGHT, high.sunset))
-        add(evening(NIGHTFALL, nightfall))
-        add(evening(NIGHTFALL_LECHUMRA, dusk(6.45)))
-        add(evening(RABBEINU_TAM, rabbeinuTamLine))
+        add(morning(ALOT_HASHACHAR_90, alot, alotRule, setOf(ALOT_HASHACHAR.english)))
+        add(morning(ALOT_HASHACHAR_72, dawn(16.01), text(R.string.method_rule_dawn_16_01)))
+        add(morning(MISHEYAKIR, dawn(11.5), text(R.string.method_rule_misheyakir_11_5)))
+        add(morning(SUNRISE, sea.seaLevelSunrise, seaSunrise))
+        add(morning(SOF_ZMAN_SHEMA_MGA, sea.getSofZmanShma(alot1975, tzeit1975, true), text(R.string.method_rule_shema_mga_19_75)))
+        add(morning(SOF_ZMAN_SHEMA_GRA, sea.sofZmanShmaGRA, shemaGra))
+        add(morning(SOF_ZMAN_TEFILLAH_MGA, sea.getSofZmanTfila(alot1975, tzeit1975, true), text(R.string.method_rule_tefillah_mga_19_75)))
+        add(morning(SOF_ZMAN_TEFILLAH_GRA, sea.sofZmanTfilaGRA, tefillahGra))
+        add(afternoon(CHATZOT, chatzot, chatzotRule))
+        add(afternoon(MINCHA_GEDOLAH, sea.minchaGedolaGRAGreaterThan30, minchaGedolahGra30))
+        add(afternoon(MINCHA_KETANAH, sea.minchaKetanaGRA, minchaKetanahGra))
+        add(afternoon(PLAG_HAMINCHA, sea.plagHaminchaGRA, plagGra))
+        add(evening(SUNSET, sunset, sunsetRule))
+        if (height > 0) add(evening(SUNSET_FROM_HEIGHT, high.sunset, text(R.string.method_rule_sunset_height, height)))
+        add(evening(NIGHTFALL, nightfall, nightfallRule))
+        add(evening(NIGHTFALL_LECHUMRA, dusk(6.45), text(R.string.method_rule_degrees_6_45)))
+        add(evening(RABBEINU_TAM, rabbeinuTamLine, rabbeinuTamRule(afterHavdalah = false)))
         add(night())
     }
 
     private fun chabadLines(): List<ZmanLine> = listOf(
-        morning(ALOT_HASHACHAR, alot),
-        morning(MISHEYAKIR, dawn(10.2)),
-        morning(SUNRISE, sea.seaLevelSunrise),
+        morning(ALOT_HASHACHAR, alot, alotRule),
+        morning(MISHEYAKIR, dawn(10.2), text(R.string.method_rule_misheyakir_10_2)),
+        morning(SUNRISE, sea.seaLevelSunrise, seaSunrise),
         // One Shema and one tefillah line, which either of the other methods' keys selects
-        morning(SOF_ZMAN_SHEMA_BAAL_HATANYA, sea.sofZmanShmaBaalHatanya, setOf(SOF_ZMAN_SHEMA_MGA.english, SOF_ZMAN_SHEMA_GRA.english)),
-        morning(SOF_ZMAN_TEFILLAH_BAAL_HATANYA, sea.sofZmanTfilaBaalHatanya, setOf(SOF_ZMAN_TEFILLAH_MGA.english, SOF_ZMAN_TEFILLAH_GRA.english)),
-        afternoon(CHATZOT, chatzot),
-        afternoon(MINCHA_GEDOLAH, sea.minchaGedolaBaalHatanya),
-        afternoon(MINCHA_KETANAH, sea.minchaKetanaBaalHatanya),
-        afternoon(PLAG_HAMINCHA, sea.plagHaminchaBaalHatanya),
-        evening(SUNSET, sunset),
-        evening(NIGHTFALL, nightfall),
+        morning(SOF_ZMAN_SHEMA_BAAL_HATANYA, sea.sofZmanShmaBaalHatanya, text(R.string.method_rule_shema_baal_hatanya),
+            setOf(SOF_ZMAN_SHEMA_MGA.english, SOF_ZMAN_SHEMA_GRA.english)),
+        morning(SOF_ZMAN_TEFILLAH_BAAL_HATANYA, sea.sofZmanTfilaBaalHatanya, text(R.string.method_rule_tefillah_baal_hatanya),
+            setOf(SOF_ZMAN_TEFILLAH_MGA.english, SOF_ZMAN_TEFILLAH_GRA.english)),
+        afternoon(CHATZOT, chatzot, chatzotRule),
+        afternoon(MINCHA_GEDOLAH, sea.minchaGedolaBaalHatanya, text(R.string.method_rule_mincha_gedolah_baal_hatanya)),
+        afternoon(MINCHA_KETANAH, sea.minchaKetanaBaalHatanya, text(R.string.method_rule_mincha_ketanah_baal_hatanya)),
+        afternoon(PLAG_HAMINCHA, sea.plagHaminchaBaalHatanya, text(R.string.method_rule_plag_baal_hatanya)),
+        evening(SUNSET, sunset, sunsetRule),
+        evening(NIGHTFALL, nightfall, nightfallRule),
         night(),
     )
 
@@ -379,23 +556,26 @@ internal class ZmanimMethodCalendar(
         val tzeit = nightfall
         val hour = sephardi.shaahZmanisGRA
         return listOf(
-            morning(ALOT_HASHACHAR, alot),
-            morning(MISHEYAKIR_LECHATCHILA, seasonalFromSunrise(1.0), setOf(MISHEYAKIR.english)),
-            morning(MISHEYAKIR_BEDIEVED, seasonalFromSunrise(1.1)),
-            morning(SUNRISE_SEA_LEVEL, sea.seaLevelSunrise, setOf(SUNRISE.english)),
-            morning(SOF_ZMAN_SHEMA_MGA, sephardi.sofZmanShmaMGA72MinutesZmanis),
-            morning(SOF_ZMAN_SHEMA_GRA, sephardi.sofZmanShmaGRA),
-            morning(SOF_ZMAN_TEFILLAH_MGA, sephardi.sofZmanTfilaMGA72MinutesZmanis),
-            morning(SOF_ZMAN_TEFILLAH_GRA, sephardi.sofZmanTfilaGRA),
-            afternoon(CHATZOT, chatzot),
+            morning(ALOT_HASHACHAR, alot, alotRule),
+            morning(MISHEYAKIR_LECHATCHILA, seasonalFromSunrise(1.0), text(R.string.method_rule_misheyakir_60z), setOf(MISHEYAKIR.english)),
+            morning(MISHEYAKIR_BEDIEVED, seasonalFromSunrise(1.1), text(R.string.method_rule_misheyakir_66z)),
+            // The one row at sea level; in Israel every other row counts from the height sunrise
+            morning(SUNRISE_SEA_LEVEL, sea.seaLevelSunrise,
+                if (height > 0) text(R.string.method_rule_sunrise_sea_other_rows_height) else seaSunrise, setOf(SUNRISE.english)),
+            morning(SOF_ZMAN_SHEMA_MGA, sephardi.sofZmanShmaMGA72MinutesZmanis, text(R.string.method_rule_shema_mga_72z)),
+            morning(SOF_ZMAN_SHEMA_GRA, sephardi.sofZmanShmaGRA, shemaGra),
+            morning(SOF_ZMAN_TEFILLAH_MGA, sephardi.sofZmanTfilaMGA72MinutesZmanis, text(R.string.method_rule_tefillah_mga_72z)),
+            morning(SOF_ZMAN_TEFILLAH_GRA, sephardi.sofZmanTfilaGRA, tefillahGra),
+            afternoon(CHATZOT, chatzot, chatzotRule),
             // 30 seasonal minutes after chatzot: 6½ hours of the day, with no 30-minute floor
-            afternoon(MINCHA_GEDOLAH, sephardi.minchaGedolaGRA),
-            afternoon(MINCHA_KETANAH, sephardi.minchaKetanaGRA),
+            afternoon(MINCHA_GEDOLAH, sephardi.minchaGedolaGRA, text(R.string.method_rule_mincha_gedolah_30z)),
+            afternoon(MINCHA_KETANAH, sephardi.minchaKetanaGRA, minchaKetanahGra),
             // 1¼ seasonal hours before nightfall (Yalkut Yosef)
-            afternoon(PLAG_HAMINCHA, if (tzeit != null && hour != null) tzeit.minus(Duration.ofNanos((hour.toNanos() * 1.25).toLong())) else null),
-            evening(SUNSET, sunset),
-            evening(NIGHTFALL, tzeit),
-            evening(RABBEINU_TAM, rabbeinuTamLine),
+            afternoon(PLAG_HAMINCHA, if (tzeit != null && hour != null) tzeit.minus(Duration.ofNanos((hour.toNanos() * 1.25).toLong())) else null,
+                text(R.string.method_rule_plag_before_tzeit)),
+            evening(SUNSET, sunset, sunsetRule),
+            evening(NIGHTFALL, tzeit, nightfallRule),
+            evening(RABBEINU_TAM, rabbeinuTamLine, rabbeinuTamRule(afterHavdalah = false)),
             night(),
         )
     }

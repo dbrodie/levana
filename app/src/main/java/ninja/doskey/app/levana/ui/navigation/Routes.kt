@@ -18,6 +18,13 @@ data object CityPickerRoute
 @Serializable
 data class ZmanimRoute(val dateEpochDay: Long = 0L)
 
+/**
+ * How a zmanim method computes each time (TASK-133.3). [method] is a
+ * [ninja.doskey.app.levana.domain.model.ZmanimMethod] constant's name; empty shows the stored method.
+ */
+@Serializable
+data class ZmanimMethodDetailsRoute(val method: String = "")
+
 @Serializable
 data object SettingsRoute
 

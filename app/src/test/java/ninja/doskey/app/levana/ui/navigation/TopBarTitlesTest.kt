@@ -11,6 +11,7 @@ class TopBarTitlesTest {
     fun `each route has its title`() {
         val expected = mapOf(
             ZmanimRoute::class to R.string.nav_zmanim,
+            ZmanimMethodDetailsRoute::class to R.string.method_details_title,
             HalachicTimesSettingsRoute::class to R.string.design_halachic_times,
             DeveloperSettingsRoute::class to R.string.design_developer_settings,
             AboutRoute::class to R.string.design_about,

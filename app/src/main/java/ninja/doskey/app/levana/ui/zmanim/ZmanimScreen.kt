@@ -17,6 +17,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +35,8 @@ import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.domain.model.ZmanCategory
 import ninja.doskey.app.levana.domain.model.ZmanClock
 import ninja.doskey.app.levana.domain.model.ZmanTime
+import ninja.doskey.app.levana.domain.model.ZmanimMethod
+import ninja.doskey.app.levana.ui.icons.LevanaIcons
 import ninja.doskey.app.levana.ui.MISSING_TIME
 import ninja.doskey.app.levana.ui.currentZmanTimeFormat
 import ninja.doskey.app.levana.domain.model.displayName
@@ -43,14 +46,19 @@ import java.time.LocalDate
 import ninja.doskey.app.levana.ui.ContentWidthBox
 
 @Composable
-fun ZmanimScreen(initialDate: LocalDate? = null, modifier: Modifier = Modifier, viewModel: ZmanimViewModel = koinViewModel()) {
+fun ZmanimScreen(
+    initialDate: LocalDate? = null,
+    onOpenMethodDetails: () -> Unit = {},
+    modifier: Modifier = Modifier,
+    viewModel: ZmanimViewModel = koinViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(initialDate) { viewModel.onIntent(initialDate?.let { ZmanimIntent.LoadDate(it) } ?: ZmanimIntent.LoadDefault) }
-    ZmanimContent(state, modifier)
+    ZmanimContent(state, onOpenMethodDetails, modifier)
 }
 
 @Composable
-private fun ZmanimContent(state: ZmanimState, modifier: Modifier = Modifier) {
+private fun ZmanimContent(state: ZmanimState, onOpenMethodDetails: () -> Unit, modifier: Modifier = Modifier) {
     if (state.isLoading) {
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         return
@@ -64,11 +72,33 @@ private fun ZmanimContent(state: ZmanimState, modifier: Modifier = Modifier) {
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             state.otherClockCityName?.let { item(key = "clock") { CityClockLabel(it) } }
+            state.method?.let { item(key = "method") { MethodRow(it, onOpenMethodDetails) } }
             ZmanCategory.entries.forEach { category ->
                 val zmanim = grouped[category].orEmpty()
                 if (zmanim.isNotEmpty()) item(key = category.name) { ZmanGroup(category, zmanim, time) }
             }
             item { Spacer(Modifier.height(12.dp)) }
+        }
+    }
+}
+
+/** The method the times are by, opening its details page (TASK-133.3). */
+@Composable
+private fun MethodRow(method: ZmanimMethod, onClick: () -> Unit) {
+    val hebrewUi = LocalConfiguration.current.locales[0].language in setOf("he", "iw")
+    Card(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    ) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(if (hebrewUi) method.hebrew else method.english, style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.method_details_entry_supporting), style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Spacer(Modifier.width(12.dp))
+            Icon(LevanaIcons.OpenDetail, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
