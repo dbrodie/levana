@@ -4,9 +4,9 @@ title: Onboarding fixes
 status: To Do
 assignee: []
 created_date: '2026-11-01T11:34:00Z'
-updated_date: '2026-12-23T14:57:39Z'
+updated_date: '2026-12-23T17:43:08Z'
 field_updated_at:
-  content: '2026-12-23T14:57:39.131Z'
+  content: '2026-12-23T17:43:08.744Z'
 labels:
   - design-review
 dependencies:
@@ -33,10 +33,13 @@ Findings (from specs/reviews/2026-11-01-figma-design-review.md):
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 Changes designed against specs/DESIGN.md, implemented and checked with renders
+- [ ] #2 Existing users who completed the old walkthrough don't see the merged pages as new; only pages introducing content they haven't seen are shown (tested with the old seen-page state)
 <!-- AC:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 Coordinator check (2026-12-23): O5 done (blocked permission shows Open settings, WalkthroughComponents.kt:118); O3 Israel/Diaspora done (TASK-126). Still open: 10 pages (11 with TASK-133.2's method step), language only on the last page. Proposed 8 pages: 1 Welcome with language; 2 Location; 3 Israel/Diaspora; 4 Zmanim method; 5 Calendar (days, Shabbat and holidays merged with Agenda); 6 Personal events; 7 Reminders and device calendars; 8 Widgets and appearance. Owner (2026-12-23): its own task, right after TASK-133.2.
+
+Owner (2026-12-23): the proposed 8 pages are approved (1 Welcome with language; 2 Location; 3 Israel/Diaspora; 4 Zmanim method; 5 Calendar = days/Shabbat/holidays + Agenda; 6 Personal events; 7 Reminders + device calendars; 8 Widgets + appearance). Existing users do not see the reorganised walkthrough. They still see, once, any page that introduces something they haven't seen, as the walkthrough already does for new pages (e.g. TASK-133.2's method step). A merged page whose content they have already seen must not count as new: map the old page ids to the merged ones so the 'seen' state carries over. Only genuinely new content shows.
 <!-- SECTION:NOTES:END -->
