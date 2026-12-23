@@ -4,6 +4,7 @@ title: Promote the TASK-125.3 Figma page into Components and Screens once accept
 status: Draft
 assignee: []
 created_date: '2026-12-21T20:36:43Z'
+updated_date: '2026-12-23T14:43:51Z'
 labels:
   - figma
   - design
@@ -25,3 +26,9 @@ When the owner accepts, the production pages need changing:
 - Screens — Dark and Hebrew (RTL): the same Settings frames, and the day-sheet Shabbat card frames that show candle lighting (add the basis line).
 - Onboarding: the walkthrough Shabbat card and agenda sample (candle lighting 4:01 PM, "40 min before sunset").
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Figma retired (owner, 2026-12-23); see specs/DESIGN.md
+<!-- SECTION:NOTES:END -->

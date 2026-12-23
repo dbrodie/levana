@@ -26,5 +26,5 @@ Findings (from specs/reviews/2026-11-01-figma-design-review.md):
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 New icon designed in Figma and the day-variant generator updated
+- [ ] #1 New icon designed as a vector drawable, checked against specs/DESIGN.md with launcher-icon and widget renders, and the day-variant generator updated
 <!-- AC:END -->

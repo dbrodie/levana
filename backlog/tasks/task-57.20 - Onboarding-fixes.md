@@ -28,5 +28,5 @@ Findings (from specs/reviews/2026-11-01-figma-design-review.md):
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Changes designed in Figma and implemented
+- [ ] #1 Changes designed against specs/DESIGN.md, implemented and checked with renders
 <!-- AC:END -->

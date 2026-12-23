@@ -30,7 +30,7 @@ Findings (from specs/reviews/2026-11-01-figma-design-review.md):
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 Each issue fixed or rejected with a reason
-- [ ] #2 Figma widgets updated
+- [ ] #2 Checked against specs/DESIGN.md with renders
 <!-- AC:END -->
 
 ## Implementation Notes
