@@ -68,13 +68,22 @@ sealed interface WalkthroughIntent {
     /** Get started or Got it. */
     data object Finish : WalkthroughIntent
 
-    /** "Not now" on a permission: never blocks, moves on. */
-    data object NotNow : WalkthroughIntent
+    /**
+     * "Not now" on [permission]'s ask: never blocks. It moves on, unless the screen has another
+     * ask still open: that one stays, and this one shows as not allowed.
+     */
+    data class NotNow(val permission: WalkthroughPermission) : WalkthroughIntent
     data class PermissionResult(val permission: WalkthroughPermission, val granted: Boolean) : WalkthroughIntent
 
     /** Back from the system dialog or settings: a permission may have changed. */
     data object RefreshPermissions : WalkthroughIntent
     data object AddCity : WalkthroughIntent
+
+    /**
+     * The app language picked on the welcome screen (TASK-57.20): applied at once, as in
+     * Settings, so this and the following screens show in it.
+     */
+    data class ChooseLanguage(val hebrew: Boolean) : WalkthroughIntent
 
     /** Israel or Diaspora picked on its screen; saved when the screen is left. */
     data class ChooseIsraelMode(val mode: IsraelMode) : WalkthroughIntent

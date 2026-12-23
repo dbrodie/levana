@@ -168,13 +168,14 @@ fun WalkthroughContent(
                     screen = screen,
                     scroll = scroll,
                     pageLabel = stringResource(R.string.walkthrough_page_of, index + 1, count),
-                    permissionStatus = screen.permission?.let(state::status),
-                    permissionBlocked = screen.permission in blockedPermissions,
+                    permissionStatus = state::status,
+                    blockedPermissions = blockedPermissions,
                     israelMode = state.israelMode,
                     zmanimMethod = state.zmanimMethod,
                     actions = actions,
                     onAllow = onRequestPermission,
-                    onNotNow = { onIntent(WalkthroughIntent.NotNow) },
+                    onNotNow = { onIntent(WalkthroughIntent.NotNow(it)) },
+                    onChooseLanguage = { onIntent(WalkthroughIntent.ChooseLanguage(it)) },
                     onChooseIsraelMode = { onIntent(WalkthroughIntent.ChooseIsraelMode(it)) },
                     onChooseZmanimMethod = { onIntent(WalkthroughIntent.ChooseZmanimMethod(it)) },
                     onMethodDetails = { onIntent(WalkthroughIntent.OpenMethodDetails(it)) },
@@ -231,13 +232,14 @@ private fun WalkthroughPage(
     screen: FeatureScreen,
     scroll: ScrollState,
     pageLabel: String,
-    permissionStatus: PermissionStatus?,
-    permissionBlocked: Boolean,
+    permissionStatus: (WalkthroughPermission) -> PermissionStatus,
+    blockedPermissions: Set<WalkthroughPermission>,
     israelMode: IsraelMode?,
     zmanimMethod: ZmanimMethod?,
     actions: WalkthroughActions,
     onAllow: (WalkthroughPermission) -> Unit,
-    onNotNow: () -> Unit,
+    onNotNow: (WalkthroughPermission) -> Unit,
+    onChooseLanguage: (hebrew: Boolean) -> Unit,
     onChooseIsraelMode: (IsraelMode) -> Unit,
     onChooseZmanimMethod: (ZmanimMethod) -> Unit,
     onMethodDetails: (ZmanimMethod) -> Unit,
@@ -270,14 +272,18 @@ private fun WalkthroughPage(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 4.dp),
         )
-        if (screen.permission != null && permissionStatus != null) {
+        if (screen.asksLanguage) {
             Spacer(Modifier.height(20.dp))
+            LanguagePanel(onSelect = onChooseLanguage)
+        }
+        screen.permissions.forEachIndexed { index, permission ->
+            Spacer(Modifier.height(if (index == 0) 20.dp else 12.dp))
             PermissionPanel(
-                permission = screen.permission,
-                status = permissionStatus,
-                blocked = permissionBlocked,
-                onAllow = { onAllow(screen.permission) },
-                onNotNow = onNotNow,
+                permission = permission,
+                status = permissionStatus(permission),
+                blocked = permission in blockedPermissions,
+                onAllow = { onAllow(permission) },
+                onNotNow = { onNotNow(permission) },
             )
         }
         if (screen.asksIsraelMode && israelMode != null) {

@@ -98,8 +98,9 @@ class FoldableScreenshotTest(private val size: FoldableSize) : ScreenshotTest(Va
 }
 
 /**
- * The walkthrough's appearance screen at each baseline foldable size: its illustration grows with the
- * width, and on the landscape inner display it pushed the title below the fold (TASK-52.2).
+ * The walkthrough's widgets and appearance screen (the appearance screen before TASK-57.20) at
+ * each baseline foldable size: its illustration grows with the width, and on the landscape inner
+ * display it pushed the title below the fold (TASK-52.2).
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @Config(application = android.app.Application::class)
@@ -109,7 +110,7 @@ class FoldableWalkthroughScreenshotTest(private val size: FoldableSize) : Screen
 
     @Test
     fun appearance() {
-        runBlocking { preferences.markWalkthroughSeen(WalkthroughRegistry.screens.map { it.id } - "appearance") }
+        runBlocking { preferences.markWalkthroughSeen(WalkthroughRegistry.screens.map { it.id } - "widgets-appearance") }
         launch(hasText(string(R.string.walkthrough_appearance_title)))
         capture("foldable_walkthrough_appearance_${size.tag}")
     }

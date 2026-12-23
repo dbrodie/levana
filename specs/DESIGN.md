@@ -70,7 +70,7 @@ A change to how a screen looks is designed against this file and verified by com
 - **Sections.** `SettingsSection`: full-width divider above, a `titleSmall` `primary` header; the last section of a screen has none.
 - **Dialogs.** M3 `AlertDialog`: title, a one-line explanation of what the choice changes, then radio rows (`OptionDialog`); OK/Cancel when the choice is applied on OK. Dates are picked only with `HebrewDatePickerDialog`.
 - **Empty, error and permission states.** `CenteredMessage` for an empty list or search; a card with the explanation and `PermissionButton` / `PermissionBlockedNote` when a permission is missing or blocked.
-- **Walkthrough.** One page per feature: title, body, a live illustration built from the app's own composables in an `IllustrationCard` (wrapped in `Decorative`), dots for short runs and an "n of m" counter for long ones.
+- **Walkthrough.** Eight pages, one per feature or group of related features, the language choice first (TASK-57.20): title, body, a live illustration built from the app's own composables in an `IllustrationCard` (wrapped in `Decorative`), then the page's choices and permission asks, each in its own `surfaceContainerLow` panel (`shapes.large`). Dots for short runs and an "n of m" counter for long ones. App surfaces in an illustration are drawn at phone width and scaled down (`PhoneWidth`), and sample text wraps rather than being cut off.
 
 ### RTL and Hebrew
 

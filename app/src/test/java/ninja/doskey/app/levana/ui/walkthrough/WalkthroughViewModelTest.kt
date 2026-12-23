@@ -35,9 +35,15 @@ class WalkthroughViewModelTest {
     private val granted = mutableSetOf<WalkthroughPermission>()
     private val allIds = WalkthroughRegistry.screens.map { it.id }
 
+    /** The languages set from the walkthrough, in order: true for Hebrew. */
+    private val languagesSet = mutableListOf<Boolean>()
+
     private val device = object : WalkthroughDevice {
         override fun isGranted(permission: WalkthroughPermission) = permission in granted
         override fun isAvailable(screen: FeatureScreen) = true
+        override fun setAppLanguage(hebrew: Boolean) {
+            languagesSet += hebrew
+        }
     }
 
     @Before
@@ -102,8 +108,8 @@ class WalkthroughViewModelTest {
         assertEquals(allIds, state.screens.map { it.id })
         assertEquals(0, state.page)
         assertTrue(state.shownOnLaunch)
-        // Eleven screens since TASK-133.2 added the zmanim method: "n of m" (ARCHITECTURE_SPEC)
-        assertEquals(PageIndicator.COUNTER, state.indicator)
+        // Eight screens since TASK-57.20: dots (ARCHITECTURE_SPEC)
+        assertEquals(PageIndicator.DOTS, state.indicator)
         assertEquals(setOf(allIds[0]), awaitSeen(setOf(allIds[0])))
     }
 
@@ -119,12 +125,44 @@ class WalkthroughViewModelTest {
 
     @Test
     fun anUpgradeWithOneNewScreenShowsOnlyItAsASingleGotItScreen() {
-        // The real case (TASK-8): everything TASK-43 shipped was seen; the agenda screen is new
-        runBlocking { preferences.markWalkthroughSeen(allIds - "agenda") }
+        // The real case (TASK-133.2): every other screen was seen; the method step is new
+        runBlocking { preferences.markWalkthroughSeen(allIds - "zmanim-method") }
         val state = viewModel().started()
-        assertEquals(listOf("agenda"), state.screens.map { it.id })
+        assertEquals(listOf("zmanim-method"), state.screens.map { it.id })
         assertEquals(PageIndicator.NONE, state.indicator)
         assertTrue(state.isLastPage)
+    }
+
+    /**
+     * TASK-57.20: users of the eleven-screen walkthrough keep their seen state. After TASK-133.2
+     * nothing shows; before it, only the method step; a merged screen with nothing new to them
+     * never shows, and showing one records its own ID.
+     */
+    @Test
+    fun theOldSeenStateCarriesOverToTheMergedScreens() {
+        val eleven = setOf(
+            "welcome-hebrew-calendar", "zmanim-location", "israel-diaspora", "zmanim-method", "days-shabbat-holidays",
+            "agenda", "personal-events", "reminders", "device-calendars", "widgets", "appearance",
+        )
+        runBlocking { preferences.markWalkthroughSeen(eleven) }
+        val after = viewModel().started()
+        assertFalse(after.showing)
+        assertFalse(after.shownOnLaunch)
+
+        AppDataStores.clearPreferences(app)
+        runBlocking { preferences.markWalkthroughSeen(eleven - "zmanim-method") }
+        assertEquals(listOf("zmanim-method"), viewModel().started().screens.map { it.id })
+
+        // Before TASK-8: the Agenda is new to them, so the merged calendar screen shows
+        AppDataStores.clearPreferences(app)
+        val beforeAgenda = eleven - "agenda" - "israel-diaspora" - "zmanim-method"
+        runBlocking { preferences.markWalkthroughSeen(beforeAgenda) }
+        val vm = viewModel()
+        assertEquals(listOf("israel-diaspora", "zmanim-method", "calendar"), vm.started().screens.map { it.id })
+        vm.onIntent(WalkthroughIntent.Finish)
+        val all = beforeAgenda + listOf("israel-diaspora", "zmanim-method", "calendar")
+        assertEquals(all, awaitSeen(all))
+        assertFalse(viewModel().started().showing)
     }
 
     @Test
@@ -256,11 +294,58 @@ class WalkthroughViewModelTest {
         val vm = viewModel()
         vm.started()
         vm.onIntent(WalkthroughIntent.PageShown(1))
-        vm.onIntent(WalkthroughIntent.NotNow)
+        vm.onIntent(WalkthroughIntent.NotNow(WalkthroughPermission.LOCATION))
         assertEquals(2, vm.state.value.page)
-        vm.onIntent(WalkthroughIntent.PageShown(allIds.lastIndex))
-        vm.onIntent(WalkthroughIntent.NotNow)
-        assertFalse(vm.state.value.showing)
+        assertEquals(PermissionStatus.NOT_GRANTED, vm.state.value.status(WalkthroughPermission.LOCATION))
+        val last = listOf(WalkthroughRegistry.screens.first { it.id == "personal-events" })
+        val single = viewModel(registry = last)
+        single.started()
+        single.onIntent(WalkthroughIntent.NotNow(WalkthroughPermission.CONTACTS))
+        assertFalse(single.state.value.showing)
+    }
+
+    /**
+     * TASK-57.20: on the screen with two asks, Not now on one keeps the screen while the other
+     * is open, and shows the first as not allowed; Not now on the last open one moves on.
+     */
+    @Test
+    fun notNowOnAScreenWithTwoAsksWaitsForTheOther() {
+        val vm = viewModel()
+        vm.started()
+        val page = allIds.indexOf("reminders-device-calendars")
+        vm.onIntent(WalkthroughIntent.PageShown(page))
+        vm.onIntent(WalkthroughIntent.NotNow(WalkthroughPermission.NOTIFICATIONS))
+        assertEquals(page, vm.state.value.page)
+        assertEquals(PermissionStatus.DENIED, vm.state.value.status(WalkthroughPermission.NOTIFICATIONS))
+        assertEquals(PermissionStatus.NOT_GRANTED, vm.state.value.status(WalkthroughPermission.CALENDAR))
+        vm.onIntent(WalkthroughIntent.NotNow(WalkthroughPermission.CALENDAR))
+        assertEquals(page + 1, vm.state.value.page)
+
+        // With the other ask granted, the first Not now moves on
+        granted += WalkthroughPermission.CALENDAR
+        val next = viewModel(showOnLaunch = false)
+        next.onIntent(WalkthroughIntent.Replay)
+        next.onIntent(WalkthroughIntent.PageShown(page))
+        next.onIntent(WalkthroughIntent.NotNow(WalkthroughPermission.NOTIFICATIONS))
+        assertEquals(page + 1, next.state.value.page)
+    }
+
+    /**
+     * TASK-57.20: the language is chosen on the first screen and applied at once; the run keeps
+     * its page (the activity restarts in the language around this activity-scoped model).
+     */
+    @Test
+    fun theLanguageIsChosenOnTheFirstScreenAndAppliedAtOnce() {
+        assertTrue(WalkthroughRegistry.screens.first().asksLanguage)
+        val vm = viewModel()
+        vm.started()
+        vm.onIntent(WalkthroughIntent.ChooseLanguage(hebrew = true))
+        assertEquals(listOf(true), languagesSet)
+        assertEquals(0, vm.state.value.page)
+        assertTrue(vm.state.value.showing)
+        vm.onIntent(WalkthroughIntent.ChooseLanguage(hebrew = false))
+        assertEquals(listOf(true, false), languagesSet)
+        assertEquals(allIds, vm.state.value.screens.map { it.id })
     }
 
     // ── TASK-126: Israel / Diaspora ──────────────────────────────────────────────────────

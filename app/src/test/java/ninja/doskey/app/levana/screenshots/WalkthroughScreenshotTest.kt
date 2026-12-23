@@ -25,8 +25,8 @@ import org.robolectric.annotation.Config
 /**
  * The feature walkthrough (TASK-43) as it opens in [ninja.doskey.app.levana.MainActivity]:
  * each screen with its permission asks, the granted states, and runs of 1, 3 and 12 screens
- * for the page indicator (the run of 1 is the agenda screen after an update). The full run is
- * eleven screens since TASK-133.2, so it counts "n of 11".
+ * for the page indicator (the run of 1 is the method step after an update). The full run is
+ * eight screens since TASK-57.20, so it has dots.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @Config(application = android.app.Application::class, qualifiers = ScreenshotTest.DEVICE)
@@ -55,19 +55,23 @@ class WalkthroughScreenshotTest(variant: Variant) : ScreenshotTest(variant) {
             Manifest.permission.READ_CALENDAR,
         )
         walkThrough(screens) { screen ->
-            if (screen.permission != null) capture("walkthrough_${screen.id.replace('-', '_')}_granted")
+            if (screen.permissions.isNotEmpty()) capture("walkthrough_${screen.id.replace('-', '_')}_granted")
         }
     }
 
     /**
-     * TASK-8: someone who saw TASK-43's walkthrough gets only the agenda screen. A run of one
-     * screen: no dots, no Skip, Back or Next, just Got it.
+     * TASK-57.20: on the screen with two asks, Not now on the first leaves the screen open for
+     * the second, and the first says it can be allowed later.
      */
     @Test
-    fun agendaAfterUpdate() {
-        runBlocking { preferences.markWalkthroughSeen(ids - "agenda") }
-        launch(hasText(string(R.string.walkthrough_agenda_title)))
-        capture("walkthrough_agenda_update")
+    fun remindersNotNowOnTheFirstAsk() {
+        runBlocking { preferences.markWalkthroughSeen(ids - "reminders-device-calendars") }
+        launch(hasText(string(R.string.walkthrough_reminders_title)))
+        compose.onAllNodes(hasText(string(R.string.walkthrough_not_now)))[0].performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNode(hasText(string(R.string.walkthrough_permission_denied))).performScrollTo()
+        compose.waitForIdle()
+        capture("walkthrough_reminders_device_calendars_not_now")
     }
 
     /**
@@ -131,8 +135,8 @@ class WalkthroughScreenshotTest(variant: Variant) : ScreenshotTest(variant) {
         runBlocking { preferences.markWalkthroughSeen(ids.dropLast(3)) }
         walkThrough(screens.takeLast(3)) { screen ->
             when (screen.id) {
-                "device-calendars" -> capture("walkthrough_run_3_first")
-                "appearance" -> capture("walkthrough_run_3_last")
+                "personal-events" -> capture("walkthrough_run_3_first")
+                "widgets-appearance" -> capture("walkthrough_run_3_last")
             }
         }
     }
@@ -141,7 +145,7 @@ class WalkthroughScreenshotTest(variant: Variant) : ScreenshotTest(variant) {
     @Test
     fun runOfTwelve() {
         val twelve = screens + screens.take(12 - screens.size).mapIndexed { i, screen ->
-            FeatureScreen("extra-$i", screen.title, screen.body, screen.permission, illustration = screen.illustration)
+            FeatureScreen("extra-$i", screen.title, screen.body, screen.permissions, illustration = screen.illustration)
         }
         koin.loadModules(
             listOf(module { viewModel { WalkthroughViewModel(get(), get(), get(), get(), twelve) } }),

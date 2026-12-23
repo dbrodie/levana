@@ -1,12 +1,15 @@
 package ninja.doskey.app.levana.ui.walkthrough
 
 import android.app.Application
+import android.app.LocaleManager
 import android.content.Intent
+import android.os.LocaleList
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import kotlinx.coroutines.flow.first
@@ -25,7 +28,7 @@ import org.robolectric.annotation.Config
 
 /**
  * The walkthrough in the real [MainActivity] (TASK-43): when it opens, deep links, Skip,
- * a single Got it screen, replay from About and its TalkBack labels. No images are captured.
+ * a single Got it screen, the language choice, replay from About and its TalkBack labels. No images are captured.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, qualifiers = ScreenshotTest.DEVICE)
@@ -53,6 +56,19 @@ class WalkthroughLaunchTest : ScreenshotTest(Variant.EN_LIGHT) {
         }
     }
 
+    /**
+     * Presses Next until [title]'s page shows: the welcome page is taller than the screen, so
+     * Next first scrolls it to the language choice (TASK-65, TASK-57.20).
+     */
+    private fun nextUntil(title: String) {
+        val page = hasText(title) and onScreen()
+        for (press in 1..MAX_NEXT_PRESSES) {
+            clickable(string(R.string.walkthrough_next)).performClick()
+            compose.waitForIdle()
+            if (compose.onAllNodes(page).fetchSemanticsNodes().isNotEmpty()) return
+        }
+    }
+
     @Test
     fun aNormalLaunchOpensItAndSkipLeadsToTheCalendar() {
         enableWalkthrough()
@@ -74,7 +90,7 @@ class WalkthroughLaunchTest : ScreenshotTest(Variant.EN_LIGHT) {
 
     @Test
     fun oneNewScreenShowsOnlyGotIt() {
-        runBlocking { preferences.markWalkthroughSeen(allIds - "appearance") }
+        runBlocking { preferences.markWalkthroughSeen(allIds - "widgets-appearance") }
         enableWalkthrough()
         launch(hasText(string(R.string.walkthrough_appearance_title)))
         for (absent in listOf(R.string.walkthrough_skip, R.string.walkthrough_next, R.string.walkthrough_back)) {
@@ -90,8 +106,8 @@ class WalkthroughLaunchTest : ScreenshotTest(Variant.EN_LIGHT) {
         enableWalkthrough()
         launch(hasText(welcome))
         await(hasText(welcome) and hasStateDescription(string(R.string.walkthrough_page_of, 1, allIds.size)) and isHeading())
-        clickable(string(R.string.walkthrough_next)).performClick()
         val second = string(R.string.walkthrough_location_title)
+        nextUntil(second)
         await(hasText(second) and hasStateDescription(string(R.string.walkthrough_page_of, 2, allIds.size)) and onScreen())
         clickable(string(R.string.walkthrough_back))
         clickable(string(R.string.walkthrough_skip))
@@ -104,6 +120,25 @@ class WalkthroughLaunchTest : ScreenshotTest(Variant.EN_LIGHT) {
         clickable(string(R.string.settings_israel_mode_diaspora))
     }
 
+    /**
+     * TASK-57.20: the welcome screen sets the per-app language, as Settings does. The restart
+     * in the new language is the system's, so it is checked on an emulator (task notes).
+     */
+    @Test
+    fun theWelcomeScreenSetsTheAppLanguage() {
+        val locales = app.getSystemService(LocaleManager::class.java)
+        try {
+            enableWalkthrough()
+            launch(hasText(welcome))
+            await(hasText("English") and isSelected())
+            clickable("עברית").performScrollTo().performClick()
+            compose.waitForIdle()
+            assertTrue(locales.applicationLocales[0]?.language in setOf("iw", "he"))
+        } finally {
+            locales.applicationLocales = LocaleList.getEmptyLocaleList()
+        }
+    }
+
     @Test
     fun replayFromAboutReturnsToAboutAndKeepsTheSeenState() {
         runBlocking { preferences.markWalkthroughSeen(allIds.take(2)) }
@@ -112,7 +147,7 @@ class WalkthroughLaunchTest : ScreenshotTest(Variant.EN_LIGHT) {
         awaitText(VERSION_NAME)
         clickable(string(R.string.walkthrough_show_again)).performClick()
         await(hasText(welcome))
-        clickable(string(R.string.walkthrough_next)).performClick()
+        nextUntil(string(R.string.walkthrough_location_title))
         await(hasText(string(R.string.walkthrough_location_title)) and onScreen())
         clickable(string(R.string.walkthrough_skip)).performClick()
         await(hasText(string(R.string.walkthrough_show_again)))
@@ -126,5 +161,9 @@ class WalkthroughLaunchTest : ScreenshotTest(Variant.EN_LIGHT) {
 
     private fun isHeading() = SemanticsMatcher("is a heading") {
         it.config.getOrNull(SemanticsProperties.Heading) != null
+    }
+
+    private companion object {
+        const val MAX_NEXT_PRESSES = 6
     }
 }

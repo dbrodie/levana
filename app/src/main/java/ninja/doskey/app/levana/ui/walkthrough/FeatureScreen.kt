@@ -15,20 +15,29 @@ import ninja.doskey.app.levana.ui.icons.LevanaIcons
  * One walkthrough screen, introducing one major feature (TASK-43).
  *
  * [id] is permanent: it is what the app records as seen, so it is never renamed or reused.
- * [isAvailable] hides the screen on devices without the feature. [permission], when set, is
- * requested on the screen with a short explanation. [asksIsraelMode] puts the Israel / Diaspora
- * choice on the screen (TASK-126); [asksZmanimMethod] the zmanim method's (TASK-133.2).
+ * [replaces] lists the retired screens merged into this one (TASK-57.20): someone who saw them
+ * all has seen its content, so it counts as seen. [isAvailable] hides the screen on devices
+ * without the feature. Each of [permissions] is requested on the screen with a short
+ * explanation, in order. [asksLanguage] puts the app language choice on the screen
+ * (TASK-57.20), [asksIsraelMode] the Israel / Diaspora choice (TASK-126) and
+ * [asksZmanimMethod] the zmanim method's (TASK-133.2).
  */
 class FeatureScreen(
     val id: String,
     @StringRes val title: Int,
     @StringRes val body: Int,
-    val permission: WalkthroughPermission? = null,
+    val permissions: List<WalkthroughPermission> = emptyList(),
+    val replaces: Set<String> = emptySet(),
+    val asksLanguage: Boolean = false,
     val asksIsraelMode: Boolean = false,
     val asksZmanimMethod: Boolean = false,
     val isAvailable: (Context) -> Boolean = { true },
     val illustration: @Composable (WalkthroughActions) -> Unit,
-)
+) {
+    /** Seen by its own ID, or by having seen every screen it replaces. */
+    fun isSeenIn(seenIds: Set<String>): Boolean =
+        id in seenIds || (replaces.isNotEmpty() && seenIds.containsAll(replaces))
+}
 
 /**
  * What an interactive illustration can do and show: the zmanim screen's Add city, and the
@@ -84,7 +93,10 @@ enum class WalkthroughPermission(
 enum class PermissionStatus {
     NOT_GRANTED,
 
-    /** Refused in this run; the screen says it can be allowed later. */
+    /**
+     * Refused in this run, or put off with Not now while the screen still has another ask; the
+     * screen says it can be allowed later.
+     */
     DENIED,
     GRANTED,
 }
