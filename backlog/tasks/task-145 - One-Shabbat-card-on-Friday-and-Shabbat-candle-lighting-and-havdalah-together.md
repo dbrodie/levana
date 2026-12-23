@@ -1,16 +1,16 @@
 ---
 id: TASK-145
 title: 'One Shabbat card on Friday and Shabbat: candle lighting and havdalah together'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-23T20:34:55Z'
-updated_date: '2026-12-23T21:25:34Z'
+updated_date: '2026-12-23T21:37:13Z'
 field_updated_at:
-  status: '2026-12-23T20:34:56.016Z'
+  status: '2026-12-23T21:37:13.709Z'
   assignee: '2026-12-23T20:34:56.017Z'
-  content: '2026-12-23T21:25:34.784Z'
   labels: '2026-12-23T21:25:34.784Z'
+  content: '2026-12-23T21:37:13.709Z'
 labels:
   - daysheet
   - shabbat
@@ -27,6 +27,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-23T21:25:34Z'
     checked: {ac: [1, 2, 3]}
+  - at: '2026-12-23T21:37:13Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -78,4 +81,6 @@ Verification (tested on the TASK-145 commit, parent 265f9170):
 - Limitations: no emulator run. Robolectric renders cover the change; there are no widget, notification or lifecycle changes.
 - Handover: backlog/handover/TASK-145.md, with 2 drafts (walkthrough Pesach illustration; walkthrough first page at 200% on the Fold8 cover) and the store-listing note.
 Store listing: the walkthrough's first-page illustration and any day-sheet store screenshot of a Friday or Shabbat now show the whole Shabbat card (candle lighting, havdalah, Rabbeinu Tam).
+
+CI run 51442304919 passed on master (d563b9dbad324ae6f8425a2ca155484bb149ff75).
 <!-- SECTION:NOTES:END -->
