@@ -12,6 +12,8 @@ import java.time.LocalDate
 
 
 data class SettingsState(
+    /** Whether preferences have been read; until then the other fields are placeholders. */
+    val loaded: Boolean = false,
     val currentLocationName: String = "",
     val currentLocationLatitude: Double = 0.0,
     /** Whether the current location is the device's location rather than the time-zone city. */

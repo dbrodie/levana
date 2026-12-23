@@ -40,6 +40,8 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     /** Opens a method's details page from the chooser; null hides its info buttons. */
     onZmanimMethodDetails: ((ZmanimMethod) -> Unit)? = null,
+    /** Opens the candle-lighting customs page from the candle-lighting dialog; null hides its link. */
+    onCandleLightingCustoms: (() -> Unit)? = null,
     viewModel: SettingsViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -53,7 +55,8 @@ fun SettingsScreen(
         onDeveloperSettings = onDeveloperSettings,
         onAbout = onAbout,
         modifier = modifier,
-        onZmanimMethodDetails = onZmanimMethodDetails
+        onZmanimMethodDetails = onZmanimMethodDetails,
+        onCandleLightingCustoms = onCandleLightingCustoms
     )
 }
 
@@ -67,7 +70,8 @@ fun SettingsContent(
     onDeveloperSettings: () -> Unit,
     onAbout: () -> Unit,
     modifier: Modifier = Modifier,
-    onZmanimMethodDetails: ((ZmanimMethod) -> Unit)? = null
+    onZmanimMethodDetails: ((ZmanimMethod) -> Unit)? = null,
+    onCandleLightingCustoms: (() -> Unit)? = null
 ) {
     var showZmanimMethodDialog by rememberSaveable { mutableStateOf(false) }
     var showYahrzeitLeapDialog by rememberSaveable { mutableStateOf(false) }
@@ -142,7 +146,7 @@ fun SettingsContent(
         )
         ListItem(
             headlineContent = { Text(stringResource(R.string.settings_candle_lighting_label)) },
-            supportingContent = { Text(candleLightingSummary(state.candleLighting)) },
+            supportingContent = { Text(candleLightingSummary(state.candleLighting, state.zmanimCity.takeIf { state.loaded })) },
             trailingContent = {
                 Icon(LevanaIcons.OpenDetail, contentDescription = null)
             },
@@ -350,8 +354,16 @@ fun SettingsContent(
     if (showCandleLightingDialog) {
         CandleLightingDialog(
             setting = state.candleLighting,
+            city = state.zmanimCity.takeIf { state.loaded },
             onConfirm = { onIntent(SettingsIntent.SetCandleLighting(it)) },
-            onDismiss = { showCandleLightingDialog = false }
+            onDismiss = { showCandleLightingDialog = false },
+            // The dialog closes, unapplied, as the zmanim method chooser does for its details page
+            onShowCustoms = onCandleLightingCustoms?.let { open ->
+                {
+                    showCandleLightingDialog = false
+                    open()
+                }
+            }
         )
     }
 

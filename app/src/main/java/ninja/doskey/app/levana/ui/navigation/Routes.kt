@@ -48,6 +48,10 @@ data object CalendarSelectionRoute
 @Serializable
 data object HalachicTimesSettingsRoute
 
+/** The candle-lighting customs table (TASK-143), from the candle-lighting dialog. */
+@Serializable
+data object CandleLightingCustomsRoute
+
 @Serializable
 data object LocationsSettingsRoute
 

@@ -67,7 +67,8 @@ class SettingsScreenshotTest(variant: Variant) : ScreenshotTest(variant) {
         // One of each dialog: the yahrzeit missing-day dialog stands for every OptionDialog
         // (the other yahrzeit rules and the theme), which differ only in their strings
         dialog(R.string.settings_israel_diaspora_label, "israel_mode")
-        // Candle lighting time: the local custom, then my own number with its slider (TASK-125.3)
+        // Candle lighting time: the local custom with the selected city's (Jerusalem's) and the
+        // link to the customs page (TASK-143), then my own number with its slider (TASK-125.3)
         clickable(string(R.string.settings_candle_lighting_label)).performScrollTo().performClick()
         compose.waitForIdle()
         capture("settings_dialog_candle_lighting")
@@ -83,6 +84,25 @@ class SettingsScreenshotTest(variant: Variant) : ScreenshotTest(variant) {
         dialog(R.string.settings_yahrzeit_missing_day_label, "yahrzeit_missing_day")
         dialog(R.string.settings_app_language_label, "app_language")
         dialog(R.string.settings_notify_mode, "candle_mode")
+    }
+
+    /**
+     * TASK-143: the candle-lighting dialog's link opens the customs page (the dialog closes), its
+     * table built from the customs with Jerusalem's marked, and back returns to Settings.
+     */
+    @Test
+    fun candleLightingCustoms() {
+        openSettings()
+        clickable(string(R.string.settings_candle_lighting_label)).performScrollTo().performClick()
+        clickable(string(R.string.settings_candle_lighting_see_customs)).performClick()
+        awaitGone(hasText(string(R.string.settings_candle_lighting_follow_local)))
+        // The intro, not a column header: at a large font the table has none (its rows stack)
+        awaitText(string(R.string.candle_customs_intro))
+        // The selected city's custom, once the page has read it
+        awaitText(string(R.string.candle_customs_your_city))
+        capture("settings_candle_lighting_customs")
+        compose.onNode(hasContentDescription(string(R.string.back))).performClick()
+        awaitText(string(R.string.settings_candle_lighting_label))
     }
 
     /** TASK-133.2: the chooser, each method with its rule and its details button; the stored method checked. */

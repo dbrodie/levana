@@ -1,8 +1,8 @@
 package ninja.doskey.app.levana.ui.settings
 
-import ninja.doskey.app.levana.domain.candle.CandleLightingCustom
+import ninja.doskey.app.levana.domain.candle.CandleLightingCustoms
 import ninja.doskey.app.levana.domain.candle.SunsetBasis
-import ninja.doskey.app.levana.ui.candleLightingCustomName
+import ninja.doskey.app.levana.domain.model.Location
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -205,18 +206,18 @@ internal fun AppLanguageDialog(
 }
 
 /**
- * The candle-lighting row's summary (TASK-125.3, TASK-132): the customs it follows, from
- * [CandleLightingCustom], with Jerusalem's sunset basis, or the user's own number and its
- * sunset, which apply everywhere.
+ * The candle-lighting row's summary (TASK-125.3, TASK-132): under the local custom, [city]'s
+ * custom (TASK-143; just the choice while the city is unknown), or the user's own number and
+ * its sunset, which apply everywhere.
  */
 @Composable
-internal fun candleLightingSummary(setting: CandleLightingSetting): String = when (setting) {
-    CandleLightingSetting.LocalCustom -> stringResource(
-        R.string.settings_candle_lighting_local_summary,
-        CandleLightingCustom.JERUSALEM.minutes, CandleLightingCustom.HAIFA.minutes,
-        CandleLightingCustom.TEL_AVIV.minutes, CandleLightingCustom.ISRAEL.minutes,
-        CandleLightingCustom.DIASPORA.minutes,
-    )
+internal fun candleLightingSummary(setting: CandleLightingSetting, city: Location?): String = when (setting) {
+    CandleLightingSetting.LocalCustom -> if (city == null) {
+        stringResource(R.string.settings_candle_lighting_follow_local)
+    } else {
+        val custom = CandleLightingCustoms.customFor(city)
+        stringResource(R.string.settings_candle_lighting_local_summary, city.name, custom.minutes, candleLightingSunset(custom.basis))
+    }
     is CandleLightingSetting.Own -> when (setting.basis) {
         SunsetBasis.SEA_LEVEL -> stringResource(R.string.settings_candle_lighting_own_summary, setting.minutes)
         SunsetBasis.ELEVATION -> stringResource(R.string.settings_candle_lighting_own_elevation_summary, setting.minutes)
@@ -224,16 +225,19 @@ internal fun candleLightingSummary(setting: CandleLightingSetting): String = whe
 }
 
 /**
- * Candle lighting time (TASK-125.3, TASK-132): follow the local custom, shown as the table of
- * customs (each group's minutes and sunset, then its places), or use a fixed number, set on a
- * 10–60 minute slider, counted from sunset at sea level or at the city's height. Applied on OK;
- * the fixed number starts at 18 from sea level when switching from the local custom.
+ * Candle lighting time (TASK-125.3, TASK-132): follow the local custom, or use a fixed number,
+ * set on a 10–60 minute slider, counted from sunset at sea level or at the city's height.
+ * Applied on OK; the fixed number starts at 18 from sea level when switching from the local
+ * custom. The local custom's row says [city]'s custom, when known (TASK-143); the dialog ends in
+ * a link to the customs page, which lists every place's ([onShowCustoms]; none when null).
  */
 @Composable
 internal fun CandleLightingDialog(
     setting: CandleLightingSetting,
     onConfirm: (CandleLightingSetting) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    city: Location? = null,
+    onShowCustoms: (() -> Unit)? = null,
 ) {
     var own by rememberSaveable(setting) { mutableStateOf(setting is CandleLightingSetting.Own) }
     var minutes by rememberSaveable(setting) {
@@ -251,12 +255,17 @@ internal fun CandleLightingDialog(
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 Column(modifier = Modifier.selectableGroup()) {
-                    listOf(
-                        false to stringResource(R.string.settings_candle_lighting_follow_local),
-                        true to stringResource(R.string.settings_candle_lighting_use_own),
-                    ).forEach { (value, label) ->
-                        RadioRow(label = label, selected = own == value, onClick = { own = value })
-                    }
+                    RadioRow(
+                        label = stringResource(R.string.settings_candle_lighting_follow_local),
+                        supporting = city?.let { candleLightingCityCustom(it, CandleLightingCustoms.customFor(it)) },
+                        selected = !own,
+                        onClick = { own = false }
+                    )
+                    RadioRow(
+                        label = stringResource(R.string.settings_candle_lighting_use_own),
+                        selected = own,
+                        onClick = { own = true }
+                    )
                 }
                 if (own) {
                     Spacer(modifier = Modifier.height(8.dp))
@@ -285,9 +294,13 @@ internal fun CandleLightingDialog(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                } else {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    CandleLightingCustomsTable()
+                }
+                if (onShowCustoms != null) {
+                    // Its label aligned with the text above: the button's own padding sits outside the column
+                    TextButton(
+                        onClick = onShowCustoms,
+                        modifier = Modifier.padding(top = 4.dp).offset(x = (-12).dp)
+                    ) { Text(stringResource(R.string.settings_candle_lighting_see_customs)) }
                 }
             }
         },
@@ -305,8 +318,9 @@ internal fun CandleLightingDialog(
     )
 }
 
+/** A radio row; [supporting], when given, is a second line in `bodyMedium` `onSurfaceVariant`. */
 @Composable
-private fun RadioRow(label: String, selected: Boolean, onClick: () -> Unit) {
+private fun RadioRow(label: String, selected: Boolean, onClick: () -> Unit, supporting: String? = null) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -315,40 +329,15 @@ private fun RadioRow(label: String, selected: Boolean, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         RadioButton(selected = selected, onClick = null)
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.padding(start = 12.dp)
-        )
-    }
-}
-
-/**
- * The local customs (TASK-132): one entry per minutes and sunset, in [CandleLightingCustom]'s
- * order, e.g. "40 min (at the city's height)" over "Jerusalem, Beitar Illit, …".
- */
-@Composable
-private fun CandleLightingCustomsTable() {
-    val groups = CandleLightingCustom.entries.groupBy { it.minutes to it.basis }
-    Column {
-        groups.forEach { (key, customs) ->
-            val (groupMinutes, groupBasis) = key
-            val sunset = stringResource(
-                when (groupBasis) {
-                    SunsetBasis.SEA_LEVEL -> R.string.candle_sunset_sea_level
-                    SunsetBasis.ELEVATION -> R.string.candle_sunset_city_height
-                }
-            )
-            Text(
-                text = stringResource(R.string.settings_candle_lighting_group, groupMinutes, sunset),
-                style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.padding(top = 6.dp)
-            )
-            Text(
-                text = customs.map { candleLightingCustomName(it) }.joinToString(", "),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        Column(modifier = Modifier.padding(start = 12.dp)) {
+            Text(text = label, style = MaterialTheme.typography.bodyLarge)
+            if (supporting != null) {
+                Text(
+                    text = supporting,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }

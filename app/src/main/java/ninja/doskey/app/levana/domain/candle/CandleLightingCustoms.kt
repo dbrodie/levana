@@ -18,13 +18,15 @@ enum class SunsetBasis {
  * A place's candle-lighting custom: how many [minutes] before which sunset ([basis]) candles are
  * lit there, as its own rabbinate chose (TASK-125, TASK-132). An [SunsetBasis.ELEVATION] custom
  * counts from the sunset at [height] metres: GeoNames' height (its DEM) at the place's bundled
- * point. The constant itself is the label key for the place it covers. Declared in the order
- * Settings lists them: most minutes first, the elevation customs before the sea-level ones.
+ * point. The constant itself is the label key for the place it covers. Declared most minutes
+ * first, the elevation customs before the sea-level ones; the customs page lists the places
+ * alphabetically, with [ISRAEL] and [DIASPORA] last (TASK-143).
  *
  * The table, its sources and its confidence are TASK-132's (from the 2026-12-22 research): the
  * Ministry of Religious Services' published times for Jerusalem, Tel Aviv, Haifa and
  * Be'er Sheva, luachs (Itim LeBina, Chazon Shamayim) and rabbinic sources for the others. A
- * place not listed has [ISRAEL]'s or [DIASPORA]'s default, not a guess.
+ * place not listed has [ISRAEL]'s or [DIASPORA]'s default, not a guess. [ISRAEL]'s default is
+ * the owner's choice, not the sources' (TASK-143).
  */
 enum class CandleLightingCustom(
     val minutes: Int,
@@ -79,9 +81,11 @@ enum class CandleLightingCustom(
 
     /**
      * The rest of Israel, the towns bordering Jerusalem among them (Mevaseret, Ma'ale Adumim),
-     * and the places whose custom is unresolved (Beit Shemesh, Rehovot, Elad and others).
+     * and the places whose custom is unresolved (Beit Shemesh, Rehovot, Elad and others). 18 by
+     * the owner's decision of 2026-12-23 (TASK-143); the sources (the Ministry's Be'er Sheva
+     * times, TASK-132) say 20.
      */
-    ISRAEL(20),
+    ISRAEL(18),
 
     /** Everywhere outside Israel. */
     DIASPORA(18),
