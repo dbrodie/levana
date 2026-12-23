@@ -39,6 +39,38 @@ internal fun keyTimes(info: ShabbatInfo?): List<KeyTime> = buildList {
 }
 
 /**
+ * The key times of the Shabbat / Yom Tov run [date] belongs to, the same on its eve and on each
+ * of its days (TASK-145): every evening's candle lighting from the eve on, then the last day's
+ * havdalah (with its Rabbeinu Tam line), past ones included. A run with a Yom Tov labels each
+ * time with its weekday; a plain Shabbat's are unlabelled. Read day by day from [shabbatInfoOn],
+ * as [keyTimes] shows one day's. Empty on a day outside a run.
+ */
+internal fun runKeyTimes(date: LocalDate, shabbatInfoOn: (LocalDate) -> ShabbatInfo?): List<KeyTime> {
+    val infos = mutableMapOf<LocalDate, ShabbatInfo?>()
+    fun at(d: LocalDate) = infos.getOrPut(d) { shabbatInfoOn(d) }
+    fun isHoly(d: LocalDate) = at(d)?.let { it.isShabbat || it.isYomTov } == true
+    // Back to the eve, the weekday before the run's first holy day
+    var eve = date
+    repeat(MAX_RUN_DAYS) { if (isHoly(eve)) eve = eve.minusDays(1) }
+    if (at(eve)?.hasCandleLighting != true) return emptyList()
+    // The eve, then each holy day up to the one that ends with havdalah
+    val run = buildList {
+        var d = eve
+        while (size <= MAX_RUN_DAYS) {
+            val info = at(d) ?: break
+            add(d to info)
+            if (!info.hasCandleLighting) break
+            d = d.plusDays(1)
+        }
+    }
+    val withYomTov = run.any { (_, info) -> info.isYomTov }
+    return run.flatMap { (d, info) -> keyTimes(info).map { if (withYomTov) it.copy(weekday = d.dayOfWeek) else it } }
+}
+
+/** More days than a run has, eve included (eve, two days of Yom Tov, Shabbat). */
+private const val MAX_RUN_DAYS = 4
+
+/**
  * The festivals whose days are counted differently in Israel and the Diaspora, by their
  * festival key (see [DaySpan.ofHoliday]): Pesach 7 or 8 days, Sukkot's Yom Tov days, Shavuot 1
  * or 2. Rosh Hashana is two days everywhere.
@@ -71,8 +103,10 @@ private fun secondFastEnd(fast: FastTimes, tomorrow: Boolean = false): KeyTime? 
 /**
  * [day]'s cards, in order: Shabbat (on Friday the coming one, from [nextDay]), Yom Tov / Chol
  * Hamoed and other Torah-festival days, then the other observances (Rosh Chodesh, Chanukah,
- * fasts, …) and the Omer. Candle lighting and havdalah go on the first of the Shabbat and
- * Yom Tov cards, so the collapsed sheet shows them. An ordinary weekday has none. With
+ * fasts, …) and the Omer. The Shabbat / Yom Tov run's candle lighting and havdalah
+ * ([runKeyTimes], from [shabbatInfoOn]) go on the first of the Shabbat and Yom Tov cards, so
+ * the collapsed sheet shows them; Friday's Shabbat card is Shabbat's own, with its Mevarchim
+ * and molad (TASK-145). An ordinary weekday has none. With
  * [isInIsrael] given, a Pesach, Sukkot or Shavuot day count also names the calendar it follows.
  *
  * A fast's card carries its times from [fastTimesOn] (the selected city's). On the day before a
@@ -84,6 +118,7 @@ internal fun buildDayCards(
     day: DayInfo,
     nextDay: DayInfo,
     dayInfoOn: (LocalDate) -> DayInfo,
+    shabbatInfoOn: (LocalDate) -> ShabbatInfo?,
     isInIsrael: Boolean? = null,
     fastTimesOn: (LocalDate) -> FastTimes?,
 ): List<DayCardModel> {
@@ -119,14 +154,14 @@ internal fun buildDayCards(
             isErev = true,
             parsha = nextDay.parsha, parshaHebrew = nextDay.parshaHebrew,
             specialShabbat = nextDay.specialShabbat, specialShabbatHebrew = nextDay.specialShabbatHebrew,
-            molad = null,
+            molad = nextDay.molad,
         )
         else -> null
     }
     // Shabbat first when there is one: its candles or havdalah are Shabbat's, even on Chol Hamoed
     val holy: MutableList<DayCardModel> =
         (listOfNotNull(shabbat) + observances.filter { it.holiday.category == HolidayCategory.TORAH }).toMutableList()
-    val times = keyTimes(day.shabbatInfo)
+    val times = runKeyTimes(date, shabbatInfoOn)
     if (times.isNotEmpty()) {
         if (holy.isEmpty()) holy += DayCardModel.Observance(YOM_TOV)
         holy[0] = when (val first = holy[0]) {

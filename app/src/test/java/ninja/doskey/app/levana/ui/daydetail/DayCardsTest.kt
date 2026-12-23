@@ -39,10 +39,12 @@ class DayCardsTest {
 
     /** The default method (Eretz Yisrael – Ashkenaz) adds Rabbeinu Tam under havdalah, and a second fast end. */
     private val havdalahLines = listOf(ZmanimRepository.HAVDALAH, ZmanimRepository.HAVDALAH_RABBEINU_TAM)
+    /** A Shabbat's card, on Friday and on Shabbat: Friday's candle lighting, then havdalah (TASK-145). */
+    private val shabbatLines = listOf(ZmanimRepository.CANDLE_LIGHTING) + havdalahLines
     private val minorFastLines = listOf(ZmanimRepository.FAST_BEGINS, ZmanimRepository.FAST_ENDS, ZmanimRepository.FAST_ENDS_LECHUMRA)
 
     private fun cards(date: LocalDate, city: Location = newYork) =
-        buildDayCards(info(date), info(date.plusDays(1)), dayInfoOn) { zmanim.getFastTimes(it, city) }
+        buildDayCards(info(date), info(date.plusDays(1)), dayInfoOn, { info(it).shabbatInfo }) { zmanim.getFastTimes(it, city) }
 
     @Test
     fun `an ordinary weekday has no day cards`() {
@@ -54,15 +56,16 @@ class DayCardsTest {
         val card = cards(LocalDate.of(2027, 1, 1)).single() as DayCardModel.Shabbat
         assertTrue(card.isErev)
         assertEquals("Shemot", card.parsha)
-        assertEquals(listOf(ZmanimRepository.CANDLE_LIGHTING), card.keyTimes.map { it.name })
-        assertNotNull(card.keyTimes.single().time)
+        assertEquals(shabbatLines, card.keyTimes.map { it.name })
+        assertTrue(card.keyTimes.all { it.time != null })
         // New York's custom, shown under the time (TASK-125.3)
-        assertEquals(CandleLightingBasis.BeforeSunset(18), card.keyTimes.single().basis)
+        assertEquals(CandleLightingBasis.BeforeSunset(18), card.keyTimes.first().basis)
     }
 
     @Test
     fun `havdalah carries no basis, and a second-day evening lights after nightfall`() {
-        val havdalah = (cards(LocalDate.of(2027, 1, 2)).first() as DayCardModel.Shabbat).keyTimes
+        val havdalah = (cards(LocalDate.of(2027, 1, 2)).first() as DayCardModel.Shabbat).keyTimes.drop(1)
+        assertEquals(havdalahLines, havdalah.map { it.name })
         assertEquals(listOf(null, null), havdalah.map { it.basis })
         val info = zmanim.getShabbatInfo(LocalDate.of(2026, 9, 12), newYork, CandleLightingSetting.LocalCustom, false)
         // Rosh Hashanah's second evening lights after nightfall
@@ -74,7 +77,7 @@ class DayCardsTest {
         val card = cards(LocalDate.of(2027, 1, 2)).single() as DayCardModel.Shabbat
         assertEquals(HebrewMonth.SHEVAT, card.molad?.month)
         assertEquals("Shemot", card.parsha)
-        assertEquals(havdalahLines, card.keyTimes.map { it.name })
+        assertEquals(shabbatLines, card.keyTimes.map { it.name })
     }
 
     @Test
@@ -101,7 +104,7 @@ class DayCardsTest {
     fun `a Chanukah and Rosh Chodesh Friday puts candle lighting on the first card`() {
         val cards = cards(LocalDate.of(2026, 12, 11))
         val shabbat = cards[0] as DayCardModel.Shabbat
-        assertEquals(listOf(ZmanimRepository.CANDLE_LIGHTING), shabbat.keyTimes.map { it.name })
+        assertEquals(shabbatLines, shabbat.keyTimes.map { it.name })
         assertEquals(setOf("Chanukah", "Rosh Chodesh"), cards.drop(1).map { (it as DayCardModel.Observance).holiday.name }.toSet())
     }
 
@@ -121,9 +124,11 @@ class DayCardsTest {
         val date = JewishDate(5787, JewishDate.NISSAN, 16).localDate
         val israel = { d: LocalDate -> calendar.getDayInfo(d, true, true) }
         val day = israel(date).copy(shabbatInfo = zmanim.getShabbatInfo(date, newYork, CandleLightingSetting.LocalCustom, true))
-        val cards = buildDayCards(day, israel(date.plusDays(1)), israel) { zmanim.getFastTimes(it, newYork) }
+        val cards = buildDayCards(day, israel(date.plusDays(1)), israel, { zmanim.getShabbatInfo(it, newYork, CandleLightingSetting.LocalCustom, true) }) { zmanim.getFastTimes(it, newYork) }
         val shabbat = cards[0] as DayCardModel.Shabbat
-        assertEquals(listOf(ZmanimRepository.CANDLE_LIGHTING), shabbat.keyTimes.map { it.name })
+        assertEquals(shabbatLines, shabbat.keyTimes.map { it.name })
+        // Shabbat Chol Hamoed has no Yom Tov in its run: no day labels
+        assertTrue(shabbat.keyTimes.all { it.weekday == null })
         val cholHamoed = cards[1] as DayCardModel.Observance
         assertEquals(emptyList<KeyTime>(), cholHamoed.keyTimes)
         assertEquals(2 to 7, cholHamoed.dayNumber to cholHamoed.dayCount)
@@ -137,6 +142,68 @@ class DayCardsTest {
         assertEquals("Pesach", first.holiday.name)
         assertEquals(1 to 8, first.dayNumber to first.dayCount)
         assertTrue(first.keyTimes.isNotEmpty())
+    }
+
+    @Test
+    fun `Friday and Shabbat show the same Shabbat card, its times unlabelled`() {
+        // Shabbat Mevarchim Shevat 5787: Friday shows the molad too (TASK-145)
+        val friday = cards(LocalDate.of(2027, 1, 1)).single() as DayCardModel.Shabbat
+        val shabbat = cards(LocalDate.of(2027, 1, 2)).single() as DayCardModel.Shabbat
+        assertEquals(shabbat.copy(isErev = true), friday)
+        assertEquals(HebrewMonth.SHEVAT, friday.molad?.month)
+        assertTrue(shabbat.keyTimes.all { it.weekday == null && !it.tomorrow })
+        val (fridayInfo, shabbatInfo) = listOf(info(LocalDate.of(2027, 1, 1)), info(LocalDate.of(2027, 1, 2))).map { it.shabbatInfo }
+        assertEquals(keyTimes(fridayInfo) + keyTimes(shabbatInfo), shabbat.keyTimes)
+    }
+
+    @Test
+    fun `a Yom Tov run shows every evening's candles and the last havdalah, by weekday, on each of its days`() {
+        // Pesach 5787 in the Diaspora: Erev Pesach Wednesday, Yom Tov Thursday and Friday, then Shabbat Chol Hamoed
+        val days = (21..24).map { LocalDate.of(2027, 4, it) }
+        val first = days.map { cards(it).first() }
+        assertEquals(listOf("Erev Pesach", "Pesach"), first.take(2).map { (it as DayCardModel.Observance).holiday.name })
+        assertTrue(first.drop(2).all { it is DayCardModel.Shabbat })
+        val times = first.map {
+            when (it) {
+                is DayCardModel.Shabbat -> it.keyTimes
+                is DayCardModel.Observance -> it.keyTimes
+                is DayCardModel.Omer -> emptyList()
+            }
+        }
+        assertEquals(1, times.toSet().size)
+        val run = times.first()
+        assertEquals(listOf(ZmanimRepository.CANDLE_LIGHTING, ZmanimRepository.CANDLE_LIGHTING, ZmanimRepository.CANDLE_LIGHTING) + havdalahLines,
+            run.map { it.name })
+        assertEquals(
+            listOf(DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY, DayOfWeek.SATURDAY, DayOfWeek.SATURDAY),
+            run.map { it.weekday },
+        )
+        assertEquals(listOf(CandleLightingBasis.BeforeSunset(18), CandleLightingBasis.AfterNightfall, CandleLightingBasis.BeforeSunset(18), null, null),
+            run.map { it.basis })
+        // Each day's own times, as the Agenda and the Tonight card read them: no second computation
+        assertEquals(days.flatMap { day -> keyTimes(info(day).shabbatInfo).map { it.copy(weekday = day.dayOfWeek) } }, run)
+        // The Pesach card on Friday and the Chol Hamoed card on Shabbat carry none
+        assertTrue(cards(days[2]).drop(1).all { (it as? DayCardModel.Observance)?.keyTimes.isNullOrEmpty() })
+    }
+
+    @Test
+    fun `a two-day Yom Tov and a Shabbat into Yom Tov label their times by weekday`() {
+        // Pesach's last days 5787: Tuesday's and Wednesday's candles, Thursday's havdalah
+        val lastDays = (cards(LocalDate.of(2027, 4, 28))[0] as DayCardModel.Observance).keyTimes
+        assertEquals(listOf(DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.THURSDAY), lastDays.map { it.weekday })
+        assertEquals(lastDays, (cards(LocalDate.of(2027, 4, 27))[0] as DayCardModel.Observance).keyTimes)
+        // Rosh Hashanah 5788 on Shabbat and Sunday: Friday's and Shabbat's candles on the Shabbat card
+        val roshHashanah = (cards(LocalDate.of(2027, 10, 1))[0] as DayCardModel.Shabbat).keyTimes
+        assertEquals(listOf(DayOfWeek.FRIDAY, DayOfWeek.SATURDAY, DayOfWeek.SUNDAY, DayOfWeek.SUNDAY), roshHashanah.map { it.weekday })
+        assertEquals(CandleLightingBasis.AfterNightfall, roshHashanah[1].basis)
+        assertEquals(roshHashanah, (cards(LocalDate.of(2027, 10, 3))[0] as DayCardModel.Observance).keyTimes)
+    }
+
+    @Test
+    fun `runKeyTimes is empty on a day outside a run`() {
+        assertEquals(emptyList<KeyTime>(), runKeyTimes(LocalDate.of(2026, 12, 15)) { info(it).shabbatInfo })
+        // Sunday after Shabbat: havdalah was yesterday's
+        assertEquals(emptyList<KeyTime>(), runKeyTimes(LocalDate.of(2027, 1, 3)) { info(it).shabbatInfo })
     }
 
     @Test
@@ -201,7 +268,7 @@ class DayCardsTest {
     @Test
     fun `festival day counts name Israel or the Diaspora`() {
         fun observances(date: LocalDate, israel: Boolean) = { d: LocalDate -> calendar.getDayInfo(d, israel, true) }
-            .let { on -> buildDayCards(on(date), on(date.plusDays(1)), on, israel) { zmanim.getFastTimes(it, newYork) } }
+            .let { on -> buildDayCards(on(date), on(date.plusDays(1)), on, { zmanim.getShabbatInfo(it, newYork, CandleLightingSetting.LocalCustom, israel) }, israel) { zmanim.getFastTimes(it, newYork) } }
             .filterIsInstance<DayCardModel.Observance>()
         val pesach = LocalDate.of(2027, 4, 22)
         observances(pesach, israel = false).first().let {
@@ -300,7 +367,7 @@ class DayCardsTest {
     fun `Ashkenaz 72 minutes' eve of Tisha B'Av carries both of tomorrow's ends`() {
         val eve = LocalDate.of(2027, 8, 11)
         val method = ZmanimMethod.ASHKENAZ_72_MINUTES
-        val card = buildDayCards(info(eve), info(eve.plusDays(1)), dayInfoOn) { zmanim.getFastTimes(it, newYork, method) }
+        val card = buildDayCards(info(eve), info(eve.plusDays(1)), dayInfoOn, { zmanim.getShabbatInfo(it, newYork, CandleLightingSetting.LocalCustom, false, method) }) { zmanim.getFastTimes(it, newYork, method) }
             .first() as DayCardModel.Observance
         val times = requireNotNull(zmanim.getFastTimes(eve.plusDays(1), newYork, method))
         assertEquals(
@@ -318,7 +385,7 @@ class DayCardsTest {
         val shabbat = LocalDate.of(2029, 7, 21) // 9 Av 5789 on Shabbat; the fast is Sunday 10 Av
         val cards = cards(shabbat)
         val shabbatCard = cards[0] as DayCardModel.Shabbat
-        assertEquals(havdalahLines, shabbatCard.keyTimes.map { it.name })
+        assertEquals(shabbatLines, shabbatCard.keyTimes.map { it.name })
         val eve = cards[1] as DayCardModel.Observance
         assertEquals("Erev Tisha B'Av", eve.holiday.name)
         assertEquals(listOf(ZmanimRepository.FAST_BEGINS, ZmanimRepository.FAST_ENDS), eve.keyTimes.map { it.name })

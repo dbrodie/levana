@@ -52,7 +52,7 @@ class DayDetailSemanticsTest {
             dayInfo = info(date),
             halachicTimes = times,
             zmanRows = zmanRows(times, now),
-            dayCards = buildDayCards(info(date), info(date.plusDays(1)), dayInfoOn) { zmanim.getFastTimes(it, newYork) },
+            dayCards = buildDayCards(info(date), info(date.plusDays(1)), dayInfoOn, { info(it).shabbatInfo }) { zmanim.getFastTimes(it, newYork) },
             tonight = buildTonight(info(date.plusDays(1)), dayInfoOn),
             isToday = true,
             cityName = "New York",

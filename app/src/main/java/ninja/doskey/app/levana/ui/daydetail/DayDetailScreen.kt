@@ -248,7 +248,7 @@ private fun DayCardFor(card: DayCardModel, dayInfo: DayInfo, modifier: Modifier)
     val context = LocalContext.current
     val hebrewUi = isHebrewUi()
     when (card) {
-        // On Friday too the card is the coming Shabbat's, with its candle lighting
+        // The same card on Friday and Shabbat: its parasha, Mevarchim and the run's times (TASK-145)
         is DayCardModel.Shabbat -> DayCard(
             icon = LevanaIcons.Shabbat,
             title = stringResource(R.string.sheet_shabbat),

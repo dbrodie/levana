@@ -41,8 +41,10 @@ class DayInfoReportTest {
         )
         val saturday = out.day("2026-09-12")
         assertTrue(saturday, saturday.contains("Rosh Hashanah [TORAH] · Day 1 of 2"))
-        // Lit after nightfall on Shabbat, and no reminder on Shabbat itself
-        assertTrue(saturday, saturday.contains("Shabbat | Candle lighting 7:51 PM"))
+        // Lit after nightfall on Shabbat, and no reminder on Shabbat itself; the run's times by weekday (TASK-145)
+        assertTrue(saturday, saturday.contains(
+            "Shabbat | Candle lighting, Friday 6:53 PM | Candle lighting, Saturday 7:51 PM | Havdalah, Sunday 7:50 PM"
+        ))
         assertTrue(saturday, saturday.contains("Reminders: (none with these settings)"))
     }
 
@@ -169,8 +171,9 @@ class DayInfoReportTest {
         val days = out.lines().filter { it.startsWith("2026-") }
         assertEquals(
             listOf(
-                "2026-12-18 Fri 8 Tevet 5787 · Shabbat (coming, erev) · Parashat Vayigash | Candle lighting 16:02",
-                "2026-12-19 Sat 9 Tevet 5787 · Shabbat · Parashat Vayigash | Havdalah 17:19 | Havdalah (Rabbeinu Tam) 17:56",
+                // The same Shabbat card on Friday and on Shabbat (TASK-145)
+                "2026-12-18 Fri 8 Tevet 5787 · Shabbat (coming, erev) · Parashat Vayigash | Candle lighting 16:02 | Havdalah 17:19 | Havdalah (Rabbeinu Tam) 17:56",
+                "2026-12-19 Sat 9 Tevet 5787 · Shabbat · Parashat Vayigash | Candle lighting 16:02 | Havdalah 17:19 | Havdalah (Rabbeinu Tam) 17:56",
                 "2026-12-20 Sun 10 Tevet 5787 · 10 of Tevet [FAST] | Fast begins 04:58 | Fast ends 16:59 | Fast ends (lechumra) 17:09 ; Fast 04:58–16:59"
             ),
             days
