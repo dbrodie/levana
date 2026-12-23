@@ -7,11 +7,11 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-23T12:56:05Z'
-updated_date: '2026-12-23T18:46:46Z'
+updated_date: '2026-12-23T18:50:57Z'
 field_updated_at:
   status: '2026-12-23T18:25:03.103Z'
   assignee: '2026-12-23T18:25:03.103Z'
-  content: '2026-12-23T18:46:46.774Z'
+  content: '2026-12-23T18:50:57.371Z'
 labels:
   - architecture
   - holidays
@@ -124,4 +124,10 @@ Limitations:
 Store listing: none. The theme and tile change only on the three Diaspora-only days, and only for Israel users.
 
 Handover: backlog/handover/TASK-138.md, with four inputs for DRAFT-76 (repository defaults, literal Diaspora flags, buildDayCards' separate mode, two modern-holiday defaults) and one draft (route the walkthrough illustrations after TASK-57.20).
+
+Rebased on origin/master 419deeb7 (after TASK-139, 3ba536dd), 2026-12-23. The commits are now ef4a5d9f (fix) and 0f1c585e (docs); e1baad62 above is the pre-rebase hash.
+- Conflicts: MonthWidgetSnapshotsTest.kt and TodayWidgetSnapshotsTest.kt, both in the New York prefs. Resolved by keeping master's Location without elevation and this task's israelMode = IsraelMode.DIASPORA.
+- No other Location call site passes an elevation: main and tests compile, and the only remaining .elevation is KosherJava's GeoLocation.elevation in ZmanimRepositoryTest.
+- Full gate at ef4a5d9f with the daemon registry flag (:app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug): BUILD SUCCESSFUL. 1484 tests, 0 failures, 0 errors, 9 skipped; CalendarContextSourceTest 4/4 and WidgetThemeTest 4/4 pass; lint clean; Roborazzi 296/296 unchanged.
+- The dayinfo renders from before the rebase still stand: the rebase changed no theme or calendar logic.
 <!-- SECTION:NOTES:END -->
