@@ -1,16 +1,16 @@
 ---
 id: TASK-144
 title: 'Today marker in the month grid: design alternatives to the filled circle'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-23T20:34:08Z'
-updated_date: '2026-12-23T22:24:02Z'
+updated_date: '2026-12-23T22:33:39Z'
 field_updated_at:
-  status: '2026-12-23T20:34:08.580Z'
+  status: '2026-12-23T22:33:39.236Z'
   assignee: '2026-12-23T20:34:08.580Z'
   labels: '2026-12-23T22:17:15.741Z'
-  content: '2026-12-23T22:24:02.074Z'
+  content: '2026-12-23T22:33:39.236Z'
 labels:
   - calendar
   - design
@@ -26,6 +26,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-23T22:17:11Z'
     checked: {ac: [1, 2, 3]}
+  - at: '2026-12-23T22:33:39Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -70,4 +73,6 @@ Verification on the commit's tree: recordRoborazziDebug --tests '*.screenshots.*
 Store listing: the month grid's today marker changed from a filled circle to a pill around both numbers; store screenshots that show the month grid are out of date.
 
 2026-12-24 rebased onto origin/master a05fec6c (TASK-143, TASK-145). 13 baselines conflicted (app_day_sheet_shabbat_peek_*, listdetail_month_fold8_* list_40/50/65, walkthrough_welcome_hebrew_calendar_*): re-recorded on the rebased code (recordRoborazziDebug --tests '*.screenshots.*'), which changed exactly those 13; the other baselines re-record unchanged. Each now shows both changes: pixel diff against master is only today's cell (the pill), against the pre-rebase commit only the day sheet or panel (TASK-145's single Shabbat card); triptychs in /tmp/task-144/rebase/triple_*.png. Gate on the rebased tree: :app:assembleDebug :app:testDebugUnitTest :app:lintDebug and :app:verifyRoborazziDebug pass (1514 tests, 0 failures, 9 skipped).
+
+CI run 51453004840 passed on master (1a063bf07e8637fe3023b0b542a1fc4fb579eb83).
 <!-- SECTION:NOTES:END -->
