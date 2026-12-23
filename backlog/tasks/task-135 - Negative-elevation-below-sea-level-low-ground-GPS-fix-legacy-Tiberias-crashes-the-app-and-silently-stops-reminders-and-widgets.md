@@ -6,12 +6,16 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-21T13:28:34Z'
+updated_date: '2026-12-23T14:29:58Z'
+field_updated_at:
+  content: '2026-12-23T14:29:58.810Z'
 labels:
   - bug
   - zmanim
   - location
   - crash
-dependencies: []
+dependencies:
+  - TASK-133.1
 workflow_history:
   - at: '2026-12-23T14:26:55Z'
     status: To Do
@@ -48,3 +52,9 @@ Levana stores the raw GPS altitude (`LocationService.kt:38,89`, `Location.getAlt
 
 Originating task: TASK-121.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Coordinator (2026-12-23): re-checked on master a1628288; the Dead Sea repro still fails ("Elevation cannot be negative"). Since TASK-132 the GPS altitude is never used for any time (city heights come from the bundled data), but LocationService still stores fix.altitude and ZmanimRepository.createCalendar still passes location.elevation to GeoLocation. Owner: run after TASK-133.1, which rewrites createCalendar and adds per-row elevation; re-read the code after it merges and apply the fix there (never pass a negative height; store GPS altitude as 0 or ≥ 0).
+<!-- SECTION:NOTES:END -->
