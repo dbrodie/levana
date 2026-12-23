@@ -201,7 +201,7 @@ class WalkthroughNextScrollTest {
     @Test
     @Config(qualifiers = "+h640dp", fontScale = 2f)
     fun largeFontPermissionPageScrollsOnNext() {
-        val reminders = WalkthroughRegistry.screens.first { it.id == "reminders" }
+        val reminders = WalkthroughRegistry.screens.first { it.id == "reminders-device-calendars" }
         show(listOf(reminders, short))
         assertTrue("the page scrolls at 200%", scroll().second > 0f)
         compose.onRoot().captureRoboImage("$DIR/walkthrough_next_scroll_large_font_top.png")

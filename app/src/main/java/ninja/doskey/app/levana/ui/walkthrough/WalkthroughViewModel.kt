@@ -45,13 +45,16 @@ class WalkthroughViewModel(
             is WalkthroughIntent.Start -> start(intent.deepLink)
             WalkthroughIntent.Replay -> replay()
             is WalkthroughIntent.PageShown -> showPage(intent.index)
-            WalkthroughIntent.Next, WalkthroughIntent.NotNow -> next()
+            WalkthroughIntent.Next -> next()
+            is WalkthroughIntent.NotNow -> notNow(intent.permission)
             WalkthroughIntent.Back -> showPage(_state.value.page - 1)
             WalkthroughIntent.Skip, WalkthroughIntent.Finish -> finish()
             is WalkthroughIntent.PermissionResult -> permissionResult(intent.permission, intent.granted)
             WalkthroughIntent.RefreshPermissions -> _state.update { it.copy(permissions = permissions(it.permissions)) }
             WalkthroughIntent.AddCity -> _state.update { it.copy(addingCity = true) }
             WalkthroughIntent.CloseCityPicker -> _state.update { it.copy(addingCity = false) }
+            // The activity restarts in the new language; this activity-scoped run carries on
+            is WalkthroughIntent.ChooseLanguage -> device.setAppLanguage(intent.hebrew)
             is WalkthroughIntent.ChooseIsraelMode -> _state.update { it.copy(israelMode = intent.mode) }
             is WalkthroughIntent.ChooseZmanimMethod -> _state.update { it.copy(zmanimMethodChoice = intent.method) }
             is WalkthroughIntent.OpenMethodDetails -> _state.update { it.copy(methodDetails = intent.method) }
@@ -135,6 +138,18 @@ class WalkthroughViewModel(
     private fun next() {
         val current = _state.value
         if (current.isLastPage) finish() else showPage(current.page + 1)
+    }
+
+    /** Not now moves on, unless another ask on the screen is still open (TASK-57.20). */
+    private fun notNow(permission: WalkthroughPermission) {
+        val current = _state.value
+        val asks = current.screens.getOrNull(current.page)?.permissions.orEmpty()
+        val otherOpen = asks.any { it != permission && current.status(it) == PermissionStatus.NOT_GRANTED }
+        if (otherOpen) {
+            _state.update { it.copy(permissions = it.permissions + (permission to PermissionStatus.DENIED)) }
+        } else {
+            next()
+        }
     }
 
     private fun finish() {

@@ -54,15 +54,14 @@ The in-app walkthrough (`ui/walkthrough/WalkthroughRegistry`, see ARCHITECTURE_S
 
 | ID | Feature | Related shots |
 |---|---|---|
-| `welcome-hebrew-calendar` | Hebrew and Gregorian dates, holidays and zmanim together | 1, 2 |
+| `welcome-hebrew-calendar` | Hebrew and Gregorian dates, holidays and zmanim together; Hebrew/English | 1, 2 |
 | `zmanim-location` | Zmanim for your location or chosen cities (location permission) | 6, 8 |
-| `days-shabbat-holidays` | Day details: zmanim, parsha, Omer, events; Israel/Diaspora | 5 |
-| `agenda` | Agenda list, search, jump to date | 4 |
+| `israel-diaspora` | Israel or Diaspora observance | none |
+| `zmanim-method` | The zmanim method, with each method's details | none |
+| `calendar` | Day details: zmanim, parsha, Omer, events; Agenda list, search, jump to date | 4, 5 |
 | `personal-events` | Hebrew-date birthdays, yahrzeits, anniversaries; contacts (contacts permission) | 4, 7 |
-| `reminders` | Reminders for candle lighting, holidays, fasts, events, Omer (notification permission) | none |
-| `device-calendars` | Phone calendars alongside Jewish dates (calendar permission) | 4, 5 |
-| `widgets` | Widgets, Quick Settings tile, Hebrew-date app icon | none (not rendered by the harness) |
-| `appearance` | Light/dark, Material You and holiday colors, Hebrew/English | 3 |
+| `reminders-device-calendars` | Reminders for candle lighting, holidays, fasts, events, Omer; phone calendars alongside Jewish dates (notification and calendar permissions) | 4, 5 |
+| `widgets-appearance` | Widgets, Quick Settings tile, Hebrew-date app icon; light/dark, Material You and holiday colors | 3 |
 
 A new major feature gets a walkthrough screen (ARCHITECTURE_SPEC). It may also deserve a store bullet or screenshot; propose that to the owner.
 

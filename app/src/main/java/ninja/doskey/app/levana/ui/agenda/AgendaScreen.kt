@@ -598,6 +598,8 @@ private data class CardContent(
     val detail: String? = null,
     /** A device event's end time, under its start in [trailing] (TASK-57.4.9). */
     val trailingEnd: String? = null,
+    /** Lines [secondary] may wrap to: two for candle lighting's basis, so it is never cut (TASK-57.20). */
+    val secondaryMaxLines: Int = 1,
     /** An event's kind colour, drawn as an [EventBar] in place of the icon (TASK-57.4.6). */
     val bar: Color? = null,
 )
@@ -644,7 +646,7 @@ private fun AgendaCard(
             Spacer(Modifier.width(EventBarGap))
             Column(Modifier.weight(1f)) {
                 EventRowTitle(content.title)
-                content.secondary?.let { EventRowSecondary(it) }
+                content.secondary?.let { EventRowSecondary(it, maxLines = content.secondaryMaxLines) }
                 content.detail?.let { EventRowSecondary(it, maxLines = 2) }
             }
             content.trailing?.let {
@@ -699,7 +701,8 @@ private fun cardContent(item: AgendaItem, otherClockCityName: String?): CardCont
             val title = stringResource(R.string.agenda_candle_lighting)
             val basis = item.basis?.let { candleLightingBasisText(context, it) }
             CardContent(LevanaIcons.CandleLighting, title, basis ?: cityClock, timeOrMissing(item.clock), CardStyle.OUTLINED,
-                describe(title, timeOrMissing(item.clock), basis, cityClock), detail = cityClock.takeIf { basis != null })
+                describe(title, timeOrMissing(item.clock), basis, cityClock), detail = cityClock.takeIf { basis != null },
+                secondaryMaxLines = 2)
         }
         is AgendaItem.Shabbat -> {
             val title = stringResource(R.string.agenda_parsha, if (hebrewUi) item.parshaHebrew ?: item.parsha else item.parsha)

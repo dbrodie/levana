@@ -6,21 +6,27 @@ import ninja.doskey.app.levana.R
  * Every walkthrough screen, in the order shown. A major feature adds its screen here (see
  * specs/ARCHITECTURE_SPEC.md, "Feature walkthrough"); a new ID is shown once to everyone who
  * has not seen it, new installs and existing users alike. Never rename or reuse an ID.
+ *
+ * TASK-57.20 merged eleven screens into eight. The merged ones have new IDs and list the
+ * retired IDs they replace, so whoever saw those isn't shown them again. Retired IDs, never to
+ * be reused: days-shabbat-holidays, agenda, reminders, device-calendars, widgets, appearance.
  */
 object WalkthroughRegistry {
 
     val screens: List<FeatureScreen> = listOf(
+        // The language first, so the rest reads in it (TASK-57.20)
         FeatureScreen(
             id = "welcome-hebrew-calendar",
             title = R.string.walkthrough_welcome_title,
             body = R.string.walkthrough_welcome_body,
+            asksLanguage = true,
             illustration = { WelcomeIllustration() },
         ),
         FeatureScreen(
             id = "zmanim-location",
             title = R.string.walkthrough_location_title,
             body = R.string.walkthrough_location_body,
-            permission = WalkthroughPermission.LOCATION,
+            permissions = listOf(WalkthroughPermission.LOCATION),
             illustration = { actions -> LocationIllustration(onAddCity = actions.onAddCity) },
         ),
         // Its own screen: the location screen already has its permission ask and Add city
@@ -40,49 +46,33 @@ object WalkthroughRegistry {
             illustration = { actions -> ZmanimMethodIllustration(actions.zmanimMethod) },
         ),
         FeatureScreen(
-            id = "days-shabbat-holidays",
+            id = "calendar",
             title = R.string.walkthrough_days_title,
             body = R.string.walkthrough_days_body,
-            illustration = { DaysIllustration() },
-        ),
-        FeatureScreen(
-            id = "agenda",
-            title = R.string.walkthrough_agenda_title,
-            body = R.string.walkthrough_agenda_body,
-            illustration = { AgendaIllustration() },
+            replaces = setOf("days-shabbat-holidays", "agenda"),
+            illustration = { CalendarIllustration() },
         ),
         FeatureScreen(
             id = "personal-events",
             title = R.string.walkthrough_events_title,
             body = R.string.walkthrough_events_body,
-            permission = WalkthroughPermission.CONTACTS,
+            permissions = listOf(WalkthroughPermission.CONTACTS),
             illustration = { EventsIllustration() },
         ),
         FeatureScreen(
-            id = "reminders",
+            id = "reminders-device-calendars",
             title = R.string.walkthrough_reminders_title,
             body = R.string.walkthrough_reminders_body,
-            permission = WalkthroughPermission.NOTIFICATIONS,
+            permissions = listOf(WalkthroughPermission.NOTIFICATIONS, WalkthroughPermission.CALENDAR),
+            replaces = setOf("reminders", "device-calendars"),
             illustration = { RemindersIllustration() },
         ),
         FeatureScreen(
-            id = "device-calendars",
-            title = R.string.walkthrough_calendars_title,
-            body = R.string.walkthrough_calendars_body,
-            permission = WalkthroughPermission.CALENDAR,
-            illustration = { CalendarsIllustration() },
-        ),
-        FeatureScreen(
-            id = "widgets",
-            title = R.string.walkthrough_widgets_title,
-            body = R.string.walkthrough_widgets_body,
-            illustration = { WidgetsIllustration() },
-        ),
-        FeatureScreen(
-            id = "appearance",
+            id = "widgets-appearance",
             title = R.string.walkthrough_appearance_title,
             body = R.string.walkthrough_appearance_body,
-            illustration = { AppearanceIllustration() },
+            replaces = setOf("widgets", "appearance"),
+            illustration = { WidgetsIllustration() },
         ),
     )
 }
@@ -91,8 +81,8 @@ object WalkthroughRegistry {
 object WalkthroughSelection {
 
     /**
-     * The screens shown when the app opens: the available ones not yet seen, in registry
-     * order. None when the app was opened by a deep link (a notification, widget or tile tap);
+     * The screens shown when the app opens: the available ones not yet seen
+     * ([FeatureScreen.isSeenIn]), in registry order. None when the app was opened by a deep link (a notification, widget or tile tap);
      * they wait for the next normal launch.
      */
     fun onLaunch(
@@ -101,7 +91,7 @@ object WalkthroughSelection {
         deepLink: Boolean,
         isAvailable: (FeatureScreen) -> Boolean,
     ): List<FeatureScreen> =
-        if (deepLink) emptyList() else registry.filter { it.id !in seenIds && isAvailable(it) }
+        if (deepLink) emptyList() else registry.filter { !it.isSeenIn(seenIds) && isAvailable(it) }
 
     /** "Show walkthrough again": every available screen, whatever has been seen. */
     fun replay(registry: List<FeatureScreen>, isAvailable: (FeatureScreen) -> Boolean): List<FeatureScreen> =

@@ -33,9 +33,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.dp
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.domain.model.IsraelMode
@@ -67,6 +69,49 @@ internal fun IllustrationCard(content: @Composable ColumnScope.() -> Unit) {
 internal fun Decorative(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(modifier.fillMaxWidth().clearAndSetSemantics { }, content = content)
 }
+
+/**
+ * The app language on the welcome screen (TASK-57.20): Hebrew and English as two radio rows,
+ * each named in its own language, in the permission panel's container. The selection is the
+ * language the app shows; picking the other applies it at once.
+ */
+@Composable
+internal fun LanguagePanel(onSelect: (hebrew: Boolean) -> Unit) {
+    val hebrewNow = LocalConfiguration.current.locales[0].language in setOf("iw", "he")
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.selectableGroup().padding(vertical = 8.dp)) {
+            for ((hebrew, label, tag) in LANGUAGES) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp)
+                        .selectable(
+                            selected = hebrew == hebrewNow,
+                            onClick = { if (hebrew != hebrewNow) onSelect(hebrew) },
+                            role = Role.RadioButton,
+                        )
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RadioButton(selected = hebrew == hebrewNow, onClick = null)
+                    Spacer(Modifier.width(16.dp))
+                    Text(
+                        label,
+                        style = MaterialTheme.typography.bodyLarge.copy(localeList = LocaleList(tag)),
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** The welcome screen's languages: whether it is Hebrew, its own name, and its tag for TalkBack. */
+private val LANGUAGES = listOf(Triple(true, "עברית", "he"), Triple(false, "English", "en"))
 
 /**
  * The Israel / Diaspora choice (TASK-126): two radio rows, each with what it means, in the
