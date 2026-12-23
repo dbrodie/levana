@@ -41,7 +41,8 @@ import java.io.File
  * The candle-lighting custom of a place (TASK-125.1, TASK-132): TASK-132's table of minutes,
  * sunset basis and height, matched by municipal boundary (or a place's own area where OSM has no
  * municipality) for bundled cities, Jerusalem's neighbourhoods and GPS fixes alike; the towns
- * around Jerusalem and the rest of Israel at 20, everywhere else 18.
+ * around Jerusalem and the rest of Israel at 18 (the owner's choice, TASK-143; the sources say
+ * 20), and everywhere else 18.
  */
 class CandleLightingCustomsTest {
 
@@ -64,7 +65,7 @@ class CandleLightingCustomsTest {
                 TEL_AVIV to Triple(22, SEA_LEVEL, null), BNEI_BRAK to Triple(22, SEA_LEVEL, null),
                 RAMAT_GAN to Triple(22, SEA_LEVEL, null), GIVATAYIM to Triple(22, SEA_LEVEL, null),
                 ASHDOD to Triple(22, SEA_LEVEL, null),
-                ISRAEL to Triple(20, SEA_LEVEL, null), DIASPORA to Triple(18, SEA_LEVEL, null),
+                ISRAEL to Triple(18, SEA_LEVEL, null), DIASPORA to Triple(18, SEA_LEVEL, null),
             ),
             CandleLightingCustom.entries.associateWith { Triple(it.minutes, it.basis, it.height) },
         )

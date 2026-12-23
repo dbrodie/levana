@@ -70,7 +70,7 @@ class CandleLightingEngineTest {
 
     @Test
     fun eachPlaceGetsItsCustomByDefault() {
-        for ((place, minutes) in listOf(haifa to 30L, telAviv to 22L, beerSheva to 20L, newYork to 18L)) {
+        for ((place, minutes) in listOf(haifa to 30L, telAviv to 22L, beerSheva to 18L, newYork to 18L)) {
             val info = repo.getShabbatInfo(friday, place)
             assertEquals(place.name, sunset(friday, place).minusMinutes(minutes), info.candleLightingTime?.exactTime)
             assertEquals(place.name, minutes.toInt(), info.candleLightingMinutes)

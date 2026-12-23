@@ -29,7 +29,10 @@ import java.time.temporal.ChronoUnit
  * later. Checked at each city's bundled point ([CityRepository]'s stored city):
  * - Jerusalem from Rosh Hashana 5786 on: 40 before the sunset at 786 m (the local custom).
  * - Tel Aviv from 5786 on: 22 before sea-level sunset (the local custom).
- * - Haifa (30) and Be'er Sheva (20, the rest of Israel), every row, at sea level.
+ * - Haifa (30), every row, at sea level.
+ * - Be'er Sheva, every row: 20 before sea-level sunset. The Ministry prints 20 for it; the app's
+ *   default for the rest of Israel, Be'er Sheva's custom, is 18 by the owner's decision
+ *   (TASK-143), so its rows are checked as a fixed 20, and the custom's 18 is asserted apart.
  * - The rows before 5786, when the Ministry printed Jerusalem at 40 and Tel Aviv at 20 from sea
  *   level, match a fixed number of minutes from sea level.
  *
@@ -62,7 +65,17 @@ class MinistryCandleLightingTest {
     fun haifaEveryRow() = check(City.HAIFA, CandleLightingSetting.LocalCustom)
 
     @Test
-    fun beerShevaEveryRow() = check(City.BEER_SHEVA, CandleLightingSetting.LocalCustom)
+    fun beerShevaEveryRowAtTheMinistrys20() = check(City.BEER_SHEVA, CandleLightingSetting.Own(20))
+
+    /** The owner's 18 for the rest of Israel (TASK-143), two minutes after the Ministry's 20. */
+    @Test
+    fun beerShevaFollowsTheRestOfIsraelAt18() {
+        assertEquals(18, CandleLightingCustoms.customFor(City.BEER_SHEVA.location).minutes)
+        val friday = LocalDate.of(2026, 12, 25)
+        val custom = appBeforeSunset(friday, City.BEER_SHEVA.location, CandleLightingSetting.LocalCustom)
+        val ministry = appBeforeSunset(friday, City.BEER_SHEVA.location, CandleLightingSetting.Own(20))
+        assertEquals(2, Duration.between(ministry, custom).toMinutes())
+    }
 
     @Test
     fun before5786JerusalemAndTelAvivWereAFixedNumberFromSeaLevel() {
