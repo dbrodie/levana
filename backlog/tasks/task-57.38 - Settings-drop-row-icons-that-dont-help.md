@@ -1,10 +1,15 @@
 ---
 id: TASK-57.38
 title: 'Settings: drop row icons that don''t help'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-18T08:00:02Z'
-updated_date: '2026-12-18T09:00:37Z'
+updated_date: '2026-12-23T14:42:05Z'
+field_updated_at:
+  status: '2026-12-23T14:42:05.850Z'
+  assignee: '2026-12-23T14:42:05.850Z'
+  content: '2026-12-23T14:42:05.850Z'
 labels:
   - design-review
   - ui
@@ -12,6 +17,10 @@ dependencies:
   - TASK-57.37
 parent_task_id: TASK-57
 ordinal: 132000
+workflow_history:
+  - at: '2026-12-23T14:42:05Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
@@ -46,4 +55,6 @@ Owner question raised during TASK-57.37 (2026-12-18): do the Settings rows need 
 - "Developer settings" uses a person glyph (`LevanaIcons.DeveloperSettings` = `Outlined.Person`), which reads like the contact icon; a code/build glyph (e.g. `Outlined.Code`, `Outlined.DeveloperMode`) would fit better if rows keep icons.
 - "Theme" uses `Outlined.DarkMode`, the same glyph as the day sheet's Tonight card (`LevanaIcons.Tonight`).
 Every icon is now a single entry in `ui/icons/LevanaIcons.kt`, so whatever is decided is one edit there plus the Figma `Settings / List item` instances (Light, Dark, Hebrew). Evidence: `/Users/daniel/.paseo/evidence/task-57.37/emulator/en_settings_combined.png`, `he_11_settings_notifications.png`.
+
+Coordinator (2026-12-23): Figma is being retired (TASK-136). Instead of a Figma page, show the current Settings and 2-3 options as renders (Roborazzi or scripts/dayinfo --render; English and Hebrew, light and dark) for the owner to pick from; then implement the pick. AC #1 and #3's Figma parts are replaced by: owner picked from the renders; checked against specs/DESIGN.md once TASK-136 lands.
 <!-- SECTION:NOTES:END -->
