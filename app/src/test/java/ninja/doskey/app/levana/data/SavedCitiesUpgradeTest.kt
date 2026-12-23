@@ -113,6 +113,26 @@ class SavedCitiesUpgradeTest {
         assertEquals(fix, dataStore().data.first()[FIX])
     }
 
+    @Test
+    fun aCitySavedBelowSeaLevelAndAFixBelowItLoadAndCompute() = runBlocking {
+        // cities.json up to v0.4.6 had Tiberias at -200 m; older fixes stored the GPS altitude (TASK-135)
+        dataStore().edit {
+            it[SAVED] = """[{"id":"t","location":{"latitude":32.7959,"longitude":35.531,"elevation":-200.0,""" +
+                """"timezoneId":"Asia/Jerusalem","name":"Tiberias","country":"Israel"}}]"""
+            it[ACTIVE] = "t"
+            it[FIX] = """{"latitude":31.2,"longitude":35.4,"elevation":-430.0,"timezoneId":"Asia/Jerusalem","name":"Dead Sea"}"""
+        }
+        val prefs = repository.preferences.first()
+        val tiberias = prefs.savedLocations.single().location
+        assertEquals(-200.0, tiberias.elevation, 0.0)
+        val zmanim = ZmanimRepository()
+        val friday = java.time.LocalDate.of(2026, 12, 25)
+        for (place in listOf(tiberias, prefs.currentLocation)) for (method in ninja.doskey.app.levana.domain.model.ZmanimMethod.entries) {
+            assertEquals(zmanim.getZmanim(friday, place.copy(elevation = 0.0), method), zmanim.getZmanim(friday, place, method))
+            assertTrue(zmanim.getShabbatInfo(friday, place, inIsrael = true, method = method).candleLightingTime != null)
+        }
+    }
+
     private fun setAppLanguage(tag: String?) {
         app.getSystemService(LocaleManager::class.java).applicationLocales =
             tag?.let { LocaleList.forLanguageTags(it) } ?: LocaleList.getEmptyLocaleList()

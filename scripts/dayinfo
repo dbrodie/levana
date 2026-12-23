@@ -8,7 +8,7 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 dir="$root/app/build/dayinfo"
 mkdir -p "$dir"
-rm -f "$dir/report.txt" "$dir/rendered.txt"
+rm -f "$dir/report.txt" "$dir/rendered.txt" "$dir/failed"
 # Relative paths given to --events / --settings / --batch / --out are resolved by the test from its working directory (app/)
 args=()
 prev=""
@@ -26,4 +26,6 @@ status=0
   -Plevana.dayinfo="$dir/args.txt" >&2 || status=$?
 [[ -f "$dir/report.txt" ]] && cat "$dir/report.txt"
 if [[ -f "$dir/rendered.txt" ]]; then echo "Rendered:"; sed 's/^/  /' "$dir/rendered.txt"; fi
+# An argument or calculation error is reported in the report and exits 2
+if [[ "$status" == 0 && -f "$dir/failed" ]]; then status=2; fi
 exit "$status"

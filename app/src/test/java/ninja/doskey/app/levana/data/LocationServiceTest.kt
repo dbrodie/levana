@@ -57,11 +57,11 @@ class LocationServiceTest {
     @After
     fun tearDown() = AppDataStores.clearPreferences(app)
 
-    private fun location(provider: String, latitude: Double = 39.15, longitude: Double = -123.21) =
+    private fun location(provider: String, latitude: Double = 39.15, longitude: Double = -123.21, altitude: Double = 190.0) =
         android.location.Location(provider).apply {
             this.latitude = latitude
             this.longitude = longitude
-            altitude = 190.0
+            this.altitude = altitude
             time = System.currentTimeMillis()
             elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos()
         }
@@ -88,10 +88,27 @@ class LocationServiceTest {
         val result = current()
         assertEquals(39.15, result.latitude, 1e-9)
         assertEquals(-123.21, result.longitude, 1e-9)
-        assertEquals(190.0, result.elevation, 1e-9)
+        // The GPS altitude is not stored (TASK-135)
+        assertEquals(0.0, result.elevation, 0.0)
         assertEquals("Ukiah", result.name)
         assertEquals(mapOf("en" to "Ukiah", "he" to "Ukiah"), result.localizedNames)
         assertEquals(DeviceContext.realZone().id, result.timezoneId)
+    }
+
+    @Test
+    fun `a fix below sea level is stored at 0 m`() = runBlocking {
+        // Ellipsoid height: the Dead Sea, or low ground where the geoid is below the ellipsoid (TASK-135)
+        shadowOf(app).grantPermissions(*LocationService.PERMISSIONS)
+        shadow.setLastKnownLocation(
+            LocationManager.NETWORK_PROVIDER,
+            location(LocationManager.NETWORK_PROVIDER, 31.2, 35.4, altitude = -430.0)
+        )
+        service.refresh()
+        val stored = current()
+        assertEquals(31.2, stored.latitude, 1e-9)
+        assertEquals(0.0, stored.elevation, 0.0)
+        // And it computes: KosherJava's GeoLocation throws on a negative elevation
+        assertNotNull(ZmanimRepository().getZmanim(java.time.LocalDate.of(2026, 12, 25), stored))
     }
 
     @Test

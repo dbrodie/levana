@@ -8,7 +8,10 @@ import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
+import ninja.doskey.app.levana.domain.candle.SunsetBasis
+import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import ninja.doskey.app.levana.domain.model.Location
+import ninja.doskey.app.levana.domain.model.ShabbatInfo
 import ninja.doskey.app.levana.domain.model.ZmanName
 import ninja.doskey.app.levana.domain.model.ZmanTime
 import ninja.doskey.app.levana.domain.model.ZmanimMethod
@@ -378,6 +381,49 @@ class ZmanimRepositoryTest {
         val fix = jerusalem.copy(elevation = 2000.0)
         assertEquals(zmanim(SEPHARDI_RAV_OVADIA), zmanim(SEPHARDI_RAV_OVADIA, fix))
         assertEquals(zmanim(ASHKENAZ_DEGREES), zmanim(ASHKENAZ_DEGREES, fix))
+    }
+
+    /**
+     * Everything the app computes for [place] in every method: the zmanim, the Shabbat card with
+     * the custom's and a fixed number's candle lighting from elevation, and a fast (TASK-135).
+     */
+    private fun everything(place: Location): List<Any?> {
+        val friday = LocalDate.of(2026, 12, 25)
+        return ZmanimMethod.entries.flatMap { method ->
+            listOf(
+                repo.getZmanim(date, place, method),
+                repo.getShabbatInfo(friday, place, inIsrael = true, method = method).timesOnly(),
+                repo.getShabbatInfo(friday, place, CandleLightingSetting.Own(20, SunsetBasis.ELEVATION), true, method).timesOnly(),
+                repo.getCandleLightingInstant(friday, place, CandleLightingSetting.Own(30, SunsetBasis.ELEVATION), true, method),
+                repo.getFastTimes(seventeenTammuz, place, method),
+            )
+        }
+    }
+
+    /** The card without its rule, which names the place's height (-430 is shown as is). */
+    private fun ShabbatInfo.timesOnly() = copy(candleLightingRule = candleLightingRule?.copy(height = null))
+
+    @Test
+    fun `a height below sea level gives the sea-level times and never throws`() {
+        // KosherJava's GeoLocation throws on a negative elevation (TASK-135): the Dead Sea, a GPS
+        // fix on low ground, a Tiberias saved before v0.4.7 at -200 m
+        val deadSea = Location(31.2, 35.4, timezoneId = "Asia/Jerusalem", name = "Dead Sea", countryCode = "IL")
+        val atSea = everything(deadSea)
+        assertEquals(atSea, everything(deadSea.copy(elevation = -430.0)))
+        assertEquals(atSea, everything(deadSea.copy(elevation = Double.NaN)))
+        assertEquals(atSea, everything(deadSea.copy(placeHeight = -430)))
+        assertEquals(atSea, everything(deadSea.copy(elevation = -430.0, placeHeight = -430)))
+        val tiberias = Location(32.7959, 35.531, elevation = -200.0, timezoneId = "Asia/Jerusalem", name = "Tiberias", country = "Israel")
+        assertEquals(everything(tiberias.copy(elevation = 0.0)), everything(tiberias))
+    }
+
+    @Test
+    fun `a calendar below sea level is the sea-level calendar`() {
+        val sea = ZmanimMethodCalendar.calendar(date, jerusalem, 0)
+        val below = ZmanimMethodCalendar.calendar(date, jerusalem, -430).apply { isUseElevation = true }
+        assertEquals(0.0, below.geoLocation.elevation, 0.0)
+        assertEquals(sea.sunset, below.sunset)
+        assertEquals(sea.sunrise, below.sunrise)
     }
 
     private fun kj(location: Location, on: LocalDate = date, height: Int = 0): ComprehensiveZmanimCalendar =

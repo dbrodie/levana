@@ -403,14 +403,16 @@ internal class ZmanimMethodCalendar(
     companion object {
         /**
          * A KosherJava calendar for [date] at [location], at [height] metres (0: sea level). The
-         * height is the city data's, never [Location.elevation] (a GPS fix's altitude).
+         * height is the city data's, never [Location.elevation] (a GPS fix's altitude). A height
+         * below sea level (Tiberias, the Dead Sea) is sea level: KosherJava's GeoLocation throws
+         * on a negative elevation by design and says to use sea level there (TASK-135).
          */
         fun calendar(date: LocalDate, location: Location, height: Int): ComprehensiveZmanimCalendar {
             val geoLocation = GeoLocation(
                 location.name,
                 location.latitude,
                 location.longitude,
-                height.toDouble(),
+                height.coerceAtLeast(0).toDouble(),
                 ZoneId.of(location.timezoneId)
             )
             return ComprehensiveZmanimCalendar(geoLocation).apply {

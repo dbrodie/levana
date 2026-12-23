@@ -22,7 +22,7 @@ class LocationFixerTest {
     private val now = 1_000_000_000_000L
 
     private fun fix(lat: Double, ageMillis: Long = 0) =
-        Fix(lat, 35.0, 800.0, now - ageMillis * 1_000_000)
+        Fix(lat, 35.0, now - ageMillis * 1_000_000)
 
     private class FakeSource(
         val present: List<String> = listOf(GPS_PROVIDER, NETWORK_PROVIDER, FUSED_PROVIDER),
