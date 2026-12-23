@@ -103,9 +103,11 @@ class CityPickerViewModelTest {
             preferences.addSavedLocation(Location(39.931, -75.32, 0.0, "America/New_York", "Springfield",
                 country = "United States", geonameId = 4561407, countryCode = "US", regionCode = "US.PA"))
         }
-        val township = search("Springfield").results.single { it.place == "Pennsylvania, United States" }
-        assertEquals(7259029, township.city.geonameId)
-        assertTrue(township.saved)
+        fun township() = search("Springfield").results.single { it.place == "Pennsylvania, United States" }
+        assertEquals(7259029, township().city.geonameId)
+        // The results can arrive before the view model's saved ids catch up with the save above
+        awaitUntil { township().saved }
+        val township = township()
         // A tap doesn't save it a second time
         val closed = AtomicBoolean(false)
         val events = CoroutineScope(Dispatchers.Unconfined).launch { vm.events.first(); closed.set(true) }

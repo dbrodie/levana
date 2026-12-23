@@ -57,11 +57,22 @@ class ZmanToggleTest {
         // Both before the preferences flow reports the first change back to the view model
         vm.onIntent(SettingsIntent.ToggleZman(setOf("Alot hashachar"), true))
         vm.onIntent(SettingsIntent.ToggleZman(setOf("Shkia"), false))
-        settle()
 
         val expected = setOf("Netz hachama", "Tzeit hakochavim", "Alot hashachar")
-        assertEquals(expected, runBlocking { preferences.preferences.first().selectedZmanim })
+        fun stored() = runBlocking { preferences.preferences.first().selectedZmanim }
+        // Waits for the writes and the view model's copy, rather than a fixed time
+        settleUntil { stored() == expected && vm.state.value.selectedZmanim == expected }
+        assertEquals(expected, stored())
         assertEquals(expected, vm.state.value.selectedZmanim)
+    }
+
+    /** Runs the main looper until [condition] holds or 20 seconds pass; the caller asserts. */
+    private fun settleUntil(condition: () -> Boolean) {
+        val deadline = System.currentTimeMillis() + 20_000
+        while (!condition() && System.currentTimeMillis() < deadline) {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(10))
+            Thread.sleep(10)
+        }
     }
 
     /** Runs the main looper while DataStore writes complete on its own threads. */
