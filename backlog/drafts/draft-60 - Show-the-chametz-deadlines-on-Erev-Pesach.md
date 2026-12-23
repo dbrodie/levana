@@ -4,7 +4,7 @@ title: Show the chametz deadlines on Erev Pesach
 status: Draft
 assignee: []
 created_date: '2026-12-22T12:01:14Z'
-updated_date: '2026-12-23T09:14:41Z'
+updated_date: '2026-12-23T17:52:57Z'
 labels:
   - halacha
   - holidays
@@ -33,4 +33,6 @@ Research input (/tmp/zmanim-presets-v3/REPORT.md section 2.1.4, and each preset'
 - Per preset: 4 and 5 hours of the preset's own MGA day, usually with a GRA line beside it. Chabad uses the Baal HaTanya day (getSofZmanAchilasChametzBaalHatanya / getSofZmanBiurChametzBaalHatanya); Ashkenaz 72 minutes uses the 72-fixed-minute day; Eretz Yisrael the 19.75° day; Sephardi the 72-seasonal-minute day.
 - Ashkenaz degrees is split: MyZmanim's default and Manchester use the 16.1° day (the same day as the preset's Shema row); the OU guide and 12 other US publishers print the 72-fixed-minute day (5 min later for eating and 2½ for burning in Brooklyn, 14 and 7 in London). The research recommends two labelled lines, 'MGA (16.1°)' and 'GRA'; confidence medium (which line MyZmanim's printed shul calendars use is unknown).
 - Erev Pesach on Shabbat: every source burns on Friday at Friday's own five-hour time; eating and nullification stay on Shabbat (Hebcal, Lakewood blog, R' Hoenig, Ezras Torah 5781, Manchester letter).
+
+Coordinator (2026-12-23): the zmanim methods are decided (TASK-133). When this is picked up, the chametz deadlines follow the selected method's day: its MGA line(s) (16.1°, 72 min, 19.75°, 72 seasonal min, as each method defines the MGA day) and the GRA line, the same way the Shema/tefillah rows do; Chabad uses the Baal HaTanya day. The rule text belongs in ZmanimMethodCalendar beside the calculation, as TASK-133.3 does.
 <!-- SECTION:NOTES:END -->

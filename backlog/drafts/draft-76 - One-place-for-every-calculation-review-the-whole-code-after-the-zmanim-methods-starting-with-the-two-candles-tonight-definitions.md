@@ -6,6 +6,7 @@ title: >-
 status: Draft
 assignee: []
 created_date: '2026-12-23T12:56:05Z'
+updated_date: '2026-12-23T17:53:11Z'
 labels:
   - architecture
   - cleanup
@@ -22,3 +23,9 @@ Found by the review: "is there candle lighting tonight" has two definitions. Cal
 
 Scope when expanded (after TASK-133): go over every derived time and day fact — candle lighting, havdalah, fasts, Omer, Tonight/next-zman, holiday names, chips, cards, Agenda, widgets, notifications, dayinfo — and make each come from one calculation in one place, with the resolved context (Israel mode, location, method) passed in rather than rebuilt (see the HolidayTheme draft from the same review).
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+The HolidayTheme bug and the single resolved-context source from DRAFT-75 are TASK-138 (owner, 2026-12-23); this draft stays the whole-code review.
+<!-- SECTION:NOTES:END -->
