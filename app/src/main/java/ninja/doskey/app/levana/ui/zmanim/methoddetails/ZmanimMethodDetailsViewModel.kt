@@ -2,6 +2,7 @@ package ninja.doskey.app.levana.ui.zmanim.methoddetails
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -39,12 +40,16 @@ class ZmanimMethodDetailsViewModel(
 
     // A fold or rotation re-sends the load; the first one stays
     private var requested: ZmanimMethodDetailsIntent? = null
+    private var loading: Job? = null
 
     fun onIntent(intent: ZmanimMethodDetailsIntent) {
         if (intent == requested) return
         requested = intent
+        loading?.cancel()
         when (intent) {
-            is ZmanimMethodDetailsIntent.Load -> viewModelScope.launch {
+            is ZmanimMethodDetailsIntent.Load -> loading = viewModelScope.launch {
+                // Another method opened in the same view model (the walkthrough's) shows none of the last one's
+                _state.value = ZmanimMethodDetailsState()
                 val prefs = preferencesRepository.preferences.first()
                 val method = intent.method ?: prefs.zmanimMethod
                 val details = zmanimRepository.getMethodDetails(method, deviceContext.now(prefs).today, prefs.displayCity)

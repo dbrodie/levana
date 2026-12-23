@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The zmanim method details page (TASK-133.3): what each time is for and how each method computes it. -->
+<!--
+  The zmanim method details page (TASK-133.3): each method's rule for every time it shows.
+  "Phrase" strings have no final full stop; ZmanimMethodCalendar composes them, with the numbers
+  its calculation uses, into the row's sentence. Each "°" is followed by a left-to-right mark
+  (U+200E) so it stays after its number in RTL text.
+-->
 <resources>
     <string name="method_details_title">שיטת הזמנים</string>
     <string name="method_details_entry_supporting">איך כל זמן מחושב</string>
@@ -9,138 +14,49 @@
     <string name="method_details_group_notes">על הזמנים</string>
 
     <!-- Summaries -->
-    <string name="method_summary_degrees">עלות השחר וצאת הכוכבים נקבעים לפי מידת החושך, כלומר לפי עומק השמש מתחת לאופק. עלות השחר הוא החושך של 72 דקות לפני הנץ בירושלים ביום השוויון, כשהשמש 16.1°\u200E מתחת לאופק, וצאת הכוכבים הוא שלושה כוכבים קטנים, ב־8.5°\u200E. כל הזמנים לפי גובה פני הים.</string>
-    <string name="method_summary_72_minutes">עלות השחר 72 דקות שוות לפני הנץ וצאת הכוכבים 72 דקות שוות אחרי השקיעה, בכל ימות השנה, והיום לשיטת המג״א הוא ביניהם. כל הזמנים לפי גובה פני הים.</string>
-    <string name="method_summary_eretz_yisrael">מנהג ארץ ישראל. עלות השחר לחומרא הוא החושך של 90 דקות לפני הנץ בירושלים ביום השוויון, כשהשמש 19.75°\u200E מתחת לאופק, והיום לשיטת המג״א הוא ממנו ועד אותו חושך אחרי השקיעה. השבת יוצאת ב־8.5°\u200E. הזמנים לפי גובה פני הים.</string>
-    <string name="method_summary_eretz_yisrael_jerusalem">בירושלים ניתנת גם שקיעה מגובה העיר, %1$d מ׳, וממנה נמדדים זמן רבינו תם ותחילת תשעה באב.</string>
-    <string name="method_summary_chabad">הזמנים לשיטת בעל התניא. היום לשיטתו הוא מעט לפני הנץ ועד מעט אחרי השקיעה, כשהשמש 1.583°\u200E מתחת לאופק, כארבע דקות לפני הנץ ואחרי השקיעה המוצגים. כל זמני היום נמדדים לפיו, וכל הזמנים לפי גובה פני הים.</string>
-    <string name="method_summary_sephardi">הזמנים נמדדים בדקות זמניות, חלק שישים משעה זמנית, ולכן הן ארוכות בקיץ וקצרות בחורף. עלות השחר 72 דקות זמניות לפני הנץ, וצאת הכוכבים 13.5 דקות זמניות אחרי השקיעה.</string>
-    <string name="method_summary_sephardi_israel">בארץ ישראל הנץ והשקיעה נמדדים מגובה העיר, %1$d מ׳, וכל הזמנים נמדדים מהם; רק שורת הנץ החמה היא לפי גובה פני הים.</string>
-    <string name="method_summary_sephardi_abroad">בחוץ לארץ כל הזמנים לפי גובה פני הים, והשבת יוצאת לפי עומק השמש מתחת לאופק ולא 30 דקות קבועות.</string>
+    <string name="method_summary_degrees">עלות השחר ויום המג״א ב־16.1°\u200E; צאת הכוכבים וצאת השבת ב־8.5°\u200E. כל הזמנים בגובה פני הים.</string>
+    <string name="method_summary_72_minutes">עלות השחר 72 דקות לפני הנץ וצאת הכוכבים 72 דקות אחרי השקיעה; יום המג״א ביניהם. כל הזמנים בגובה פני הים.</string>
+    <string name="method_summary_eretz_yisrael">עלות השחר ויום המג״א ב־19.75°\u200E; צאת הכוכבים ב־4.65°\u200E; צאת השבת ב־8.5°\u200E. הזמנים בגובה פני הים.</string>
+    <string name="method_summary_eretz_yisrael_jerusalem">בירושלים, שקיעה נוספת מגובה העיר, %1$d מ׳; זמן רבינו תם ותחילת תשעה באב נמדדים ממנה.</string>
+    <string name="method_summary_chabad">כל השעות הזמניות ביום שמ־1.583°\u200E לפני הנץ עד 1.583°\u200E אחרי השקיעה. צאת הכוכבים ב־6°\u200E; צאת השבת ב־8.5°\u200E. כל הזמנים בגובה פני הים.</string>
+    <string name="method_summary_sephardi">דקות זמניות של היום שמהנץ עד השקיעה: עלות השחר 72 לפני הנץ, צאת הכוכבים 13.5 אחרי השקיעה.</string>
+    <string name="method_summary_sephardi_israel">הנץ והשקיעה מגובה העיר, %1$d מ׳. השבת יוצאת 30 דקות אחרי השקיעה.</string>
+    <string name="method_summary_sephardi_abroad">כל הזמנים בגובה פני הים. השבת יוצאת ב־7.165°\u200E.</string>
 
-    <!-- What each time is for -->
-    <string name="method_purpose_alot">תחילת אור היום. תענית ציבור מתחילה עכשיו, ומצוות היום שנעשו מעכשיו כשרות בדיעבד.</string>
-    <string name="method_purpose_alot_90">עלות השחר לפי החשבון הארוך, לחומרא: תענית ציבור מתחילה עכשיו.</string>
-    <string name="method_purpose_alot_72">עלות השחר לפי החשבון הקצר: מצוות היום שנעשו מעכשיו כשרות בדיעבד.</string>
-    <string name="method_purpose_misheyakir">הזמן המוקדם לטלית ותפילין בברכה: כשיש די אור להכיר חבר במרחק ארבע אמות.</string>
-    <string name="method_purpose_misheyakir_lechatchila">הזמן המוקדם לטלית ותפילין בברכה, לכתחילה.</string>
-    <string name="method_purpose_misheyakir_bedieved">זמן מוקדם יותר לטלית ותפילין, למי שצריך לצאת מוקדם.</string>
-    <string name="method_purpose_sunrise">הנץ החמה. הזמן המובחר לתחילת תפילת שמונה עשרה של שחרית.</string>
-    <string name="method_purpose_sunrise_sea_level">הנץ החמה באופק מישורי. הזמן המובחר לתפילת שחרית הוא כשהשמש נראית בפועל, ולפעמים זה כמה דקות אחר כך.</string>
-    <string name="method_purpose_shema_mga">סוף הזמן לקריאת שמע של שחרית, סוף השעה השלישית של היום, לשיטת המג״א, שמונה את היום מעלות השחר עד צאת הכוכבים.</string>
-    <string name="method_purpose_shema_gra">סוף הזמן לקריאת שמע של שחרית, סוף השעה השלישית של היום, לשיטת הגר״א, שמונה את היום מהנץ עד השקיעה.</string>
-    <string name="method_purpose_shema_baal_hatanya">סוף הזמן לקריאת שמע של שחרית: סוף השעה השלישית של היום.</string>
-    <string name="method_purpose_tefillah_mga">סוף הזמן לתפילת שחרית, סוף השעה הרביעית של היום, לשיטת המג״א.</string>
-    <string name="method_purpose_tefillah_gra">סוף הזמן לתפילת שחרית, סוף השעה הרביעית של היום, לשיטת הגר״א.</string>
-    <string name="method_purpose_tefillah_baal_hatanya">סוף הזמן לתפילת שחרית: סוף השעה הרביעית של היום.</string>
-    <string name="method_purpose_chatzot">חצות היום. מי שלא התפלל שחרית בזמנה יכול להתפלל עד עכשיו.</string>
-    <string name="method_purpose_mincha_gedolah">הזמן המוקדם לתפילת מנחה: חצי שעה אחרי חצות.</string>
-    <string name="method_purpose_mincha_gedolah_mga">הזמן המוקדם לתפילת מנחה, חצי שעה אחרי חצות, לשיטת המג״א.</string>
-    <string name="method_purpose_mincha_gedolah_gra">הזמן המוקדם לתפילת מנחה, חצי שעה אחרי חצות, לשיטת הגר״א.</string>
-    <string name="method_purpose_mincha_ketanah">מכאן הזמן המובחר לתפילת מנחה: שעתיים וחצי לפני סוף היום.</string>
-    <string name="method_purpose_mincha_ketanah_mga">מכאן הזמן המובחר לתפילת מנחה, שעתיים וחצי לפני סוף היום, לשיטת המג״א.</string>
-    <string name="method_purpose_mincha_ketanah_gra">מכאן הזמן המובחר לתפילת מנחה, שעתיים וחצי לפני סוף היום, לשיטת הגר״א.</string>
-    <string name="method_purpose_plag">שעה ורבע לפני סוף היום. מעכשיו אפשר להדליק נרות שבת ולקבל שבת מוקדם; למי שנוהג כך, כאן נגמר זמן מנחה ומתחיל זמן ערבית.</string>
-    <string name="method_purpose_plag_mga">שעה ורבע לפני סוף היום, לשיטת המג״א. מעכשיו אפשר להדליק נרות שבת ולקבל שבת מוקדם; למי שנוהג כך, כאן נגמר זמן מנחה ומתחיל זמן ערבית.</string>
-    <string name="method_purpose_plag_gra">שעה ורבע לפני סוף היום, לשיטת הגר״א. מעכשיו אפשר להדליק נרות שבת ולקבל שבת מוקדם; למי שנוהג כך, כאן נגמר זמן מנחה ומתחיל זמן ערבית.</string>
-    <string name="method_purpose_sunset">השקיעה. היום נגמר ומתחילים בין השמשות; יש להתפלל מנחה לפניה.</string>
-    <string name="method_purpose_sunset_from_height">השקיעה כפי שהיא נראית מגובה העיר, כמה דקות אחרי השקיעה במישור. כשיש הבדל ביניהן, יש להחמיר.</string>
-    <string name="method_purpose_tzeit">צאת הכוכבים: יצאו שלושה כוכבים והתחיל היום הבא. מעכשיו קוראים קריאת שמע של ערבית.</string>
-    <string name="method_purpose_tzeit_lechumra">צאת הכוכבים מאוחר יותר, לחומרא.</string>
-    <string name="method_purpose_tzeit_rabbeinu_tam">צאת הכוכבים לשיטת רבינו תם, שהלילה מתחיל מאוחר הרבה יותר. רבים מחכים לו במוצאי שבת ויום טוב.</string>
-    <string name="method_purpose_chatzot_halaylah">חצות הלילה. יש לקרוא קריאת שמע של ערבית לפניו.</string>
-    <string name="method_purpose_havdalah">צאת השבת והחג. גם יום הכיפורים יוצא אז.</string>
-    <string name="method_purpose_havdalah_rabbeinu_tam">צאת השבת והחג לשיטת רבינו תם, למי שמחכה לו.</string>
-    <string name="method_purpose_fast_begins">תענית ציבור מתחילה בעלות השחר: מותר לאכול עד אז.</string>
-    <string name="method_purpose_fast_ends">התענית מסתיימת בצאת הכוכבים.</string>
-    <string name="method_purpose_fast_ends_rabbeinu_tam">סוף מאוחר יותר, למי שמחכה לצאת הכוכבים של רבינו תם.</string>
-    <string name="method_purpose_fast_ends_lechumra">סוף מאוחר יותר, לחומרא.</string>
-    <string name="method_purpose_tisha_bav_begins">תשעה באב מתחיל בשקיעה בערב שלפניו.</string>
+    <!-- Sentences and their parts -->
+    <string name="method_sentence">%1$s.</string>
+    <string name="method_basis_sea_level">בגובה פני הים</string>
+    <string name="method_basis_city_height">מגובה העיר</string>
+    <string name="method_hours_6_5">6.5</string>
+    <string name="method_hours_9_5">9.5</string>
+    <string name="method_hours_10_75">10.75</string>
 
-    <!-- How each method computes it -->
-    <string name="method_rule_sunrise_sea">כשהשמש עולה באופק מישורי, לפי גובה פני הים.</string>
-    <string name="method_rule_sunrise_sea_other_rows_height">כשהשמש עולה באופק מישורי, לפי גובה פני הים; שאר הזמנים נמדדים מהנץ בגובה העיר.</string>
-    <string name="method_rule_sunset_sea">כשהשמש שוקעת באופק מישורי, לפי גובה פני הים.</string>
-    <string name="method_rule_sunset_height">כשהשמש שוקעת כפי שנראה מגובה העיר, %1$d מ׳.</string>
-    <string name="method_rule_shema_gra">שלוש שעות זמניות אחרי הנץ, ביום שמהנץ עד השקיעה.</string>
-    <string name="method_rule_tefillah_gra">ארבע שעות זמניות אחרי הנץ, ביום שמהנץ עד השקיעה.</string>
-    <string name="method_rule_chatzot_transit">כשהשמש בשיא גובהה, באמצע היום.</string>
-    <string name="method_rule_chatzot_half_day">באמצע הזמן שבין הנץ לשקיעה.</string>
-    <string name="method_rule_mincha_gedolah_gra">שש שעות זמניות וחצי אחרי הנץ.</string>
-    <string name="method_rule_mincha_gedolah_gra_30">שש שעות זמניות וחצי אחרי הנץ, ולא פחות מ־30 דקות אחרי חצות.</string>
-    <string name="method_rule_mincha_ketanah_gra">תשע שעות זמניות וחצי אחרי הנץ.</string>
-    <string name="method_rule_plag_gra">עשר שעות זמניות ושלושה רבעים אחרי הנץ.</string>
+    <string name="method_phrase_degrees">%1$s°\u200E מתחת לאופק, בגובה פני הים</string>
+    <string name="method_phrase_minutes_before_sunrise">%1$s דקות לפני הנץ, %2$s</string>
+    <string name="method_phrase_minutes_after_sunset">%1$s דקות אחרי השקיעה, %2$s</string>
+    <string name="method_phrase_seasonal_minutes_before_sunrise">%1$s דקות זמניות לפני הנץ, %2$s</string>
+    <string name="method_phrase_seasonal_minutes_after_sunset">%1$s דקות זמניות אחרי השקיעה, %2$s</string>
+    <string name="method_phrase_hours_after_sunrise">%1$s שעות זמניות אחרי הנץ, %2$s</string>
+    <string name="method_phrase_hours_degrees_day">%1$s שעות זמניות ביום שמ־%2$s°\u200E לפני הנץ עד %2$s°\u200E אחרי השקיעה</string>
+    <string name="method_phrase_hours_minutes_day">%1$s שעות זמניות ביום שמ־%2$s דקות לפני הנץ עד %2$s דקות אחרי השקיעה, בגובה פני הים</string>
+    <string name="method_phrase_hours_seasonal_minutes_day">%1$s שעות זמניות ביום שמ־%2$s דקות זמניות לפני הנץ עד %2$s אחרי השקיעה, %3$s</string>
+
+    <string name="method_rule_sea_level">בגובה פני הים.</string>
+    <string name="method_rule_sunrise_sea_level_others_height">בגובה פני הים; שאר הזמנים נמדדים מהנץ בגובה העיר.</string>
+    <string name="method_rule_sunset_height">מגובה העיר, %1$d מ׳.</string>
+    <string name="method_rule_chatzot_transit">השמש בשיא גובהה.</string>
+    <string name="method_rule_chatzot_half_day">אמצע הזמן שבין הנץ לשקיעה, בגובה פני הים.</string>
+    <string name="method_rule_mincha_gedolah_later_of">המאוחר מבין 6.5 שעות זמניות אחרי הנץ ו־30 דקות אחרי חצות, בגובה פני הים.</string>
+    <string name="method_rule_plag_before_tzeit">1.25 שעות זמניות לפני צאת הכוכבים.</string>
     <string name="method_rule_chatzot_halaylah_12_hours">12 שעות אחרי חצות היום.</string>
-    <string name="method_rule_chatzot_halaylah_midpoint">באמצע הזמן שבין השקיעה לנץ שלמחרת.</string>
-
-    <string name="method_rule_dawn_16_1">כשהשמש 16.1°\u200E מתחת לאופק, לפני הנץ.</string>
-    <string name="method_rule_misheyakir_10_2">כשהשמש 10.2°\u200E מתחת לאופק, לפני הנץ.</string>
-    <string name="method_rule_shema_mga_16_1">שלוש שעות זמניות מתחילת היום שמעלות השחר עד צאת הכוכבים, שניהם כשהשמש 16.1°\u200E מתחת לאופק.</string>
-    <string name="method_rule_tefillah_mga_16_1">ארבע שעות זמניות מתחילת היום שמעלות השחר עד צאת הכוכבים, שניהם כשהשמש 16.1°\u200E מתחת לאופק.</string>
-    <string name="method_rule_tzeit_8_5">כשהשמש 8.5°\u200E מתחת לאופק: שלושה כוכבים קטנים.</string>
-    <string name="method_rule_rabbeinu_tam_72_tzeit">72 דקות אחרי השקיעה. מוצג רק כשהוא מאוחר מצאת הכוכבים.</string>
-    <string name="method_rule_rabbeinu_tam_72_havdalah">72 דקות אחרי השקיעה. מוצג רק כשהוא מאוחר מההבדלה.</string>
-    <string name="method_rule_havdalah_8_5">כשהשמש 8.5°\u200E מתחת לאופק.</string>
-    <string name="method_rule_fast_begins_16_1">בעלות השחר, כשהשמש 16.1°\u200E מתחת לאופק.</string>
-    <string name="method_rule_degrees_6_45">כשהשמש 6.45°\u200E מתחת לאופק.</string>
-    <string name="method_rule_tisha_bav_begins_sea">בשקיעה, לפי גובה פני הים, בערב שלפניו.</string>
-
-    <string name="method_rule_dawn_72">72 דקות לפני הנץ, בכל ימות השנה.</string>
-    <string name="method_rule_misheyakir_50">50 דקות לפני הנץ, בכל ימות השנה.</string>
-    <string name="method_rule_shema_mga_72">שלוש שעות זמניות מתחילת היום שמ־72 דקות לפני הנץ עד 72 דקות אחרי השקיעה.</string>
-    <string name="method_rule_tefillah_mga_72">ארבע שעות זמניות מתחילת היום שמ־72 דקות לפני הנץ עד 72 דקות אחרי השקיעה.</string>
-    <string name="method_rule_mincha_gedolah_mga_72">שש שעות זמניות וחצי מתחילת היום שמ־72 דקות לפני הנץ עד 72 דקות אחרי השקיעה.</string>
-    <string name="method_rule_mincha_ketanah_mga_72">תשע שעות זמניות וחצי מתחילת היום שמ־72 דקות לפני הנץ עד 72 דקות אחרי השקיעה.</string>
-    <string name="method_rule_plag_mga_72">עשר שעות זמניות ושלושה רבעים מתחילת היום שמ־72 דקות לפני הנץ עד 72 דקות אחרי השקיעה.</string>
-    <string name="method_rule_tzeit_72">72 דקות אחרי השקיעה, בכל ימות השנה.</string>
-    <string name="method_rule_after_sunset_72">72 דקות אחרי השקיעה.</string>
-    <string name="method_rule_after_sunset_60">60 דקות אחרי השקיעה.</string>
-    <string name="method_rule_fast_begins_72">בעלות השחר, 72 דקות לפני הנץ.</string>
-
-    <string name="method_rule_dawn_19_75">כשהשמש 19.75°\u200E מתחת לאופק: 90 דקות לפני הנץ בירושלים ביום השוויון.</string>
-    <string name="method_rule_dawn_16_01">כשהשמש 16.01°\u200E מתחת לאופק: 72 דקות לפני הנץ בירושלים ביום השוויון.</string>
-    <string name="method_rule_misheyakir_11_5">כשהשמש 11.5°\u200E מתחת לאופק, לפני הנץ.</string>
-    <string name="method_rule_shema_mga_19_75">שלוש שעות זמניות מתחילת היום שמעלות השחר עד צאת הכוכבים, שניהם כשהשמש 19.75°\u200E מתחת לאופק.</string>
-    <string name="method_rule_tefillah_mga_19_75">ארבע שעות זמניות מתחילת היום שמעלות השחר עד צאת הכוכבים, שניהם כשהשמש 19.75°\u200E מתחת לאופק.</string>
-    <string name="method_rule_tzeit_4_65">כשהשמש 4.65°\u200E מתחת לאופק: 18 דקות אחרי השקיעה בירושלים ביום השוויון.</string>
-    <string name="method_rule_rabbeinu_tam_72_height_tzeit">72 דקות אחרי השקיעה מגובה העיר, %1$d מ׳. מוצג רק כשהוא מאוחר מצאת הכוכבים.</string>
-    <string name="method_rule_rabbeinu_tam_72_height_havdalah">72 דקות אחרי השקיעה מגובה העיר, %1$d מ׳. מוצג רק כשהוא מאוחר מההבדלה.</string>
-    <string name="method_rule_havdalah_8_5_no_height">כשהשמש 8.5°\u200E מתחת לאופק, בלי גובה העיר.</string>
-    <string name="method_rule_fast_begins_19_75">בעלות השחר, כשהשמש 19.75°\u200E מתחת לאופק.</string>
-    <string name="method_rule_degrees_4_65">כשהשמש 4.65°\u200E מתחת לאופק.</string>
-    <string name="method_rule_tisha_bav_begins_height">בשקיעה מגובה העיר, %1$d מ׳, בערב שלפניו.</string>
-    <string name="method_rule_tisha_bav_ends_6_45_only">כשהשמש 6.45°\u200E מתחת לאופק; בתשעה באב אין סוף מוקדם יותר.</string>
-
-    <string name="method_rule_dawn_16_9">כשהשמש 16.9°\u200E מתחת לאופק, לפני הנץ.</string>
-    <string name="method_rule_shema_baal_hatanya">שלוש שעות זמניות מתחילת היום לשיטת בעל התניא, שהוא מכשהשמש 1.583°\u200E מתחת לאופק לפני הנץ ועד אותו עומק אחרי השקיעה.</string>
-    <string name="method_rule_tefillah_baal_hatanya">ארבע שעות זמניות מתחילת היום לשיטת בעל התניא.</string>
-    <string name="method_rule_mincha_gedolah_baal_hatanya">שש שעות זמניות וחצי מתחילת היום לשיטת בעל התניא.</string>
-    <string name="method_rule_mincha_ketanah_baal_hatanya">תשע שעות זמניות וחצי מתחילת היום לשיטת בעל התניא.</string>
-    <string name="method_rule_plag_baal_hatanya">עשר שעות זמניות ושלושה רבעים מתחילת היום לשיטת בעל התניא.</string>
-    <string name="method_rule_degrees_6">כשהשמש 6°\u200E מתחת לאופק.</string>
-    <string name="method_rule_fast_begins_16_9">בעלות השחר, כשהשמש 16.9°\u200E מתחת לאופק.</string>
-
-    <string name="method_rule_dawn_72z">72 דקות זמניות לפני הנץ.</string>
-    <string name="method_rule_misheyakir_60z">60 דקות זמניות לפני הנץ.</string>
-    <string name="method_rule_misheyakir_66z">66 דקות זמניות לפני הנץ.</string>
-    <string name="method_rule_shema_mga_72z">שלוש שעות זמניות מתחילת היום שמעלות השחר עד 72 דקות זמניות אחרי השקיעה.</string>
-    <string name="method_rule_tefillah_mga_72z">ארבע שעות זמניות מתחילת היום שמעלות השחר עד 72 דקות זמניות אחרי השקיעה.</string>
-    <string name="method_rule_mincha_gedolah_30z">30 דקות זמניות אחרי חצות היום.</string>
-    <string name="method_rule_plag_before_tzeit">שעה ורבע זמניות לפני צאת הכוכבים.</string>
-    <string name="method_rule_tzeit_13_5z">13.5 דקות זמניות אחרי השקיעה.</string>
-    <string name="method_rule_rabbeinu_tam_72z_tzeit">72 דקות זמניות אחרי השקיעה. מוצג רק כשהוא מאוחר מצאת הכוכבים.</string>
-    <string name="method_rule_rabbeinu_tam_72z_havdalah">72 דקות זמניות אחרי השקיעה. מוצג רק כשהוא מאוחר מההבדלה.</string>
-    <string name="method_rule_after_sunset_30">30 דקות אחרי השקיעה.</string>
-    <string name="method_rule_havdalah_7_165">כשהשמש 7.165°\u200E מתחת לאופק: 30 דקות אחרי השקיעה בארץ ישראל ביום השוויון.</string>
-    <string name="method_rule_fast_begins_72z">בעלות השחר, 72 דקות זמניות לפני הנץ.</string>
-    <string name="method_rule_after_sunset_20">20 דקות אחרי השקיעה.</string>
+    <string name="method_rule_chatzot_halaylah_midpoint">אמצע הזמן שבין השקיעה לנץ שלמחרת, בגובה פני הים.</string>
+    <string name="method_rule_later_than_tzeit">%1$s; מוצג רק כשהוא מאוחר מצאת הכוכבים.</string>
+    <string name="method_rule_later_than_havdalah">%1$s; מוצג רק כשהוא מאוחר מההבדלה.</string>
+    <string name="method_rule_at_dawn">בעלות השחר: %1$s.</string>
+    <string name="method_rule_tisha_bav_begins">השקיעה בערב שלפניו, %1$s.</string>
 
     <!-- Notes -->
-    <string name="method_note_seasonal_hours">שעה זמנית היא חלק שנים עשר של היום, ולכן היא ארוכה בקיץ וקצרה בחורף.</string>
-    <string name="method_note_gra_mga">המחלוקת בין שורות הגר״א והמג״א היא איזה יום מונים: מהנץ עד השקיעה או מעלות השחר עד צאת הכוכבים.</string>
-    <string name="method_note_degrees">זמן במעלות הוא כשהשמש בעומק כזה מתחת לאופק. הוא הולך לפי האור, ולכן המרחק שלו מהנץ או מהשקיעה משתנה לפי העונה והמקום.</string>
-    <string name="method_note_not_shown">ביום שבו השמש לא יורדת לעומק כזה, כמו בקיץ בארצות הצפון, הזמן לא מוצג; גם זמני המג״א שנמדדים ממנו לא מוצגים, ובתענית שמתחילה בו לא מוצגת שעת התחלה.</string>
-    <string name="method_note_sea_level">לפי גובה פני הים פירושו באופק מישורי, בלי גובה העיר וההרים שסביבה.</string>
-    <string name="method_note_rounding">הזמנים מעוגלים לדקה לחומרא: זמן שמסיים דבר מעוגל למוקדם, וזמן שמתחיל דבר למאוחר.</string>
-    <string name="method_note_candle_lighting">הדלקת נרות אינה חלק מהשיטה: היא לפי מנהג העיר, או מספר הדקות שבחרת בהגדרות.</string>
+    <string name="method_note_not_shown">זמן במעלות לא מוצג ביום שבו השמש לא מגיעה לעומק הזה, וגם לא הזמנים הנמדדים ממנו; בתענית שמתחילה בו לא מוצגת שעת התחלה.</string>
+    <string name="method_note_rounding">הזמנים מעוגלים לדקה לחומרא.</string>
+    <string name="method_note_candle_lighting">זמן הדלקת הנרות נקבע בהגדרות, לא לפי השיטה.</string>
 </resources>

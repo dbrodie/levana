@@ -12,8 +12,8 @@ import org.junit.Test
 import java.time.LocalDate
 
 /**
- * The method details page (TASK-133.3) lists exactly the engine's lines, each with what it is
- * for and the rule beside its calculation, at places where the rules differ.
+ * The method details page (TASK-133.3) lists exactly the engine's lines, each with the rule
+ * beside its calculation and that calculation's numbers, at places where the rules differ.
  */
 class ZmanimMethodDetailsTest {
 
@@ -42,13 +42,29 @@ class ZmanimMethodDetailsTest {
         }
     }
 
+    private val atSeaLevel = ZmanText(R.string.method_basis_sea_level)
+    private val fromCityHeight = ZmanText(R.string.method_basis_city_height)
+    private fun sentence(phrase: ZmanText) = ZmanText(R.string.method_sentence, listOf(phrase))
+    private fun minutesAfterSunset(minutes: Int, basis: ZmanText) = ZmanText(R.string.method_phrase_minutes_after_sunset, listOf(minutes, basis))
+    private fun degrees(degrees: String) = sentence(ZmanText(R.string.method_phrase_degrees, listOf(degrees)))
+
     @Test
-    fun everyRowHasAPurposeAndARule() {
-        for (method in ZmanimMethod.entries) for (place in places) {
-            details(method, place).rows.forEach { row ->
-                assertTrue("$method ${row.name.english}", row.purpose.id != 0 && row.rule.id != 0)
-            }
-        }
+    fun rulesCarryTheCalculationsNumbers() {
+        val jerusalem = Location.JERUSALEM
+        assertEquals(degrees("16.1"), rule(ZmanimMethod.ASHKENAZ_DEGREES, newYork, MethodDetailGroup.MORNING, ZmanimRepository.ALOT_HASHACHAR.english))
+        assertEquals(degrees("19.75"), rule(ZmanimMethod.ERETZ_YISRAEL_ASHKENAZ, jerusalem, MethodDetailGroup.MORNING, ZmanimRepository.ALOT_HASHACHAR_90.english))
+        assertEquals(degrees("4.65"), rule(ZmanimMethod.ERETZ_YISRAEL_ASHKENAZ, jerusalem, MethodDetailGroup.EVENING, ZmanimRepository.NIGHTFALL.english))
+        assertEquals(degrees("6"), rule(ZmanimMethod.CHABAD, newYork, MethodDetailGroup.EVENING, ZmanimRepository.NIGHTFALL.english))
+        assertEquals(sentence(minutesAfterSunset(72, atSeaLevel)),
+            rule(ZmanimMethod.ASHKENAZ_72_MINUTES, newYork, MethodDetailGroup.EVENING, ZmanimRepository.NIGHTFALL.english))
+        assertEquals(sentence(minutesAfterSunset(60, atSeaLevel)),
+            rule(ZmanimMethod.ASHKENAZ_72_MINUTES, newYork, MethodDetailGroup.FASTS, ZmanimRepository.FAST_ENDS.english))
+        assertEquals(sentence(ZmanText(R.string.method_phrase_hours_degrees_day, listOf("3", "1.583"))),
+            rule(ZmanimMethod.CHABAD, newYork, MethodDetailGroup.MORNING, ZmanimRepository.SOF_ZMAN_SHEMA_BAAL_HATANYA.english))
+        assertEquals(sentence(ZmanText(R.string.method_phrase_hours_minutes_day, listOf(ZmanText(R.string.method_hours_6_5), 72))),
+            rule(ZmanimMethod.ASHKENAZ_72_MINUTES, newYork, MethodDetailGroup.AFTERNOON, ZmanimRepository.MINCHA_GEDOLAH_MGA.english))
+        assertEquals(ZmanText(R.string.method_rule_at_dawn, listOf(ZmanText(R.string.method_phrase_degrees, listOf("16.9")))),
+            rule(ZmanimMethod.CHABAD, newYork, MethodDetailGroup.FASTS, ZmanimRepository.FAST_BEGINS.english))
     }
 
     @Test
@@ -74,16 +90,19 @@ class ZmanimMethodDetailsTest {
         val method = ZmanimMethod.ERETZ_YISRAEL_ASHKENAZ
         val jerusalem = details(method, Location.JERUSALEM)
         assertTrue(jerusalem.rows.any { it.name == ZmanimRepository.SUNSET_FROM_HEIGHT })
-        assertEquals(ZmanText(R.string.method_rule_rabbeinu_tam_72_height_tzeit, listOf(786)),
+        assertEquals(ZmanText(R.string.method_rule_later_than_tzeit, listOf(minutesAfterSunset(72, fromCityHeight))),
             rule(method, Location.JERUSALEM, MethodDetailGroup.EVENING, ZmanimRepository.RABBEINU_TAM.english))
-        assertEquals(ZmanText(R.string.method_rule_tisha_bav_begins_height, listOf(786)),
+        assertEquals(ZmanText(R.string.method_rule_sunset_height, listOf(786)),
+            rule(method, Location.JERUSALEM, MethodDetailGroup.EVENING, ZmanimRepository.SUNSET_FROM_HEIGHT.english))
+        assertEquals(ZmanText(R.string.method_rule_tisha_bav_begins, listOf(fromCityHeight)),
             rule(method, Location.JERUSALEM, MethodDetailGroup.TISHA_BAV, ZmanimRepository.FAST_BEGINS.english))
+        assertEquals(degrees("8.5"), rule(method, Location.JERUSALEM, MethodDetailGroup.SHABBAT, ZmanimRepository.HAVDALAH.english))
         assertEquals(2, jerusalem.summary.size)
 
         assertFalse(details(method, bneiBrak).rows.any { it.name == ZmanimRepository.SUNSET_FROM_HEIGHT })
-        assertEquals(ZmanText(R.string.method_rule_rabbeinu_tam_72_tzeit),
+        assertEquals(ZmanText(R.string.method_rule_later_than_tzeit, listOf(minutesAfterSunset(72, atSeaLevel))),
             rule(method, bneiBrak, MethodDetailGroup.EVENING, ZmanimRepository.RABBEINU_TAM.english))
-        assertEquals(ZmanText(R.string.method_rule_tisha_bav_begins_sea),
+        assertEquals(ZmanText(R.string.method_rule_tisha_bav_begins, listOf(atSeaLevel)),
             rule(method, bneiBrak, MethodDetailGroup.TISHA_BAV, ZmanimRepository.FAST_BEGINS.english))
         assertEquals(1, details(method, bneiBrak).summary.size)
     }
@@ -91,15 +110,20 @@ class ZmanimMethodDetailsTest {
     @Test
     fun sephardiInIsraelAndAbroad() {
         val method = ZmanimMethod.SEPHARDI_RAV_OVADIA
-        assertEquals(ZmanText(R.string.method_rule_after_sunset_30),
+        assertEquals(sentence(minutesAfterSunset(30, fromCityHeight)),
             rule(method, bneiBrak, MethodDetailGroup.SHABBAT, ZmanimRepository.HAVDALAH.english))
+        assertEquals(sentence(ZmanText(R.string.method_phrase_seasonal_minutes_before_sunrise, listOf("72", fromCityHeight))),
+            rule(method, bneiBrak, MethodDetailGroup.MORNING, ZmanimRepository.ALOT_HASHACHAR.english))
+        assertEquals(ZmanText(R.string.method_rule_sunrise_sea_level_others_height),
+            rule(method, bneiBrak, MethodDetailGroup.MORNING, ZmanimRepository.SUNRISE_SEA_LEVEL.english))
         assertEquals(ZmanText(R.string.method_rule_sunset_height, listOf(51)),
             rule(method, bneiBrak, MethodDetailGroup.EVENING, ZmanimRepository.SUNSET.english))
         assertEquals(ZmanText(R.string.method_summary_sephardi_israel, listOf(51)), details(method, bneiBrak).summary[1])
 
-        assertEquals(ZmanText(R.string.method_rule_havdalah_7_165),
-            rule(method, newYork, MethodDetailGroup.SHABBAT, ZmanimRepository.HAVDALAH.english))
-        assertEquals(ZmanText(R.string.method_rule_sunset_sea),
+        assertEquals(degrees("7.165"), rule(method, newYork, MethodDetailGroup.SHABBAT, ZmanimRepository.HAVDALAH.english))
+        assertEquals(sentence(ZmanText(R.string.method_phrase_seasonal_minutes_before_sunrise, listOf("72", atSeaLevel))),
+            rule(method, newYork, MethodDetailGroup.MORNING, ZmanimRepository.ALOT_HASHACHAR.english))
+        assertEquals(ZmanText(R.string.method_rule_sea_level),
             rule(method, newYork, MethodDetailGroup.EVENING, ZmanimRepository.SUNSET.english))
         assertEquals(ZmanText(R.string.method_summary_sephardi_abroad), details(method, newYork).summary[1])
     }
@@ -107,7 +131,7 @@ class ZmanimMethodDetailsTest {
     @Test
     fun degreeNotesOnlyWhereTheMethodUsesDegrees() {
         fun hasDegreesNote(method: ZmanimMethod, place: Location) =
-            details(method, place).notes.any { it.id == R.string.method_note_degrees }
+            details(method, place).notes.any { it.id == R.string.method_note_not_shown }
         assertTrue(hasDegreesNote(ZmanimMethod.ASHKENAZ_DEGREES, newYork))
         assertFalse(hasDegreesNote(ZmanimMethod.ASHKENAZ_72_MINUTES, newYork))
         assertTrue(hasDegreesNote(ZmanimMethod.ERETZ_YISRAEL_ASHKENAZ, Location.JERUSALEM))

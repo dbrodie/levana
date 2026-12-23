@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The zmanim method details page (TASK-133.3): what each time is for and how each method computes it. -->
+<!--
+  The zmanim method details page (TASK-133.3): each method's rule for every time it shows.
+  "Phrase" strings have no final full stop; ZmanimMethodCalendar composes them, with the numbers
+  its calculation uses, into the row's sentence.
+-->
 <resources>
     <string name="method_details_title">Zmanim method</string>
     <string name="method_details_entry_supporting">How each time is calculated</string>
@@ -9,138 +13,49 @@
     <string name="method_details_group_notes">About these times</string>
 
     <!-- Summaries -->
-    <string name="method_summary_degrees">Dawn and nightfall follow how dark it is, measured by how far the sun is below the horizon. Dawn is the darkness of 72 minutes before sunrise in Jerusalem at the equinox, the sun 16.1° below the horizon, and nightfall is three small stars, at 8.5°. Every time is at sea level.</string>
-    <string name="method_summary_72_minutes">Dawn is 72 clock minutes before sunrise and nightfall 72 clock minutes after sunset, all year; the Magen Avraham’s day runs between them. Every time is at sea level.</string>
-    <string name="method_summary_eretz_yisrael">The custom of Eretz Yisrael. The strict dawn is the darkness of 90 minutes before sunrise in Jerusalem at the equinox, the sun 19.75° below the horizon, and the Magen Avraham’s day runs from it to the same darkness after sunset. Shabbat ends at 8.5°. Times are at sea level.</string>
-    <string name="method_summary_eretz_yisrael_jerusalem">In Jerusalem, sunset is also given from the city’s height, %1$d m; Rabbeinu Tam and the start of Tisha B\'Av are counted from it.</string>
-    <string name="method_summary_chabad">The Baal HaTanya’s times. His day runs from just before sunrise to just after sunset, when the sun is 1.583° below the horizon, about four minutes beyond the sunrise and sunset shown. Every time of the day is counted on it, and every time is at sea level.</string>
-    <string name="method_summary_sephardi">Times are counted in seasonal minutes, a sixtieth of a seasonal hour, so they are longer in summer and shorter in winter. Dawn is 72 seasonal minutes before sunrise and nightfall 13½ seasonal minutes after sunset.</string>
-    <string name="method_summary_sephardi_israel">In Israel, sunrise and sunset are taken from the city’s height, %1$d m, and every time is counted from them; only the Netz hachama row is at sea level.</string>
-    <string name="method_summary_sephardi_abroad">Outside Israel every time is at sea level, and Shabbat ends by the sun’s depth below the horizon rather than a fixed 30 minutes.</string>
+    <string name="method_summary_degrees">Dawn and the Magen Avraham day at 16.1°; nightfall and the end of Shabbat at 8.5°. Every time at sea level.</string>
+    <string name="method_summary_72_minutes">Dawn 72 minutes before sunrise and nightfall 72 minutes after sunset; the Magen Avraham day runs between them. Every time at sea level.</string>
+    <string name="method_summary_eretz_yisrael">Dawn and the Magen Avraham day at 19.75°; nightfall at 4.65°; the end of Shabbat at 8.5°. Times at sea level.</string>
+    <string name="method_summary_eretz_yisrael_jerusalem">In Jerusalem, a second sunset from the city’s height, %1$d m; Rabbeinu Tam and the start of Tisha B\'Av count from it.</string>
+    <string name="method_summary_chabad">Every seasonal hour on the day from 1.583° before sunrise to 1.583° after sunset. Nightfall at 6°; the end of Shabbat at 8.5°. Every time at sea level.</string>
+    <string name="method_summary_sephardi">Seasonal minutes of the day from sunrise to sunset: dawn 72 before sunrise, nightfall 13.5 after sunset.</string>
+    <string name="method_summary_sephardi_israel">Sunrise and sunset from the city’s height, %1$d m. Shabbat ends 30 minutes after sunset.</string>
+    <string name="method_summary_sephardi_abroad">Every time at sea level. Shabbat ends at 7.165°.</string>
 
-    <!-- What each time is for -->
-    <string name="method_purpose_alot">The first light of day. A minor fast begins now, and a daytime mitzvah done from now is valid after the fact.</string>
-    <string name="method_purpose_alot_90">Dawn by the longer count, used for stringency: a minor fast begins now.</string>
-    <string name="method_purpose_alot_72">Dawn by the shorter count: a daytime mitzvah done from now is valid after the fact.</string>
-    <string name="method_purpose_misheyakir">The earliest time for tallit and tefillin with a blessing: when there is enough light to recognise an acquaintance at four cubits.</string>
-    <string name="method_purpose_misheyakir_lechatchila">The earliest time for tallit and tefillin with a blessing, in the ordinary way.</string>
-    <string name="method_purpose_misheyakir_bedieved">An earlier time for tallit and tefillin, for someone who has to leave early.</string>
-    <string name="method_purpose_sunrise">Sunrise. The best time to begin the Shacharit Amidah.</string>
-    <string name="method_purpose_sunrise_sea_level">Sunrise over a level horizon. The best time to begin the Shacharit Amidah is when the sun is actually seen, which can be a few minutes later.</string>
-    <string name="method_purpose_shema_mga">The latest time for the morning Shema, the end of the third hour of the day, by the Magen Avraham, who counts the day from dawn to nightfall.</string>
-    <string name="method_purpose_shema_gra">The latest time for the morning Shema, the end of the third hour of the day, by the GRA, who counts the day from sunrise to sunset.</string>
-    <string name="method_purpose_shema_baal_hatanya">The latest time for the morning Shema: the end of the third hour of the day.</string>
-    <string name="method_purpose_tefillah_mga">The latest time for the Shacharit Amidah, the end of the fourth hour of the day, by the Magen Avraham’s day.</string>
-    <string name="method_purpose_tefillah_gra">The latest time for the Shacharit Amidah, the end of the fourth hour of the day, by the GRA’s day.</string>
-    <string name="method_purpose_tefillah_baal_hatanya">The latest time for the Shacharit Amidah: the end of the fourth hour of the day.</string>
-    <string name="method_purpose_chatzot">Midday. Shacharit missed by its time may still be said until now.</string>
-    <string name="method_purpose_mincha_gedolah">The earliest time for Mincha: half an hour after midday.</string>
-    <string name="method_purpose_mincha_gedolah_mga">The earliest time for Mincha, half an hour after midday, on the Magen Avraham’s day.</string>
-    <string name="method_purpose_mincha_gedolah_gra">The earliest time for Mincha, half an hour after midday, on the GRA’s day.</string>
-    <string name="method_purpose_mincha_ketanah">The preferred time for Mincha begins: two and a half hours before the end of the day.</string>
-    <string name="method_purpose_mincha_ketanah_mga">The preferred time for Mincha begins, two and a half hours before the end of the day, on the Magen Avraham’s day.</string>
-    <string name="method_purpose_mincha_ketanah_gra">The preferred time for Mincha begins, two and a half hours before the end of the day, on the GRA’s day.</string>
-    <string name="method_purpose_plag">An hour and a quarter before the end of the day. From now Shabbat candles may be lit and Shabbat accepted early; for those who do so, it also ends the time for Mincha and begins the time for Maariv.</string>
-    <string name="method_purpose_plag_mga">An hour and a quarter before the end of the day, on the Magen Avraham’s day. From now Shabbat candles may be lit and Shabbat accepted early; for those who do so, it also ends the time for Mincha and begins the time for Maariv.</string>
-    <string name="method_purpose_plag_gra">An hour and a quarter before the end of the day, on the GRA’s day. From now Shabbat candles may be lit and Shabbat accepted early; for those who do so, it also ends the time for Mincha and begins the time for Maariv.</string>
-    <string name="method_purpose_sunset">Sunset. The day ends and twilight (bein hashmashot) begins; Mincha should be said before it.</string>
-    <string name="method_purpose_sunset_from_height">Sunset as seen from the city’s height, a few minutes after sunset at sea level. Where the two differ, be strict.</string>
-    <string name="method_purpose_tzeit">Nightfall: three stars are out and the next day has begun. The evening Shema may be said from now.</string>
-    <string name="method_purpose_tzeit_lechumra">A later nightfall, for stringency.</string>
-    <string name="method_purpose_tzeit_rabbeinu_tam">Nightfall by Rabbeinu Tam, who holds that night comes much later. Many wait for it at the end of Shabbat and Yom Tov.</string>
-    <string name="method_purpose_chatzot_halaylah">Midnight. The evening Shema should be said before it.</string>
-    <string name="method_purpose_havdalah">When Shabbat and Yom Tov end. Yom Kippur ends then too.</string>
-    <string name="method_purpose_havdalah_rabbeinu_tam">The end of Shabbat and Yom Tov by Rabbeinu Tam, for those who wait for it.</string>
-    <string name="method_purpose_fast_begins">A minor fast begins at dawn: one may eat until then.</string>
-    <string name="method_purpose_fast_ends">The fast ends at nightfall.</string>
-    <string name="method_purpose_fast_ends_rabbeinu_tam">A later end, for those who wait for Rabbeinu Tam’s nightfall.</string>
-    <string name="method_purpose_fast_ends_lechumra">A later end, for stringency.</string>
-    <string name="method_purpose_tisha_bav_begins">Tisha B\'Av begins at sunset the evening before.</string>
+    <!-- Sentences and their parts -->
+    <string name="method_sentence">%1$s.</string>
+    <string name="method_basis_sea_level">at sea level</string>
+    <string name="method_basis_city_height">from the city’s height</string>
+    <string name="method_hours_6_5">6½</string>
+    <string name="method_hours_9_5">9½</string>
+    <string name="method_hours_10_75">10¾</string>
 
-    <!-- How each method computes it -->
-    <string name="method_rule_sunrise_sea">When the sun rises over a level horizon, at sea level.</string>
-    <string name="method_rule_sunrise_sea_other_rows_height">When the sun rises over a level horizon, at sea level; the other times are counted from sunrise at the city’s height.</string>
-    <string name="method_rule_sunset_sea">When the sun sets below a level horizon, at sea level.</string>
-    <string name="method_rule_sunset_height">When the sun sets as seen from the city’s height, %1$d m.</string>
-    <string name="method_rule_shema_gra">Three seasonal hours after sunrise, on the day from sunrise to sunset.</string>
-    <string name="method_rule_tefillah_gra">Four seasonal hours after sunrise, on the day from sunrise to sunset.</string>
-    <string name="method_rule_chatzot_transit">When the sun is highest, halfway through the day.</string>
-    <string name="method_rule_chatzot_half_day">Halfway between sunrise and sunset.</string>
-    <string name="method_rule_mincha_gedolah_gra">Six and a half seasonal hours after sunrise.</string>
-    <string name="method_rule_mincha_gedolah_gra_30">Six and a half seasonal hours after sunrise, but never less than 30 minutes after midday.</string>
-    <string name="method_rule_mincha_ketanah_gra">Nine and a half seasonal hours after sunrise.</string>
-    <string name="method_rule_plag_gra">Ten and three quarter seasonal hours after sunrise.</string>
+    <string name="method_phrase_degrees">%1$s° below the horizon, at sea level</string>
+    <string name="method_phrase_minutes_before_sunrise">%1$s minutes before sunrise, %2$s</string>
+    <string name="method_phrase_minutes_after_sunset">%1$s minutes after sunset, %2$s</string>
+    <string name="method_phrase_seasonal_minutes_before_sunrise">%1$s seasonal minutes before sunrise, %2$s</string>
+    <string name="method_phrase_seasonal_minutes_after_sunset">%1$s seasonal minutes after sunset, %2$s</string>
+    <string name="method_phrase_hours_after_sunrise">%1$s seasonal hours after sunrise, %2$s</string>
+    <string name="method_phrase_hours_degrees_day">%1$s seasonal hours into the day from %2$s° before sunrise to %2$s° after sunset</string>
+    <string name="method_phrase_hours_minutes_day">%1$s seasonal hours into the day from %2$s minutes before sunrise to %2$s minutes after sunset, at sea level</string>
+    <string name="method_phrase_hours_seasonal_minutes_day">%1$s seasonal hours into the day from %2$s seasonal minutes before sunrise to %2$s after sunset, %3$s</string>
+
+    <string name="method_rule_sea_level">At sea level.</string>
+    <string name="method_rule_sunrise_sea_level_others_height">At sea level; the other times count from sunrise at the city’s height.</string>
+    <string name="method_rule_sunset_height">From the city’s height, %1$d m.</string>
+    <string name="method_rule_chatzot_transit">The sun at its highest.</string>
+    <string name="method_rule_chatzot_half_day">Midway between sunrise and sunset, at sea level.</string>
+    <string name="method_rule_mincha_gedolah_later_of">The later of 6½ seasonal hours after sunrise and 30 minutes after midday, at sea level.</string>
+    <string name="method_rule_plag_before_tzeit">1¼ seasonal hours before Tzeit hakochavim.</string>
     <string name="method_rule_chatzot_halaylah_12_hours">12 hours after midday.</string>
-    <string name="method_rule_chatzot_halaylah_midpoint">Halfway between sunset and the next sunrise.</string>
-
-    <string name="method_rule_dawn_16_1">When the sun is 16.1° below the horizon, before sunrise.</string>
-    <string name="method_rule_misheyakir_10_2">When the sun is 10.2° below the horizon, before sunrise.</string>
-    <string name="method_rule_shema_mga_16_1">Three seasonal hours into the day from dawn to nightfall, each when the sun is 16.1° below the horizon.</string>
-    <string name="method_rule_tefillah_mga_16_1">Four seasonal hours into the day from dawn to nightfall, each when the sun is 16.1° below the horizon.</string>
-    <string name="method_rule_tzeit_8_5">When the sun is 8.5° below the horizon: three small stars.</string>
-    <string name="method_rule_rabbeinu_tam_72_tzeit">72 minutes after sunset. Shown only when it is later than Tzeit hakochavim.</string>
-    <string name="method_rule_rabbeinu_tam_72_havdalah">72 minutes after sunset. Shown only when it is later than Havdalah.</string>
-    <string name="method_rule_havdalah_8_5">When the sun is 8.5° below the horizon.</string>
-    <string name="method_rule_fast_begins_16_1">At dawn, when the sun is 16.1° below the horizon.</string>
-    <string name="method_rule_degrees_6_45">When the sun is 6.45° below the horizon.</string>
-    <string name="method_rule_tisha_bav_begins_sea">At sunset, at sea level, the evening before.</string>
-
-    <string name="method_rule_dawn_72">72 minutes before sunrise, all year.</string>
-    <string name="method_rule_misheyakir_50">50 minutes before sunrise, all year.</string>
-    <string name="method_rule_shema_mga_72">Three seasonal hours into the day from 72 minutes before sunrise to 72 minutes after sunset.</string>
-    <string name="method_rule_tefillah_mga_72">Four seasonal hours into the day from 72 minutes before sunrise to 72 minutes after sunset.</string>
-    <string name="method_rule_mincha_gedolah_mga_72">Six and a half seasonal hours into the day from 72 minutes before sunrise to 72 minutes after sunset.</string>
-    <string name="method_rule_mincha_ketanah_mga_72">Nine and a half seasonal hours into the day from 72 minutes before sunrise to 72 minutes after sunset.</string>
-    <string name="method_rule_plag_mga_72">Ten and three quarter seasonal hours into the day from 72 minutes before sunrise to 72 minutes after sunset.</string>
-    <string name="method_rule_tzeit_72">72 minutes after sunset, all year.</string>
-    <string name="method_rule_after_sunset_72">72 minutes after sunset.</string>
-    <string name="method_rule_after_sunset_60">60 minutes after sunset.</string>
-    <string name="method_rule_fast_begins_72">At dawn, 72 minutes before sunrise.</string>
-
-    <string name="method_rule_dawn_19_75">When the sun is 19.75° below the horizon: 90 minutes before sunrise in Jerusalem at the equinox.</string>
-    <string name="method_rule_dawn_16_01">When the sun is 16.01° below the horizon: 72 minutes before sunrise in Jerusalem at the equinox.</string>
-    <string name="method_rule_misheyakir_11_5">When the sun is 11.5° below the horizon, before sunrise.</string>
-    <string name="method_rule_shema_mga_19_75">Three seasonal hours into the day from dawn to nightfall, each when the sun is 19.75° below the horizon.</string>
-    <string name="method_rule_tefillah_mga_19_75">Four seasonal hours into the day from dawn to nightfall, each when the sun is 19.75° below the horizon.</string>
-    <string name="method_rule_tzeit_4_65">When the sun is 4.65° below the horizon: 18 minutes after sunset in Jerusalem at the equinox.</string>
-    <string name="method_rule_rabbeinu_tam_72_height_tzeit">72 minutes after sunset from the city’s height, %1$d m. Shown only when it is later than Tzeit hakochavim.</string>
-    <string name="method_rule_rabbeinu_tam_72_height_havdalah">72 minutes after sunset from the city’s height, %1$d m. Shown only when it is later than Havdalah.</string>
-    <string name="method_rule_havdalah_8_5_no_height">When the sun is 8.5° below the horizon, without the city’s height.</string>
-    <string name="method_rule_fast_begins_19_75">At dawn, when the sun is 19.75° below the horizon.</string>
-    <string name="method_rule_degrees_4_65">When the sun is 4.65° below the horizon.</string>
-    <string name="method_rule_tisha_bav_begins_height">At sunset from the city’s height, %1$d m, the evening before.</string>
-    <string name="method_rule_tisha_bav_ends_6_45_only">When the sun is 6.45° below the horizon; Tisha B\'Av has no earlier end.</string>
-
-    <string name="method_rule_dawn_16_9">When the sun is 16.9° below the horizon, before sunrise.</string>
-    <string name="method_rule_shema_baal_hatanya">Three seasonal hours into the Baal HaTanya’s day, which runs from when the sun is 1.583° below the horizon before sunrise to the same after sunset.</string>
-    <string name="method_rule_tefillah_baal_hatanya">Four seasonal hours into the Baal HaTanya’s day.</string>
-    <string name="method_rule_mincha_gedolah_baal_hatanya">Six and a half seasonal hours into the Baal HaTanya’s day.</string>
-    <string name="method_rule_mincha_ketanah_baal_hatanya">Nine and a half seasonal hours into the Baal HaTanya’s day.</string>
-    <string name="method_rule_plag_baal_hatanya">Ten and three quarter seasonal hours into the Baal HaTanya’s day.</string>
-    <string name="method_rule_degrees_6">When the sun is 6° below the horizon.</string>
-    <string name="method_rule_fast_begins_16_9">At dawn, when the sun is 16.9° below the horizon.</string>
-
-    <string name="method_rule_dawn_72z">72 seasonal minutes before sunrise.</string>
-    <string name="method_rule_misheyakir_60z">60 seasonal minutes before sunrise.</string>
-    <string name="method_rule_misheyakir_66z">66 seasonal minutes before sunrise.</string>
-    <string name="method_rule_shema_mga_72z">Three seasonal hours into the day from dawn to 72 seasonal minutes after sunset.</string>
-    <string name="method_rule_tefillah_mga_72z">Four seasonal hours into the day from dawn to 72 seasonal minutes after sunset.</string>
-    <string name="method_rule_mincha_gedolah_30z">30 seasonal minutes after midday.</string>
-    <string name="method_rule_plag_before_tzeit">An hour and a quarter, in seasonal hours, before Tzeit hakochavim.</string>
-    <string name="method_rule_tzeit_13_5z">13½ seasonal minutes after sunset.</string>
-    <string name="method_rule_rabbeinu_tam_72z_tzeit">72 seasonal minutes after sunset. Shown only when it is later than Tzeit hakochavim.</string>
-    <string name="method_rule_rabbeinu_tam_72z_havdalah">72 seasonal minutes after sunset. Shown only when it is later than Havdalah.</string>
-    <string name="method_rule_after_sunset_30">30 minutes after sunset.</string>
-    <string name="method_rule_havdalah_7_165">When the sun is 7.165° below the horizon: 30 minutes after sunset in Israel at the equinox.</string>
-    <string name="method_rule_fast_begins_72z">At dawn, 72 seasonal minutes before sunrise.</string>
-    <string name="method_rule_after_sunset_20">20 minutes after sunset.</string>
+    <string name="method_rule_chatzot_halaylah_midpoint">Midway between sunset and the next sunrise, at sea level.</string>
+    <string name="method_rule_later_than_tzeit">%1$s; shown only when later than Tzeit hakochavim.</string>
+    <string name="method_rule_later_than_havdalah">%1$s; shown only when later than Havdalah.</string>
+    <string name="method_rule_at_dawn">At dawn: %1$s.</string>
+    <string name="method_rule_tisha_bav_begins">Sunset the evening before, %1$s.</string>
 
     <!-- Notes -->
-    <string name="method_note_seasonal_hours">A seasonal hour is a twelfth of the day, so it is longer in summer and shorter in winter.</string>
-    <string name="method_note_gra_mga">Which day is counted, from sunrise to sunset or from dawn to nightfall, is what the GRA and MGA lines differ on.</string>
-    <string name="method_note_degrees">A time in degrees is when the sun is that far below the horizon. It follows the light, so its distance from sunrise or sunset changes with the season and the place.</string>
-    <string name="method_note_not_shown">On a day when the sun doesn’t go that far below the horizon, as in summer in the far north, that time isn’t shown; neither are the Magen Avraham times counted from it, and a fast that begins at it shows no start time.</string>
-    <string name="method_note_sea_level">At sea level means over a level horizon, without the city’s height or the hills around it.</string>
-    <string name="method_note_rounding">Times are rounded to the minute on the strict side: a time that ends something is rounded earlier, one that begins something later.</string>
-    <string name="method_note_candle_lighting">Candle lighting isn’t part of the method: it follows your city’s custom, or your own number of minutes, in Settings.</string>
+    <string name="method_note_not_shown">A time in degrees is not shown on a day the sun doesn’t reach that depth, nor are the times counted from it; a fast that begins at it shows no start time.</string>
+    <string name="method_note_rounding">Times are rounded to the minute on the strict side.</string>
+    <string name="method_note_candle_lighting">Candle lighting is set in Settings, not by the method.</string>
 </resources>

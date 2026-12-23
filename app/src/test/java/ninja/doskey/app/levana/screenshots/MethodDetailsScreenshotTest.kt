@@ -15,6 +15,8 @@ import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import ninja.doskey.app.levana.ui.theme.LevanaTheme
 import ninja.doskey.app.levana.ui.zmanim.methoddetails.ZmanimMethodDetailsContent
+import ninja.doskey.app.levana.ui.zmanim.methoddetails.resolve
+import java.io.File
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
@@ -67,8 +69,26 @@ class MethodDetailsScreenshotTest(private val variant: ScreenshotTest.Variant) {
         val lastNote = app.getString(R.string.method_note_candle_lighting)
         val bottom = compose.onAllNodes(hasText(lastNote))[0].fetchSemanticsNode().boundsInRoot.bottom
         show(method, place, ceil(bottom).toInt() + PAGE_END_DP)
-        val dir = System.getProperty("levana.audit.dir") ?: ScreenshotTest.OUTPUT_DIR
-        compose.onRoot().captureRoboImage("$dir/method_details_${name}_${variant.tag}.png")
+        val audit = System.getProperty("levana.audit.dir")
+        compose.onRoot().captureRoboImage("${audit ?: ScreenshotTest.OUTPUT_DIR}/method_details_${name}_${variant.tag}.png")
+        // For review, the page's words as text beside the image
+        if (audit != null) File("$audit/method_details_${name}_${variant.tag}.txt").writeText(pageText(method, place, app))
+    }
+
+    private fun pageText(method: ZmanimMethod, place: Location, app: Application): String {
+        val res = app.resources
+        val hebrew = variant == ScreenshotTest.Variant.HE_LIGHT || variant == ScreenshotTest.Variant.HE_DARK
+        val details = zmanim.getMethodDetails(method, DATE, place)
+        return buildString {
+            appendLine("# " + (if (hebrew) method.hebrew else method.english) + " (" + place.name + ")")
+            details.summary.forEach { appendLine(it.resolve(res)) }
+            details.rows.groupBy { it.group }.forEach { (group, rows) ->
+                appendLine().appendLine("## $group")
+                rows.forEach { appendLine("- " + (if (hebrew) it.name.hebrew else it.name.english) + ": " + it.rule.resolve(res)) }
+            }
+            appendLine().appendLine("## Notes")
+            details.notes.forEach { appendLine("- " + it.resolve(res)) }
+        }
     }
 
     @Test

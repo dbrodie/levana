@@ -5,11 +5,11 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-23T12:39:16Z'
-updated_date: '2026-12-23T16:01:03Z'
+updated_date: '2026-12-23T16:23:08Z'
 field_updated_at:
   status: '2026-12-23T15:56:33.513Z'
   assignee: '2026-12-23T15:56:33.513Z'
-  content: '2026-12-23T16:01:03.795Z'
+  content: '2026-12-23T16:23:08.375Z'
 labels:
   - zmanim
   - halacha
@@ -62,5 +62,19 @@ A details page the user can open that explains, for each zmanim method (parent t
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-From TASK-133.1 (coordinator, 2026-12-23): Sephardi – Rav Ovadia Yosef lists "Misheyakir (lechatchila)" (60z before sunrise) before "Misheyakir (bedieved)" (66z), as Moreshet Maran does, so the earlier time comes second; confirm the order on the details page (or put them in time order). The line labels are being confirmed in TASK-133.2.
+Implementation (TASK-133.3):
+- One source of truth: each line in `ZmanimMethodCalendar.lines()` carries a `rule` (string resource + args), chosen beside its calculation, with the place variants where the calculation varies (method 3 in Jerusalem: Shkia (from height), Rabbeinu Tam and the start of Tisha B'Av from 786 m; method 5: height sunset and 30-minute havdalah in Israel, sea level and 7.165° abroad). The Shabbat, fast and Tisha B'Av rules sit beside `shabbatEnd`, `fastEnd`, `fastSecondEnd`, `tishaBavEnd`, `fastSunset`, `alot`. `details()` builds the page from `lines()` plus those, so the page lists exactly what the engine computes. "What it is for" is one string per row name (`data/ZmanPurposes.kt`; an unknown row name fails).
+- Page: `ZmanimMethodDetailsRoute(method: String = "")` (a ZmanimMethod constant name; empty = the stored method), `ui/zmanim/methoddetails/ZmanimMethodDetailsScreen` + view model, title "Zmanim method" / "שיטת הזמנים". Cards as on the Zmanim screen: the method's summary, then Morning, Afternoon, Evening, Night, Shabbat and Yom Tov, Fasts, Tisha B'Av, then "About these times" notes. Each row: name (Hebrew secondary in English), what it is for (bodyMedium), how the method computes it (bodyMedium, onSurfaceVariant). Rules read at the selected city (the Zmanim screen's).
+- Entry: the Zmanim screen has a row at the top naming the method ("How each time is calculated") that opens it. TASK-133.2's chooser navigates with the same route.
+- Strings: values/ and values-iw/method_details_strings.xml. Hebrew degree values carry an LRM after "°" so they render "19.75°", not "°19.75", in RTL.
+- No source names; coordinator Q1 answer: the page summary stays separate from 133.2's one-liner. Coordinator corrections applied: method 2 Tzeit rule, Alot (72 min.) purpose. Texts for review: /tmp/task-133.3/TEXTS.md.
+
+Store listing: the Zmanim screen gains the method row at its top (store screenshot of Halachic times).
+
+Verification (commit 5ea495b3):
+- Gate `:app:assembleDebug :app:testDebugUnitTest :app:lintDebug`: BUILD SUCCESSFUL, 1443 tests, 0 failed, 9 skipped (/tmp/task-133.3/gate2.log).
+- `ZmanimMethodDetailsTest`: the page's day rows equal the engine's lines (names, rules, groups) for every method in Jerusalem, Bnei Brak, New York and London, winter and midsummer; Shabbat/fast rows follow the engine; the Jerusalem and Israel/abroad variants; degree notes only where the method uses degrees.
+- `:app:verifyRoborazziDebug`: passes. New baselines: method_details_{ashkenaz_degrees, ashkenaz_72_minutes, chabad, sephardi_abroad} (New York), method_details_{eretz_yisrael_ashkenaz_jerusalem, sephardi_jerusalem}, app_zmanim_method_details (opened from the Zmanim row), EN light + HE dark. Changed: app_zmanim_{en_light,he_dark} and foldable_zmanim_* (the new method row; nothing else moved). Before images: /tmp/task-133.3/before/.
+- Renders of every method in all four variants (EN/HE × light/dark): /tmp/task-133.3/renders/; at 200% font: /tmp/task-133.3/renders-200/ (`-Plevana.audit.dir`, `-Plevana.audit.fontScale=2` on MethodDetailsScreenshotTest). Compared with specs/DESIGN.md: surfaceContainer cards with the zman group label style, type per the table (names bodyLarge, Hebrew secondary bodySmall onSurfaceVariant, text bodyMedium, rule onSurfaceVariant), 16dp padding, Hebrew fully mirrored and Hebrew-only, 200% rows grow without truncation, the entry row uses LevanaIcons.OpenDetail.
+- Limitation: JVM renders only; no emulator needed (no widget, notification or lifecycle change).
 <!-- SECTION:NOTES:END -->
