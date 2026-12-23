@@ -1,15 +1,15 @@
 ---
 id: TASK-139
 title: Remove the unused Location.elevation field
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-23T16:05:39Z'
-updated_date: '2026-12-23T18:27:54Z'
+updated_date: '2026-12-23T18:37:25Z'
 field_updated_at:
-  status: '2026-12-23T17:53:15.591Z'
+  status: '2026-12-23T18:37:25.437Z'
   assignee: '2026-12-23T17:53:15.591Z'
-  content: '2026-12-23T18:27:54.406Z'
+  content: '2026-12-23T18:37:25.437Z'
 labels:
   - cleanup
   - location
@@ -22,6 +22,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-23T18:02:32Z'
     checked: {ac: [1, 2]}
+  - at: '2026-12-23T18:37:25Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -58,4 +61,6 @@ Implemented per plan.
 Verification (on the commit below's tree): set -a && . ./.env && set +a && ./gradlew -Dorg.gradle.daemon.registry.base=$PWD/.gradle/daemon :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug -> BUILD SUCCESSFUL; 1427 tests, 9 skipped, 0 failures, 0 errors; Roborazzi verify passed (no screenshot changes). scripts/dayinfo 2026-12-25 --location '31.2,35.4,-400,Asia/Jerusalem,Dead Sea' --brief and the same without -400: both exit 0 with identical output (/tmp/t139-old.txt, /tmp/t139-new.txt). No emulator needed (no UI or device behaviour changed).
 
 Rebased on origin/master after TASK-133.2/133.3 (b4e1a895). One new call site: ZmanimMethodDetailsTest's newYork passed elevation = 10.0, removed. Gate re-run on the rebased tree (assembleDebug testDebugUnitTest lintDebug verifyRoborazziDebug, daemon registry flag): BUILD SUCCESSFUL; 1478 tests, 9 skipped, 0 failures, 0 errors; Roborazzi verify passed.
+
+CI run 51407326658 passed on master (3ba536dd8e6fe3b722ebf9d4b0a32ec0e5edabcc).
 <!-- SECTION:NOTES:END -->
