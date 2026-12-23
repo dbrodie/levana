@@ -5,11 +5,11 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-23T12:39:16Z'
-updated_date: '2026-12-23T15:04:18Z'
+updated_date: '2026-12-23T15:06:49Z'
 field_updated_at:
   status: '2026-12-23T12:39:24.450Z'
   assignee: '2026-12-23T12:39:24.450Z'
-  content: '2026-12-23T15:04:18.048Z'
+  content: '2026-12-23T15:06:49.213Z'
 labels:
   - zmanim
   - halacha
@@ -94,4 +94,6 @@ Verification (all on the final tree):
 - dayinfo: every method in Jerusalem, Bnei Brak, Brooklyn, London, Manchester and Paris, 18–20 Dec 2026 (Shabbat, havdalah, 10 Tevet), plus Tisha B'Av nidcheh 5789 under Sephardi in Jerusalem and 17 Tammuz 5787 under Chabad in London. Output: /tmp/t1331/dayinfo/all.txt (batch: /tmp/t1331/dayinfo/batch.txt).
 - Limitation: Roborazzi and dayinfo run on the JVM. No emulator was used: no widget-on-launcher or notification-delivery check, since the change is in calculation and display data.
 - Open question for the owner, in the handover: under Sephardi outside Israel in winter at high latitude, Havdalah (Rabbeinu Tam) can be earlier than the 7.165° havdalah (London, 19 Dec 2026: 16:40 against 16:42).
+
+Tested commit: 637fd5bf. The gate and Roborazzi ran on its tree except for one KDoc-only merge in PreferencesRepository.toggleSelectedZman, after which :app:compileDebugKotlin was re-run.
 <!-- SECTION:NOTES:END -->
