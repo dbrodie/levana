@@ -1,15 +1,15 @@
 ---
 id: TASK-141
 title: 'Use approximate location only: drop ACCESS_FINE_LOCATION'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-23T19:47:35Z'
-updated_date: '2026-12-23T20:19:01Z'
+updated_date: '2026-12-23T20:31:26Z'
 field_updated_at:
-  status: '2026-12-23T19:47:41.065Z'
+  status: '2026-12-23T20:31:26.068Z'
   assignee: '2026-12-23T19:47:41.065Z'
-  content: '2026-12-23T20:19:01.214Z'
+  content: '2026-12-23T20:31:26.068Z'
 labels:
   - location
   - permissions
@@ -32,6 +32,9 @@ workflow_history:
     checked: {ac: [3]}
   - at: '2026-12-23T20:19:01Z'
     checked: {ac: [4]}
+  - at: '2026-12-23T20:31:26Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -93,4 +96,6 @@ Verification (tested code = this commit; the emulator APK was built from the sam
   - Upgrade: master APK with FINE+COARSE granted (fused HIGH_ACCURACY fix in 4.4 s), then install -r of this build: COARSE stays granted, FINE no longer requested; the app stores the approximate last-known fix (7 min old) at once, no request.
   - GMS injects a cached fused fix every 10 min on this image, so after the upgrade the coarse cache never aged past 10 min and the fresh-request path was not re-run on the final build; it is covered by the 21:52 run (GPS) and unit tests.
 - Limitations: emulator has no network (Wi-Fi/cell) location, so a fused low-power fix from network was not observed; real devices with Google location accuracy give it. Not tried on a de-Googled device.
+
+CI run 51429935912 passed on master (a22dcff24288d80670ed0aac203340ef37ba0a32).
 <!-- SECTION:NOTES:END -->
