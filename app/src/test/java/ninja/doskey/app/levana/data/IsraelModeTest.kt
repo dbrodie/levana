@@ -31,7 +31,7 @@ import org.robolectric.annotation.Config
 @Config(application = Application::class)
 class IsraelModeTest {
 
-    private val newYork = Location(40.7128, -74.0060, 0.0, "America/New_York", "New York")
+    private val newYork = Location(40.7128, -74.0060, "America/New_York", "New York")
     private val inIsrael = booleanPreferencesKey("is_in_israel")
     private val manual = booleanPreferencesKey("is_in_israel_manual")
     private val mode = stringPreferencesKey("israel_mode")

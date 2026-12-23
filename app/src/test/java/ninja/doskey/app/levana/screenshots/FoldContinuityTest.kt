@@ -329,7 +329,7 @@ class FoldContinuityZoneNoticeTest : ScreenshotTest(Variant.EN_LIGHT, FoldableSi
     override suspend fun seedPreferences(preferences: PreferencesRepository) {
         super.seedPreferences(preferences)
         // A fix in Jerusalem while the device's zone is New York
-        preferences.updateCurrentLocation(Location(31.7683, 35.2137, 754.0, "Asia/Jerusalem", "Jerusalem"))
+        preferences.updateCurrentLocation(Location(31.7683, 35.2137, "Asia/Jerusalem", "Jerusalem"))
     }
 
     private val title get() = string(R.string.zone_mismatch_title)

@@ -28,7 +28,7 @@ import java.util.TimeZone
 
 /**
  * TASK-57.17: cities saved from the retired curated list survive the upgrade unchanged (stored
- * coordinates, elevation and zone) and read in the app language; without location permission
+ * coordinates and zone) and read in the app language; without location permission
  * the stored fix is ignored and the current location is the time-zone city (TASK-57.34).
  */
 @RunWith(RobolectricTestRunner::class)
@@ -69,13 +69,12 @@ class SavedCitiesUpgradeTest {
         val prefs = repository.preferences.first()
         val (jerusalem, fiveTowns, lakewood) = prefs.savedLocations.map { it.location }
         assertEquals("ירושלים", jerusalem.name)
-        assertEquals(listOf(31.7683, 35.2137, 754.0, "Asia/Jerusalem"),
-            listOf(jerusalem.latitude, jerusalem.longitude, jerusalem.elevation, jerusalem.timezoneId))
+        assertEquals(listOf(31.7683, 35.2137, "Asia/Jerusalem"),
+            listOf(jerusalem.latitude, jerusalem.longitude, jerusalem.timezoneId))
         assertTrue(jerusalem.country.isNotEmpty() && jerusalem.country != "Israel")
         assertEquals("Five Towns", fiveTowns.name)
-        assertEquals(10.0, fiveTowns.elevation, 0.0)
+        assertEquals(listOf(40.6318, -73.7268), listOf(fiveTowns.latitude, fiveTowns.longitude))
         assertEquals("לייקווד", lakewood.name)
-        assertEquals(20.0, lakewood.elevation, 0.0)
         assertEquals("ירושלים", prefs.displayCity.name)
 
         setAppLanguage(null)
@@ -83,11 +82,12 @@ class SavedCitiesUpgradeTest {
         assertEquals(listOf("Jerusalem", "Five Towns", "Lakewood"), english.map { it.name })
         assertEquals("New Jersey, United States", english[2].regionAndCountry)
 
-        // Reading and saving another city never rewrites what was stored
-        repository.addSavedLocation(Location(40.0, -74.0, 0.0, "America/New_York", "Teaneck",
+        // Reading and saving another city never rewrites what was stored, but for the unused
+        // "elevation", which is dropped (TASK-139)
+        repository.addSavedLocation(Location(40.0, -74.0, "America/New_York", "Teaneck",
             country = "United States", geonameId = 5105262, countryCode = "US", regionCode = "US.NJ"))
         val stored = dataStore().data.first()[SAVED]!!
-        assertTrue(stored.startsWith(OLD_SAVED_CITIES.dropLast(1)))
+        assertTrue(stored, stored.startsWith(OLD_SAVED_CITIES.replace(Regex(""""elevation":[^,]+,"""), "").dropLast(1)))
         assertFalse(stored.contains("ירושלים"))
     }
 
@@ -115,7 +115,8 @@ class SavedCitiesUpgradeTest {
 
     @Test
     fun aCitySavedBelowSeaLevelAndAFixBelowItLoadAndCompute() = runBlocking {
-        // cities.json up to v0.4.6 had Tiberias at -200 m; older fixes stored the GPS altitude (TASK-135)
+        // cities.json up to v0.4.6 had Tiberias at -200 m; older fixes stored the GPS altitude
+        // (TASK-135). Location has no elevation since TASK-139: the key is ignored on read.
         dataStore().edit {
             it[SAVED] = """[{"id":"t","location":{"latitude":32.7959,"longitude":35.531,"elevation":-200.0,""" +
                 """"timezoneId":"Asia/Jerusalem","name":"Tiberias","country":"Israel"}}]"""
@@ -124,11 +125,13 @@ class SavedCitiesUpgradeTest {
         }
         val prefs = repository.preferences.first()
         val tiberias = prefs.savedLocations.single().location
-        assertEquals(-200.0, tiberias.elevation, 0.0)
+        assertEquals(listOf(32.7959, 35.531, "Asia/Jerusalem"), listOf(tiberias.latitude, tiberias.longitude, tiberias.timezoneId))
+        assertTrue(prefs.currentLocationIsFix)
+        assertEquals(listOf(31.2, 35.4), listOf(prefs.currentLocation.latitude, prefs.currentLocation.longitude))
         val zmanim = ZmanimRepository()
         val friday = java.time.LocalDate.of(2026, 12, 25)
         for (place in listOf(tiberias, prefs.currentLocation)) for (method in ninja.doskey.app.levana.domain.model.ZmanimMethod.entries) {
-            assertEquals(zmanim.getZmanim(friday, place.copy(elevation = 0.0), method), zmanim.getZmanim(friday, place, method))
+            assertTrue(zmanim.getZmanim(friday, place, method).isNotEmpty())
             assertTrue(zmanim.getShabbatInfo(friday, place, inIsrael = true, method = method).candleLightingTime != null)
         }
     }

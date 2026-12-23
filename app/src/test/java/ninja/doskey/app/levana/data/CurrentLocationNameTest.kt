@@ -41,7 +41,7 @@ class CurrentLocationNameTest {
     }
 
     private val jerusalemFix = Location(
-        31.7683, 35.2137, 754.0, "Asia/Jerusalem", "Jerusalem",
+        31.7683, 35.2137, "Asia/Jerusalem", "Jerusalem",
         localizedNames = mapOf("en" to "Jerusalem", "he" to "ירושלים")
     )
 

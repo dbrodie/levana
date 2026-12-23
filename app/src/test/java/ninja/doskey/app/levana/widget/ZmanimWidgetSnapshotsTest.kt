@@ -25,9 +25,9 @@ class ZmanimWidgetSnapshotsTest {
         isInIsrael = true,
         selectedZmanim = setOf("Alot hashachar", "Netz hachama", "Chatzot hayom", "Shkia", "Tzeit hakochavim", "Chatzot halaylah"),
     )
-    private val newYork = Location(40.7128, -74.006, 10.0, "America/New_York", "New York")
+    private val newYork = Location(40.7128, -74.006, "America/New_York", "New York")
     private val tromso = UserPreferences(
-        currentLocation = Location(69.6492, 18.9553, 0.0, "Europe/Oslo", "Tromsø"),
+        currentLocation = Location(69.6492, 18.9553, "Europe/Oslo", "Tromsø"),
         selectedZmanim = setOf("Netz hachama", "Chatzot hayom", "Shkia"),
     )
 

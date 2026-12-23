@@ -18,7 +18,7 @@ import java.time.LocalDate
 class ZmanimMethodDetailsTest {
 
     private val bneiBrak = Location(32.0858, 34.8349, timezoneId = "Asia/Jerusalem", name = "Bnei Brak", countryCode = "IL", placeHeight = 51)
-    private val newYork = Location(40.7128, -74.006, elevation = 10.0, timezoneId = "America/New_York", name = "New York", countryCode = "US")
+    private val newYork = Location(40.7128, -74.006, timezoneId = "America/New_York", name = "New York", countryCode = "US")
     private val london = Location(51.5074, -0.1278, timezoneId = "Europe/London", name = "London", countryCode = "GB")
     private val places = listOf(Location.JERUSALEM, bneiBrak, newYork, london)
 

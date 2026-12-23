@@ -363,7 +363,7 @@ class NotificationTextsTest {
 
     private val zmanim = ninja.doskey.app.levana.data.ZmanimRepository()
     private val newYork = ninja.doskey.app.levana.domain.model.Location(
-        40.7128, -74.006, 0.0, "America/New_York", "New York", "United States"
+        40.7128, -74.006, "America/New_York", "New York", "United States"
     )
 
     @Test

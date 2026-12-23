@@ -35,9 +35,8 @@ class LocationService(
             Location(
                 latitude = fix.latitude,
                 longitude = fix.longitude,
-                // No time reads a fix's height (TASK-132), and GPS altitude is ellipsoid height,
-                // below 0 on low ground; it is not stored (TASK-135)
-                elevation = 0.0,
+                // No altitude: no time reads a fix's height (TASK-132), and GPS altitude is
+                // ellipsoid height, below 0 on low ground (TASK-135, TASK-139)
                 // A fix is in the device zone (TASK-5 case 10); it is re-zoned on every read (TASK-46)
                 timezoneId = DeviceContext.realZone().id,
                 // Replaced by the app language's name on every read (TASK-44)

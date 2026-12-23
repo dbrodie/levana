@@ -33,8 +33,8 @@ class ErevCandleLightingPlanTest {
         override fun toString() = if (inIsrael) "Israel" else "Diaspora"
     }
 
-    private val diaspora = Place(Location(40.7128, -74.0060, 0.0, "America/New_York", "New York"), inIsrael = false)
-    private val israel = Place(Location(31.7683, 35.2137, 754.0, "Asia/Jerusalem", "Jerusalem"), inIsrael = true)
+    private val diaspora = Place(Location(40.7128, -74.0060, "America/New_York", "New York"), inIsrael = false)
+    private val israel = Place(Location(31.7683, 35.2137, "Asia/Jerusalem", "Jerusalem"), inIsrael = true)
     private val places = listOf(diaspora, israel)
     private val modes = CandleLightingNotifyMode.entries
 

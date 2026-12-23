@@ -28,7 +28,7 @@ class MonthWidgetSnapshotsTest {
     private val jerusalemZone = ZoneId.of("Asia/Jerusalem")
     private val israel = UserPreferences(currentLocation = Location.JERUSALEM, isInIsrael = true)
     private val diaspora = UserPreferences(
-        currentLocation = Location(40.7128, -74.006, 10.0, "America/New_York", "New York"),
+        currentLocation = Location(40.7128, -74.006, "America/New_York", "New York"),
         isInIsrael = false,
     )
 

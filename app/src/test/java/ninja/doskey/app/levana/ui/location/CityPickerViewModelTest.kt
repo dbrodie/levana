@@ -100,7 +100,7 @@ class CityPickerViewModelTest {
     fun aCitySavedWithAMergedIdShowsAsSaved() {
         // Saved before TASK-82 with the Springfield CDP's id, now merged into the township
         runBlocking {
-            preferences.addSavedLocation(Location(39.931, -75.32, 0.0, "America/New_York", "Springfield",
+            preferences.addSavedLocation(Location(39.931, -75.32, "America/New_York", "Springfield",
                 country = "United States", geonameId = 4561407, countryCode = "US", regionCode = "US.PA"))
         }
         fun township() = search("Springfield").results.single { it.place == "Pennsylvania, United States" }

@@ -58,7 +58,7 @@ class AgendaRepositoryTest {
     private val app get() = RuntimeEnvironment.getApplication()
     private lateinit var savedZone: TimeZone
 
-    private val newYork = Location(40.7128, -74.006, 10.0, "America/New_York", "New York", "United States")
+    private val newYork = Location(40.7128, -74.006, "America/New_York", "New York", "United States")
     private val yahrzeit = PersonalEvent(id = 1, title = "Moshe ben Avraham", hebrewDay = 23, hebrewMonth = JewishDate.CHESHVAN, hebrewYear = 5770, useYahrzeitRules = true)
     private val adarEvent = PersonalEvent(id = 2, title = "Purim party", hebrewDay = 14, hebrewMonth = JewishDate.ADAR, hebrewYear = 0)
     private val birthday = ContactBirthday("sarah", "Sarah", null, 30, JewishDate.CHESHVAN, 0)

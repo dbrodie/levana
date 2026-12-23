@@ -19,7 +19,7 @@ class TaanitBechorotTest {
 
     private val calendar = CalendarRepository()
     private val zmanim = ZmanimRepository()
-    private val newYork = Location(40.7128, -74.0060, 10.0, "America/New_York", "New York", "United States")
+    private val newYork = Location(40.7128, -74.0060, "America/New_York", "New York", "United States")
 
     // 14 Nisan 5785 is Shabbat, so the fast moves to Thursday 12 Nisan
     private val thursday2025 = LocalDate.of(2025, 4, 10)

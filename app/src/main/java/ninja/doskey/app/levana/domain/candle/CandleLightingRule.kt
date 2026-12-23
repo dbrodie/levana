@@ -24,8 +24,8 @@ data class CandleLightingRule(
  * place's custom ([CandleLightingCustoms]), or the user's own number, which applies everywhere
  * from the sunset they chose. A fixed number counted from elevation uses the place's custom's
  * height when its custom has one (Jerusalem's 786 m everywhere in Jerusalem), else the place's
- * bundled GeoNames height ([Location.placeHeight]). [Location.elevation] (a GPS fix's altitude)
- * is never used: it varies from fix to fix and can be below zero.
+ * bundled GeoNames height ([Location.placeHeight]). A GPS fix's altitude is never used (nor
+ * stored): it varies from fix to fix and can be below zero.
  */
 fun CandleLightingSetting.ruleAt(location: Location): CandleLightingRule = when (this) {
     CandleLightingSetting.LocalCustom -> CandleLightingCustoms.customFor(location).let {

@@ -20,7 +20,7 @@ class CityHeightMigrationTest {
     private val json = Json { ignoreUnknownKeys = true }
 
     private val safed = SavedLocation("a", Location(32.966, 35.496, timezoneId = "Asia/Jerusalem", name = "Safed", geonameId = 293100, countryCode = "IL"))
-    private val legacyHaifa = SavedLocation("b", Location(32.794, 34.9896, 0.0, "Asia/Jerusalem", "Haifa", "Israel"))
+    private val legacyHaifa = SavedLocation("b", Location(32.794, 34.9896, "Asia/Jerusalem", "Haifa", "Israel"))
     private val unknown = SavedLocation("c", Location(31.0, 35.0, timezoneId = "Asia/Jerusalem", name = "Somewhere", geonameId = 900000001, countryCode = "IL"))
     private val known = SavedLocation("d", Location(40.7, -74.0, timezoneId = "America/New_York", name = "New York", geonameId = 5128581, countryCode = "US", placeHeight = 57))
 

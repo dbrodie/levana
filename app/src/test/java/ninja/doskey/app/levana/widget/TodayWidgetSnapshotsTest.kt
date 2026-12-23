@@ -20,11 +20,11 @@ class TodayWidgetSnapshotsTest {
     private val snapshots = TodayWidgetSnapshots(ZmanimRepository(), CalendarRepository())
     private val jerusalem = UserPreferences(currentLocation = Location.JERUSALEM, isInIsrael = true)
     private val newYork = UserPreferences(
-        currentLocation = Location(40.7128, -74.006, 10.0, "America/New_York", "New York"),
+        currentLocation = Location(40.7128, -74.006, "America/New_York", "New York"),
         isInIsrael = false,
     )
     private val tromso = UserPreferences(
-        currentLocation = Location(69.6492, 18.9553, 0.0, "Europe/Oslo", "Tromsø"),
+        currentLocation = Location(69.6492, 18.9553, "Europe/Oslo", "Tromsø"),
     )
 
     private fun at(date: LocalDate, time: String, prefs: UserPreferences): Instant =

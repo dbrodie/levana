@@ -42,7 +42,7 @@ class DisplayCityZmanimTest {
 
     private val app: Application get() = RuntimeEnvironment.getApplication()
     private val nyZone = ZoneId.of("America/New_York")
-    private val newYork = Location(40.7128, -74.0060, 0.0, nyZone.id, "New York")
+    private val newYork = Location(40.7128, -74.0060, nyZone.id, "New York")
     // 23:30 Thursday in New York is already Friday in Jerusalem
     private val thursday = LocalDate.of(2026, 11, 12)
     private lateinit var preferences: PreferencesRepository

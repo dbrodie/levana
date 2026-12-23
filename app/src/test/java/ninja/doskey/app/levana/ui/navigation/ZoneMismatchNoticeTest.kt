@@ -54,7 +54,7 @@ class ZoneMismatchNoticeTest {
     private val savedZone = TimeZone.getDefault()
     private val timeChanges = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private val repository by lazy { PreferencesRepository(app, CityRepository(app), timeChanges) }
-    private val ukiah = Location(39.1502, -123.2078, 190.0, "Asia/Jerusalem", "Ukiah")
+    private val ukiah = Location(39.1502, -123.2078, "Asia/Jerusalem", "Ukiah")
     private val title get() = app.getString(R.string.zone_mismatch_title)
 
     private var shown by mutableStateOf(true)

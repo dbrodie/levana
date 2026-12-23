@@ -250,7 +250,7 @@ class HolyDayTransitionsTest {
     private fun calendarFor(location: Location, date: LocalDate): ComprehensiveZmanimCalendar {
         val timezone = ZoneId.of(location.timezoneId)
         return ComprehensiveZmanimCalendar(
-            GeoLocation(location.name, location.latitude, location.longitude, location.elevation, timezone)
+            GeoLocation(location.name, location.latitude, location.longitude, 0.0, timezone)
         ).apply {
             localDate = date
             astronomicalCalculator.isUseApparentSolarRadius = ZmanimRepository.USE_APPARENT_SOLAR_RADIUS

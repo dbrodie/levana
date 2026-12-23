@@ -19,7 +19,7 @@ import kotlinx.coroutines.runBlocking
 class DeviceContextTest {
 
     private val nyZone = ZoneId.of("America/New_York")
-    private val newYork = Location(40.7128, -74.0060, 0.0, nyZone.id, "New York")
+    private val newYork = Location(40.7128, -74.0060, nyZone.id, "New York")
     private val prefs = MutableStateFlow(
         UserPreferences(
             currentLocation = newYork,

@@ -27,7 +27,7 @@ The device decides everything; the selected city is a display lens only.
 ## Locations
 
 - Device location and bundled city search; multiple saved cities, one of them (or the current location) selected for display.
-- Persist coordinates, elevation and timezone for calculations.
+- Persist coordinates, timezone and, for a bundled city, its height for calculations.
 - Calendar calculations remain available without location permission or connectivity. Device positioning and place-name lookup depend on available platform services.
 
 ## Events and Integrations

@@ -64,7 +64,7 @@ class VerifyReschedulingEndToEndTest {
     private lateinit var scheduler: NotificationAlarmScheduler
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    private val newYork = Location(40.7128, -74.0060, 0.0, "America/New_York", "New York")
+    private val newYork = Location(40.7128, -74.0060, "America/New_York", "New York")
 
     // A future plain Friday inside the Omer, so candle-lighting and both Omer alarms are all due
     private val date: LocalDate = generateSequence(LocalDate.of(2030, 3, 1)) { it.plusDays(1) }

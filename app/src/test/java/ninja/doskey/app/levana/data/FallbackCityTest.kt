@@ -25,7 +25,7 @@ class FallbackCityTest {
     private val summer = Instant.parse("2027-07-01T12:00:00Z")
     private val repo = CityRepository(RuntimeEnvironment.getApplication())
 
-    private fun city(name: String, zone: String) = Location(0.0, 0.0, 0.0, zone, name)
+    private fun city(name: String, zone: String) = Location(0.0, 0.0, zone, name)
 
     @Test
     fun theDevicesZoneThenAZoneWithTheSameRules() {

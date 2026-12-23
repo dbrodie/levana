@@ -127,13 +127,13 @@ class ZmanRoundingTableTest {
         assertEquals(LocalTime.of(17, 21, 52), havdalah.exactTime.withNano(0))
         assertEquals(LocalTime.of(17, 22), havdalah.shown().toLocalTime())
         // New York, 12 Sep 2026: lighting for Rosh Hashanah's second night, after nightfall at 19:50:5x
-        val newYork = Location(40.7128, -74.006, 0.0, "America/New_York", "New York", "United States")
+        val newYork = Location(40.7128, -74.006, "America/New_York", "New York", "United States")
         val lighting = repo.getShabbatInfo(LocalDate.of(2026, 9, 12), newYork).candleLightingTime!!
         assertEquals(LocalTime.of(19, 50), lighting.exactTime.withSecond(0).withNano(0))
         assertEquals(LocalTime.of(19, 51), lighting.shown().toLocalTime())
         // A fast's end shows the next minute: 10 Tevet 5787 in London (6.45°, Ashkenaz – degrees).
         // The methods' times against the luachs are ZmanimMethodSourcesTest's.
-        val london = Location(51.5074, -0.1278, 0.0, "Europe/London", "London", "United Kingdom")
+        val london = Location(51.5074, -0.1278, "Europe/London", "London", "United Kingdom")
         val fastEnd = repo.getFastTimes(LocalDate.of(2026, 12, 20), london, ZmanimMethod.ASHKENAZ_DEGREES)!!.end!!
         assertEquals(LocalTime.of(16, 36), fastEnd.exactTime.withSecond(0).withNano(0))
         assertTrue(fastEnd.exactTime.second > 0)
