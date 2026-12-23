@@ -5,9 +5,9 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-20T21:52:46Z'
-updated_date: '2026-12-23T12:28:53Z'
+updated_date: '2026-12-23T12:56:13Z'
 field_updated_at:
-  content: '2026-12-23T12:28:53.034Z'
+  content: '2026-12-23T12:56:13.779Z'
 labels:
   - review
   - halacha
@@ -125,4 +125,6 @@ Owner decision (2026-12-23), preset 5 "Sephardi – Rav Ovadia Yosef": follow Mo
 Owner decisions (2026-12-23), presets rollout: (1) Custom is a separate task, after the presets ship. (2) The walkthrough lets the user choose the preset. (3) Existing users are moved to "Eretz Yisrael, Ashkenaz" and still get the walkthrough (so they can choose). (4) A "more details" page the user can open: for each preset, an explanation of every row (what the time is for and how this preset computes it). (5) The feature needs a better user-facing name than "presets" (naming in progress).
 
 Owner decision (2026-12-23): the user-facing name for the presets is "Zmanim method" / "שיטת הזמנים" (settings row, walkthrough step, details page). Add it to specs/TERMINOLOGY.md in the implementing task.
+
+Owner decisions (2026-12-23) on the remaining review findings: Omer link (Astra 9) DRAFT-70; hours-before-sunset wording (Astra 11) DRAFT-71; next zman and chatzot halaylah after civil midnight (Astra 13) DRAFT-72; Yom Tov into Shabbat end wording (Astra 10) DRAFT-73; holiday names, postponed fasts, Shushan Purim Katan, Isru Chag, Purim Meshulash with KosherJava 3.1.0 support (Astra 12, Fable 11) DRAFT-74; HolidayTheme without the Israel mode, as an architecture issue (Astra 12) DRAFT-75; one place for every calculation, a whole-code review after TASK-133 (Fable and Astra KosherJava sections) DRAFT-76. Review reports copied to /tmp/task-121-reviews/{fable,astra}/.
 <!-- SECTION:NOTES:END -->

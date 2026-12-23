@@ -363,10 +363,9 @@ private val CHOL_HAMOED_FESTIVALS = mapOf(
 )
 
 /**
- * A day card (Figma `Day sheet / Day card`): 24dp primary icon beside the title (titleSmall
- * bold) and subtitle lines, then its [KeyTimeRow]s, a tertiary highlight and a detail line, 8dp
- * apart. [tonal] is the Tonight card's container. Figma has up to two key times; a method's
- * second fast end or Rabbeinu Tam havdalah makes a third (TASK-133.1).
+ * A day card: 24dp primary icon beside the title (titleSmall bold) and subtitle lines, then
+ * every one of its [KeyTimeRow]s, a tertiary highlight and a detail line, 8dp apart. [tonal] is
+ * the Tonight card's container.
  */
 @Composable
 internal fun DayCard(
@@ -424,8 +423,8 @@ internal fun keyTimeLabel(context: Context, name: String, keyTime: KeyTime): Str
 }
 
 /**
- * Candle lighting, havdalah, a fast's times or Tonight's next zman in a day card (Figma `Day
- * sheet / Key time`): the name (bodyLarge, see [keyTimeLabel]) over its Hebrew name in the
+ * Candle lighting, havdalah, a fast's times or Tonight's next zman in a day card: the
+ * name (bodyLarge, see [keyTimeLabel]) over its Hebrew name in the
  * English UI, then a candle-lighting time's basis ([candleLightingBasisText], bodySmall), and
  * the time in titleMedium.
  */

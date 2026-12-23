@@ -3,8 +3,10 @@ id: TASK-7
 title: Add configurable zmanim calculation methods
 status: To Do
 assignee: []
-created_date: "2026-10-21T11:19:30Z"
-updated_date: "2026-10-21T11:19:30Z"
+created_date: '2026-10-21T11:19:30Z'
+updated_date: '2026-12-23T14:31:01Z'
+field_updated_at:
+  content: '2026-12-23T14:31:01.734Z'
 labels:
   - curated-import
   - source-specs
@@ -34,6 +36,12 @@ Related specifications:
 <!-- AC:BEGIN -->
 - [ ] #1 Supported profiles and Rabbeinu Tam options are specified and selectable. Calculations honor the chosen methods. Users can identify the method for each displayed time. Profile behavior is verified with representative dates and locations.
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Folded into TASK-133 (zmanim methods: profiles in 133.1, Rabbeinu Tam rows and lines in 133.1, per-row explanations in the 133.3 details page, tests pinned to luach data) and TASK-134 (Custom), owner 2026-12-23. Archived.
+<!-- SECTION:NOTES:END -->
 
 ## Beads history
 

@@ -4,6 +4,9 @@ title: Zmanim method details page explaining every row
 status: To Do
 assignee: []
 created_date: '2026-12-23T12:39:16Z'
+updated_date: '2026-12-23T15:07:47Z'
+field_updated_at:
+  content: '2026-12-23T15:07:47.200Z'
 labels:
   - zmanim
   - halacha
@@ -38,3 +41,9 @@ A details page the user can open that explains, for each zmanim method (parent t
 - [ ] #3 The rule wording agrees with the engine's table
 - [ ] #4 Build, unit tests, lint and Roborazzi verification pass
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+From TASK-133.1 (coordinator, 2026-12-23): Sephardi – Rav Ovadia Yosef lists "Misheyakir (lechatchila)" (60z before sunrise) before "Misheyakir (bedieved)" (66z), as Moreshet Maran does, so the earlier time comes second; confirm the order on the details page (or put them in time order). The line labels are being confirmed in TASK-133.2.
+<!-- SECTION:NOTES:END -->

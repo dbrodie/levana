@@ -4,9 +4,13 @@ title: Onboarding fixes
 status: To Do
 assignee: []
 created_date: '2026-11-01T11:34:00Z'
+updated_date: '2026-12-23T14:57:39Z'
+field_updated_at:
+  content: '2026-12-23T14:57:39.131Z'
 labels:
   - design-review
-dependencies: []
+dependencies:
+  - TASK-133.2
 references:
   - specs/reviews/2026-11-01-figma-design-review.md
 parent_task_id: TASK-57
@@ -28,5 +32,11 @@ Findings (from specs/reviews/2026-11-01-figma-design-review.md):
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Changes designed in Figma and implemented
+- [ ] #1 Changes designed against specs/DESIGN.md, implemented and checked with renders
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Coordinator check (2026-12-23): O5 done (blocked permission shows Open settings, WalkthroughComponents.kt:118); O3 Israel/Diaspora done (TASK-126). Still open: 10 pages (11 with TASK-133.2's method step), language only on the last page. Proposed 8 pages: 1 Welcome with language; 2 Location; 3 Israel/Diaspora; 4 Zmanim method; 5 Calendar (days, Shabbat and holidays merged with Agenda); 6 Personal events; 7 Reminders and device calendars; 8 Widgets and appearance. Owner (2026-12-23): its own task, right after TASK-133.2.
+<!-- SECTION:NOTES:END -->

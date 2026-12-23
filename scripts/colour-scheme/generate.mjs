@@ -4,7 +4,7 @@
 //
 //   node generate.mjs <mcu-bundle.mjs> kotlin   Theme.kt's LightColorScheme/DarkColorScheme
 //   node generate.mjs <mcu-bundle.mjs> table    Markdown role table with HCT tones
-//   node generate.mjs <mcu-bundle.mjs> json     {light:{role:hex}, dark:{role:hex}} (Figma)
+//   node generate.mjs <mcu-bundle.mjs> json     {light:{role:hex}, dark:{role:hex}}
 const M = await import(process.argv[2]);
 const mode = process.argv[3] ?? 'kotlin';
 

@@ -15,5 +15,5 @@ dependencies: []
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Found in TASK-57.19. Chips now use `primaryContainer` / `onPrimaryContainer` (parsha, candles, Torah and Modern holidays). On the selected day the cell itself is `primaryContainer`, so those chips lose their outline and read as plain text (text contrast stays 7.2:1).
 Evidence: `/Users/daniel/.paseo/evidence/task-57.19/impl/emulator/light_month_shabbat_selected.png`, `dark_month_shabbat_selected.png`.
-Proposal: on the selected cell, draw primary chips on `surfaceContainerLowest`/`surface`, or use the inverse pair, so they keep a visible edge. Same decision needed in the Figma Day cell.
+Proposal: on the selected cell, draw primary chips on `surfaceContainerLowest`/`surface`, or use the inverse pair, so they keep a visible edge.
 <!-- SECTION:DESCRIPTION:END -->
