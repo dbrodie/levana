@@ -22,6 +22,11 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -42,6 +47,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -52,6 +58,8 @@ import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.domain.model.IsraelMode
 import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import ninja.doskey.app.levana.ui.location.CityPickerScreen
+import ninja.doskey.app.levana.ui.icons.LevanaIcons
+import ninja.doskey.app.levana.ui.zmanim.methoddetails.ZmanimMethodDetailsScreen
 import ninja.doskey.app.levana.ui.contentWidth
 import ninja.doskey.app.levana.ui.CappedFontScale
 import ninja.doskey.app.levana.ui.rememberPermissionRequester
@@ -82,6 +90,11 @@ fun WalkthroughScreen(state: WalkthroughState, onIntent: (WalkthroughIntent) -> 
     if (state.addingCity) {
         // Over the walkthrough, in the activity's own window; the pager returns to its page
         CityPickerLayer(onClose = { onIntent(WalkthroughIntent.CloseCityPicker) })
+        return
+    }
+    state.methodDetails?.let { method ->
+        // Likewise: back returns to the method step (TASK-133.2)
+        MethodDetailsLayer(method, onClose = { onIntent(WalkthroughIntent.CloseMethodDetails) })
         return
     }
     WalkthroughContent(
@@ -170,6 +183,7 @@ fun WalkthroughContent(
                     onNotNow = { onIntent(WalkthroughIntent.NotNow) },
                     onChooseIsraelMode = { onIntent(WalkthroughIntent.ChooseIsraelMode(it)) },
                     onChooseZmanimMethod = { onIntent(WalkthroughIntent.ChooseZmanimMethod(it)) },
+                    onMethodDetails = { onIntent(WalkthroughIntent.OpenMethodDetails(it)) },
                 )
             }
             WalkthroughBottomBar(
@@ -232,6 +246,7 @@ private fun WalkthroughPage(
     onNotNow: () -> Unit,
     onChooseIsraelMode: (IsraelMode) -> Unit,
     onChooseZmanimMethod: (ZmanimMethod) -> Unit,
+    onMethodDetails: (ZmanimMethod) -> Unit,
 ) {
     val title = stringResource(screen.title)
     Column(
@@ -277,7 +292,7 @@ private fun WalkthroughPage(
         }
         if (screen.asksZmanimMethod && zmanimMethod != null) {
             Spacer(Modifier.height(20.dp))
-            ZmanimMethodPanel(selected = zmanimMethod, onSelect = onChooseZmanimMethod)
+            ZmanimMethodPanel(selected = zmanimMethod, onSelect = onChooseZmanimMethod, onDetails = onMethodDetails)
         }
         Spacer(Modifier.height(24.dp))
     }
@@ -352,6 +367,39 @@ private fun CityPickerLayer(onClose: () -> Unit) {
             onBack = onClose,
             modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing),
         )
+    }
+}
+
+/**
+ * A method's details page (TASK-133.3's screen) over the walkthrough, with a top bar like the
+ * app's: its title and back, which closes it, as system back does.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun MethodDetailsLayer(method: ZmanimMethod, onClose: () -> Unit) {
+    BackHandler(onBack = onClose)
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+            TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                title = {
+                    Text(
+                        stringResource(R.string.method_details_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = onClose) {
+                        Icon(LevanaIcons.Back, contentDescription = stringResource(R.string.back))
+                    }
+                },
+                // Insets are the column's
+                windowInsets = WindowInsets(0),
+            )
+            ZmanimMethodDetailsScreen(method = method, modifier = Modifier.weight(1f))
+        }
     }
 }
 

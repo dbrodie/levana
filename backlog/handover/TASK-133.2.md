@@ -1,6 +1,0 @@
-## Draft: Open a zmanim method's details page from the walkthrough's method step
-labels: walkthrough, zmanim
-
-TASK-133.2 gave each method in Settings' chooser an info button that opens its details page (ZmanimMethodDetailsRoute, TASK-133.3). The walkthrough's method step (`zmanim-method`) shows the same five rows without that button: the walkthrough is drawn over the app outside the NavHost (WalkthroughScreen in the app shell), so it has no NavController to navigate with, and leaving the walkthrough mid-run for a details page would need a way back to the same page. The owner's main interest is that from each method the user can open the page with every time and its rule, so a new user choosing a method in the walkthrough can't yet see the details before choosing; the step's body points to Settings instead ("In Settings you can change it and see how each method calculates every time").
-
-Proposal: either show the details page as a layer over the walkthrough, as the city picker is (`WalkthroughState.addingCity` / `CityPickerLayer`), with the info buttons on `ZmanimMethodPanel`, or leave it as is. Originating task: TASK-133.2. Renders of the step: app/src/test/screenshots/walkthrough_zmanim_method_*.png.

@@ -14,10 +14,10 @@
     <string name="zmanim_method_name_sephardi_rav_ovadia">ספרדי – הרב עובדיה יוסף</string>
 
     <string name="zmanim_method_rule_ashkenaz_degrees">עלות השחר 16.1° וצאת הכוכבים 8.5° מתחת לאופק, בגובה פני הים</string>
-    <string name="zmanim_method_rule_ashkenaz_72_minutes">עלות השחר 72 דקות לפני הזריחה וצאת הכוכבים 72 דקות אחרי השקיעה</string>
+    <string name="zmanim_method_rule_ashkenaz_72_minutes">עלות השחר 72 דקות לפני הנץ וצאת הכוכבים 72 דקות אחרי השקיעה</string>
     <string name="zmanim_method_rule_eretz_yisrael_ashkenaz">עלות השחר 19.75° וצאת הכוכבים 4.65° מתחת לאופק; מוצאי שבת ב־8.5°</string>
     <string name="zmanim_method_rule_chabad">עלות השחר 16.9° וצאת הכוכבים 6° מתחת לאופק, לפי שיטת בעל התניא</string>
-    <string name="zmanim_method_rule_sephardi_rav_ovadia">עלות השחר 72 וצאת הכוכבים \u200E13½\u200E דקות זמניות מהזריחה והשקיעה; בארץ ישראל לפי גובה העיר</string>
+    <string name="zmanim_method_rule_sephardi_rav_ovadia">עלות השחר 72 וצאת הכוכבים \u200E13½\u200E דקות זמניות מהנץ והשקיעה; בארץ ישראל לפי גובה העיר</string>
 
     <string name="walkthrough_method_title">לפי איזו שיטה לחשב את הזמנים?</string>
     <string name="walkthrough_method_body">זמני היום, הצומות וצאת השבת מחושבים לפי השיטה שבוחרים. בהגדרות אפשר לשנות אותה ולראות איך כל שיטה מחשבת כל זמן.</string>

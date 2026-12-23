@@ -116,11 +116,15 @@ internal fun IsraelModePanel(selected: IsraelMode, onSelect: (IsraelMode) -> Uni
 }
 
 /**
- * The zmanim method choice (TASK-133.2): Settings' five rows, each the name and its rule, in
- * the permission panel's container. [selected] starts as the preselection.
+ * The zmanim method choice (TASK-133.2): Settings' five rows, each the name, its rule and its
+ * details button, in the permission panel's container. [selected] starts as the preselection.
  */
 @Composable
-internal fun ZmanimMethodPanel(selected: ZmanimMethod, onSelect: (ZmanimMethod) -> Unit) {
+internal fun ZmanimMethodPanel(
+    selected: ZmanimMethod,
+    onSelect: (ZmanimMethod) -> Unit,
+    onDetails: (ZmanimMethod) -> Unit,
+) {
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -129,6 +133,7 @@ internal fun ZmanimMethodPanel(selected: ZmanimMethod, onSelect: (ZmanimMethod) 
         ZmanimMethodOptions(
             selected = selected,
             onSelect = onSelect,
+            onDetails = onDetails,
             modifier = Modifier.padding(vertical = 8.dp),
             rowPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         )

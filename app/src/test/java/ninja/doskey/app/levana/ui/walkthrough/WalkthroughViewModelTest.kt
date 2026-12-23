@@ -428,4 +428,19 @@ class WalkthroughViewModelTest {
         vm.onIntent(WalkthroughIntent.Replay)
         assertEquals(ZmanimMethod.CHABAD, vm.awaitState { it.zmanimMethod != null }.zmanimMethod)
     }
+
+    @Test
+    fun aMethodsDetailsOpenOverTheStepAndCloseBackToIt() {
+        runBlocking { preferences.markWalkthroughSeen(allIds - "zmanim-method") }
+        val vm = viewModel()
+        vm.started()
+        vm.onIntent(WalkthroughIntent.OpenMethodDetails(ZmanimMethod.CHABAD))
+        assertEquals(ZmanimMethod.CHABAD, vm.state.value.methodDetails)
+        // Looking at a method's details doesn't choose it
+        assertEquals(null, vm.state.value.zmanimMethodChoice)
+        vm.onIntent(WalkthroughIntent.CloseMethodDetails)
+        assertEquals(null, vm.state.value.methodDetails)
+        assertEquals(listOf("zmanim-method"), vm.state.value.screens.map { it.id })
+        assertEquals(0, vm.state.value.page)
+    }
 }

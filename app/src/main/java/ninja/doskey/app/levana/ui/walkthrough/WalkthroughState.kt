@@ -32,6 +32,8 @@ data class WalkthroughState(
     val storedZmanimMethod: ZmanimMethod? = null,
     val zmanimMethodRead: Boolean = false,
     val zmanimMethodChoice: ZmanimMethod? = null,
+    /** The method whose details page is open over the method step (TASK-133.2), else null. */
+    val methodDetails: ZmanimMethod? = null,
 ) {
     /**
      * The method the step shows: the one picked in this run, else the stored one, else (a new
@@ -79,5 +81,9 @@ sealed interface WalkthroughIntent {
 
     /** A zmanim method picked on its screen; saved when the screen is left. */
     data class ChooseZmanimMethod(val method: ZmanimMethod) : WalkthroughIntent
+
+    /** A method's info button: its details page opens over the step; back returns to it. */
+    data class OpenMethodDetails(val method: ZmanimMethod) : WalkthroughIntent
+    data object CloseMethodDetails : WalkthroughIntent
     data object CloseCityPicker : WalkthroughIntent
 }

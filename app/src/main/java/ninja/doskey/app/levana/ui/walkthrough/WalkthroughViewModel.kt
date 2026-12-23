@@ -54,6 +54,8 @@ class WalkthroughViewModel(
             WalkthroughIntent.CloseCityPicker -> _state.update { it.copy(addingCity = false) }
             is WalkthroughIntent.ChooseIsraelMode -> _state.update { it.copy(israelMode = intent.mode) }
             is WalkthroughIntent.ChooseZmanimMethod -> _state.update { it.copy(zmanimMethodChoice = intent.method) }
+            is WalkthroughIntent.OpenMethodDetails -> _state.update { it.copy(methodDetails = intent.method) }
+            WalkthroughIntent.CloseMethodDetails -> _state.update { it.copy(methodDetails = null) }
         }
     }
 
@@ -86,6 +88,7 @@ class WalkthroughViewModel(
                 page = 0,
                 permissions = permissions(it.permissions),
                 addingCity = false,
+                methodDetails = null,
                 // Read afresh: Settings may have changed them since an earlier run
                 israelMode = null,
                 storedZmanimMethod = null,
@@ -141,7 +144,7 @@ class WalkthroughViewModel(
         // Skip saves the choice too: the one on screen, or the preselection if not reached
         saveIsraelModeIfInRun(current)
         saveZmanimMethodIfInRun(current)
-        _state.value = current.copy(screens = emptyList(), replay = false, page = 0, addingCity = false)
+        _state.value = current.copy(screens = emptyList(), replay = false, page = 0, addingCity = false, methodDetails = null)
     }
 
     private fun saveIsraelModeIfInRun(state: WalkthroughState) {
