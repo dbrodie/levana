@@ -65,7 +65,8 @@ A change to how a screen looks is designed against this file and verified by com
 - **Top bar.** `LevanaTopBar` for every route except the calendar (which has its own actions): title in `titleLarge`, one line, ellipsised; menu on drawer routes, back elsewhere; actions are icons with content descriptions, overflow in ⋮. Search screens use `SearchTopBar`.
 - **Month and Agenda** share the toolbar (title with drop-down, Today, search/add, ⋮) and the Hebrew/Gregorian segmented button under it.
 - **Day sheet.** A bottom sheet over the month with a drag handle and a ~185dp peek; header with previous/next day, the Gregorian date, then Hebrew date · city. Content is day cards, then halachic times, then events, each a card or a flat `EventRow` list.
-- **Lists.** Rows are M3 `ListItem`s: leading Outlined icon, headline, supporting text (the current value or what the setting does), trailing control (`Switch`, checkbox, or `OpenDetail` chevron for a row that opens a screen). The whole row is the touch target and one accessibility node.
+- **Lists.** Rows are M3 `ListItem`s: headline, supporting text (the current value or what the setting does), trailing control (`Switch`, checkbox, or `OpenDetail` chevron for a row that opens a screen or dialog). The whole row is the touch target and one accessibility node.
+- **No row icons in Settings** (TASK-57.38). Settings and its sub-screens (Notifications, Developer settings, About, Cities) have no leading icons; the section header and the words carry the meaning. Cities keeps two: the device-location status icon, which shows state, and the Add city plus. A row that belongs to the row above it (a notification's mode, time, days before) is indented with `SettingsSubRowIndent`.
 - **Sections.** `SettingsSection`: full-width divider above, a `titleSmall` `primary` header; the last section of a screen has none.
 - **Dialogs.** M3 `AlertDialog`: title, a one-line explanation of what the choice changes, then radio rows (`OptionDialog`); OK/Cancel when the choice is applied on OK. Dates are picked only with `HebrewDatePickerDialog`.
 - **Empty, error and permission states.** `CenteredMessage` for an empty list or search; a card with the explanation and `PermissionButton` / `PermissionBlockedNote` when a permission is missing or blocked.
@@ -105,23 +106,21 @@ Every icon the app draws is defined once, by meaning, in `ui/icons/LevanaIcons.k
 
 | Meaning | `LevanaIcons` | Material icon |
 |---|---|---|
-| Candle lighting (Agenda, month-grid chip, day sheet, Settings offset and notification) | `CandleLighting` | Material Symbols candle (`res/drawable/ic_candle.xml`) |
+| Candle lighting (Agenda, month-grid chip, day sheet) | `CandleLighting` | Material Symbols candle (`res/drawable/ic_candle.xml`) |
 | Havdalah (only) | `Havdalah` | `Outlined.LocalFireDepartment` |
 | Shabbat / parasha | `Shabbat` | `AutoMirrored.Outlined.MenuBook` |
 | Tonight preview (day sheet) | `Tonight` | `Outlined.DarkMode` |
 | Rosh Chodesh | `RoshChodesh` | `Outlined.NightsStay` |
-| Any other holiday, incl. Chanukah, Torah and minor days (also the holiday notification setting) | `Holiday` | `Outlined.Celebration` |
+| Any other holiday, incl. Chanukah, Torah and minor days | `Holiday` | `Outlined.Celebration` |
 | Fast | `Fast` | `Outlined.NoFood` |
 | Omer | `Omer` | `Outlined.Stars` |
-| Modern Israeli holiday (and its setting) | `ModernIsraeliHoliday` | `Outlined.Flag` |
-| Halachic times (Settings) | `HalachicTimes` | `Outlined.Schedule` |
-| Yahrzeit rules (Settings) and the walkthrough's sample yahrzeit; unchanged until Settings icons are decided | `Yahrzeit` | `Outlined.WbTwilight` |
-| Personal events notification setting | `PersonalEvents` | `Outlined.Event` |
+| Modern Israeli holiday | `ModernIsraeliHoliday` | `Outlined.Flag` |
+| The walkthrough's sample yahrzeit | `Yahrzeit` | `Outlined.WbTwilight` |
 | Drawer: Month / Agenda / My events / Settings | `Month` / `Agenda` / `MyEvents` / `Settings` | `CalendarViewMonth` / `ViewAgenda` / `Event` / `Settings`, Outlined or Filled when selected |
 | Drawer: device location / saved city | `CurrentLocationCity` / `City` | `GpsFixed` / `LocationOn`, Outlined or Filled when selected |
 | Drawer: Manage cities | `ManageCities` | `Outlined.Edit` |
 
-The remaining entries (Settings, About, walkthrough, and actions such as back, menu, more options, search, add, previous/next) map one name to one Material icon and are listed in `LevanaIcons.kt`.
+The remaining entries (Cities' device-location status, permissions, walkthrough, and actions such as back, menu, more options, search, add, previous/next) map one name to one Material icon and are listed in `LevanaIcons.kt`.
 
 ## Copy
 

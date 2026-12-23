@@ -13,7 +13,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
@@ -43,7 +42,6 @@ import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import ninja.doskey.app.levana.ui.contentWidth
-import ninja.doskey.app.levana.ui.icons.LevanaIcons
 
 @Composable
 fun DeveloperSettingsScreen(
@@ -66,9 +64,6 @@ fun DeveloperSettingsScreen(
                         ninja.doskey.app.levana.domain.model.HebrewDateText.date(jd, context.resources.configuration.locales[0].language in setOf("he", "iw"))
                     } ?: stringResource(R.string.not_set)
                 )
-            },
-            leadingContent = {
-                Icon(LevanaIcons.DateOverride, contentDescription = null)
             },
             modifier = Modifier.clickable { showDateDialog = true }
         )
@@ -103,9 +98,6 @@ fun DeveloperSettingsScreen(
         ListItem(
             headlineContent = { Text(stringResource(R.string.dev_reset_walkthrough)) },
             supportingContent = { Text(stringResource(R.string.dev_reset_walkthrough_description)) },
-            leadingContent = {
-                Icon(LevanaIcons.ResetWalkthrough, contentDescription = null)
-            },
             modifier = Modifier.clickable {
                 scope.launch {
                     preferencesRepository.resetWalkthroughSeen()
@@ -117,9 +109,6 @@ fun DeveloperSettingsScreen(
         ListItem(
             headlineContent = { Text(stringResource(R.string.dev_test_crash)) },
             supportingContent = { Text(stringResource(R.string.dev_test_crash_description)) },
-            leadingContent = {
-                Icon(LevanaIcons.TestCrash, contentDescription = null)
-            },
             modifier = Modifier.clickable {
                 throw RuntimeException("Test crash from Developer Settings")
             }
