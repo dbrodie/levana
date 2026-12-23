@@ -7,11 +7,11 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-23T12:39:16Z'
-updated_date: '2026-12-23T16:30:12Z'
+updated_date: '2026-12-23T16:40:46Z'
 field_updated_at:
   status: '2026-12-23T15:56:33.257Z'
   assignee: '2026-12-23T15:56:33.257Z'
-  content: '2026-12-23T16:30:12.643Z'
+  content: '2026-12-23T16:40:46.368Z'
 labels:
   - zmanim
   - settings
@@ -80,10 +80,10 @@ Implementation:
 - Walkthrough: a new screen `zmanim-method` right after `israel-diaspora`; nothing else is reordered. `FeatureScreen.asksZmanimMethod`; `WalkthroughState.zmanimMethod` = the method picked in this run, else the stored one, else `ZmanimMethod.preselectedFor(israelMode)`. The choice is saved on leaving the page, on Skip and on Finish / Got it, as the Israel / Diaspora choice is. The illustration shows the sample day's dawn, sunrise, sunset and nightfall in Jerusalem, calculated live by the selected method. The full run is now 11 pages ("n of 11"); TASK-57.20 shortens it later.
 - Migration: `ZmanimMethodMigration` runs first in the DataStore migrations, once, while neither `zmanim_method` nor the new marker `zmanim_method_unchosen` is stored. A store that had any data (an existing user) gets `ERETZ_YISRAEL_ASHKENAZ`. An empty store (a new install) gets only the marker, so a later launch isn't mistaken for an upgrade. No other key is touched. `PreferencesRepository.storedZmanimMethod()` reads the stored method, null when none is stored; saving a method clears the marker. The times use `ZmanimMethod.DEFAULT` until a method is saved, as before.
 - Settings → Halachic times: `ZmanimRepository.selectableZmanim(method, location)` takes the selected city (`displayCity`), so "Shkia (from height)" is offered only in Jerusalem.
-- Hebrew rule lines wrap each angle (and 13½) in LRM marks. Without them, bidi drew "°16.1" in RTL; the zoomed render confirms "16.1°".
+- Hebrew bidi (coordinator review, 2026-12-23): `ZmanimMethodRuleBidiTest` lays out every Hebrew rule line with Android's StaticLayout at widths from 60 to 1000 px (every wrap point, so any font size) and asserts each ° and ½ is laid out left to right with its number. A degree sign is bidi class ET, which rule W5 attaches to its number, so the angles need no marks. ½ is ON, and without marks it is drawn on the Hebrew side of 13, so 13½ keeps its LRM marks. The test pins both facts. The LRMs added around the angles in b3d90bd3 were unnecessary: my "°16.1" reading of the first render was a by-eye misreading of a downscaled image, the same one behind the review comment. They are removed, and the baselines are byte-identical with and without them. Zoomed crops (6–8×) of the committed walkthrough_zmanim_method_he_dark / _sephardi_he_dark baselines and the 200% Fold8-cover renders of the chooser and the step show every angle as "16.1°", "8.5°", "19.75°", "4.65°", "ב־8.5°" (end of paragraph), "16.9°", "6°" (wrapped to the start of a line) and "13½": /tmp/t1332/{a85b,a161b,ey1b,ey2b,ch1b,se1b,z1b,z2b,z3b,z4b,d1b,d2b}.png; 200% renders in /tmp/t1332/audit200b/.
 - Specs: TERMINOLOGY.md (the term, the five names, the second-line labels, the owner's no-sources rule), DESIGN.md Components (`ZmanimMethodOptions`/`ZmanimMethodDialog`/`ZmanimMethodPanel`), ARCHITECTURE_SPEC walkthrough (the step, its preselection and the migration). The developer-settings method picker stays.
 
-Verification (tested tree = commit b3d90bd3, except a one-sentence TERMINOLOGY.md wording fix made after the gate):
+Verification (first round, tested tree = commit b3d90bd3, except a one-sentence TERMINOLOGY.md wording fix made after the gate):
 - Gate `:app:assembleDebug :app:testDebugUnitTest :app:lintDebug`: BUILD SUCCESSFUL; 1444 tests, 0 failed, 9 skipped (/tmp/t1332/gate1.log).
 - `:app:verifyRoborazziDebug`: BUILD SUCCESSFUL (/tmp/t1332/verify1.log), after recording the changed baselines.
 - New tests: ZmanimMethodMigrationTest (existing user → Eretz Yisrael – Ashkenaz with Israel mode, seen IDs, candle-lighting mode and selected zmanim kept; same in Israel; new install → marker only, then not migrated again after the Israel migration filled the store; a stored method is left alone; repository read/save clears the marker). WalkthroughViewModelTest (step order; a new install's preselection follows Israel / Diaspora until a method is picked; saved on leaving; Skip saves the preselection; an existing user sees only the step with no indicator, starting from the stored method, and Got it saves the choice; a replay starts from the stored method). WalkthroughSelectionTest (the registry order; an updated user gets only `zmanim-method`). SelectableZmanimByCityTest (Shkia (from height) only in Jerusalem; other methods the same everywhere). ZmanimMethodStringsTest (resource names = the enum's English/Hebrew; no source names in the rules).
@@ -91,4 +91,7 @@ Verification (tested tree = commit b3d90bd3, except a one-sentence TERMINOLOGY.m
 - Other variants, not committed (TASK-69): EN dark and HE light of the chooser, the settings rows and the update/Sephardi steps in /tmp/t1332/renders/. 200% font on the Fold8 cover: /tmp/t1332/audit200/. The dialog scrolls, rows wrap and nothing is clipped.
 - Checked against DESIGN.md: theme roles only (rules `bodyMedium` `onSurfaceVariant`, panel `surfaceContainerLow`, `shapes.large`); no leading icon in Settings; Hebrew mirrored and Hebrew-only, with the info button at the trailing end and the radio at the start; the icon comes from LevanaIcons.
 - Limitations: no emulator (the change has no widget, notification, alarm or permission part). The details page navigation can't be exercised before TASK-133.3 merges.
+
+Re-verification after the bidi review (the tree of the commit after 605ca9e4; the only changes are the Hebrew strings file and ZmanimMethodRuleBidiTest):
+- Gate: BUILD SUCCESSFUL, 1446 tests, 0 failed, 9 skipped (/tmp/t1332/gate2.log). `:app:verifyRoborazziDebug`: BUILD SUCCESSFUL (/tmp/t1332/verify2.log). A full `recordRoborazziDebug --tests '*.screenshots.*'` changed no baseline (/tmp/t1332/record3.log).
 <!-- SECTION:NOTES:END -->
