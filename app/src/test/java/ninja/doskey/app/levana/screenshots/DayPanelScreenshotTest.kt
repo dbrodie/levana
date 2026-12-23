@@ -79,7 +79,7 @@ class DayPanelScreenshotTest(private val variant: ScreenshotTest.Variant) {
             allZmanim = all,
             halachicTimes = times,
             zmanRows = rows,
-            dayCards = buildDayCards(day, next, dayInfoOn) { zmanim.getFastTimes(it, NEW_YORK) },
+            dayCards = buildDayCards(day, next, dayInfoOn, { info(it).shabbatInfo }) { zmanim.getFastTimes(it, NEW_YORK) },
             tonight = if (now != null && now >= sunset) buildTonight(next, dayInfoOn, nextZman) else null,
             isToday = now != null,
             cityName = NEW_YORK.name,

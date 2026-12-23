@@ -63,7 +63,7 @@ class TaanitBechorotTest {
             }
             assertNull(zmanim.getFastTimes(date, newYork))
             val dayInfoOn = { d: LocalDate -> calendar.getDayInfo(d) }
-            val card = buildDayCards(dayInfoOn(date), dayInfoOn(date.plusDays(1)), dayInfoOn) { zmanim.getFastTimes(it, newYork) }
+            val card = buildDayCards(dayInfoOn(date), dayInfoOn(date.plusDays(1)), dayInfoOn, { zmanim.getShabbatInfo(it, newYork) }) { zmanim.getFastTimes(it, newYork) }
                 .filterIsInstance<DayCardModel.Observance>().single { it.holiday == HolidayMapper.TAANIT_BECHOROT }
             assertTrue(card.keyTimes.isEmpty())
             assertEquals(ObservanceKind.FAST, ObservanceKind.of(card.holiday))

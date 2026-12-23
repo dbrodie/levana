@@ -57,7 +57,10 @@ data class KeyTime(
 
 /** A day card's content, decided by the view model; the UI only lays it out. */
 sealed interface DayCardModel {
-    /** Shabbat, or on Friday the coming Shabbat ([isErev]); its parasha and Mevarchim with molad. */
+    /**
+     * Shabbat, or on Friday the coming Shabbat ([isErev]), the same card on both days: its
+     * parasha, Mevarchim with the molad, and the run's candle lighting and havdalah (TASK-145).
+     */
     data class Shabbat(
         val isErev: Boolean,
         val parsha: String?,

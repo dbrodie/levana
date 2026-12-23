@@ -105,9 +105,10 @@ class DayDetailTodayTest {
             state.zmanRows.map { it.status }
         )
         assertNull(state.tonight)
-        // Candle lighting is on the Shabbat card, not among the rows
+        // Candle lighting is on the Shabbat card, not among the rows, with Saturday's havdalah (TASK-145)
         assertTrue(state.zmanRows.none { it.zman.name == ZmanimRepository.CANDLE_LIGHTING.english })
-        assertEquals(ZmanimRepository.CANDLE_LIGHTING, (state.dayCards.first() as DayCardModel.Shabbat).keyTimes.single().name)
+        assertEquals(ZmanimRepository.CANDLE_LIGHTING, (state.dayCards.first() as DayCardModel.Shabbat).keyTimes.first().name)
+        assertTrue(ZmanimRepository.HAVDALAH in (state.dayCards.first() as DayCardModel.Shabbat).keyTimes.map { it.name })
     }
 
     @Test

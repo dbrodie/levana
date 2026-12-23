@@ -78,6 +78,7 @@ import ninja.doskey.app.levana.ui.daydetail.KeyTime
 import ninja.doskey.app.levana.ui.daydetail.ZmanRow
 import ninja.doskey.app.levana.ui.daydetail.ZmanRowStatus
 import ninja.doskey.app.levana.ui.daydetail.parashaLine
+import ninja.doskey.app.levana.ui.daydetail.runKeyTimes
 import ninja.doskey.app.levana.ui.currentClockTimeFormat
 import ninja.doskey.app.levana.ui.currentZmanTimeFormat
 import java.util.Locale
@@ -120,6 +121,8 @@ private object SampleTimes {
     private val shabbat = zmanim.shabbatInfo(SAMPLE_DAY.plusDays(1))
     private val day = zmanim.getZmanim(SAMPLE_DAY, SAMPLE_CONTEXT.location, SAMPLE_CONTEXT.method)
 
+    /** The sample Shabbat's times on its day card, from Friday's candles to havdalah. */
+    val shabbatRun: List<KeyTime> = runKeyTimes(SAMPLE_DAY) { zmanim.shabbatInfo(it) }
     val candles: ZmanClock = checkNotNull(friday.candleLightingTime)
     val candleBasis: CandleLightingBasis = checkNotNull(friday.candleLightingBasis)
     val havdalah: ZmanClock = checkNotNull(shabbat.havdalahTime)
@@ -177,19 +180,19 @@ private fun SheetScale(content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * 0.85f), content = content)
 }
 
-/** The day sheet's Shabbat card (TASK-57.2): on Friday Erev Shabbat with candle lighting, on Shabbat with havdalah. */
+/**
+ * The day sheet's Shabbat card for the sample Friday, as the app shows it on Friday and on
+ * Shabbat: candle lighting, havdalah and the Rabbeinu Tam line (TASK-145).
+ */
 @Composable
-private fun SampleShabbatCard(erev: Boolean) {
+private fun SampleShabbatCard() {
     // The sample Friday's coming Shabbat, Vayera
     val shabbat = SAMPLE_DAY.plusDays(1)
     DayCard(
         icon = LevanaIcons.Shabbat,
         title = stringResource(R.string.sheet_shabbat),
         subtitles = listOfNotNull(parashaLine(parasha(shabbat, hebrew = false), parasha(shabbat, hebrew = true))),
-        keyTimes = listOf(
-            if (erev) KeyTime(ZmanimRepository.CANDLE_LIGHTING, SampleTimes.candles, basis = SampleTimes.candleBasis)
-            else KeyTime(ZmanimRepository.HAVDALAH, SampleTimes.havdalah)
-        ),
+        keyTimes = SampleTimes.shabbatRun,
     )
 }
 
@@ -285,7 +288,7 @@ internal fun WelcomeIllustration() {
         // Today's day sheet: the Erev Shabbat card, then the selected times with Next and past rows
         SheetScale {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SampleShabbatCard(erev = true)
+                SampleShabbatCard()
                 HalachicTimesSection(
                     rows = listOf(
                         ZmanRow(SampleTimes.zman(ZmanimRepository.SUNRISE), ZmanRowStatus.PAST),

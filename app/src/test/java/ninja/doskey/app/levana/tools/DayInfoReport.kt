@@ -279,6 +279,7 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
     private val zmanTime = zmanTimeFormat(ctx)
     private val dayInfoOn = { d: LocalDate -> calendar.getDayInfo(d, inIsrael, prefs.showModernIsraeliHolidays) }
     private val fastTimesOn = { d: LocalDate -> zmanim.getFastTimes(d, city, method) }
+    private val shabbatInfoOn = { d: LocalDate -> zmanim.getShabbatInfo(d, city, prefs.candleLighting, inIsrael, method) }
 
     fun render(): String = buildString {
         header()
@@ -325,7 +326,7 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
         val h = info.hebrewDay
         appendLine()
         appendLine("== ${date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)} $date · ${h.transliterated} · ${h.hebrewFormatted} ==")
-        val cards = buildDayCards(info, next, dayInfoOn, inIsrael, fastTimesOn)
+        val cards = buildDayCards(info, next, dayInfoOn, shabbatInfoOn, inIsrael, fastTimesOn)
         if (cards.isEmpty()) appendLine("Cards: (none)") else appendLine("Cards:")
         cards.forEach { card(it) }
         info.shabbatInfo?.candleLightingBasis?.let { appendLine("Candle lighting basis: ${basis(it)}") }
@@ -375,7 +376,7 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
         val next = dayInfoOn(date.plusDays(1)).copy(
             shabbatInfo = zmanim.getShabbatInfo(date.plusDays(1), city, prefs.candleLighting, inIsrael, method)
         )
-        val cards = StringBuilder().apply { buildDayCards(info, next, dayInfoOn, inIsrael, fastTimesOn).forEach { card(it) } }
+        val cards = StringBuilder().apply { buildDayCards(info, next, dayInfoOn, shabbatInfoOn, inIsrael, fastTimesOn).forEach { card(it) } }
             .lines().map { it.trim() }.filter { it.isNotEmpty() }
         val fast = zmanim.getFastTimes(date, city, method)?.let { "Fast ${t(it.start)}–${t(it.end)}" }
         if (cards.isEmpty() && fast == null) return
