@@ -1,15 +1,15 @@
 ---
 id: TASK-143
 title: Candle-lighting customs list on its own page, as a table
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-23T20:09:38Z'
-updated_date: '2026-12-23T20:54:45Z'
+updated_date: '2026-12-23T21:03:57Z'
 field_updated_at:
-  status: '2026-12-23T20:09:39.097Z'
+  status: '2026-12-23T21:03:57.413Z'
   assignee: '2026-12-23T20:09:39.097Z'
-  content: '2026-12-23T20:54:45.783Z'
+  content: '2026-12-23T21:03:57.413Z'
 labels:
   - settings
   - candle-lighting
@@ -23,6 +23,10 @@ workflow_history:
   - at: '2026-12-23T20:09:39Z'
     from: To Do
     status: In Progress
+  - at: '2026-12-23T21:03:57Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2, 3]}
 ---
 
 ## Description
@@ -35,9 +39,9 @@ Wanted: the dialog keeps only the choice (and the fixed-minutes stepper), with a
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The candle-lighting dialog no longer lists the customs; it has an entry to a customs page
-- [ ] #2 The customs page shows a table (minutes, basis, places) built from CandleLightingCustoms, in EN and HE, light and dark, with nothing cut off at 200% font
-- [ ] #3 Roborazzi baselines for the dialog and the new page, checked against DESIGN.md; the gate passes
+- [x] #1 The candle-lighting dialog no longer lists the customs; it has an entry to a customs page
+- [x] #2 The customs page shows a table (minutes, basis, places) built from CandleLightingCustoms, in EN and HE, light and dark, with nothing cut off at 200% font
+- [x] #3 Roborazzi baselines for the dialog and the new page, checked against DESIGN.md; the gate passes
 <!-- AC:END -->
 
 ## Implementation Plan
