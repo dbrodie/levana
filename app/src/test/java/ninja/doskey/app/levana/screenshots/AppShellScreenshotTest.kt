@@ -11,6 +11,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import kotlinx.coroutines.runBlocking
 import ninja.doskey.app.levana.MainActivity
 import ninja.doskey.app.levana.R
@@ -116,6 +117,22 @@ class AppShellScreenshotTest(variant: Variant) : ScreenshotTest(variant) {
                 .putExtra(MainActivity.EXTRA_OPEN_ZMANIM, true)
         )
         capture("app_zmanim")
+    }
+
+    @Test
+    fun zmanimMethodDetails() {
+        // The Zmanim screen's method row opens the stored method's details page (TASK-133.3)
+        launch(
+            hasText(string(R.string.nav_zmanim)),
+            Intent(app, MainActivity::class.java)
+                .putExtra(NotificationPoster.EXTRA_DATE_EPOCH_DAY, TODAY.toEpochDay())
+                .putExtra(MainActivity.EXTRA_OPEN_ZMANIM, true)
+        )
+        val method = ZmanimMethod.DEFAULT
+        clickable(if (hebrewVariant) method.hebrew else method.english).performClick()
+        awaitText(string(R.string.method_details_title))
+        awaitText(string(R.string.method_summary_eretz_yisrael))
+        capture("app_zmanim_method_details")
     }
 
     @Test

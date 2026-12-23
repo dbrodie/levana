@@ -42,6 +42,7 @@ import ninja.doskey.app.levana.ui.walkthrough.WalkthroughDevice
 import ninja.doskey.app.levana.ui.walkthrough.WalkthroughGate
 import ninja.doskey.app.levana.ui.walkthrough.WalkthroughViewModel
 import ninja.doskey.app.levana.ui.zmanim.ZmanimViewModel
+import ninja.doskey.app.levana.ui.zmanim.methoddetails.ZmanimMethodDetailsViewModel
 import org.koin.android.ext.koin.androidApplication
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
@@ -123,6 +124,7 @@ val viewModelModule = module {
     viewModel { DayDetailViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { CityPickerViewModel(get(), get(), androidApplication()) }
     viewModel { ZmanimViewModel(get(), get(), get()) }
+    viewModel { ZmanimMethodDetailsViewModel(get(), get(), get()) }
     viewModel { SettingsViewModel(get(), get(), androidContext()) }
     viewModel { AboutViewModel(get()) }
     viewModel { EventsViewModel(get(), get(), get(), get()) }

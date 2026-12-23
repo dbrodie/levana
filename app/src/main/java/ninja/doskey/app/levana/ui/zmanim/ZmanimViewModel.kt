@@ -49,6 +49,7 @@ class ZmanimViewModel(
                 zmanim = zmanim,
                 locationName = location.name,
                 otherClockCityName = otherClockCityName(location, deviceContext.now(prefs).zone),
+                method = prefs.zmanimMethod,
                 isLoading = false
             )
         }

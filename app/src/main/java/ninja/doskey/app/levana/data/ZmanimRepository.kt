@@ -17,6 +17,7 @@ import ninja.doskey.app.levana.domain.model.ZmanCategory
 import ninja.doskey.app.levana.domain.model.ZmanName
 import ninja.doskey.app.levana.domain.model.ZmanTime
 import ninja.doskey.app.levana.domain.model.ZmanimMethod
+import ninja.doskey.app.levana.domain.model.ZmanimMethodDetails
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -241,6 +242,14 @@ class ZmanimRepository {
         ZmanimMethodCalendar(method, date, location).lines()
             .filter { it.time != null }
             .map { ZmanTime(it.name.english, it.name.hebrew, clock(it.time, it.name.rounding, location), it.category, it.keys) }
+
+    /**
+     * How [method] computes each time it shows at [location] (TASK-133.3): the method details
+     * page, built from the same lines as [getZmanim]. Every line is listed, also one that
+     * doesn't occur on [date].
+     */
+    fun getMethodDetails(method: ZmanimMethod, date: LocalDate, location: Location): ZmanimMethodDetails =
+        ZmanimMethodCalendar(method, date, location).details()
 
     /**
      * Nightfall for reminders: when the Omer evening reminder fires and the Omer morning
