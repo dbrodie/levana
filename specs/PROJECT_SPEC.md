@@ -27,6 +27,7 @@ The device decides everything; the selected city is a display lens only.
 ## Locations
 
 - Device location and bundled city search; multiple saved cities, one of them (or the current location) selected for display.
+- Approximate location only (`ACCESS_COARSE_LOCATION`, TASK-141): Android gives it to within about 2 km, which moves zmanim by seconds. Near a municipal boundary it can pick the neighbouring city's candle-lighting custom; such a user picks their city instead.
 - Persist coordinates, timezone and, for a bundled city, its height for calculations.
 - Calendar calculations remain available without location permission or connectivity. Device positioning and place-name lookup depend on available platform services.
 

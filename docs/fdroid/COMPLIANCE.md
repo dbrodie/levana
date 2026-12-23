@@ -80,7 +80,7 @@ there is no provider, or no answer within 5 seconds, the app shows "Current Loca
 only use the coordinates, so nothing depends on the lookup.
 
 **Permissions** (all used only on the device):
-- `ACCESS_FINE/COARSE_LOCATION` for zmanim at the current location;
+- `ACCESS_COARSE_LOCATION` (approximate location only, no `ACCESS_FINE_LOCATION`) for zmanim at the current location;
 - `READ_CALENDAR` to show device calendar events;
 - `READ/WRITE_CONTACTS` for contacts' Hebrew birthdays, stored as a custom data row on the contact;
 - `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED` for reminders;

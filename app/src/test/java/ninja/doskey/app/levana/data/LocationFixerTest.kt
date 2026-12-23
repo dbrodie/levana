@@ -7,6 +7,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -14,8 +15,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * [LocationFixer] picks fused → network → GPS among enabled providers, uses a recent
- * last-known fix, falls through providers that fail and gives up at the timeout.
+ * [LocationFixer] asks the enabled providers (fused, network, GPS) at once and takes the first
+ * fix, uses a recent last-known fix, skips providers that fail and gives up at the timeout.
  */
 class LocationFixerTest {
 
@@ -71,10 +72,42 @@ class LocationFixerTest {
     }
 
     @Test
-    fun `fresh fix comes from the first provider`() = runBlocking {
-        val source = FakeSource(now = now) { fix(if (it == FUSED_PROVIDER) 1.0 else 2.0) }
-        assertEquals(1.0, fixer(source).fixOrNull()!!.latitude, 0.0)
-        assertEquals(listOf(FUSED_PROVIDER), source.asked)
+    fun `fresh fix comes from the first provider to answer`() = runBlocking {
+        val gpsAnswered = CompletableDeferred<Unit>()
+        val source = FakeSource(now = now) {
+            when (it) {
+                GPS_PROVIDER -> fix(3.0).also { gpsAnswered.complete(Unit) }
+                else -> {
+                    gpsAnswered.await()
+                    delay(1_000)
+                    fix(1.0)
+                }
+            }
+        }
+        assertEquals(3.0, fixer(source).fixOrNull()!!.latitude, 0.0)
+        assertEquals(setOf(FUSED_PROVIDER, NETWORK_PROVIDER, GPS_PROVIDER), source.asked.toSet())
+    }
+
+    @Test
+    fun `a silent provider does not use up the timeout`() = runBlocking {
+        // Approximate only: the fused provider runs at low power and, without Wi-Fi or cell
+        // location, stays silent; GPS still answers (TASK-141, seen on an API 36 emulator)
+        val fusedCancelled = CompletableDeferred<Unit>()
+        val source = FakeSource(present = listOf(FUSED_PROVIDER, GPS_PROVIDER), now = now) {
+            when (it) {
+                FUSED_PROVIDER -> try {
+                    awaitCancellation()
+                } finally {
+                    fusedCancelled.complete(Unit)
+                }
+                else -> {
+                    delay(100)
+                    fix(4.0)
+                }
+            }
+        }
+        assertEquals(4.0, fixer(source, timeoutMillis = 2_000L).fixOrNull()!!.latitude, 0.0)
+        assertTrue(fusedCancelled.isCompleted)
     }
 
     @Test
@@ -89,10 +122,21 @@ class LocationFixerTest {
 
     @Test
     fun `stale last known fix is ignored`() = runBlocking {
-        val source = FakeSource(lastKnown = mapOf(FUSED_PROVIDER to fix(3.0, ageMillis = 10 * 60_000)), now = now) {
+        val source = FakeSource(lastKnown = mapOf(FUSED_PROVIDER to fix(3.0, ageMillis = 11 * 60_000)), now = now) {
             fix(1.0)
         }
         assertEquals(1.0, fixer(source).fixOrNull()!!.latitude, 0.0)
+    }
+
+    @Test
+    fun `a last known fix within Android's approximate interval is used`() = runBlocking {
+        // Approximate only: Android holds back a fresh fix until the last one is 10 minutes
+        // old (TASK-141, seen on an API 36 emulator), so a 6-minute-old one is taken as is
+        val source = FakeSource(lastKnown = mapOf(GPS_PROVIDER to fix(3.0, ageMillis = 6 * 60_000)), now = now) {
+            awaitCancellation()
+        }
+        assertEquals(3.0, fixer(source).fixOrNull()!!.latitude, 0.0)
+        assertTrue(source.asked.isEmpty())
     }
 
     @Test
@@ -115,7 +159,7 @@ class LocationFixerTest {
             }
         }
         assertEquals(9.0, fixer(source).fixOrNull()!!.latitude, 0.0)
-        assertEquals(listOf(FUSED_PROVIDER, NETWORK_PROVIDER, GPS_PROVIDER), source.asked)
+        assertEquals(setOf(FUSED_PROVIDER, NETWORK_PROVIDER, GPS_PROVIDER), source.asked.toSet())
     }
 
     @Test
@@ -147,7 +191,7 @@ class LocationFixerTest {
         }
         assertNull(fixer(source, timeoutMillis = 50L).fixOrNull())
         assertTrue(cancelled.isCompleted)
-        assertEquals(listOf(FUSED_PROVIDER), source.asked)
+        assertEquals(setOf(FUSED_PROVIDER, NETWORK_PROVIDER, GPS_PROVIDER), source.asked.toSet())
     }
 
     @Test
