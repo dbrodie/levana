@@ -117,9 +117,11 @@ class WalkthroughScreenshotTest(variant: Variant) : ScreenshotTest(variant) {
             string(R.string.settings_zmanim_method_details, string(R.string.zmanim_method_name_eretz_yisrael_ashkenaz))
         )
         compose.onNode(info).performScrollTo().performClick()
-        awaitText(string(R.string.method_details_title))
+        // The page in its overlay mode, with its own bar and back arrow
+        val back = hasContentDescription(string(R.string.back))
+        await(back)
         capture("walkthrough_zmanim_method_details")
-        compose.onNode(hasContentDescription(string(R.string.back))).performClick()
+        compose.onNode(back).performClick()
         // Back on the step, the method unchanged
         awaitText(string(R.string.walkthrough_method_title))
     }
