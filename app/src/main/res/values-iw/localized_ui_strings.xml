@@ -121,8 +121,10 @@
     <string name="about_privacy_text">בלבנה אין פרסומות, אין חשבון ואין מעקב שימוש. חישובי הלוח וזמני היום נעשים במכשיר. האירועים, הערים וההגדרות נשמרים במכשיר, ו-Android עשויה לכלול אותם בגיבוי המכשיר אם הגיבוי מופעל.\n\nלבנה מתחברת לאינטרנט רק כדי:\n• לבדוק ב-GitHub אם יש גרסה חדשה, כשהיא הותקנה מ-GitHub ולא מחנות אפליקציות\n• לתת שם למיקום הנוכחי, באמצעות שירות שמות המקומות של Android\n\nדוחות קריסה נשלחים רק אם בוחרים לשלוח אותם בדוא״ל.</string>
     <string name="about_licenses">רישיונות קוד פתוח</string>
     <string name="about_licenses_summary">לבנה מופצת ברישיון MIT. הצגת הרישיונות של צד שלישי</string>
-    <string name="about_city_data">נתוני הערים</string>
-    <string name="about_city_data_summary">GeoNames (geonames.org), CC BY 4.0\n© תורמי OpenStreetMap, ODbL</string>
+    <string name="about_geonames">GeoNames</string>
+    <string name="about_geonames_summary">שמות הערים, הקואורדינטות והגבהים\ngeonames.org, CC BY 4.0</string>
+    <string name="about_openstreetmap">OpenStreetMap</string>
+    <string name="about_openstreetmap_summary">גבולות הרשויות להדלקת נרות\n© תורמי OpenStreetMap, ODbL</string>
 
     <!-- Yahrzeit options -->
     <string name="settings_yahrzeit_leap_label">יארצייט של אדר בשנה מעוברת</string>

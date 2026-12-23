@@ -34,6 +34,8 @@ private const val THIRD_PARTY_NOTICES_URL =
 
 private const val GEONAMES_URL = "https://www.geonames.org/"
 
+private const val OPENSTREETMAP_COPYRIGHT_URL = "https://www.openstreetmap.org/copyright"
+
 @Composable
 fun AboutScreen(
     modifier: Modifier = Modifier,
@@ -98,11 +100,19 @@ fun AboutScreen(
             modifier = Modifier.clickable { uriHandler.openUri(THIRD_PARTY_NOTICES_URL) }
         )
         HorizontalDivider()
-        // The bundled city names and places come from GeoNames, CC BY 4.0 (TASK-57.17)
+        // The bundled city names, coordinates and heights come from GeoNames, CC BY 4.0 (TASK-57.17)
         ListItem(
-            headlineContent = { Text(stringResource(R.string.about_city_data)) },
-            supportingContent = { Text(stringResource(R.string.about_city_data_summary)) },
+            headlineContent = { Text(stringResource(R.string.about_geonames)) },
+            supportingContent = { Text(stringResource(R.string.about_geonames_summary)) },
             modifier = Modifier.clickable { uriHandler.openUri(GEONAMES_URL) }
+        )
+        HorizontalDivider()
+        // The candle-lighting municipal boundaries come from OpenStreetMap, ODbL; its attribution
+        // guideline asks the credit to link to its copyright page (TASK-137)
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.about_openstreetmap)) },
+            supportingContent = { Text(stringResource(R.string.about_openstreetmap_summary)) },
+            modifier = Modifier.clickable { uriHandler.openUri(OPENSTREETMAP_COPYRIGHT_URL) }
         )
     }
     if (state.privacyShown) {
