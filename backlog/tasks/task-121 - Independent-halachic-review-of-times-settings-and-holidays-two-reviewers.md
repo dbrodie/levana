@@ -5,9 +5,9 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-20T21:52:46Z'
-updated_date: '2026-12-23T12:21:38Z'
+updated_date: '2026-12-23T12:28:00Z'
 field_updated_at:
-  content: '2026-12-23T12:21:38.529Z'
+  content: '2026-12-23T12:28:00.657Z'
 labels:
   - review
   - halacha
@@ -121,4 +121,6 @@ Owner decision (2026-12-23), preset 5: named "Sephardi – Rav Ovadia Yosef" (no
 Owner decision (2026-12-23), preset 3 "Eretz Yisrael, Ashkenaz", after the Itim LeBina / sky-view browser check (/tmp/preset3-itim/REPORT.md: every row within 31 s of Itim's website luach, Jerusalem and Bnei Brak, 15 dates incl. 4 fasts and Yom Kippur; sky-view site = its API, 476 rows): weekday nightfall = Itim's default "צאה"כ גאונים – 18 במע'" as a fixed 4.65° (18 minutes after sea-level sunset at the equinox in central Israel; fits Itim within 2 s on its own sunset, 0-30 s on Levana's), with a second, stringent line (לחומרא) at 6.45°. Minor fast end the same: "Fast ends" 4.65° (Itim's "צאת הצום (הנהוג)") plus a 6.45° line for stringency (Itim's "וי"א"; Chazon Shamayim's only time). Tisha B'Av ends at 6.45° (Itim shows only that); it begins at the luach's sunset (the height sunset in Jerusalem). Sunrise stays sea level (Itim's visible sunrise is not shown; Bnei Brak's is 4-7 min later). Jerusalem height stays 786 m (fits within 14 s; Itim uses 798 m). Sunset from the height in Jerusalem only; Bnei Brak sea level.
 
 Owner decision (2026-12-23), preset 5 "Sephardi – Rav Ovadia Yosef": follow Moreshet Maran's "Chazon Yosef" zmanim (moreshet-maran.com/todays-times, royzmanim.com/hazon-yosef-calendar; R' Nachum Hanan for R' Yitzchak Yosef), in Israel and abroad. Verified (/tmp/preset5-sephardi/REPORT.md): 6 Israeli + 5 US cities, 19 dates incl. 4 fasts, Tisha B'Av, Yom Kippur, every row within about ±1 min. Rows: seasonal minutes of the GRA day; dawn 72z before sunrise; misheyakir two lines, 60z (לכתחילה) and 66z (בדיעבד); MGA day 72z to 72z; chatzot; mincha gedolah 30 seasonal minutes after chatzot (Moreshet Maran's display, its code's "Ikar"; not the luach text's later-of rule, up to ~5 min earlier Oct-Mar); mincha ketana GRA; plag 1¼ seasonal hours before 13½z nightfall; weekday nightfall 13½z; Rabbeinu Tam 72z; minor fasts from dawn to sunset + 20 fixed minutes, Tisha B'Av from sunset to sunset + 20; Yom Kippur from candle lighting to the Shabbat end. Elevation: in Israel the city's height (GeoNames, bundled) on every sunrise- and sunset-based row; abroad sea level. Shabbat / Yom Tov / Yom Kippur end: sunset + 30 fixed in Israel, the sun at 7.165° abroad. Sunrise row: sea level, labelled as such (the luachs' visible sunrise needs horizon data we don't have). Candle lighting stays the city's custom (Moreshet Maran shows 20 in Jerusalem; DRAFT-68). Known gap: Haifa height, GeoNames 101 m vs Moreshet Maran 40 m vs ~300 m fitting the 2020 print; keep GeoNames. Outside the US no Moreshet Maran output exists to check against. Other Sephardi systems abroad (Zemaneh Yosef / Amudei Horaah) go to a draft.
+
+Owner decisions (2026-12-23), presets rollout: (1) Custom is a separate task, after the presets ship. (2) The walkthrough lets the user choose the preset. (3) Existing users are moved to "Eretz Yisrael, Ashkenaz" and still get the walkthrough (so they can choose). (4) A "more details" page the user can open: for each preset, an explanation of every row (what the time is for and how this preset computes it). (5) The feature needs a better user-facing name than "presets" (naming in progress).
 <!-- SECTION:NOTES:END -->
