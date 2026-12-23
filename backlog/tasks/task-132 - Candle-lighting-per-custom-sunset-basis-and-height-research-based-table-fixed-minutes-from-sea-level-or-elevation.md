@@ -7,10 +7,10 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-22T14:35:42Z'
-updated_date: '2026-12-22T16:47:16Z'
+updated_date: '2026-12-23T07:11:59Z'
 field_updated_at:
-  content: '2026-12-22T16:47:16.865Z'
   status: '2026-12-22T16:47:16.865Z'
+  content: '2026-12-23T07:11:59.390Z'
 labels:
   - candle-lighting
   - halacha
@@ -135,4 +135,6 @@ Store listing: Jerusalem candle lighting moves about 5 minutes later (agenda 3:5
 data.gov.il lists the dataset under licence "Other (Open)" (אחר (פתוח)) with no linked text; the site's terms pages did not load. Its FAQ (as quoted publicly) allows free use with attribution of the site, dataset and update date. Recorded in THIRD_PARTY_NOTICES.md with that attribution. Not confirmed from a licence text: owner to confirm.
 
 CI run 51112558495 passed on master (8a291bb9a9315ea674eb156edf8f6776736fe8a2). Coordinator: Ministry dataset fixture committed with the data.gov.il attribution (owner may still ask to drop it).
+
+Owner decisions (2026-12-23): keep the data.gov.il Ministry dataset as a test fixture (credited in THIRD_PARTY_NOTICES, tests only, not shipped). Keep the place mappings as they are: Ma'alot = the Ma'alot-Tarshiha municipality; the Krayot = Kiryat Ata, Bialik, Motzkin and Yam, at 30. Community candle-lighting customs abroad are not supported for now; Sephardi Jerusalem 20 is DRAFT-68.
 <!-- SECTION:NOTES:END -->
