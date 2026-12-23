@@ -48,13 +48,6 @@ data object CalendarSelectionRoute
 @Serializable
 data object HalachicTimesSettingsRoute
 
-/**
- * A zmanim method's details page (TASK-133.3): [method] is a ZmanimMethod constant name, empty
- * for the user's stored method. Opened from the method chooser in Settings (TASK-133.2).
- */
-@Serializable
-data class ZmanimMethodDetailsRoute(val method: String = "")
-
 @Serializable
 data object LocationsSettingsRoute
 
