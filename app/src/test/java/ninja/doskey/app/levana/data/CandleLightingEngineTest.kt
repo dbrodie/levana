@@ -26,11 +26,11 @@ class CandleLightingEngineTest {
     private val repo = ZmanimRepository()
     private val friday = LocalDate.of(2026, 12, 25)
 
-    private val haifa = Location(32.794, 34.9896, 0.0, "Asia/Jerusalem", "Haifa", "Israel", countryCode = "IL")
-    private val telAviv = Location(32.0853, 34.7818, 0.0, "Asia/Jerusalem", "Tel Aviv", "Israel", countryCode = "IL")
-    private val beerSheva = Location(31.2518, 34.7913, 0.0, "Asia/Jerusalem", "Beersheba", "Israel", countryCode = "IL")
-    private val newYork = Location(40.7128, -74.006, 0.0, "America/New_York", "New York", "United States", countryCode = "US")
-    private val london = Location(51.5085, -0.1257, 0.0, "Europe/London", "London", "United Kingdom", countryCode = "GB")
+    private val haifa = Location(32.794, 34.9896, "Asia/Jerusalem", "Haifa", "Israel", countryCode = "IL")
+    private val telAviv = Location(32.0853, 34.7818, "Asia/Jerusalem", "Tel Aviv", "Israel", countryCode = "IL")
+    private val beerSheva = Location(31.2518, 34.7913, "Asia/Jerusalem", "Beersheba", "Israel", countryCode = "IL")
+    private val newYork = Location(40.7128, -74.006, "America/New_York", "New York", "United States", countryCode = "US")
+    private val london = Location(51.5085, -0.1257, "Europe/London", "London", "United Kingdom", countryCode = "GB")
 
     private fun sunset(date: LocalDate, location: Location): LocalTime =
         repo.getZmanim(date, location).single { it.name == ZmanimRepository.SUNSET.english }.time!!.exactTime
@@ -63,15 +63,9 @@ class CandleLightingEngineTest {
 
     @Test
     fun onlyCandleLightingUsesTheHeight() {
-        // Shkia, plag and every other time of Jerusalem's day stay at sea level; the location's
-        // own elevation (754 m on Location.JERUSALEM, a GPS altitude on a fix) is not used either
-        val seaLevel = Location.JERUSALEM.copy(elevation = 0.0)
-        assertEquals(repo.getZmanim(friday, seaLevel), repo.getZmanim(friday, Location.JERUSALEM))
-        assertTrue(sunsetAt(786.0, friday, seaLevel) > sunset(friday, Location.JERUSALEM).plusMinutes(4))
-        assertEquals(
-            repo.getShabbatInfo(friday, seaLevel).candleLightingTime,
-            repo.getShabbatInfo(friday, Location.JERUSALEM).candleLightingTime,
-        )
+        // Shkia, plag and every other time of Jerusalem's day stay at sea level
+        assertEquals(sunsetAt(0.0, friday, Location.JERUSALEM), sunset(friday, Location.JERUSALEM))
+        assertTrue(sunsetAt(786.0, friday, Location.JERUSALEM) > sunset(friday, Location.JERUSALEM).plusMinutes(4))
     }
 
     @Test
@@ -107,11 +101,11 @@ class CandleLightingEngineTest {
     fun anOwnNumberFromElevationUsesTheCitysHeight() {
         val own = CandleLightingSetting.Own(25, SunsetBasis.ELEVATION)
         // A bundled city: its GeoNames height
-        val safed = Location(32.966, 35.496, 0.0, "Asia/Jerusalem", "Safed", "Israel", countryCode = "IL", placeHeight = 850)
+        val safed = Location(32.966, 35.496, "Asia/Jerusalem", "Safed", "Israel", countryCode = "IL", placeHeight = 850)
         assertEquals(sunsetAt(850.0, friday, safed).minusMinutes(25), repo.getShabbatInfo(friday, safed, own).candleLightingTime?.exactTime)
         // In a custom with a height, the custom's: anywhere in Jerusalem 786 m, whatever the
         // neighbourhood's own height
-        val ramot = Location(31.815, 35.195, 0.0, "Asia/Jerusalem", "Ramot", "Israel", countryCode = "IL", placeHeight = 700)
+        val ramot = Location(31.815, 35.195, "Asia/Jerusalem", "Ramot", "Israel", countryCode = "IL", placeHeight = 700)
         assertEquals(sunsetAt(786.0, friday, ramot).minusMinutes(25), repo.getShabbatInfo(friday, ramot, own).candleLightingTime?.exactTime)
         // Abroad too
         val london20 = london.copy(placeHeight = 20)
@@ -121,14 +115,15 @@ class CandleLightingEngineTest {
 
     @Test
     fun anOwnNumberFromElevationNeverUsesGpsAltitude() {
-        // A fix: a GPS altitude, no bundled height, outside the customs with a height → sea level
-        val fix = Location(32.966, 35.496, 900.0, "Asia/Jerusalem", "")
+        // A fix: no bundled height (its GPS altitude is not stored), outside the customs with a
+        // height → sea level
+        val fix = Location(32.966, 35.496, "Asia/Jerusalem", "")
         val info = repo.getShabbatInfo(friday, fix, CandleLightingSetting.Own(25, SunsetBasis.ELEVATION))
         assertEquals(sunset(friday, fix).minusMinutes(25), info.candleLightingTime?.exactTime)
         assertNull(info.candleLightingRule?.height)
         assertEquals(0, info.candleLightingRule?.sunsetHeight)
         // A fix in Jerusalem has Jerusalem's height
-        val wall = Location(31.7767, 35.2345, 760.0, "Asia/Jerusalem", "")
+        val wall = Location(31.7767, 35.2345, "Asia/Jerusalem", "")
         assertEquals(
             sunsetAt(786.0, friday, wall).minusMinutes(25),
             repo.getShabbatInfo(friday, wall, CandleLightingSetting.Own(25, SunsetBasis.ELEVATION)).candleLightingTime?.exactTime,

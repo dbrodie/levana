@@ -72,6 +72,8 @@ class LocationServiceTest {
 
     private suspend fun current(): Location = repository.preferences.first().currentLocation
 
+    private suspend fun storedFix(): String = AppDataStores.preferences(app).data.first()[stringPreferencesKey("gps_location")]!!
+
     @Test
     fun `no permission stores nothing`() = runBlocking {
         shadowOf(app).denyPermissions(*LocationService.PERMISSIONS)
@@ -88,15 +90,16 @@ class LocationServiceTest {
         val result = current()
         assertEquals(39.15, result.latitude, 1e-9)
         assertEquals(-123.21, result.longitude, 1e-9)
-        // The GPS altitude is not stored (TASK-135)
-        assertEquals(0.0, result.elevation, 0.0)
+        // The GPS altitude (190 m) is not stored (TASK-135, TASK-139)
+        assertFalse(storedFix().contains("elevation"))
+        assertFalse(storedFix().contains("190"))
         assertEquals("Ukiah", result.name)
         assertEquals(mapOf("en" to "Ukiah", "he" to "Ukiah"), result.localizedNames)
         assertEquals(DeviceContext.realZone().id, result.timezoneId)
     }
 
     @Test
-    fun `a fix below sea level is stored at 0 m`() = runBlocking {
+    fun `a fix below sea level is stored without its altitude`() = runBlocking {
         // Ellipsoid height: the Dead Sea, or low ground where the geoid is below the ellipsoid (TASK-135)
         shadowOf(app).grantPermissions(*LocationService.PERMISSIONS)
         shadow.setLastKnownLocation(
@@ -106,7 +109,7 @@ class LocationServiceTest {
         service.refresh()
         val stored = current()
         assertEquals(31.2, stored.latitude, 1e-9)
-        assertEquals(0.0, stored.elevation, 0.0)
+        assertFalse(storedFix().contains("430"))
         // And it computes: KosherJava's GeoLocation throws on a negative elevation
         assertNotNull(ZmanimRepository().getZmanim(java.time.LocalDate.of(2026, 12, 25), stored))
     }

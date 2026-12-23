@@ -29,7 +29,7 @@ class DeviceVsDisplayCityTest {
     private val zmanim = ZmanimRepository()
     private val calendar = CalendarRepository()
     private val nyZone = ZoneId.of("America/New_York")
-    private val newYork = Location(40.7128, -74.0060, 0.0, nyZone.id, "New York")
+    private val newYork = Location(40.7128, -74.0060, nyZone.id, "New York")
 
     // A plain Friday with candles, and a weekday in the Omer
     private val friday: LocalDate = generateSequence(LocalDate.of(2027, 1, 1)) { it.plusDays(1) }

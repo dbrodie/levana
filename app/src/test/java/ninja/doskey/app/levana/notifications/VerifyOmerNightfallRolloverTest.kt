@@ -80,7 +80,7 @@ class VerifyOmerNightfallRolloverTest {
 
     private fun nightfall(date: LocalDate, loc: Location): Instant? {
         val tz = ZoneId.of(loc.timezoneId)
-        val czc = ComprehensiveZmanimCalendar(GeoLocation(loc.name, loc.latitude, loc.longitude, loc.elevation, tz))
+        val czc = ComprehensiveZmanimCalendar(GeoLocation(loc.name, loc.latitude, loc.longitude, 0.0, tz))
         czc.localDate = date
         return czc.tzaisGeonim8Point5Degrees
     }

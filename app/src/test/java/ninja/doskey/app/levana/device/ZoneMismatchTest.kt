@@ -19,7 +19,7 @@ class ZoneMismatchTest {
     private val ukiah = place(39.1502, -123.2078)
 
     private fun place(latitude: Double, longitude: Double) =
-        Location(latitude, longitude, 0.0, "UTC", "Here")
+        Location(latitude, longitude, "UTC", "Here")
 
     private fun key(fix: Location, zone: String, at: Instant = summer, isFix: Boolean = true): String? {
         val prefs = UserPreferences(currentLocation = fix, currentLocationIsFix = isFix)

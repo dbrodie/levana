@@ -81,7 +81,7 @@ class AgendaViewModelTest {
         runBlocking {
             preferences.saveCalendarHebrewMode(true)
             // The device is in New York; Jerusalem becomes the selected city in one test
-            preferences.updateCurrentLocation(Location(40.7128, -74.006, 10.0, "America/New_York", "New York", "United States"))
+            preferences.updateCurrentLocation(Location(40.7128, -74.006, "America/New_York", "New York", "United States"))
             db.personalEventDao().insert(PersonalEvent(title = "Moshe ben Avraham", hebrewDay = 23, hebrewMonth = 8, hebrewYear = 5770, useYahrzeitRules = true))
         }
     }

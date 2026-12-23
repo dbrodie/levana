@@ -18,7 +18,7 @@ class HolidayRemindersTest {
 
     private val calendar = CalendarRepository()
     private val zmanim = ZmanimRepository()
-    private val newYork = Location(40.7128, -74.0060, 0.0, "America/New_York", "New York")
+    private val newYork = Location(40.7128, -74.0060, "America/New_York", "New York")
     private val zone = ZoneId.of(newYork.timezoneId)
 
     /** The notices posted at [time] on [today], one "date name timing [+ erev]" per notice. */

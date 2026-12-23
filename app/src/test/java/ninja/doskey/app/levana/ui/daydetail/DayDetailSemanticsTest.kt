@@ -37,7 +37,7 @@ class DayDetailSemanticsTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private val newYork = Location(40.7128, -74.0060, 10.0, "America/New_York", "New York", "United States")
+    private val newYork = Location(40.7128, -74.0060, "America/New_York", "New York", "United States")
 
     /** Friday 4 December 2026 at 18:30 in New York: Shabbat's candles past, Tonight shown. */
     private fun eveningState(): DayDetailState {

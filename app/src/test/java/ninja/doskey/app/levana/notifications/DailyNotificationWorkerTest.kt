@@ -68,8 +68,8 @@ class DailyNotificationWorkerTest {
     private lateinit var repo: PreferencesRepository
     private var storage = TestDataStore()
 
-    private val newYork = Location(40.7128, -74.0060, 0.0, "America/New_York", "New York")
-    private val london = Location(51.5074, -0.1278, 0.0, "Europe/London", "London")
+    private val newYork = Location(40.7128, -74.0060, "America/New_York", "New York")
+    private val london = Location(51.5074, -0.1278, "Europe/London", "London")
 
     // A holiday followed by a fast (Rosh Hashana → Tzom Gedaliah), in the future
     private val date: LocalDate = generateSequence(LocalDate.of(2030, 1, 1)) { it.plusDays(1) }

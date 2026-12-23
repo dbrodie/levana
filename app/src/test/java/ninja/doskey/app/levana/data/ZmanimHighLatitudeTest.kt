@@ -187,7 +187,7 @@ class ZmanimHighLatitudeTest {
     fun `a fast in a white night has no end where the sun stays above the method's angle`() {
         // 17 Tammuz 5786, Thursday 2 July 2026, in Reykjavik: the sun sets but stays above 7.083°,
         // so above method 1's 6.45° fast end too
-        val reykjavik = Location(64.1466, -21.9426, 0.0, "Atlantic/Reykjavik", "Reykjavik", "Iceland")
+        val reykjavik = Location(64.1466, -21.9426, "Atlantic/Reykjavik", "Reykjavik", "Iceland")
         val tammuz17 = LocalDate.of(2026, 7, 2)
         assertTrue(calendar.getDayInfo(tammuz17).holidays.any { it.category == HolidayCategory.FAST })
         val crossings = raw(reykjavik, tammuz17)
@@ -247,7 +247,7 @@ class ZmanimHighLatitudeTest {
     /** KosherJava's own values, as the repository computes them before any rule. */
     private fun raw(location: Location, date: LocalDate): ComprehensiveZmanimCalendar {
         val tz = ZoneId.of(location.timezoneId)
-        return ComprehensiveZmanimCalendar(GeoLocation(location.name, location.latitude, location.longitude, location.elevation, tz))
+        return ComprehensiveZmanimCalendar(GeoLocation(location.name, location.latitude, location.longitude, 0.0, tz))
             .apply {
                 localDate = date
                 astronomicalCalculator.isUseApparentSolarRadius = ZmanimRepository.USE_APPARENT_SOLAR_RADIUS

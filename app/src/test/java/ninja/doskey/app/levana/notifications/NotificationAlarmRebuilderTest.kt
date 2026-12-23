@@ -37,7 +37,7 @@ class NotificationAlarmRebuilderTest {
     private val zmanim = ZmanimRepository()
     private val calendar = CalendarRepository()
 
-    private val newYork = Location(40.7128, -74.0060, 0.0, "America/New_York", "New York")
+    private val newYork = Location(40.7128, -74.0060, "America/New_York", "New York")
 
     // Future dates so every alarm is still ahead of the real clock
     private val friday: LocalDate = generateSequence(LocalDate.of(2030, 1, 1)) { it.plusDays(1) }

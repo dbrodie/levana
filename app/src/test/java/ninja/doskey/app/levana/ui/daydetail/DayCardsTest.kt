@@ -30,7 +30,7 @@ class DayCardsTest {
 
     private val calendar = CalendarRepository()
     private val zmanim = ZmanimRepository()
-    private val newYork = Location(40.7128, -74.0060, 10.0, "America/New_York", "New York", "United States")
+    private val newYork = Location(40.7128, -74.0060, "America/New_York", "New York", "United States")
 
     private fun info(date: LocalDate): DayInfo = calendar.getDayInfo(date, false, true)
         .copy(shabbatInfo = zmanim.getShabbatInfo(date, newYork, CandleLightingSetting.LocalCustom, false))
@@ -329,7 +329,7 @@ class DayCardsTest {
 
     @Test
     fun `without dawn the start is hidden and the ends are still shown`() {
-        val london = Location(51.5074, -0.1278, 0.0, "Europe/London", "London", "United Kingdom")
+        val london = Location(51.5074, -0.1278, "Europe/London", "London", "United Kingdom")
         val date = LocalDate.of(2026, 7, 2) // 17 Tammuz 5786, Thursday: no 19.75° dawn in London
         val fast = fastCard(cards(date, london))
         assertEquals(minorFastLines - ZmanimRepository.FAST_BEGINS, fast.keyTimes.map { it.name })

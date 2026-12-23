@@ -75,13 +75,14 @@ import ninja.doskey.app.levana.widget.TodayWidgetSnapshots
 const val DAYINFO_USAGE = """Usage: scripts/dayinfo [FROM [TO]] [options]
   FROM, TO              yyyy-mm-dd or "today" (default: today in the city's zone)
   --city NAME           a bundled city (the first search match)
-  --location LAT,LON,ELEV,ZONE[,NAME[|COUNTRY[|HEIGHT]]]
+  --location LAT,LON,ZONE[,NAME[|COUNTRY[|HEIGHT]]]
                         HEIGHT: the city data's height in metres, read only by candle lighting
-                        from elevation (--city fills it in)
+                        from elevation (--city fills it in). The old LAT,LON,ELEV,ZONE form
+                        still works; ELEV is ignored (no time reads it)
   --device-city NAME    the device is at another bundled city: --city (or --location) is then the
                         selected city the screens show; reminders and widgets follow the device,
                         and so does the default Israel mode
-  --device-location LAT,LON,ELEV,ZONE[,NAME[|COUNTRY[|HEIGHT]]]
+  --device-location LAT,LON,ZONE[,NAME[|COUNTRY[|HEIGHT]]]
   --israel | --diaspora israelMode=ISRAEL / DIASPORA (default: ISRAEL when the device's zone,
                         the city's unless --device-*, is Israel's: the walkthrough's preselection)
   --offset MINUTES[:elevation]
@@ -287,7 +288,7 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
 
     private fun StringBuilder.header() {
         appendLine("Levana day info · ${city.name}${city.country.takeIf { it.isNotEmpty() }?.let { ", $it" } ?: ""} " +
-            "(${city.latitude}, ${city.longitude}, ${city.elevation} m, ${city.timezoneId})")
+            "(${city.latitude}, ${city.longitude}, ${city.timezoneId})")
         appendLine("Zmanim method ${method.english} (${method.name})")
         appendLine("Israel mode ${prefs.israelMode} → ${if (prefs.isInIsrael) "Israel" else "Diaspora"} · " +
             "candle lighting ${describe(prefs.candleLighting)} → ${rule(prefs.candleLighting.ruleAt(city))} here · language ${o.language} · ${if (o.use24Hour) 24 else 12}-hour clock" +
@@ -295,7 +296,7 @@ private class DayInfoRenderer(private val ctx: Context, private val o: DayInfoOp
         appendLine("Settings (* = changed from the app default):")
         settingLines(prefs, "").forEach { (name, value) -> appendLine("  ${if (name in o.changed || o.changed.any { name.startsWith("$it.") }) "*" else " "} $name = $value") }
         if (deviceElsewhere) {
-            appendLine("Device at ${device.name} (${device.latitude}, ${device.longitude}, ${device.elevation} m, ${device.timezoneId}): " +
+            appendLine("Device at ${device.name} (${device.latitude}, ${device.longitude}, ${device.timezoneId}): " +
                 "reminders and widgets follow it; the screens show ${city.name}.")
         }
         appendLine("Not modelled: contact birthdays (Contacts provider), device-calendar events" +
@@ -542,7 +543,7 @@ private fun findCities(context: Context, name: String, hebrew: Boolean): String 
 private fun cityLocation(context: Context, name: String): String {
     val found = runBlocking { CityRepository(context).search(name, hebrew = false, Locale.ENGLISH) }
     val city = requireNotNull(found.firstOrNull()) { "No bundled city matches \"$name\"" }.city
-    return "${city.latitude},${city.longitude},${city.elevation},${city.timezoneId},${city.name}|${city.country}" +
+    return "${city.latitude},${city.longitude},${city.timezoneId},${city.name}|${city.country}" +
         (city.placeHeight?.let { "|$it" } ?: "")
 }
 
@@ -657,21 +658,23 @@ private fun basis(basis: CandleLightingBasis): String = when (basis) {
 }
 
 /**
- * LAT,LON,ELEV,ZONE[,NAME[|COUNTRY[|HEIGHT]]]. HEIGHT is the place's bundled height in metres, which
+ * LAT,LON,ZONE[,NAME[|COUNTRY[|HEIGHT]]]. HEIGHT is the place's bundled height in metres, which
  * only candle lighting counted from elevation reads (TASK-132); --city fills it in from the city data.
+ * The old LAT,LON,ELEV,ZONE form is still read, ELEV ignored: a zone is never a number, so a number
+ * in the third place is ELEV (TASK-139).
  */
 private fun parseLocation(raw: String): Location {
-    val parts = raw.split(',', limit = 5)
-    require(parts.size >= 4) { "Location is LAT,LON,ELEV,ZONE[,NAME[|COUNTRY[|HEIGHT]]], got \"$raw\"" }
-    val zone = ZoneId.of(parts[3].trim()).id
-    val named = parts.getOrNull(4)?.split('|', limit = 3)
+    val usage = "Location is LAT,LON,ZONE[,NAME[|COUNTRY[|HEIGHT]]], got \"$raw\""
+    val parts = raw.split(',', limit = 3)
+    require(parts.size == 3) { usage }
+    val rest = parts[2].split(',', limit = 2).let { if (it[0].trim().toDoubleOrNull() != null) it.getOrNull(1) else parts[2] }
+    val (zoneRaw, namedRaw) = requireNotNull(rest) { usage }.split(',', limit = 2).let { it[0] to it.getOrNull(1) }
+    val zone = ZoneId.of(zoneRaw.trim()).id
+    val named = namedRaw?.split('|', limit = 3)
     val name = named?.get(0) ?: "${parts[0]},${parts[1]}"
     val country = named?.getOrNull(1) ?: ""
     val height = named?.getOrNull(2)?.let { h -> requireNotNull(h.trim().toIntOrNull()) { "HEIGHT is whole metres, got \"$h\"" } }
-    return Location(
-        parts[0].trim().toDouble(), parts[1].trim().toDouble(), parts[2].trim().toDouble(), zone, name, country,
-        placeHeight = height
-    )
+    return Location(parts[0].trim().toDouble(), parts[1].trim().toDouble(), zone, name, country, placeHeight = height)
 }
 
 /** Every setting of [obj] as dotted name and value, nested data classes (except Location) expanded. */
@@ -683,7 +686,7 @@ internal fun settingLines(obj: Any, prefix: String): List<Pair<String, String>> 
 private fun describe(v: Any?): String = when (v) {
     CandleLightingSetting.LocalCustom -> "local"
     is CandleLightingSetting.Own -> "own ${v.minutes}" + if (v.basis == SunsetBasis.ELEVATION) " from elevation" else ""
-    is Location -> "${v.name} (${v.latitude},${v.longitude},${v.elevation},${v.timezoneId}" +
+    is Location -> "${v.name} (${v.latitude},${v.longitude},${v.timezoneId}" +
         "${v.placeHeight?.let { ", city height $it m" } ?: ""})"
     is SavedLocation -> describe(v.location)
     is Set<*> -> v.joinToString(",", "[", "]")

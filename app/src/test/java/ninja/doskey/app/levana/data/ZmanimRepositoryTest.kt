@@ -38,7 +38,7 @@ class ZmanimRepositoryTest {
     private val jerusalem = Location.JERUSALEM
     private val bneiBrak = Location(32.0858, 34.8349, timezoneId = "Asia/Jerusalem", name = "Bnei Brak", countryCode = "IL", placeHeight = 51)
     private val telAviv = Location(32.0853, 34.7818, timezoneId = "Asia/Jerusalem", name = "Tel Aviv", countryCode = "IL", placeHeight = 15)
-    private val newYork = Location(40.7128, -74.006, elevation = 10.0, timezoneId = "America/New_York", name = "New York", countryCode = "US")
+    private val newYork = Location(40.7128, -74.006, timezoneId = "America/New_York", name = "New York", countryCode = "US")
     private val london = Location(51.5074, -0.1278, timezoneId = "Europe/London", name = "London", countryCode = "GB")
 
     private val seventeenTammuz = LocalDate.of(2026, 7, 2)
@@ -376,13 +376,6 @@ class ZmanimRepositoryTest {
         assertEquals(kj.tzaisGeonim8Point5Degrees, repo.getReminderNightfall(date, jerusalem))
     }
 
-    @Test
-    fun `a GPS fix's altitude is never used`() {
-        val fix = jerusalem.copy(elevation = 2000.0)
-        assertEquals(zmanim(SEPHARDI_RAV_OVADIA), zmanim(SEPHARDI_RAV_OVADIA, fix))
-        assertEquals(zmanim(ASHKENAZ_DEGREES), zmanim(ASHKENAZ_DEGREES, fix))
-    }
-
     /**
      * Everything the app computes for [place] in every method: the zmanim, the Shabbat card with
      * the custom's and a fixed number's candle lighting from elevation, and a fast (TASK-135).
@@ -405,16 +398,14 @@ class ZmanimRepositoryTest {
 
     @Test
     fun `a height below sea level gives the sea-level times and never throws`() {
-        // KosherJava's GeoLocation throws on a negative elevation (TASK-135): the Dead Sea, a GPS
-        // fix on low ground, a Tiberias saved before v0.4.7 at -200 m
+        // KosherJava's GeoLocation throws on a negative elevation (TASK-135): a place height below
+        // sea level (the Dead Sea, Tiberias). A GPS fix's altitude and a pre-v0.4.7 city's -200 m
+        // are no longer part of a Location (TASK-139); SavedCitiesUpgradeTest loads them from JSON.
         val deadSea = Location(31.2, 35.4, timezoneId = "Asia/Jerusalem", name = "Dead Sea", countryCode = "IL")
         val atSea = everything(deadSea)
-        assertEquals(atSea, everything(deadSea.copy(elevation = -430.0)))
-        assertEquals(atSea, everything(deadSea.copy(elevation = Double.NaN)))
         assertEquals(atSea, everything(deadSea.copy(placeHeight = -430)))
-        assertEquals(atSea, everything(deadSea.copy(elevation = -430.0, placeHeight = -430)))
-        val tiberias = Location(32.7959, 35.531, elevation = -200.0, timezoneId = "Asia/Jerusalem", name = "Tiberias", country = "Israel")
-        assertEquals(everything(tiberias.copy(elevation = 0.0)), everything(tiberias))
+        val tiberias = Location(32.7959, 35.531, timezoneId = "Asia/Jerusalem", name = "Tiberias", country = "Israel")
+        assertEquals(everything(tiberias), everything(tiberias.copy(placeHeight = -200)))
     }
 
     @Test

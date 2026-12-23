@@ -202,6 +202,25 @@ class DayInfoReportTest {
         assertTrue(out, out.lines()[1].contains("1. Jerusalem · Jerusalem, Israel (31.769, 35.216, Asia/Jerusalem, geoname 281184)"))
     }
 
+    /** TASK-139: Location has no elevation; the old LAT,LON,ELEV,ZONE form still works, ELEV ignored. */
+    @Test
+    fun locationTakesLatLonZoneAndStillReadsTheOldElevationForm() {
+        val new = report("2026-12-25", "--location", "31.2,35.4,Asia/Jerusalem,Dead Sea|Israel", "--seconds", "--all-zmanim")
+        assertTrue(new, new.contains("Levana day info · Dead Sea, Israel (31.2, 35.4, Asia/Jerusalem)"))
+        assertTrue(new, new.contains("currentLocation = Dead Sea (31.2,35.4,Asia/Jerusalem)"))
+        for (elev in listOf("-430", "0", "2000.5")) {
+            assertEquals(new, report("2026-12-25", "--location", "31.2,35.4,$elev,Asia/Jerusalem,Dead Sea|Israel", "--seconds", "--all-zmanim"))
+        }
+        // A name with a comma, the bare form, and the old form with a height
+        assertTrue(report("2026-12-25", "--location", "31.2,35.4,Asia/Jerusalem,Ein Bokek, Dead Sea").contains("· Ein Bokek, Dead Sea ("))
+        assertTrue(report("2026-12-25", "--location", "31.2,35.4,Asia/Jerusalem").contains("· 31.2,35.4 ("))
+        assertTrue(report("2026-12-25", "--location", "31.77,35.21,754,Asia/Jerusalem,J|Israel|786").contains("city height 786 m"))
+        for (bad in listOf("31.2,35.4", "31.2,35.4,-430")) {
+            val e = assertThrows(IllegalArgumentException::class.java) { report("--location", bad) }
+            assertTrue(e.message, e.message!!.contains("Location is LAT,LON,ZONE"))
+        }
+    }
+
     @Test
     fun anySettingByNameAndUnknownOnesFail() {
         val out = report("2026-12-18", "--set", "yahrzeitRules.missingDay=BOTH", "--set", "selectedZmanim=Chatzot hayom")

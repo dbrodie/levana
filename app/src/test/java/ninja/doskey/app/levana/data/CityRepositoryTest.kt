@@ -192,7 +192,7 @@ class CityRepositoryTest {
     @Test
     fun aCitySavedWithAMergedIdReadsAsThePlaceThatStayed() {
         // Saved before TASK-82 with the id of the Springfield CDP, now an alias of the township
-        val saved = Location(39.931, -75.32, 0.0, "America/New_York", "Springfield", country = "United States",
+        val saved = Location(39.931, -75.32, "America/New_York", "Springfield", country = "United States",
             geonameId = SPRINGFIELD_PA_CDP, countryCode = "US", regionCode = "US.PA")
         val hebrew = repo.localize(saved, true, hebrewLocale)
         assertEquals(SPRINGFIELD_PA_TOWNSHIP, hebrew.geonameId)
@@ -213,11 +213,10 @@ class CityRepositoryTest {
 
     @Test
     fun citiesCarryTheirBundledHeight() = runBlocking {
-        // TASK-132: GeoNames' DEM, saved with the city; Location.elevation stays 0 (sea level)
+        // TASK-132: GeoNames' DEM, saved with the city
         val jerusalem = repo.search("Jerusalem", false, Locale.ENGLISH).first().city
         assertEquals(JERUSALEM, jerusalem.geonameId)
         assertEquals(786, jerusalem.placeHeight)
-        assertEquals(0.0, jerusalem.elevation, 0.0)
         assertEquals(675, repo.search("Beitar Illit", false, Locale.ENGLISH).first().city.placeHeight)
         // The time-zone fallback city too
         assertEquals(786, repo.defaultForTimeZone(java.time.ZoneId.of("Asia/Jerusalem"), java.time.Instant.EPOCH).placeHeight)
@@ -226,7 +225,7 @@ class CityRepositoryTest {
         assertEquals(repo.heightOf(Location(0.0, 0.0, timezoneId = "Asia/Jerusalem", name = "", geonameId = TALMON)),
             repo.heightOf(Location(0.0, 0.0, timezoneId = "Asia/Jerusalem", name = "", geonameId = TALMON_STLMT)))
         assertEquals(786, repo.heightOf(Location.JERUSALEM))
-        assertNull(repo.heightOf(Location(31.77, 35.21, 790.0, "Asia/Jerusalem", "Here", localizedNames = mapOf("en" to "Here"))))
+        assertNull(repo.heightOf(Location(31.77, 35.21, "Asia/Jerusalem", "Here", localizedNames = mapOf("en" to "Here"))))
     }
 
     @Test
@@ -258,7 +257,7 @@ class CityRepositoryTest {
     }
 
     @Test
-    fun aResultIsSavedInEnglishWithItsZoneAndNoElevation() = runBlocking {
+    fun aResultIsSavedInEnglishWithItsZone() = runBlocking {
         val result = repo.search("Lakewood", true, hebrewLocale).first { it.city.geonameId == LAKEWOOD_NJ }
         with(result.city) {
             assertEquals("Lakewood", name)
@@ -266,7 +265,6 @@ class CityRepositoryTest {
             assertEquals("US", countryCode)
             assertEquals("US.NJ", regionCode)
             assertEquals("America/New_York", timezoneId)
-            assertEquals(0.0, elevation, 0.0)
             assertEquals(40.096, latitude, 0.01)
         }
     }
@@ -332,7 +330,7 @@ class CityRepositoryTest {
         val table = repo.table()
         (0 until table.size).filter { table.countries[it] == "IL" }.forEach { row ->
             assertEquals("Asia/Jerusalem", table.zones[row])
-            val place = Location(0.0, 0.0, 0.0, "UTC", "x", geonameId = table.ids[row], countryCode = "IL",
+            val place = Location(0.0, 0.0, "UTC", "x", geonameId = table.ids[row], countryCode = "IL",
                 regionCode = if (table.admin1[row].isEmpty()) "" else "IL." + table.admin1[row])
             val region = repo.localize(place, true, hebrewLocale).region
             assertTrue("${table.ids[row]}: $region", region.none { it in 'A'..'Z' || it in 'a'..'z' })
@@ -380,7 +378,7 @@ class CityRepositoryTest {
         LegacyCities.CITIES.forEach { (name, city) ->
             val row = runBlocking { repo.table() }.rowOf(city.geonameId)
             assertTrue(name, row >= 0)
-            val old = Location(1.0, 2.0, 754.0, "Asia/Jerusalem", name, country = "Israel")
+            val old = Location(1.0, 2.0, "Asia/Jerusalem", name, country = "Israel")
             val hebrew = repo.localize(old, true, hebrewLocale)
             assertNotEquals(name, hebrew.name)
             assertEquals(city.geonameId, hebrew.geonameId)
@@ -393,16 +391,16 @@ class CityRepositoryTest {
             assertTrue(code, countryName(code, Locale.ENGLISH).isNotEmpty())
             assertTrue(code, countryName(code, hebrewLocale).any { it in 'א'..'ת' })
         }
-        val lakewood = Location(40.0821, -74.2097, 20.0, "America/New_York", "Lakewood", country = "USA")
+        val lakewood = Location(40.0821, -74.2097, "America/New_York", "Lakewood", country = "USA")
         assertEquals("New Jersey, United States", repo.localize(lakewood, false, Locale.ENGLISH).regionAndCountry)
         // Five Towns has no GeoNames place; a name the app never knew stays as it is
-        val fiveTowns = Location(40.63, -73.72, 10.0, "America/New_York", "Five Towns", country = "USA")
+        val fiveTowns = Location(40.63, -73.72, "America/New_York", "Five Towns", country = "USA")
         assertEquals("Five Towns", repo.localize(fiveTowns, true, hebrewLocale).name)
     }
 
     @Test
     fun aFixIsNotRenamed() {
-        val fix = Location(31.77, 35.21, 0.0, "Asia/Jerusalem", "Jerusalem",
+        val fix = Location(31.77, 35.21, "Asia/Jerusalem", "Jerusalem",
             localizedNames = mapOf("en" to "Jerusalem"))
         assertEquals(fix, repo.localize(fix, true, hebrewLocale))
     }
@@ -410,7 +408,7 @@ class CityRepositoryTest {
     private fun hebrewName(id: Int): String = hebrewNamed(id).name
 
     private fun hebrewNamed(id: Int): Location =
-        repo.localize(Location(0.0, 0.0, 0.0, "UTC", "x", geonameId = id, countryCode = "IL"), true, hebrewLocale)
+        repo.localize(Location(0.0, 0.0, "UTC", "x", geonameId = id, countryCode = "IL"), true, hebrewLocale)
 
     private fun asset(path: String): String =
         RuntimeEnvironment.getApplication().assets.open(path).bufferedReader().use { it.readText() }

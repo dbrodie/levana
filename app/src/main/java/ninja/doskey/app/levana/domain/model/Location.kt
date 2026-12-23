@@ -3,15 +3,16 @@ package ninja.doskey.app.levana.domain.model
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 
+/**
+ * A place: a saved city or a current-location fix. Stored as JSON, which older versions wrote with
+ * an "elevation" key (a fix's GPS altitude, a pre-v0.4.7 city's list height such as Tiberias
+ * −200). No time read it and it is gone (TASK-139); the readers ignore unknown keys, so that JSON
+ * still loads, and the key is dropped the next time the list or fix is written.
+ */
 @Serializable
 data class Location(
     val latitude: Double,
     val longitude: Double,
-    /**
-     * A legacy height: older fixes stored the GPS altitude here and pre-v0.4.7 cities their list's
-     * height (Tiberias −200). No time reads it; a new fix stores 0 (TASK-135).
-     */
-    val elevation: Double = 0.0,
     val timezoneId: String,
     /**
      * The place's name. Stored in English for a bundled city; read through
@@ -30,7 +31,7 @@ data class Location(
     /**
      * A bundled city's height in metres: GeoNames' DEM at its point, 0 below sea level (TASK-132).
      * Only a fixed number of candle-lighting minutes counted from elevation reads it. Null for a
-     * fix and for a place GeoNames has no height for. Not [elevation], which no time reads.
+     * fix (a GPS altitude is never stored) and for a place GeoNames has no height for.
      */
     val placeHeight: Int? = null,
     /** ISO 3166 country code of a bundled city; empty for a fix and older saved cities. */
@@ -44,7 +45,6 @@ data class Location(
         val JERUSALEM = Location(
             latitude = 31.7683,
             longitude = 35.2137,
-            elevation = 754.0,
             timezoneId = "Asia/Jerusalem",
             name = "Jerusalem",
             country = "Israel"

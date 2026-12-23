@@ -164,7 +164,7 @@ class ZmanimRepository {
      * The sunset [rule] counts candle lighting from (TASK-132): the sea-level sunset (Shkia), or
      * the sunset seen from the rule's height. Only candle lighting uses the height; every other
      * time, plag hamincha and Shkia among them, stays at sea level. The height is the rule's
-     * (a custom's or the city's), never the location's GPS [Location.elevation]. Where the sun
+     * (a custom's or the city's), never a GPS fix's altitude (not stored). Where the sun
      * doesn't set at sea level there is no candle lighting at any height.
      */
     private fun candleLightingSunset(
@@ -341,7 +341,7 @@ class ZmanimRepository {
         ZmanClock(it.atZone(ZoneId.of(location.timezoneId)), rounding)
     }
 
-    /** A sea-level calendar; never at [Location.elevation], a GPS fix's altitude. */
+    /** A sea-level calendar; never at a GPS fix's altitude, which is not stored. */
     private fun createCalendar(date: LocalDate, location: Location): ComprehensiveZmanimCalendar =
         ZmanimMethodCalendar.calendar(date, location, 0)
 

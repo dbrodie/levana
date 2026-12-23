@@ -49,8 +49,8 @@ class ErevCandleLightingReschedulingTest {
 
     private val nyZone = ZoneId.of("America/New_York")
     private val jerusalemZone = ZoneId.of("Asia/Jerusalem")
-    private val newYork = Location(40.7128, -74.0060, 0.0, nyZone.id, "New York")
-    private val jerusalem = Location(31.7683, 35.2137, 754.0, jerusalemZone.id, "Jerusalem")
+    private val newYork = Location(40.7128, -74.0060, nyZone.id, "New York")
+    private val jerusalem = Location(31.7683, 35.2137, jerusalemZone.id, "Jerusalem")
 
     private val friday = LocalDate.of(2026, 9, 11)
     private val saturday = LocalDate.of(2026, 9, 12)

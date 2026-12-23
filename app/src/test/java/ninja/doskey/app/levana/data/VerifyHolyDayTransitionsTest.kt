@@ -21,7 +21,7 @@ import org.junit.Test
 class VerifyHolyDayTransitionsTest {
 
     private val repo = ZmanimRepository()
-    private val newYork = Location(40.7128, -74.0060, 0.0, "America/New_York", "New York")
+    private val newYork = Location(40.7128, -74.0060, "America/New_York", "New York")
     private val jerusalem = Location.JERUSALEM
 
     /** Is the civil daytime of [date] Shabbat or a Yom Tov on which melacha is forbidden? */
@@ -129,7 +129,7 @@ class VerifyHolyDayTransitionsTest {
 
     private fun cal(date: LocalDate, loc: Location): ComprehensiveZmanimCalendar {
         val tz = ZoneId.of(loc.timezoneId)
-        return ComprehensiveZmanimCalendar(GeoLocation(loc.name, loc.latitude, loc.longitude, loc.elevation, tz))
+        return ComprehensiveZmanimCalendar(GeoLocation(loc.name, loc.latitude, loc.longitude, 0.0, tz))
             .apply {
                 localDate = date
                 astronomicalCalculator.isUseApparentSolarRadius = ZmanimRepository.USE_APPARENT_SOLAR_RADIUS

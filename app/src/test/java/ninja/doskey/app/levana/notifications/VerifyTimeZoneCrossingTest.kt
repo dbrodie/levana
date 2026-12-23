@@ -66,8 +66,8 @@ class VerifyTimeZoneCrossingTest {
     private val ny = ZoneId.of("America/New_York")
     private val moscow = ZoneId.of("Europe/Moscow")
     private val jerusalemZone = ZoneId.of("Asia/Jerusalem")
-    private val newYork = Location(40.7128, -74.0060, 0.0, ny.id, "New York")
-    private val jerusalem = Location(31.7683, 35.2137, 754.0, jerusalemZone.id, "Jerusalem")
+    private val newYork = Location(40.7128, -74.0060, ny.id, "New York")
+    private val jerusalem = Location(31.7683, 35.2137, jerusalemZone.id, "Jerusalem")
     private val fri = LocalDate.of(2030, 4, 26)
     private val savedZone = TimeZone.getDefault()
 

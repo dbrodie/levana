@@ -78,7 +78,7 @@ private fun text(id: Int, vararg args: Any) = ZmanText(id, args.toList())
  * evidence are TASK-133's description and TASK-121's notes; the tests pin each method to the
  * luachs it was checked against (ZmanimMethodSourcesTest).
  *
- * Heights: the place's height is never the GPS altitude ([Location.elevation]). Method 5 in
+ * Heights: the place's height is never a GPS altitude, which is not stored. Method 5 in
  * Israel uses it on every sunrise- and sunset-based row; method 3 only in Jerusalem, for the
  * second sunset line, Rabbeinu Tam and the start of Tisha B'Av. Every other row of every method
  * is at sea level, and degree-based times always are.
@@ -610,7 +610,7 @@ internal class ZmanimMethodCalendar(
     companion object {
         /**
          * A KosherJava calendar for [date] at [location], at [height] metres (0: sea level). The
-         * height is the city data's, never [Location.elevation] (a GPS fix's altitude). A height
+         * height is the city data's, never a GPS fix's altitude (not stored). A height
          * below sea level (Tiberias, the Dead Sea) is sea level: KosherJava's GeoLocation throws
          * on a negative elevation by design and says to use sea level there (TASK-135).
          */

@@ -449,13 +449,13 @@ abstract class ScreenshotTest(
         val TODAY: LocalDate = LocalDate.of(2026, 11, 17)
 
         val NEW_YORK = Location(
-            latitude = 40.7128, longitude = -74.0060, elevation = 10.0,
+            latitude = 40.7128, longitude = -74.0060,
             timezoneId = "America/New_York", name = "New York", country = "United States",
             // A fix names itself in both languages (TASK-44)
             localizedNames = mapOf("en" to "New York", "he" to "ניו יורק")
         )
         val LONDON = Location(
-            latitude = 51.5074, longitude = -0.1278, elevation = 11.0,
+            latitude = 51.5074, longitude = -0.1278,
             timezoneId = "Europe/London", name = "London", country = "United Kingdom"
         )
 

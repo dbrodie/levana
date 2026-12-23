@@ -45,7 +45,7 @@ class CurrentLocationZoneTest {
     private val kiritimati = ZoneId.of("Pacific/Kiritimati")
 
     /** The emulator fix of the TASK-48 walkthrough: Ukiah, stamped in Jerusalem's zone. */
-    private val ukiahInJerusalem = Location(39.1502, -123.2078, 190.0, "Asia/Jerusalem", "Ukiah")
+    private val ukiahInJerusalem = Location(39.1502, -123.2078, "Asia/Jerusalem", "Ukiah")
 
     /** Friday 30 Oct 2026 19:52 in Kiritimati; Thursday 22:52 in California. */
     private val evening: Instant = Instant.parse("2026-10-30T05:52:00Z")
