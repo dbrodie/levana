@@ -7,11 +7,11 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-23T12:39:16Z'
-updated_date: '2026-12-23T17:41:10Z'
+updated_date: '2026-12-23T18:01:51Z'
 field_updated_at:
   status: '2026-12-23T15:56:33.257Z'
   assignee: '2026-12-23T15:56:33.257Z'
-  content: '2026-12-23T17:41:10.543Z'
+  content: '2026-12-23T18:01:51.595Z'
 labels:
   - zmanim
   - settings
@@ -95,4 +95,10 @@ Verification (first round, tested tree = commit b3d90bd3, except a one-sentence 
 
 Re-verification after the bidi review (the tree of the commit after 605ca9e4; the only changes are the Hebrew strings file and ZmanimMethodRuleBidiTest):
 - Gate: BUILD SUCCESSFUL, 1446 tests, 0 failed, 9 skipped (/tmp/t1332/gate2.log). `:app:verifyRoborazziDebug`: BUILD SUCCESSFUL (/tmp/t1332/verify2.log). A full `recordRoborazziDebug --tests '*.screenshots.*'` changed no baseline (/tmp/t1332/record3.log).
+
+Walkthrough details overlay, verified on a scratch merge (2026-12-23): /tmp/t1332/scratch, outside both worktrees. It is this branch at 48c02604 merged with task-133.3-method-details at ea80023e (onClose overlay mode), plus one scratch commit dropping this branch's duplicate ZmanimMethodDetailsRoute.
+- `recordRoborazziDebug --tests '*.screenshots.*'`, then the gate and `verifyRoborazziDebug`, all BUILD SUCCESSFUL. Gate: 1469 tests, 0 failed, 9 skipped (/tmp/t1332/s_record.log, s_gate.log, s_verify.log).
+- Baselines changed by this round: walkthrough_zmanim_method{,_update,_sephardi}_{en_light,he_dark} (info buttons on the step's rows), settings_dialog_zmanim_method_he_dark (הנץ), and the new walkthrough_zmanim_method_details_{en_light,he_dark} (the overlay over the step, opened from Eretz Yisrael – Ashkenaz's info button). Copies: /tmp/t1332/scratch-renders/. They are recorded on this branch after the rebase on master.
+- Checked against DESIGN.md: the overlay's top bar (titleLarge title, LevanaIcons.Back mirrored in Hebrew) is 133.3's overlay mode, and its cards sit on theme surfaces. Hebrew is mirrored and Hebrew-only. The step's rows wrap at 100% with nothing clipped. A zoomed crop of the overlay's Hebrew angles (/tmp/t1332/o1b.png, o2b.png) reads "19.75°".
+- The screenshot test also presses the overlay's back arrow and waits for the step again; WalkthroughViewModelTest covers open/close (opening details doesn't choose the method; closing returns to the same page).
 <!-- SECTION:NOTES:END -->
