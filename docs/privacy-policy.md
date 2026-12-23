@@ -16,7 +16,7 @@ Levana is a free, open-source Hebrew calendar app for Android. This policy expla
 
 Levana's features work without an internet connection. To provide its features it uses the following, only on your device:
 
-- **Location:** to calculate zmanim (halachic times) and candle-lighting times for where you are. You can pick a city from a list instead and never grant location access. If you choose "Use GPS", your device's location services find your position, and Android's built-in geocoder looks up the nearby city name. On most devices both are provided by Google and are covered by [Google's Privacy Policy](https://policies.google.com/privacy). Levana keeps only the result, on your device.
+- **Location:** to calculate zmanim (halachic times) and candle-lighting times for where you are. You can pick a city from a list instead and never grant location access. Levana asks only for your approximate location, never your precise one. If you choose "Use my location", your device's location services find your approximate position (Android gives it to within about 2 km), and Android's built-in geocoder looks up the nearby city name. On most devices both are provided by Google and are covered by [Google's Privacy Policy](https://policies.google.com/privacy). Levana keeps only the result, on your device.
 - **Contacts:** only if you add Hebrew birthdays. Levana reads your contact list so you can pick a person, and saves the Hebrew birthday into that contact on your device.
 - **Calendars:** only if you turn on System calendars. Levana reads your device's calendars to display their events alongside the Hebrew calendar.
 - **Notifications:** to remind you of candle lighting, holidays, fasts, the Omer, birthdays and your own events.

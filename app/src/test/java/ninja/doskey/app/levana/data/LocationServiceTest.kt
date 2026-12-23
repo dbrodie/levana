@@ -1,6 +1,8 @@
 package ninja.doskey.app.levana.data
 
+import android.Manifest
 import android.app.Application
+import android.content.pm.PackageManager
 import android.location.LocationManager
 import android.os.SystemClock
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -23,6 +25,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -123,6 +126,33 @@ class LocationServiceTest {
         shadow.simulateLocation(provider, location(provider))
         request.await()
         assertEquals(39.15, current().latitude, 1e-9)
+    }
+
+    @Test
+    fun `only approximate location is asked for and declared`() {
+        // TASK-141: no ACCESS_FINE_LOCATION, so Play needs no location permissions declaration
+        assertEquals(listOf(Manifest.permission.ACCESS_COARSE_LOCATION), LocationService.PERMISSIONS.toList())
+        val declared = app.packageManager
+            .getPackageInfo(app.packageName, PackageManager.GET_PERMISSIONS).requestedPermissions.orEmpty().toList()
+        assertTrue(Manifest.permission.ACCESS_COARSE_LOCATION in declared)
+        assertFalse(Manifest.permission.ACCESS_FINE_LOCATION in declared)
+    }
+
+    @Test
+    fun `an approximate grant alone counts as permission`() {
+        shadowOf(app).denyPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
+        shadowOf(app).grantPermissions(Manifest.permission.ACCESS_COARSE_LOCATION)
+        assertTrue(service.hasPermission())
+    }
+
+    @Test
+    fun `a fix from GPS is taken while the fused provider stays silent`() = runBlocking {
+        // Approximate only: fused runs at low power and may not answer; GPS does (TASK-141)
+        shadowOf(app).grantPermissions(Manifest.permission.ACCESS_COARSE_LOCATION)
+        val request = async(start = CoroutineStart.UNDISPATCHED) { service.refresh() }
+        shadow.simulateLocation(LocationManager.GPS_PROVIDER, location(LocationManager.GPS_PROVIDER, 31.77))
+        request.await()
+        assertEquals(31.77, current().latitude, 1e-9)
     }
 
     @Test

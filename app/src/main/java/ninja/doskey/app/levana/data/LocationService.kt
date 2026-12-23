@@ -47,14 +47,16 @@ class LocationService(
     }
 
     companion object {
-        val PERMISSIONS = arrayOf(
-            Manifest.permission.ACCESS_FINE_LOCATION,
-            Manifest.permission.ACCESS_COARSE_LOCATION
-        )
+        /**
+         * Approximate location only (TASK-141). A user who granted precise location before
+         * keeps working: Android grants approximate with precise, and keeps it when the app
+         * stops declaring precise.
+         */
+        val PERMISSIONS = arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION)
     }
 }
 
-/** Whether fine or coarse location permission is granted. */
+/** Whether (approximate) location permission is granted. */
 fun hasLocationPermission(context: Context): Boolean =
     LocationService.PERMISSIONS.any { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
 
@@ -75,13 +77,14 @@ class PlatformLocationSource(context: Context) : LocationSource {
     override suspend fun current(provider: String): Fix? = suspendCancellableCoroutine { cont ->
         val signal = CancellationSignal()
         cont.invokeOnCancellation { signal.cancel() }
-        manager.getCurrentLocation(provider, HIGH_ACCURACY, signal, Runnable::run) { loc -> cont.resume(loc?.toFix()) }
+        manager.getCurrentLocation(provider, REQUEST, signal, Runnable::run) { loc -> cont.resume(loc?.toFix()) }
     }
 
     private companion object {
-        // The default is balanced, for which the fused provider may not turn on GPS
-        val HIGH_ACCURACY: LocationRequest = LocationRequest.Builder(0)
-            .setQuality(LocationRequest.QUALITY_HIGH_ACCURACY)
+        // No quality: Android serves an approximate-only app at low power and at most every
+        // 10 minutes whatever it asks (dumpsys location shows the request rewritten to
+        // @10m LOW_POWER, TASK-141), coarsened to about 2 km. GPS still answers such an app.
+        val REQUEST: LocationRequest = LocationRequest.Builder(0)
             .setDurationMillis(LocationFixer.TIMEOUT_MILLIS)
             .build()
     }

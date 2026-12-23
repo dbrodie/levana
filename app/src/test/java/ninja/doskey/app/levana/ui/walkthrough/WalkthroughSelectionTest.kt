@@ -134,9 +134,12 @@ class WalkthroughSelectionTest {
     }
 
     @Test
-    fun locationNeedsAnyGrantContactsNeedBoth() {
-        val fine = WalkthroughPermission.LOCATION.permissions[0]
-        assertTrue(WalkthroughPermission.LOCATION.isGranted(mapOf(fine to false, WalkthroughPermission.LOCATION.permissions[1] to true)))
+    fun locationNeedsItsOneGrantContactsNeedBoth() {
+        // Approximate location only (TASK-141)
+        val (coarse) = WalkthroughPermission.LOCATION.permissions
+        assertEquals(listOf(android.Manifest.permission.ACCESS_COARSE_LOCATION), WalkthroughPermission.LOCATION.permissions.toList())
+        assertTrue(WalkthroughPermission.LOCATION.isGranted(mapOf(coarse to true)))
+        assertEquals(false, WalkthroughPermission.LOCATION.isGranted(mapOf(coarse to false)))
         val (read, write) = WalkthroughPermission.CONTACTS.permissions
         assertEquals(false, WalkthroughPermission.CONTACTS.isGranted(mapOf(read to true, write to false)))
         assertTrue(WalkthroughPermission.CONTACTS.isGranted(mapOf(read to true, write to true)))
