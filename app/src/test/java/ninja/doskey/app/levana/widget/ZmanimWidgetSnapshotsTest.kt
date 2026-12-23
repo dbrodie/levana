@@ -43,8 +43,9 @@ class ZmanimWidgetSnapshotsTest {
     fun `rows are the day-details selection in order, past dimmed and next highlighted`() {
         val today = LocalDate.of(2026, 10, 29)
         val snapshot = snapshots.build(jerusalem, device(at(today, "11:00"), jerusalem))
+        // The saved "Alot hashachar" selects the default method's first dawn line (TASK-133.1)
         assertEquals(
-            listOf("Alot hashachar", "Netz hachama", "Chatzot hayom", "Shkia", "Tzeit hakochavim", "Chatzot halaylah"),
+            listOf("Alot hashachar (90 min.)", "Netz hachama", "Chatzot hayom", "Shkia", "Tzeit hakochavim", "Chatzot halaylah"),
             snapshot.rows.map { it.name },
         )
         assertEquals(
@@ -104,15 +105,11 @@ class ZmanimWidgetSnapshotsTest {
     }
 
     @Test
-    fun `an uncomputable zman at a polar location stays listed without a time and is not dimmed`() {
+    fun `an uncomputable zman at a polar location is left out, as in the day panel`() {
         val oslo = ZoneId.of("Europe/Oslo")
         val today = LocalDate.of(2026, 6, 21)
         val snapshot = snapshots.build(tromso, device(at(today, "15:00", oslo), tromso, oslo))
-        assertEquals(listOf("Netz hachama", "Chatzot hayom", "Shkia"), snapshot.rows.map { it.name })
-        assertNull(snapshot.rows.single { it.name == "Netz hachama" }.at)
-        assertNull(snapshot.rows.single { it.name == "Shkia" }.at)
-        assertEquals(ZmanState.UPCOMING, snapshot.state("Netz hachama"))
-        assertEquals(ZmanState.UPCOMING, snapshot.state("Shkia"))
+        assertEquals(listOf("Chatzot hayom"), snapshot.rows.map { it.name })
         assertEquals(ZmanState.PAST, snapshot.state("Chatzot hayom"))
     }
 

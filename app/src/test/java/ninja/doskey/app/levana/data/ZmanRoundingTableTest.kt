@@ -23,16 +23,18 @@ import ninja.doskey.app.levana.domain.model.CandleLightingBasis
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.TimeRounding.EARLIER
 import ninja.doskey.app.levana.domain.model.TimeRounding.LATER
+import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import ninja.doskey.app.levana.ui.shown
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalTime
 
 /**
  * Every zman's display rounding pinned to TASK-124's table (owner-confirmed): times that open
- * something round later, deadlines earlier. A zman added to [ZmanimRepository.ZMAN_NAMES]
- * fails here until its row is added.
+ * something round later, deadlines earlier. A line added to a method fails here until its row
+ * is added.
  */
 class ZmanRoundingTableTest {
 
@@ -51,12 +53,31 @@ class ZmanRoundingTableTest {
         SUNSET to EARLIER, // a deadline, also the start of Tisha B'Av
         NIGHTFALL to LATER,
         CHATZOT_HALAYLAH to EARLIER, // deadline for the night Shema and the afikoman
+        // The methods' other lines (TASK-133.1), as the rows they stand in
+        ZmanimRepository.ALOT_HASHACHAR_90 to EARLIER,
+        ZmanimRepository.ALOT_HASHACHAR_72 to EARLIER,
+        ZmanimRepository.MISHEYAKIR_LECHATCHILA to LATER,
+        ZmanimRepository.MISHEYAKIR_BEDIEVED to LATER,
+        ZmanimRepository.SUNRISE_SEA_LEVEL to LATER,
+        ZmanimRepository.SOF_ZMAN_SHEMA_BAAL_HATANYA to EARLIER,
+        ZmanimRepository.SOF_ZMAN_TEFILLAH_BAAL_HATANYA to EARLIER,
+        ZmanimRepository.MINCHA_GEDOLAH_MGA to LATER,
+        ZmanimRepository.MINCHA_GEDOLAH_GRA to LATER,
+        ZmanimRepository.MINCHA_KETANAH_MGA to EARLIER,
+        ZmanimRepository.MINCHA_KETANAH_GRA to EARLIER,
+        ZmanimRepository.PLAG_HAMINCHA_MGA to LATER,
+        ZmanimRepository.PLAG_HAMINCHA_GRA to LATER,
+        ZmanimRepository.SUNSET_FROM_HEIGHT to EARLIER,
+        ZmanimRepository.NIGHTFALL_LECHUMRA to LATER,
+        ZmanimRepository.RABBEINU_TAM to LATER,
     )
+
+    private val allLines = ZmanimMethod.entries.flatMap { ZmanimRepository().selectableZmanim(it).map(SelectableZman::name) }.toSet()
 
     @Test
     fun everyZmanRowRoundsAsTheTableSays() {
-        assertEquals(table.keys.map { it.english }, ZmanimRepository.ZMAN_NAMES.map { it.english })
-        ZmanimRepository.ZMAN_NAMES.forEach { assertEquals(it.english, table.getValue(it), it.rounding) }
+        assertEquals(table.keys, allLines + ZmanimRepository.ZMAN_NAMES)
+        allLines.forEach { assertEquals(it.english, table.getValue(it), it.rounding) }
     }
 
     @Test
@@ -65,6 +86,9 @@ class ZmanRoundingTableTest {
         assertEquals(EARLIER, FAST_BEGINS.rounding)
         assertEquals(EARLIER, FAST_BEGAN.rounding)
         assertEquals(LATER, FAST_ENDS.rounding)
+        assertEquals(LATER, ZmanimRepository.HAVDALAH_RABBEINU_TAM.rounding)
+        assertEquals(LATER, ZmanimRepository.FAST_ENDS_RABBEINU_TAM.rounding)
+        assertEquals(LATER, ZmanimRepository.FAST_ENDS_LECHUMRA.rounding)
         // Candle lighting by its basis: earlier before sunset, later at plag or after nightfall
         assertEquals(EARLIER, CANDLE_LIGHTING.rounding)
         assertEquals(EARLIER, CandleLightingBasis.BeforeSunset(18).rounding)
@@ -76,8 +100,8 @@ class ZmanRoundingTableTest {
     fun theRepositoryCarriesEachDirection() {
         val repo = ZmanimRepository()
         val date = LocalDate.of(2026, 12, 25)
-        repo.getZmanim(date, Location.JERUSALEM).forEach { zman ->
-            val name = ZmanimRepository.ZMAN_NAMES.single { it.english == zman.name }
+        for (method in ZmanimMethod.entries) repo.getZmanim(date, Location.JERUSALEM, method).forEach { zman ->
+            val name = allLines.single { it.english == zman.name }
             assertEquals(zman.name, name.rounding, zman.time!!.rounding)
         }
         val friday = repo.getShabbatInfo(date, Location.JERUSALEM)
@@ -107,10 +131,12 @@ class ZmanRoundingTableTest {
         val lighting = repo.getShabbatInfo(LocalDate.of(2026, 9, 12), newYork).candleLightingTime!!
         assertEquals(LocalTime.of(19, 50), lighting.exactTime.withSecond(0).withNano(0))
         assertEquals(LocalTime.of(19, 51), lighting.shown().toLocalTime())
-        // 10 Tevet 5787 in London ends after 16:41 (the United Synagogue luach's minute), so 16:42
+        // A fast's end shows the next minute: 10 Tevet 5787 in London (6.45°, Ashkenaz – degrees).
+        // The methods' times against the luachs are ZmanimMethodSourcesTest's.
         val london = Location(51.5074, -0.1278, 0.0, "Europe/London", "London", "United Kingdom")
-        val fastEnd = repo.getFastTimes(LocalDate.of(2026, 12, 20), london)!!.end!!
-        assertEquals(LocalTime.of(16, 41), fastEnd.exactTime.withSecond(0).withNano(0))
-        assertEquals(LocalTime.of(16, 42), fastEnd.shown().toLocalTime())
+        val fastEnd = repo.getFastTimes(LocalDate.of(2026, 12, 20), london, ZmanimMethod.ASHKENAZ_DEGREES)!!.end!!
+        assertEquals(LocalTime.of(16, 36), fastEnd.exactTime.withSecond(0).withNano(0))
+        assertTrue(fastEnd.exactTime.second > 0)
+        assertEquals(LocalTime.of(16, 37), fastEnd.shown().toLocalTime())
     }
 }

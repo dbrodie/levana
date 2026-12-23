@@ -1,0 +1,177 @@
+# Method: eretz_yisrael_ashkenaz (Itim LeBina). Report: /tmp/preset3-itim/REPORT.md section 2.
+# Source itim: Itim LeBina (עתים לבינה), https://itimlabina.co.il daily city pages (Jerusalem city luach 16,
+#   Bnei Brak city luach 32), exact times read from the page state (window.__INITIAL_STATE__) on 2026-12-23;
+#   zman ids and names from the site's boot data (fetched 2026-12-21). UTC converted to Asia/Jerusalem and
+#   rounded to the nearest second. Coordinates and heights are Itim's own city entries.
+#   Jerusalem's height (798 m) applies only to shkia_height, rabbeinu_tam and tisha_bav_start; every other row is
+#   sea level. Bnei Brak is all sea level (its height column is Itim's 45 m, unused by these rows).
+#   d = Itim minus KosherJava at Itim's coordinates (report: Itim's sea-level sunrise is 0-27 s later, sunset 1-30 s earlier).
+# Tisha B'Av start row's date is the eve. Yom Kippur end is listed as shabbat_end on 2027-10-11.
+# Test data only: published times copied from the sources above to pin Levana's zmanim methods in unit tests
+# (TASK-133.1). Not for display or redistribution; see THIRD_PARTY_NOTICES.md.
+# Columns: time is the published local time (HH:mm:ss when the source gives seconds, else HH:mm).
+# resolution: s = to the second; floor / ceil / nearest = how the source rounds whole minutes.
+# d in a note = published minus computed (s) as measured by the research report named in the header.
+source	city	lat	lon	zone	height	country	date	row	time	resolution	note
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2026-12-20	alot	04:58:28	s	Itim #397 עלות השחר 90 במעלות (19.75deg); d -8
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2026-12-20	alot_72	05:16:56	s	Itim #499 עלות השחר ב 72 במעלות (16.01deg); d -4
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2026-12-20	misheyakir	05:39:29	s	Itim #443 זמן ציצית ותפילין 11.5 מעלות; d -1
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2026-12-20	netz	06:34:35	s	Itim #436 הנץ במישור (sea level, printed second); d +9
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2026-12-20	shema_mga	08:17:33	s	Itim #438 סוזק"ש מג"א 90 במע'; d -5
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2026-12-20	shema_gra	09:05:36	s	Itim #44 סוזק"ש גר"א; d +4
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2026-12-20	tefillah_mga	09:23:54	s	Itim #505 סוזת"פ מג"א 90 במע'; d -4
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2026-12-20	tefillah_gra	09:55:57	s	Itim #43 סוזת"פ גר"א; d +2
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2026-12-20	chatzot	11:36:39	s	Itim #13 חצות היום האמיתי; d +14
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2026-12-20	mincha_gedolah	12:06:39	s	Itim #49 מנחה גדולה המאוחר; d +14
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2026-12-20	mincha_ketanah	14:32:48	s	Itim #75 מנחה קטנה גר"א; d -8
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2026-12-20	plag	15:35:44	s	Itim #64 פלג המנחה גר"א; d -11
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2026-12-20	shkia	16:38:39	s	Itim #392 שקיעה במישור (sea level); d -13
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2026-12-20	shkia_height	16:43:51	s	Itim #290 שקיעה מהגובה (798 m); d +12
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2026-12-20	tzeit	16:58:41	s	Itim #110 צאה"כ גאונים 18 במע' (4.65deg); d -11
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2026-12-20	tzeit_lechumra	17:08:08	s	Itim #74 צאה"כ בינוניים 6.45 מע'; d -1
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2026-12-20	rabbeinu_tam	17:55:51	s	Itim #490 צאה"כ ר"ת 72 שוות לפי שקיעת הלוח (Jerusalem from height, Bnei Brak sea level); d +12
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-03-22	alot	04:11:04	s	Itim #397 עלות השחר 90 במעלות (19.75deg); d -3
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-03-22	alot_72	04:29:07	s	Itim #499 עלות השחר ב 72 במעלות (16.01deg); d +0
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-03-22	misheyakir	04:50:38	s	Itim #443 זמן ציצית ותפילין 11.5 מעלות; d +1
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-03-22	netz	05:41:09	s	Itim #436 הנץ במישור (sea level, printed second); d +12
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-03-22	shema_mga	07:58:44	s	Itim #438 סוזק"ש מג"א 90 במע'; d -2
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-03-22	shema_gra	08:43:44	s	Itim #44 סוזק"ש גר"א; d +6
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-03-22	tefillah_mga	09:14:38	s	Itim #505 סוזת"פ מג"א 90 במע'; d -1
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-03-22	tefillah_gra	09:44:36	s	Itim #43 סוזת"פ גר"א; d +4
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-03-22	chatzot	11:46:05	s	Itim #13 חצות היום האמיתי; d -8
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-03-22	mincha_gedolah	12:16:45	s	Itim #49 מנחה גדולה המאוחר; d -1
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-03-22	mincha_ketanah	15:19:20	s	Itim #75 מנחה קטנה גר"א; d -7
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-03-22	plag	16:35:25	s	Itim #64 פלג המנחה גר"א; d -9
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-03-22	shkia	17:51:29	s	Itim #392 שקיעה במישור (sea level); d -11
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-03-22	shkia_height	17:56:08	s	Itim #290 שקיעה מהגובה (798 m); d +10
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-03-22	tzeit	18:09:30	s	Itim #110 צאה"כ גאונים 18 במע' (4.65deg); d -10
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-03-22	tzeit_lechumra	18:18:12	s	Itim #74 צאה"כ בינוניים 6.45 מע'; d +1
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-03-22	rabbeinu_tam	19:08:08	s	Itim #490 צאה"כ ר"ת 72 שוות לפי שקיעת הלוח (Jerusalem from height, Bnei Brak sea level); d +10
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-06-25	alot	03:43:43	s	Itim #397 עלות השחר 90 במעלות (19.75deg); d +11
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-06-25	alot_72	04:08:09	s	Itim #499 עלות השחר ב 72 במעלות (16.01deg); d +15
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-06-25	misheyakir	04:35:20	s	Itim #443 זמן ציצית ותפילין 11.5 מעלות; d -1
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-06-25	netz	05:35:27	s	Itim #436 הנץ במישור (sea level, printed second); d +26
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-06-25	shema_mga	08:12:41	s	Itim #438 סוזק"ש מג"א 90 במע'; d +4
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-06-25	shema_gra	09:08:34	s	Itim #44 סוזק"ש גר"א; d +12
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-06-25	tefillah_mga	09:42:20	s	Itim #505 סוזת"פ מג"א 90 במע'; d +2
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-06-25	tefillah_gra	10:19:36	s	Itim #43 סוזת"פ גר"א; d +7
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-06-25	chatzot	12:41:44	s	Itim #13 חצות היום האמיתי; d +6
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-06-25	mincha_gedolah	13:17:12	s	Itim #49 מנחה גדולה המאוחר; d -5
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-06-25	mincha_ketanah	16:50:19	s	Itim #75 מנחה קטנה גר"א; d -19
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-06-25	plag	18:19:07	s	Itim #64 פלג המנחה גר"א; d -25
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-06-25	shkia	19:47:54	s	Itim #392 שקיעה במישור (sea level); d -30
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-06-25	shkia_height	19:53:10	s	Itim #290 שקיעה מהגובה (798 m); d -8
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-06-25	tzeit	20:08:38	s	Itim #110 צאה"כ גאונים 18 במע' (4.65deg); d -30
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-06-25	tzeit_lechumra	20:19:06	s	Itim #74 צאה"כ בינוניים 6.45 מע'; d -1
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-06-25	rabbeinu_tam	21:05:10	s	Itim #490 צאה"כ ר"ת 72 שוות לפי שקיעת הלוח (Jerusalem from height, Bnei Brak sea level); d -8
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-09-15	alot	04:52:13	s	Itim #397 עלות השחר 90 במעלות (19.75deg); d +6
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-09-15	alot_72	05:10:33	s	Itim #499 עלות השחר ב 72 במעלות (16.01deg); d +9
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-09-15	misheyakir	05:32:07	s	Itim #443 זמן ציצית ותפילין 11.5 מעלות; d -2
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-09-15	netz	06:23:12	s	Itim #436 הנץ במישור (sea level, printed second); d +21
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-09-15	shema_mga	08:43:09	s	Itim #438 סוזק"ש מג"א 90 במע'; d +2
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-09-15	shema_gra	09:28:42	s	Itim #44 סוזק"ש גר"א; d +9
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-09-15	tefillah_mga	10:00:08	s	Itim #505 סוזת"פ מג"א 90 במע'; d +0
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-09-15	tefillah_gra	10:30:31	s	Itim #43 סוזת"פ גר"א; d +5
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-09-15	chatzot	12:34:27	s	Itim #13 חצות היום האמיתי; d -13
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-09-15	mincha_gedolah	13:05:06	s	Itim #49 מנחה גדולה המאוחר; d -5
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-09-15	mincha_ketanah	16:10:35	s	Itim #75 מנחה קטנה גר"א; d -17
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-09-15	plag	17:27:53	s	Itim #64 פלג המנחה גר"א; d -22
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-09-15	shkia	18:45:10	s	Itim #392 שקיעה במישור (sea level); d -27
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-09-15	shkia_height	18:49:47	s	Itim #290 שקיעה מהגובה (798 m); d -7
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-09-15	tzeit	19:03:12	s	Itim #110 צאה"כ גאונים 18 במע' (4.65deg); d -26
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-09-15	tzeit_lechumra	19:12:08	s	Itim #74 צאה"כ בינוניים 6.45 מע'; d -2
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-09-15	rabbeinu_tam	20:01:47	s	Itim #490 צאה"כ ר"ת 72 שוות לפי שקיעת הלוח (Jerusalem from height, Bnei Brak sea level); d -7
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2026-12-20	fast_start	04:58:28	s	Itim #590 כניסת צומות בעה"ש 90 במעלות (10 Tevet); d -8
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2026-12-20	fast_end	16:58:41	s	Itim #314 צאת הצום (הנהוג) 18 במע' (10 Tevet); d -11
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2026-12-20	fast_end_2	17:08:08	s	Itim #315 וי"א צאת הצום 6.45 מע' (10 Tevet); d -1
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-03-22	fast_start	04:11:04	s	Itim #590 כניסת צומות בעה"ש 90 במעלות (Taanit Esther); d -3
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-03-22	fast_end	18:09:30	s	Itim #314 צאת הצום (הנהוג) 18 במע' (Taanit Esther); d -10
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-03-22	fast_end_2	18:18:12	s	Itim #315 וי"א צאת הצום 6.45 מע' (Taanit Esther); d +1
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-07-22	fast_start	04:02:28	s	Itim #590 כניסת צומות בעה"ש 90 במעלות (17 Tammuz); d +12
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-07-22	fast_end	20:02:10	s	Itim #314 צאת הצום (הנהוג) 18 במע' (17 Tammuz); d -29
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-07-22	fast_end_2	20:12:14	s	Itim #315 וי"א צאת הצום 6.45 מע' (17 Tammuz); d +0
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-08-11	tisha_bav_start	19:31:38	s	Itim #592 כניסת צומות לפי שקיעת הלוח (Tisha B'Av eve); d -7
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-08-12	tisha_bav_end	19:54:22	s	Itim #464 צאת הצום 6.45 מע' (Tisha B'Av; only line printed); d +0
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2026-12-26	shabbat_end	17:21:49	s	Itim #454 צאת השבת והחג 8.5 מע'; d -1
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-03-20	shabbat_end	18:26:30	s	Itim #454 צאת השבת והחג 8.5 מע'; d +1
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-06-26	shabbat_end	20:30:46	s	Itim #454 צאת השבת והחג 8.5 מע'; d -1
+itim	Jerusalem	31.7884	35.2184	Asia/Jerusalem	798	IL	2027-10-11	shabbat_end	18:48:23	s	Itim #454 צאת השבת והחג 8.5 מע' (Yom Kippur end); d +0
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2026-12-20	alot	05:00:14	s	Itim #397 עלות השחר 90 במעלות (19.75deg); d -18
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2026-12-20	alot_72	05:18:45	s	Itim #499 עלות השחר ב 72 במעלות (16.01deg); d -15
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2026-12-20	misheyakir	05:41:33	s	Itim #443 זמן ציצית ותפילין 11.5 מעלות; d -1
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2026-12-20	netz	06:36:40	s	Itim #436 הנץ במישור (sea level, printed second); d -2
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2026-12-20	shema_mga	08:19:12	s	Itim #438 סוזק"ש מג"א 90 במע'; d -10
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2026-12-20	shema_gra	09:07:25	s	Itim #44 סוזק"ש גר"א; d -2
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2026-12-20	tefillah_mga	09:25:31	s	Itim #505 סוזת"פ מג"א 90 במע'; d -7
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2026-12-20	tefillah_gra	09:57:39	s	Itim #43 סוזת"פ גר"א; d -2
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2026-12-20	chatzot	11:38:11	s	Itim #13 חצות היום האמיתי; d +14
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2026-12-20	mincha_gedolah	12:08:11	s	Itim #49 מנחה גדולה המאוחר; d +14
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2026-12-20	mincha_ketanah	14:34:01	s	Itim #75 מנחה קטנה גר"א; d -2
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2026-12-20	plag	15:36:50	s	Itim #64 פלג המנחה גר"א; d -2
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2026-12-20	shkia	16:39:39	s	Itim #290 שקיעה במישור (sea level); d -2
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2026-12-20	tzeit	16:59:45	s	Itim #110 צאה"כ גאונים 18 במע' (4.65deg); d +0
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2026-12-20	tzeit_lechumra	17:09:04	s	Itim #74 צאה"כ בינוניים 6.45 מע'; d -1
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2026-12-20	rabbeinu_tam	17:51:39	s	Itim #490 צאה"כ ר"ת 72 שוות לפי שקיעת הלוח (Jerusalem from height, Bnei Brak sea level); d -2
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-03-22	alot	04:12:05	s	Itim #397 עלות השחר 90 במעלות (19.75deg); d -14
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-03-22	alot_72	04:30:12	s	Itim #499 עלות השחר ב 72 במעלות (16.01deg); d -11
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-03-22	misheyakir	04:51:58	s	Itim #443 זמן ציצית ותפילין 11.5 מעלות; d +1
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-03-22	netz	05:42:29	s	Itim #436 הנץ במישור (sea level, printed second); d +2
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-03-22	shema_mga	08:00:01	s	Itim #438 סוזק"ש מג"א 90 במע'; d -7
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-03-22	shema_gra	08:45:10	s	Itim #44 סוזק"ש גר"א; d +1
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-03-22	tefillah_mga	09:15:59	s	Itim #505 סוזת"פ מג"א 90 במע'; d -5
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-03-22	tefillah_gra	09:46:03	s	Itim #43 סוזת"פ גר"א; d +1
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-03-22	chatzot	11:47:37	s	Itim #13 חצות היום האמיתי; d -8
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-03-22	mincha_gedolah	12:18:18	s	Itim #49 מנחה גדולה המאוחר; d +0
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-03-22	mincha_ketanah	15:20:59	s	Itim #75 מנחה קטנה גר"א; d -1
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-03-22	plag	16:37:06	s	Itim #64 פלג המנחה גר"א; d -1
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-03-22	shkia	17:53:13	s	Itim #290 שקיעה במישור (sea level); d -2
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-03-22	tzeit	18:11:18	s	Itim #110 צאה"כ גאונים 18 במע' (4.65deg); d +0
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-03-22	tzeit_lechumra	18:19:51	s	Itim #74 צאה"כ בינוניים 6.45 מע'; d +1
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-03-22	rabbeinu_tam	19:05:13	s	Itim #490 צאה"כ ר"ת 72 שוות לפי שקיעת הלוח (Jerusalem from height, Bnei Brak sea level); d -2
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-06-25	alot	03:43:34	s	Itim #397 עלות השחר 90 במעלות (19.75deg); d -2
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-06-25	alot_72	04:08:14	s	Itim #499 עלות השחר ב 72 במעלות (16.01deg); d +3
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-06-25	misheyakir	04:35:48	s	Itim #443 זמן ציצית ותפילין 11.5 מעלות; d -1
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-06-25	netz	05:36:03	s	Itim #436 הנץ במישור (sea level, printed second); d +16
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-06-25	shema_mga	08:13:23	s	Itim #438 סוזק"ש מג"א 90 במע'; d -2
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-06-25	shema_gra	09:09:38	s	Itim #44 סוזק"ש גר"א; d +7
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-06-25	tefillah_mga	09:43:19	s	Itim #505 סוזת"פ מג"א 90 במע'; d -2
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-06-25	tefillah_gra	10:20:50	s	Itim #43 סוזת"פ גר"א; d +4
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-06-25	chatzot	12:43:16	s	Itim #13 חצות היום האמיתי; d +6
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-06-25	mincha_gedolah	13:18:49	s	Itim #49 מנחה גדולה המאוחר; d -3
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-06-25	mincha_ketanah	16:52:24	s	Itim #75 מנחה קטנה גר"א; d -12
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-06-25	plag	18:21:23	s	Itim #64 פלג המנחה גר"א; d -16
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-06-25	shkia	19:50:23	s	Itim #290 שקיעה במישור (sea level); d -20
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-06-25	tzeit	20:11:12	s	Itim #110 צאה"כ גאונים 18 במע' (4.65deg); d -19
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-06-25	tzeit_lechumra	20:21:32	s	Itim #74 צאה"כ בינוניים 6.45 מע'; d -1
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-06-25	rabbeinu_tam	21:02:23	s	Itim #490 צאה"כ ר"ת 72 שוות לפי שקיעת הלוח (Jerusalem from height, Bnei Brak sea level); d -20
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-09-15	alot	04:53:10	s	Itim #397 עלות השחר 90 במעלות (19.75deg); d -3
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-09-15	alot_72	05:11:35	s	Itim #499 עלות השחר ב 72 במעלות (16.01deg); d +1
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-09-15	misheyakir	05:33:23	s	Itim #443 זמן ציצית ותפילין 11.5 מעלות; d -2
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-09-15	netz	06:24:30	s	Itim #436 הנץ במישור (sea level, printed second); d +13
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-09-15	shema_mga	08:44:24	s	Itim #438 סוזק"ש מג"א 90 במע'; d -3
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-09-15	shema_gra	09:30:06	s	Itim #44 סוזק"ש גר"א; d +5
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-09-15	tefillah_mga	10:01:28	s	Itim #505 סוזת"פ מג"א 90 במע'; d -3
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-09-15	tefillah_gra	10:31:59	s	Itim #43 סוזת"פ גר"א; d +2
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-09-15	chatzot	12:35:59	s	Itim #13 חצות היום האמיתי; d -13
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-09-15	mincha_gedolah	13:06:39	s	Itim #49 מנחה גדולה המאוחר; d -4
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-09-15	mincha_ketanah	16:12:16	s	Itim #75 מנחה קטנה גר"א; d -12
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-09-15	plag	17:29:36	s	Itim #64 פלג המנחה גר"א; d -15
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-09-15	shkia	18:46:57	s	Itim #290 שקיעה במישור (sea level); d -18
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-09-15	tzeit	19:05:03	s	Itim #110 צאה"כ גאונים 18 במע' (4.65deg); d -17
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-09-15	tzeit_lechumra	19:13:51	s	Itim #74 צאה"כ בינוניים 6.45 מע'; d -2
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-09-15	rabbeinu_tam	19:58:57	s	Itim #490 צאה"כ ר"ת 72 שוות לפי שקיעת הלוח (Jerusalem from height, Bnei Brak sea level); d -18
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2026-12-20	fast_start	05:00:14	s	Itim #590 כניסת צומות בעה"ש 90 במעלות (10 Tevet); d -18
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2026-12-20	fast_end	16:59:45	s	Itim #314 צאת הצום (הנהוג) 18 במע' (10 Tevet); d +0
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2026-12-20	fast_end_2	17:09:04	s	Itim #315 וי"א צאת הצום 6.45 מע' (10 Tevet); d -1
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-03-22	fast_start	04:12:05	s	Itim #590 כניסת צומות בעה"ש 90 במעלות (Taanit Esther); d -14
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-03-22	fast_end	18:11:18	s	Itim #314 צאת הצום (הנהוג) 18 במע' (Taanit Esther); d +0
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-03-22	fast_end_2	18:19:51	s	Itim #315 וי"א צאת הצום 6.45 מע' (Taanit Esther); d +1
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-07-22	fast_start	04:02:35	s	Itim #590 כניסת צומות בעה"ש 90 במעלות (17 Tammuz); d +0
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-07-22	fast_end	20:04:36	s	Itim #314 צאת הצום (הנהוג) 18 במע' (17 Tammuz); d -19
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-07-22	fast_end_2	20:14:32	s	Itim #315 וי"א צאת הצום 6.45 מע' (17 Tammuz); d +0
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-08-11	tisha_bav_start	19:28:55	s	Itim #592 כניסת צומות לפי שקיעת הלוח (Tisha B'Av eve); d -19
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-08-12	tisha_bav_end	19:56:28	s	Itim #464 צאת הצום 6.45 מע' (Tisha B'Av; only line printed); d +0
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2026-12-26	shabbat_end	17:22:46	s	Itim #454 צאת השבת והחג 8.5 מע'; d -1
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-03-20	shabbat_end	18:28:09	s	Itim #454 צאת השבת והחג 8.5 מע'; d +1
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-06-26	shabbat_end	20:33:15	s	Itim #454 צאת השבת והחג 8.5 מע'; d -1
+itim	Bnei Brak	32.0858	34.8349	Asia/Jerusalem	45	IL	2027-10-11	shabbat_end	18:49:50	s	Itim #454 צאת השבת והחג 8.5 מע' (Yom Kippur end); d +0

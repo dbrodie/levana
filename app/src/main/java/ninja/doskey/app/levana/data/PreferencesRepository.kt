@@ -18,6 +18,7 @@ import ninja.doskey.app.levana.device.systemTimeChanges
 import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import ninja.doskey.app.levana.domain.model.IsraelMode
+import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.YahrzeitFirstYear
 import ninja.doskey.app.levana.domain.model.YahrzeitLeapYearAdar
@@ -82,6 +83,8 @@ class PreferencesRepository(
         // The removed general Minhag selection stored "minhag". Older stores may still
         // contain it; it is deliberately left unread and in place (DataStore keeps unknown keys).
         val ISRAEL_MODE = stringPreferencesKey(ISRAEL_MODE_KEY)
+        // The zmanim method's constant name (TASK-133); unset reads as ZmanimMethod.DEFAULT
+        val ZMANIM_METHOD = stringPreferencesKey("zmanim_method")
         val SHOW_MODERN_ISRAELI =
             booleanPreferencesKey("show_modern_israeli")
         val CALENDAR_HEBREW_MODE = booleanPreferencesKey("hebrew_primary")
@@ -177,6 +180,7 @@ class PreferencesRepository(
             candleLighting = prefs.candleLightingSetting(),
             israelMode = israelMode,
             isInIsrael = israelMode == IsraelMode.ISRAEL,
+            zmanimMethod = ZmanimMethod.parse(prefs[Keys.ZMANIM_METHOD]),
             showModernIsraeliHolidays = prefs[Keys.SHOW_MODERN_ISRAELI] ?: true,
             calendarHebrewMode = prefs[Keys.CALENDAR_HEBREW_MODE] ?: false,
             dynamicHolidayTheme = prefs[Keys.DYNAMIC_HOLIDAY_THEME] ?: true,
@@ -299,6 +303,12 @@ class PreferencesRepository(
 
     suspend fun saveCandleLightingSetting(setting: CandleLightingSetting) {
         context.dataStore.edit { it.setCandleLightingSetting(setting) }
+    }
+
+    suspend fun saveZmanimMethod(method: ZmanimMethod) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.ZMANIM_METHOD] = method.name
+        }
     }
 
     suspend fun saveIsraelMode(mode: IsraelMode) {
@@ -443,11 +453,14 @@ class PreferencesRepository(
         }
     }
 
-    /** Adds or removes one zman in the stored set, so quick toggles never overwrite each other. */
-    suspend fun toggleSelectedZman(name: String, enabled: Boolean) {
+    /**
+     * Selects a zman line by the first of its [keys], or unselects it by all of them, editing the
+     * stored set so quick toggles never overwrite each other.
+     */
+    suspend fun toggleSelectedZman(keys: Set<String>, enabled: Boolean) {
         context.dataStore.edit { prefs ->
             val current = parseSelectedZmanim(prefs[Keys.SELECTED_ZMANIM])
-            prefs[Keys.SELECTED_ZMANIM] = if (enabled) current + name else current - name
+            prefs[Keys.SELECTED_ZMANIM] = if (enabled) current + keys.first() else current - keys
         }
     }
 

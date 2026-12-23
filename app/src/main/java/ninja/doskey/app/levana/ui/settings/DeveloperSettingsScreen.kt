@@ -38,6 +38,7 @@ import ninja.doskey.app.levana.ui.datepicker.DatePickerAction
 import ninja.doskey.app.levana.ui.datepicker.HebrewDatePickerDialog
 import ninja.doskey.app.levana.ui.datepicker.LeadingCalendar
 import ninja.doskey.app.levana.ui.theme.HolidayTheme
+import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import ninja.doskey.app.levana.ui.contentWidth
@@ -78,6 +79,18 @@ fun DeveloperSettingsScreen(
             HolidayThemePicker(
                 selected = state.devForceHolidayTheme,
                 onSelect = { viewModel.onIntent(SettingsIntent.SetDevForceHolidayTheme(it)) }
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            // Until the user-facing choice (TASK-133.2), the only place to change the method
+            Text(
+                text = stringResource(R.string.dev_zmanim_method),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Medium
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            ZmanimMethodPicker(
+                selected = state.zmanimMethod,
+                onSelect = { viewModel.onIntent(SettingsIntent.SetZmanimMethod(it)) }
             )
             Spacer(modifier = Modifier.height(16.dp))
         }
@@ -151,6 +164,34 @@ private fun HolidayThemePicker(selected: String?, onSelect: (String?) -> Unit) {
                     text = { Text(holidayThemeLabel(option)) },
                     onClick = {
                         onSelect(option?.name)
+                        expanded = false
+                    }
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ZmanimMethodPicker(selected: ZmanimMethod, onSelect: (ZmanimMethod) -> Unit) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val hebrewUi = LocalContext.current.resources.configuration.locales[0].language in setOf("he", "iw")
+    fun label(method: ZmanimMethod) = if (hebrewUi) method.hebrew else method.english
+    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+        OutlinedTextField(
+            value = label(selected),
+            onValueChange = {},
+            readOnly = true,
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryNotEditable)
+        )
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            ZmanimMethod.entries.forEach { method ->
+                DropdownMenuItem(
+                    text = { Text(label(method)) },
+                    onClick = {
+                        onSelect(method)
                         expanded = false
                     }
                 )

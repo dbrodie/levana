@@ -138,7 +138,7 @@ class ShiftedWindowReconciliationTest {
         assertEquals((3..9).map(::may), mornings.map { it.date }.sorted())
         mornings.forEach { assertEquals(sevenAm(it.date, honoluluZone), it.triggerAt) }
         pending(evening).filter { it.triggerAt.isAfter(instant) }.forEach {
-            assertEquals(zmanim.getTzaitInstant(it.date, honolulu)?.truncatedTo(ChronoUnit.MILLIS), it.triggerAt)
+            assertEquals(zmanim.getReminderNightfall(it.date, honolulu)?.truncatedTo(ChronoUnit.MILLIS), it.triggerAt)
         }
         assertNoDuplicates()
     }
@@ -202,7 +202,7 @@ class ShiftedWindowReconciliationTest {
     @Test
     fun `still-wanted alarms survive a shift`() {
         // Tokyo location; nightfall on 3 May has just passed, its alarm not yet delivered
-        val tzait = zmanim.getTzaitInstant(may(3), tokyo)!!
+        val tzait = zmanim.getReminderNightfall(may(3), tokyo)!!
         rebuild(tzait.minusSeconds(60).atZone(tokyoZone), tokyo)
         val undelivered = pending(evening).single { it.date == may(3) }
 

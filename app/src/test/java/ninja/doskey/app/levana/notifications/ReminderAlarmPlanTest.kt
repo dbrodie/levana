@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.data.reminderNightfallTime
 import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import ninja.doskey.app.levana.data.CalendarRepository
@@ -117,7 +118,7 @@ class ReminderAlarmPlanTest {
         assertEquals((1..7L).map { today.plusDays(it) }, evenings.map { it.date })
         assertEquals((3..9).toList(), evenings.map { it.omerDay })
         evenings.forEach {
-            val tzait = zmanim.getTzaitTime(it.date, newYork)!!
+            val tzait = zmanim.reminderNightfallTime(it.date, newYork)!!
             assertEquals(ZonedDateTime.of(it.date, tzait, nyZone).toInstant(), it.triggerAt)
         }
 
@@ -278,7 +279,7 @@ class ReminderAlarmPlanTest {
         assertEquals(listOf(firstNightCivil to 1), inWin.evenings().map { it.date to it.omerDay })
         assertTrue(inWin.mornings().isEmpty())
 
-        val tzait = zmanim.getTzaitTime(firstNightCivil, ny)!!
+        val tzait = zmanim.reminderNightfallTime(firstNightCivil, ny)!!
         assertEquals(ZonedDateTime.of(firstNightCivil, tzait, nyZone).toInstant(), inWin.evenings()[0].triggerAt)
     }
 
@@ -322,7 +323,7 @@ class ReminderAlarmPlanTest {
         val second = erevAlarm.laterLightings.first()
         assertTrue(second.afterNightfall)
         // Second-night lighting (Yom Tov -> Yom Tov) waits for tzait
-        assertEquals(zmanim.getTzaitTime(firstNightCivil, ny), second.time.exactTime)
+        assertEquals(zmanim.reminderNightfallTime(firstNightCivil, ny), second.time.exactTime)
         assertTrue(isr.candles().none { it.date == firstNightCivil })
         assertTrue(isr.candles().single { it.date == erev }.laterLightings.isEmpty())
         // Every candle date has its own end matching the repository (multi-day observance)
@@ -339,7 +340,7 @@ class ReminderAlarmPlanTest {
         val p = run(today, LocalTime.of(1, 0), omer.copy(notifyCandleLighting = true, candleLightingNotifyMode = CandleLightingNotifyMode.MORNING, candleLightingMorningTime = 9 * 60 + 30), location = jlm, device = utc)
         p.mornings().forEach { assertEquals(ZonedDateTime.of(it.date, LocalTime.of(6, 45), utc).toInstant(), it.triggerAt) }
         p.evenings().forEach {
-            assertEquals(ZonedDateTime.of(it.date, zmanim.getTzaitTime(it.date, jlm)!!, jlmZone).toInstant(), it.triggerAt)
+            assertEquals(ZonedDateTime.of(it.date, zmanim.reminderNightfallTime(it.date, jlm)!!, jlmZone).toInstant(), it.triggerAt)
         }
         p.candles().forEach { assertEquals(ZonedDateTime.of(it.date, LocalTime.of(9, 30), utc).toInstant(), it.triggerAt) }
         assertTrue(p.candles().isNotEmpty())

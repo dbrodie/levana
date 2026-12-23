@@ -363,9 +363,9 @@ private val CHOL_HAMOED_FESTIVALS = mapOf(
 )
 
 /**
- * A day card: 24dp primary icon beside the title (titleSmall
- * bold) and subtitle lines, then up to two [KeyTimeRow]s, a tertiary highlight and a detail
- * line, 8dp apart. [tonal] is the Tonight card's container.
+ * A day card: 24dp primary icon beside the title (titleSmall bold) and subtitle lines, then
+ * every one of its [KeyTimeRow]s, a tertiary highlight and a detail line, 8dp apart. [tonal] is
+ * the Tonight card's container.
  */
 @Composable
 internal fun DayCard(
@@ -398,7 +398,7 @@ internal fun DayCard(
                     }
                 }
             }
-            keyTimes.take(2).forEach { KeyTimeRow(it) }
+            keyTimes.forEach { KeyTimeRow(it) }
             highlight?.let {
                 Text(it, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.tertiary)
             }

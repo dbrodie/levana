@@ -19,6 +19,11 @@ data class UserPreferences(
     val israelMode: IsraelMode = IsraelMode.DIASPORA,
     /** Whether Israel's calendar applies: [israelMode] is [IsraelMode.ISRAEL]. */
     val isInIsrael: Boolean = israelMode == IsraelMode.ISRAEL,
+    /**
+     * The zmanim method every displayed halachic time follows (TASK-133). Reminders keep one
+     * nightfall of their own ([ninja.doskey.app.levana.data.ZmanimRepository.getReminderNightfall]).
+     */
+    val zmanimMethod: ZmanimMethod = ZmanimMethod.DEFAULT,
     val showModernIsraeliHolidays: Boolean = true,
     val calendarHebrewMode: Boolean = false,
     val dynamicHolidayTheme: Boolean = true,

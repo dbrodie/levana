@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.ui.calendar
 
+import ninja.doskey.app.levana.data.reminderNightfallTime
 import ninja.doskey.app.levana.asZman
 import ninja.doskey.app.levana.domain.model.TimeRounding
 import ninja.doskey.app.levana.ui.formatCompactZmanTime
@@ -132,7 +133,7 @@ class DayChipsTest {
     }
 
     private fun nightfall(date: LocalDate, israel: Boolean = false): LocalTime =
-        zmanim.getTzaitTime(date, if (israel) Location.JERUSALEM else newYork)!!
+        zmanim.reminderNightfallTime(date, if (israel) Location.JERUSALEM else newYork)!!
 
     private fun assertCandles(chips: List<DayChip>, expected: LocalTime) {
         assertEquals(1, chips.size)

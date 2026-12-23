@@ -1,0 +1,291 @@
+# Method: sephardi_rav_ovadia (Moreshet Maran 'Chazon Yosef'). Report: /tmp/preset5-sephardi/REPORT.md 2.1-2.2.
+# Source moreshet-maran: Moreshet Maran 'Chazon Yosef' table of the day's times, https://moreshet-maran.com/todays-times/
+#   (embeds https://royzmanim.com/hazon-yosef-calendar), read 2026-12-23. Coordinates and heights are the table's own
+#   (locationList.yml). In Israel every sunrise/sunset-based row is from the city's height; abroad sea level.
+#   Whole minutes; rounding as the table's zmanList.yml states it (round: earlier = floor, later = ceil). Its engine's
+#   sunrise/sunset differ from KosherJava's by tens of seconds, so d spans about -62 to +61 s (report 2.1) and the
+#   rounding direction alone does not bound d. Haifa's evening rows are the least sure
+#   (the printed luach fits about 300 m there, report 2.4; the widget itself fits its 40 m).
+#   Shabbat/Yom Kippur end: Israel sunset (height) + 30, abroad 7.165deg. Fast end: sunset + 20 fixed minutes.
+#   Not included: its 'הנץ (משור)' sunrise (a terrain sunrise, not computable) and its candle lighting.
+# Fast and Shabbat 'cards' show on the event day and the day before; each is listed once, on the event's date
+#   (Tisha B'Av start on the eve).
+# Test data only: published times copied from the sources above to pin Levana's zmanim methods in unit tests
+# (TASK-133.1). Not for display or redistribution; see THIRD_PARTY_NOTICES.md.
+# Columns: time is the published local time (HH:mm:ss when the source gives seconds, else HH:mm).
+# resolution: s = to the second; floor / ceil / nearest = how the source rounds whole minutes.
+# d in a note = published minus computed (s) as measured by the research report named in the header.
+source	city	lat	lon	zone	height	country	date	row	time	resolution	note
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2026-12-20	alot	05:28	floor	Moreshet Maran 'עלות השחר'; d -12 vs elev.alot72z
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2026-12-20	misheyakir	05:38	ceil	Moreshet Maran 'משיכיר (לכתחילה) 60z'; d -27 vs elev.mish60z
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2026-12-20	misheyakir_bedieved	05:33	ceil	Moreshet Maran 'משיכיר (בדיעבד) 66z'; d -19 vs elev.mish66z
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2026-12-20	shema_mga	08:32	floor	Moreshet Maran 'סוף זמן שמע מג'א'; d -26 vs elev.shemaMGA
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2026-12-20	shema_gra	09:03	floor	Moreshet Maran 'סוף זמן שמע גר'א'; d -8 vs elev.shemaGRA
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2026-12-20	tefillah_gra	09:54	floor	Moreshet Maran 'סוף זמן ברכות שמע (GRA 4 h)'; d -18 vs elev.tefilaGRA
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2026-12-20	chatzot	11:36	floor	Moreshet Maran 'חצות'; d -40 vs sea.transit
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2026-12-20	mincha_gedolah	12:02	ceil	Moreshet Maran 'מנחה גדולה (6.5 seasonal hours)'; d -14 vs elev.mgedola30z
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2026-12-20	mincha_ketanah	14:36	ceil	Moreshet Maran 'מנחה קטנה'; d +15 vs elev.mketana
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2026-12-20	plag	15:52	ceil	Moreshet Maran 'פלג המנחה (Yalkut Yosef)'; d +46 vs elev.plagYY
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2026-12-20	shkia	16:44	floor	Moreshet Maran 'שקיעה'; d +19 vs elev.sunset
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2026-12-20	tzeit	16:56	ceil	Moreshet Maran 'צאת הכוכבים 13.5z'; d +48 vs elev.tzeit13.5z
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2026-12-20	rabbeinu_tam	17:46	ceil	Moreshet Maran 'ר"ת (זמנית) 72z'; d +54 vs elev.rt72z
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-03-20	alot	04:25	floor	Moreshet Maran 'עלות השחר'; d -44 vs elev.alot72z
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-03-20	misheyakir	04:38	ceil	Moreshet Maran 'משיכיר (לכתחילה) 60z'; d +1 vs elev.mish60z
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-03-20	misheyakir_bedieved	04:32	ceil	Moreshet Maran 'משיכיר (בדיעבד) 66z'; d +9 vs elev.mish66z
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-03-20	shema_mga	08:06	floor	Moreshet Maran 'סוף זמן שמע מג'א'; d -19 vs elev.shemaMGA
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-03-20	shema_gra	08:43	floor	Moreshet Maran 'סוף זמן שמע גר'א'; d -5 vs elev.shemaGRA
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-03-20	tefillah_gra	09:44	floor	Moreshet Maran 'סוף זמן ברכות שמע (GRA 4 h)'; d -21 vs elev.tefilaGRA
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-03-20	chatzot	11:47	floor	Moreshet Maran 'חצות'; d +21 vs sea.transit
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-03-20	mincha_gedolah	12:18	ceil	Moreshet Maran 'מנחה גדולה (6.5 seasonal hours)'; d +27 vs elev.mgedola30z
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-03-20	mincha_ketanah	15:22	ceil	Moreshet Maran 'מנחה קטנה'; d +38 vs elev.mketana
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-03-20	plag	16:52	ceil	Moreshet Maran 'פלג המנחה (Yalkut Yosef)'; d +15 vs elev.plagYY
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-03-20	shkia	17:55	floor	Moreshet Maran 'שקיעה'; d +26 vs elev.sunset
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-03-20	tzeit	18:09	ceil	Moreshet Maran 'צאת הכוכבים 13.5z'; d +39 vs elev.tzeit13.5z
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-03-20	rabbeinu_tam	19:09	ceil	Moreshet Maran 'ר"ת (זמנית) 72z'; d +55 vs elev.rt72z
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-06-25	alot	04:04	floor	Moreshet Maran 'עלות השחר'; d +2 vs elev.alot72z
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-06-25	misheyakir	04:18	ceil	Moreshet Maran 'משיכיר (לכתחילה) 60z'; d -21 vs elev.mish60z
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-06-25	misheyakir_bedieved	04:11	ceil	Moreshet Maran 'משיכיר (בדיעבד) 66z'; d -10 vs elev.mish66z
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-06-25	shema_mga	08:23	floor	Moreshet Maran 'סוף זמן שמע מג'א'; d +9 vs elev.shemaMGA
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-06-25	shema_gra	09:06	floor	Moreshet Maran 'סוף זמן שמע גר'א'; d +1 vs elev.shemaGRA
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-06-25	tefillah_gra	10:18	floor	Moreshet Maran 'סוף זמן ברכות שמע (GRA 4 h)'; d +6 vs elev.tefilaGRA
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-06-25	chatzot	12:42	floor	Moreshet Maran 'חצות'; d +15 vs sea.transit
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-06-25	mincha_gedolah	13:18	ceil	Moreshet Maran 'מנחה גדולה (6.5 seasonal hours)'; d +20 vs elev.mgedola30z
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-06-25	mincha_ketanah	16:54	ceil	Moreshet Maran 'מנחה קטנה'; d +36 vs elev.mketana
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-06-25	plag	18:40	ceil	Moreshet Maran 'פלג המנחה (Yalkut Yosef)'; d +32 vs elev.plagYY
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-06-25	shkia	19:53	floor	Moreshet Maran 'שקיעה'; d -10 vs elev.sunset
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-06-25	tzeit	20:10	ceil	Moreshet Maran 'צאת הכוכבים 13.5z'; d +39 vs elev.tzeit13.5z
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-06-25	rabbeinu_tam	21:20	ceil	Moreshet Maran 'ר"ת (זמנית) 72z'; d +32 vs elev.rt72z
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2026-12-20	fast_start	05:28	floor	Moreshet Maran card 10 Tevet, תחילת הצום; d -12 vs elev.alot72z
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2026-12-20	fast_end	17:04	ceil	Moreshet Maran card 10 Tevet, סיום הצום; d +19 vs elev.ss+20
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-03-22	fast_start	04:22	floor	Moreshet Maran card Taanit Esther, תחילת הצום; d -47 vs elev.alot72z
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-03-22	fast_end	18:16	ceil	Moreshet Maran card Taanit Esther, סיום הצום; d +5 vs elev.ss+20
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-07-22	fast_start	04:19	floor	Moreshet Maran card 17 Tammuz, תחילת הצום; d -12 vs elev.alot72z
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-07-22	fast_end	20:08	ceil	Moreshet Maran card 17 Tammuz, סיום הצום; d +42 vs elev.ss+20
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-10-04	fast_start	05:19	floor	Moreshet Maran card Tzom Gedaliah 5788, תחילת הצום; d +6 vs elev.alot72z
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-10-04	fast_end	18:45	ceil	Moreshet Maran card Tzom Gedaliah 5788, סיום הצום; d -4 vs elev.ss+20
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-08-11	tisha_bav_start	19:32	floor	Moreshet Maran card Tisha B'Av eve, תחילת הצום; d +21 vs elev.sunset
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-08-12	tisha_bav_end	19:51	ceil	Moreshet Maran card Tisha B'Av, סיום הצום; d +20 vs elev.ss+20
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2026-12-26	shabbat_end	17:17	ceil	Moreshet Maran card Shabbat, צאת מלאכה; d +6 vs elev.ss+30
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-06-26	shabbat_end	20:24	ceil	Moreshet Maran card Shabbat, צאת מלאכה; d +43 vs elev.ss+30
+moreshet-maran	Jerusalem	31.7690	35.2163	Asia/Jerusalem	786	IL	2027-10-11	shabbat_end	18:46	ceil	Moreshet Maran card Yom Kippur end, צאת מלאכה; d -26 vs elev.ss+30
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2026-12-20	alot	05:36	floor	Moreshet Maran 'עלות השחר'; d +14 vs elev.alot72z
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2026-12-20	misheyakir	05:46	ceil	Moreshet Maran 'משיכיר (לכתחילה) 60z'; d +9 vs elev.mish60z
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2026-12-20	misheyakir_bedieved	05:41	ceil	Moreshet Maran 'משיכיר (בדיעבד) 66z'; d +11 vs elev.mish66z
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2026-12-20	shema_mga	08:37	floor	Moreshet Maran 'סוף זמן שמע מג'א'; d -5 vs elev.shemaMGA
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2026-12-20	shema_gra	09:07	floor	Moreshet Maran 'סוף זמן שמע גר'א'; d -18 vs elev.shemaGRA
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2026-12-20	tefillah_gra	09:57	floor	Moreshet Maran 'סוף זמן ברכות שמע (GRA 4 h)'; d -40 vs elev.tefilaGRA
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2026-12-20	chatzot	11:38	floor	Moreshet Maran 'חצות'; d -24 vs sea.transit
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2026-12-20	mincha_gedolah	12:04	ceil	Moreshet Maran 'מנחה גדולה (6.5 seasonal hours)'; d +25 vs elev.mgedola30z
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2026-12-20	mincha_ketanah	14:35	ceil	Moreshet Maran 'מנחה קטנה'; d +20 vs elev.mketana
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2026-12-20	plag	15:49	ceil	Moreshet Maran 'פלג המנחה (Yalkut Yosef)'; d +3 vs elev.plagYY
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2026-12-20	shkia	16:40	floor	Moreshet Maran 'שקיעה'; d -35 vs elev.sunset
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2026-12-20	tzeit	16:52	ceil	Moreshet Maran 'צאת הכוכבים 13.5z'; d +5 vs elev.tzeit13.5z
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2026-12-20	rabbeinu_tam	17:41	ceil	Moreshet Maran 'ר"ת (זמנית) 72z'; d -1 vs elev.rt72z
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2027-06-25	alot	04:10	floor	Moreshet Maran 'עלות השחר'; d +15 vs elev.alot72z
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2027-06-25	misheyakir	04:24	ceil	Moreshet Maran 'משיכיר (לכתחילה) 60z'; d -1 vs elev.mish60z
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2027-06-25	misheyakir_bedieved	04:17	ceil	Moreshet Maran 'משיכיר (בדיעבד) 66z'; d +7 vs elev.mish66z
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2027-06-25	shema_mga	08:27	floor	Moreshet Maran 'סוף זמן שמע מג'א'; d +24 vs elev.shemaMGA
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2027-06-25	shema_gra	09:09	floor	Moreshet Maran 'סוף זמן שמע גר'א'; d -25 vs elev.shemaGRA
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2027-06-25	tefillah_gra	10:21	floor	Moreshet Maran 'סוף זמן ברכות שמע (GRA 4 h)'; d +14 vs elev.tefilaGRA
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2027-06-25	chatzot	12:43	floor	Moreshet Maran 'חצות'; d -29 vs sea.transit
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2027-06-25	mincha_gedolah	13:19	ceil	Moreshet Maran 'מנחה גדולה (6.5 seasonal hours)'; d -8 vs elev.mgedola30z
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2027-06-25	mincha_ketanah	16:53	ceil	Moreshet Maran 'מנחה קטנה'; d -11 vs elev.mketana
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2027-06-25	plag	18:38	ceil	Moreshet Maran 'פלג המנחה (Yalkut Yosef)'; d -25 vs elev.plagYY
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2027-06-25	shkia	19:51	floor	Moreshet Maran 'שקיעה'; d -33 vs elev.sunset
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2027-06-25	tzeit	20:08	ceil	Moreshet Maran 'צאת הכוכבים 13.5z'; d +24 vs elev.tzeit13.5z
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2027-06-25	rabbeinu_tam	21:17	ceil	Moreshet Maran 'ר"ת (זמנית) 72z'; d -10 vs elev.rt72z
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2026-12-20	fast_start	05:36	floor	Moreshet Maran card 10 Tevet, תחילת הצום; d +14 vs elev.alot72z
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2026-12-20	fast_end	17:01	ceil	Moreshet Maran card 10 Tevet, סיום הצום; d +25 vs elev.ss+20
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2027-03-22	fast_start	04:29	floor	Moreshet Maran card Taanit Esther, תחילת הצום; d +8 vs elev.alot72z
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2027-03-22	fast_end	18:14	ceil	Moreshet Maran card Taanit Esther, סיום הצום; d -3 vs elev.ss+20
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2027-07-22	fast_start	04:25	floor	Moreshet Maran card 17 Tammuz, תחילת הצום; d +2 vs elev.alot72z
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2027-07-22	fast_end	20:06	ceil	Moreshet Maran card 17 Tammuz, סיום הצום; d +18 vs elev.ss+20
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2027-10-04	fast_start	05:25	floor	Moreshet Maran card Tzom Gedaliah 5788, תחילת הצום; d -10 vs elev.alot72z
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2027-10-04	fast_end	18:43	ceil	Moreshet Maran card Tzom Gedaliah 5788, סיום הצום; d -2 vs elev.ss+20
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2027-08-11	tisha_bav_start	19:30	floor	Moreshet Maran card Tisha B'Av eve, תחילת הצום; d -2 vs elev.sunset
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2027-08-12	tisha_bav_end	19:49	ceil	Moreshet Maran card Tisha B'Av, סיום הצום; d -3 vs elev.ss+20
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2026-12-26	shabbat_end	17:14	ceil	Moreshet Maran card Shabbat, צאת מלאכה; d +12 vs elev.ss+30
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2027-06-26	shabbat_end	20:22	ceil	Moreshet Maran card Shabbat, צאת מלאכה; d +20 vs elev.ss+30
+moreshet-maran	Tel Aviv	32.0809	34.7806	Asia/Jerusalem	15	IL	2027-10-11	shabbat_end	18:44	ceil	Moreshet Maran card Yom Kippur end, צאת מלאכה; d -18 vs elev.ss+30
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2026-12-20	alot	05:36	floor	Moreshet Maran 'עלות השחר'; d -37 vs elev.alot72z
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2026-12-20	misheyakir	05:47	ceil	Moreshet Maran 'משיכיר (לכתחילה) 60z'; d +22 vs elev.mish60z
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2026-12-20	misheyakir_bedieved	05:42	ceil	Moreshet Maran 'משיכיר (בדיעבד) 66z'; d +22 vs elev.mish66z
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2026-12-20	shema_mga	08:37	floor	Moreshet Maran 'סוף זמן שמע מג'א'; d -5 vs elev.shemaMGA
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2026-12-20	shema_gra	09:07	floor	Moreshet Maran 'סוף זמן שמע גר'א'; d -10 vs elev.shemaGRA
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2026-12-20	tefillah_gra	09:57	floor	Moreshet Maran 'סוף זמן ברכות שמע (GRA 4 h)'; d -18 vs elev.tefilaGRA
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2026-12-20	chatzot	11:37	floor	Moreshet Maran 'חצות'; d -34 vs sea.transit
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2026-12-20	mincha_gedolah	12:03	ceil	Moreshet Maran 'מנחה גדולה (6.5 seasonal hours)'; d +22 vs elev.mgedola30z
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2026-12-20	mincha_ketanah	14:33	ceil	Moreshet Maran 'מנחה קטנה'; d -2 vs elev.mketana
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2026-12-20	plag	15:47	ceil	Moreshet Maran 'פלג המנחה (Yalkut Yosef)'; d +2 vs elev.plagYY
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2026-12-20	shkia	16:38	floor	Moreshet Maran 'שקיעה'; d -21 vs elev.sunset
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2026-12-20	tzeit	16:50	ceil	Moreshet Maran 'צאת הכוכבים 13.5z'; d +22 vs elev.tzeit13.5z
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2026-12-20	rabbeinu_tam	17:39	ceil	Moreshet Maran 'ר"ת (זמנית) 72z'; d +29 vs elev.rt72z
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2027-06-25	alot	04:06	floor	Moreshet Maran 'עלות השחר'; d -6 vs elev.alot72z
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2027-06-25	misheyakir	04:21	ceil	Moreshet Maran 'משיכיר (לכתחילה) 60z'; d +33 vs elev.mish60z
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2027-06-25	misheyakir_bedieved	04:14	ceil	Moreshet Maran 'משיכיר (בדיעבד) 66z'; d +43 vs elev.mish66z
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2027-06-25	shema_mga	08:24	floor	Moreshet Maran 'סוף זמן שמע מג'א'; d -22 vs elev.shemaMGA
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2027-06-25	shema_gra	09:07	floor	Moreshet Maran 'סוף זמן שמע גר'א'; d -25 vs elev.shemaGRA
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2027-06-25	tefillah_gra	10:19	floor	Moreshet Maran 'סוף זמן ברכות שמע (GRA 4 h)'; d -9 vs elev.tefilaGRA
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2027-06-25	chatzot	12:42	floor	Moreshet Maran 'חצות'; d -39 vs sea.transit
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2027-06-25	mincha_gedolah	13:19	ceil	Moreshet Maran 'מנחה גדולה (6.5 seasonal hours)'; d +30 vs elev.mgedola30z
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2027-06-25	mincha_ketanah	16:54	ceil	Moreshet Maran 'מנחה קטנה'; d +17 vs elev.mketana
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2027-06-25	plag	18:40	ceil	Moreshet Maran 'פלג המנחה (Yalkut Yosef)'; d +28 vs elev.plagYY
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2027-06-25	shkia	19:53	floor	Moreshet Maran 'שקיעה'; d -4 vs elev.sunset
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2027-06-25	tzeit	20:09	ceil	Moreshet Maran 'צאת הכוכבים 13.5z'; d -12 vs elev.tzeit13.5z
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2027-06-25	rabbeinu_tam	21:19	ceil	Moreshet Maran 'ר"ת (זמנית) 72z'; d -9 vs elev.rt72z
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2026-12-20	fast_start	05:36	floor	Moreshet Maran card 10 Tevet, תחילת הצום; d -37 vs elev.alot72z
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2026-12-20	fast_end	16:58	ceil	Moreshet Maran card 10 Tevet, סיום הצום; d -21 vs elev.ss+20
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2027-03-22	fast_start	04:27	floor	Moreshet Maran card Taanit Esther, תחילת הצום; d -30 vs elev.alot72z
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2027-03-22	fast_end	18:14	ceil	Moreshet Maran card Taanit Esther, סיום הצום; d +19 vs elev.ss+20
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2027-07-22	fast_start	04:22	floor	Moreshet Maran card 17 Tammuz, תחילת הצום; d +19 vs elev.alot72z
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2027-07-22	fast_end	20:07	ceil	Moreshet Maran card 17 Tammuz, סיום הצום; d +6 vs elev.ss+20
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2027-10-04	fast_start	05:24	floor	Moreshet Maran card Tzom Gedaliah 5788, תחילת הצום; d -12 vs elev.alot72z
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2027-10-04	fast_end	18:42	ceil	Moreshet Maran card Tzom Gedaliah 5788, סיום הצום; d -18 vs elev.ss+20
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2027-08-11	tisha_bav_start	19:30	floor	Moreshet Maran card Tisha B'Av eve, תחילת הצום; d -47 vs elev.sunset
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2027-08-12	tisha_bav_end	19:50	ceil	Moreshet Maran card Tisha B'Av, סיום הצום; d +14 vs elev.ss+20
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2026-12-26	shabbat_end	17:12	ceil	Moreshet Maran card Shabbat, צאת מלאכה; d +25 vs elev.ss+30
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2027-06-26	shabbat_end	20:23	ceil	Moreshet Maran card Shabbat, צאת מלאכה; d -10 vs elev.ss+30
+moreshet-maran	Haifa	32.8184	34.9885	Asia/Jerusalem	40	IL	2027-10-11	shabbat_end	18:43	ceil	Moreshet Maran card Yom Kippur end, צאת מלאכה; d -22 vs elev.ss+30
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2026-12-20	alot	05:35	floor	Moreshet Maran 'עלות השחר'; d +6 vs elev.alot72z
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2026-12-20	misheyakir	05:45	ceil	Moreshet Maran 'משיכיר (לכתחילה) 60z'; d +1 vs elev.mish60z
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2026-12-20	misheyakir_bedieved	05:40	ceil	Moreshet Maran 'משיכיר (בדיעבד) 66z'; d +4 vs elev.mish66z
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2026-12-20	shema_mga	08:36	floor	Moreshet Maran 'סוף זמן שמע מג'א'; d -32 vs elev.shemaMGA
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2026-12-20	shema_gra	09:07	floor	Moreshet Maran 'סוף זמן שמע גר'א'; d +11 vs elev.shemaGRA
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2026-12-20	tefillah_gra	09:57	floor	Moreshet Maran 'סוף זמן ברכות שמע (GRA 4 h)'; d -16 vs elev.tefilaGRA
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2026-12-20	chatzot	11:38	floor	Moreshet Maran 'חצות'; d -11 vs sea.transit
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2026-12-20	mincha_gedolah	12:04	ceil	Moreshet Maran 'מנחה גדולה (6.5 seasonal hours)'; d +35 vs elev.mgedola30z
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2026-12-20	mincha_ketanah	14:35	ceil	Moreshet Maran 'מנחה קטנה'; d +13 vs elev.mketana
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2026-12-20	plag	15:49	ceil	Moreshet Maran 'פלג המנחה (Yalkut Yosef)'; d -12 vs elev.plagYY
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2026-12-20	shkia	16:41	floor	Moreshet Maran 'שקיעה'; d +5 vs elev.sunset
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2026-12-20	tzeit	16:52	ceil	Moreshet Maran 'צאת הכוכבים 13.5z'; d -17 vs elev.tzeit13.5z
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2026-12-20	rabbeinu_tam	17:42	ceil	Moreshet Maran 'ר"ת (זמנית) 72z'; d +32 vs elev.rt72z
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-03-20	alot	04:31	floor	Moreshet Maran 'עלות השחר'; d -2 vs elev.alot72z
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-03-20	misheyakir	04:43	ceil	Moreshet Maran 'משיכיר (לכתחילה) 60z'; d -11 vs elev.mish60z
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-03-20	misheyakir_bedieved	04:37	ceil	Moreshet Maran 'משיכיר (בדיעבד) 66z'; d -6 vs elev.mish66z
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-03-20	shema_mga	08:10	floor	Moreshet Maran 'סוף זמן שמע מג'א'; d +16 vs elev.shemaMGA
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-03-20	shema_gra	08:46	floor	Moreshet Maran 'סוף זמן שמע גר'א'; d -11 vs elev.shemaGRA
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-03-20	tefillah_gra	09:47	floor	Moreshet Maran 'סוף זמן ברכות שמע (GRA 4 h)'; d +4 vs elev.tefilaGRA
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-03-20	chatzot	11:48	floor	Moreshet Maran 'חצות'; d -11 vs sea.transit
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-03-20	mincha_gedolah	12:19	ceil	Moreshet Maran 'מנחה גדולה (6.5 seasonal hours)'; d +11 vs elev.mgedola30z
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-03-20	mincha_ketanah	15:21	ceil	Moreshet Maran 'מנחה קטנה'; d -4 vs elev.mketana
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-03-20	plag	16:51	ceil	Moreshet Maran 'פלג המנחה (Yalkut Yosef)'; d +19 vs elev.plagYY
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-03-20	shkia	17:53	floor	Moreshet Maran 'שקיעה'; d +3 vs elev.sunset
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-03-20	tzeit	18:07	ceil	Moreshet Maran 'צאת הכוכבים 13.5z'; d +23 vs elev.tzeit13.5z
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-03-20	rabbeinu_tam	19:06	ceil	Moreshet Maran 'ר"ת (זמנית) 72z'; d +9 vs elev.rt72z
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-06-25	alot	04:09	floor	Moreshet Maran 'עלות השחר'; d +8 vs elev.alot72z
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-06-25	misheyakir	04:23	ceil	Moreshet Maran 'משיכיר (לכתחילה) 60z'; d -9 vs elev.mish60z
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-06-25	misheyakir_bedieved	04:16	ceil	Moreshet Maran 'משיכיר (בדיעבד) 66z'; d +0 vs elev.mish66z
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-06-25	shema_mga	08:26	floor	Moreshet Maran 'סוף זמן שמע מג'א'; d -3 vs elev.shemaMGA
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-06-25	shema_gra	09:09	floor	Moreshet Maran 'סוף זמן שמע גר'א'; d +5 vs elev.shemaGRA
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-06-25	tefillah_gra	10:20	floor	Moreshet Maran 'סוף זמן ברכות שמע (GRA 4 h)'; d -22 vs elev.tefilaGRA
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-06-25	chatzot	12:43	floor	Moreshet Maran 'חצות'; d -16 vs sea.transit
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-06-25	mincha_gedolah	13:19	ceil	Moreshet Maran 'מנחה גדולה (6.5 seasonal hours)'; d +2 vs elev.mgedola30z
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-06-25	mincha_ketanah	16:53	ceil	Moreshet Maran 'מנחה קטנה'; d -18 vs elev.mketana
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-06-25	plag	18:39	ceil	Moreshet Maran 'פלג המנחה (Yalkut Yosef)'; d +20 vs elev.plagYY
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-06-25	shkia	19:52	floor	Moreshet Maran 'שקיעה'; d +6 vs elev.sunset
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-06-25	tzeit	20:08	ceil	Moreshet Maran 'צאת הכוכבים 13.5z'; d +1 vs elev.tzeit13.5z
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-06-25	rabbeinu_tam	21:18	ceil	Moreshet Maran 'ר"ת (זמנית) 72z'; d +22 vs elev.rt72z
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2026-12-20	fast_start	05:35	floor	Moreshet Maran card 10 Tevet, תחילת הצום; d +6 vs elev.alot72z
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2026-12-20	fast_end	17:01	ceil	Moreshet Maran card 10 Tevet, סיום הצום; d +5 vs elev.ss+20
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-03-22	fast_start	04:28	floor	Moreshet Maran card Taanit Esther, תחילת הצום; d -4 vs elev.alot72z
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-03-22	fast_end	18:14	ceil	Moreshet Maran card Taanit Esther, סיום הצום; d -20 vs elev.ss+20
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-07-22	fast_start	04:24	floor	Moreshet Maran card 17 Tammuz, תחילת הצום; d -6 vs elev.alot72z
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-07-22	fast_end	20:06	ceil	Moreshet Maran card 17 Tammuz, סיום הצום; d -2 vs elev.ss+20
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-10-04	fast_start	05:24	floor	Moreshet Maran card Tzom Gedaliah 5788, תחילת הצום; d -21 vs elev.alot72z
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-10-04	fast_end	18:43	ceil	Moreshet Maran card Tzom Gedaliah 5788, סיום הצום; d -19 vs elev.ss+20
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-08-11	tisha_bav_start	19:30	floor	Moreshet Maran card Tisha B'Av eve, תחילת הצום; d -21 vs elev.sunset
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-08-12	tisha_bav_end	19:49	ceil	Moreshet Maran card Tisha B'Av, סיום הצום; d -21 vs elev.ss+20
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2026-12-26	shabbat_end	17:14	ceil	Moreshet Maran card Shabbat, צאת מלאכה; d -9 vs elev.ss+30
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-06-26	shabbat_end	20:22	ceil	Moreshet Maran card Shabbat, צאת מלאכה; d -1 vs elev.ss+30
+moreshet-maran	Bnei Brak	32.0807	34.8338	Asia/Jerusalem	51	IL	2027-10-11	shabbat_end	18:44	ceil	Moreshet Maran card Yom Kippur end, צאת מלאכה; d -35 vs elev.ss+30
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2026-12-20	alot	06:20	floor	Moreshet Maran 'עלות השחר'; d -29 vs sea.alot72z
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2026-12-20	misheyakir	06:30	ceil	Moreshet Maran 'משיכיר (לכתחילה) 60z'; d +15 vs sea.mish60z
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2026-12-20	misheyakir_bedieved	06:25	ceil	Moreshet Maran 'משיכיר (בדיעבד) 66z'; d -7 vs sea.mish66z
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2026-12-20	shema_mga	09:07	floor	Moreshet Maran 'סוף זמן שמע מג'א'; d -5 vs sea.shemaMGA
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2026-12-20	shema_gra	09:35	floor	Moreshet Maran 'סוף זמן שמע גר'א'; d +9 vs sea.shemaGRA
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2026-12-20	tefillah_gra	10:21	floor	Moreshet Maran 'סוף זמן ברכות שמע (GRA 4 h)'; d -8 vs sea.tefilaGRA
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2026-12-20	chatzot	11:54	floor	Moreshet Maran 'חצות'; d +18 vs sea.transit
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2026-12-20	mincha_gedolah	12:17	ceil	Moreshet Maran 'מנחה גדולה (6.5 seasonal hours)'; d +10 vs sea.mgedola30z
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2026-12-20	mincha_ketanah	14:36	ceil	Moreshet Maran 'מנחה קטנה'; d +20 vs sea.mketana
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2026-12-20	plag	15:44	ceil	Moreshet Maran 'פלג המנחה (Yalkut Yosef)'; d +5 vs sea.plagYY
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2026-12-20	shkia	16:31	floor	Moreshet Maran 'שקיעה'; d -21 vs sea.sunset
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2026-12-20	tzeit	16:42	ceil	Moreshet Maran 'צאת הכוכבים 13.5z'; d +14 vs sea.tzeit13.5z
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2026-12-20	rabbeinu_tam	17:27	ceil	Moreshet Maran 'ר"ת (זמנית) 72z'; d +7 vs sea.rt72z
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-03-20	alot	05:47	floor	Moreshet Maran 'עלות השחר'; d +10 vs sea.alot72z
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-03-20	misheyakir	05:59	ceil	Moreshet Maran 'משיכיר (לכתחילה) 60z'; d +2 vs sea.mish60z
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-03-20	misheyakir_bedieved	05:53	ceil	Moreshet Maran 'משיכיר (בדיעבד) 66z'; d +6 vs sea.mish66z
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-03-20	shema_mga	09:25	floor	Moreshet Maran 'סוף זמן שמע מג'א'; d -19 vs sea.shemaMGA
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-03-20	shema_gra	10:02	floor	Moreshet Maran 'סוף זמן שמע גר'א'; d +16 vs sea.shemaGRA
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-03-20	tefillah_gra	11:02	floor	Moreshet Maran 'סוף זמן ברכות שמע (GRA 4 h)'; d -25 vs sea.tefilaGRA
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-03-20	chatzot	13:03	floor	Moreshet Maran 'חצות'; d -27 vs sea.transit
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-03-20	mincha_gedolah	13:34	ceil	Moreshet Maran 'מנחה גדולה (6.5 seasonal hours)'; d -9 vs sea.mgedola30z
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-03-20	mincha_ketanah	16:36	ceil	Moreshet Maran 'מנחה קטנה'; d -13 vs sea.mketana
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-03-20	plag	18:06	ceil	Moreshet Maran 'פלג המנחה (Yalkut Yosef)'; d +16 vs sea.plagYY
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-03-20	shkia	19:08	floor	Moreshet Maran 'שקיעה'; d +4 vs sea.sunset
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-03-20	tzeit	19:22	ceil	Moreshet Maran 'צאת הכוכבים 13.5z'; d +24 vs sea.tzeit13.5z
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-03-20	rabbeinu_tam	20:21	ceil	Moreshet Maran 'ר"ת (זמנית) 72z'; d +14 vs sea.rt72z
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-06-25	alot	03:56	floor	Moreshet Maran 'עלות השחר'; d +27 vs sea.alot72z
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-06-25	misheyakir	04:11	ceil	Moreshet Maran 'משיכיר (לכתחילה) 60z'; d +22 vs sea.mish60z
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-06-25	misheyakir_bedieved	04:03	ceil	Moreshet Maran 'משיכיר (בדיעבד) 66z'; d -6 vs sea.mish66z
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-06-25	shema_mga	08:27	floor	Moreshet Maran 'סוף זמן שמע מג'א'; d -6 vs sea.shemaMGA
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-06-25	shema_gra	09:12	floor	Moreshet Maran 'סוף זמן שמע גר'א'; d -22 vs sea.shemaGRA
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-06-25	tefillah_gra	10:28	floor	Moreshet Maran 'סוף זמן ברכות שמע (GRA 4 h)'; d +12 vs sea.tefilaGRA
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-06-25	chatzot	12:59	floor	Moreshet Maran 'חצות'; d +18 vs sea.transit
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-06-25	mincha_gedolah	13:36	ceil	Moreshet Maran 'מנחה גדולה (6.5 seasonal hours)'; d -22 vs sea.mgedola30z
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-06-25	mincha_ketanah	17:23	ceil	Moreshet Maran 'מנחה קטנה'; d +20 vs sea.mketana
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-06-25	plag	19:14	ceil	Moreshet Maran 'פלג המנחה (Yalkut Yosef)'; d +5 vs sea.plagYY
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-06-25	shkia	20:31	floor	Moreshet Maran 'שקיעה'; d -14 vs sea.sunset
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-06-25	tzeit	20:48	ceil	Moreshet Maran 'צאת הכוכבים 13.5z'; d -13 vs sea.tzeit13.5z
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-06-25	rabbeinu_tam	22:02	ceil	Moreshet Maran 'ר"ת (זמנית) 72z'; d +14 vs sea.rt72z
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2026-12-20	fast_start	06:20	floor	Moreshet Maran card 10 Tevet, תחילת הצום; d -29 vs sea.alot72z
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2026-12-20	fast_end	16:52	ceil	Moreshet Maran card 10 Tevet, סיום הצום; d +39 vs sea.ss+20
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-03-22	fast_start	05:43	floor	Moreshet Maran card Taanit Esther, תחילת הצום; d +1 vs sea.alot72z
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-03-22	fast_end	19:30	ceil	Moreshet Maran card Taanit Esther, סיום הצום; d -4 vs sea.ss+20
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-07-22	fast_start	04:16	floor	Moreshet Maran card 17 Tammuz, תחילת הצום; d +21 vs sea.alot72z
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-07-22	fast_end	20:41	ceil	Moreshet Maran card 17 Tammuz, סיום הצום; d -6 vs sea.ss+20
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-10-04	fast_start	05:46	floor	Moreshet Maran card Tzom Gedaliah 5788, תחילת הצום; d +22 vs sea.alot72z
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-10-04	fast_end	18:53	ceil	Moreshet Maran card Tzom Gedaliah 5788, סיום הצום; d -25 vs sea.ss+20
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-08-11	tisha_bav_start	19:59	floor	Moreshet Maran card Tisha B'Av eve, תחילת הצום; d -34 vs sea.sunset
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-08-12	tisha_bav_end	20:18	ceil	Moreshet Maran card Tisha B'Av, סיום הצום; d -15 vs sea.ss+20
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2026-12-26	shabbat_end	17:13	ceil	Moreshet Maran card Shabbat, צאת מלאכה; d +31 vs deg.dusk7.165
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-06-26	shabbat_end	21:13	ceil	Moreshet Maran card Shabbat, צאת מלאכה; d +26 vs deg.dusk7.165
+moreshet-maran	New York	40.71427	-74.00597	America/New_York	0	US	2027-10-11	shabbat_end	18:56	ceil	Moreshet Maran card Yom Kippur end, צאת מלאכה; d +15 vs deg.dusk7.165
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2026-12-20	alot	05:55	floor	Moreshet Maran 'עלות השחר'; d +10 vs sea.alot72z
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2026-12-20	misheyakir	06:05	ceil	Moreshet Maran 'משיכיר (לכתחילה) 60z'; d +17 vs sea.mish60z
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2026-12-20	misheyakir_bedieved	06:00	ceil	Moreshet Maran 'משיכיר (בדיעבד) 66z'; d +14 vs sea.mish66z
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2026-12-20	shema_mga	08:53	floor	Moreshet Maran 'סוף זמן שמע מג'א'; d +14 vs sea.shemaMGA
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2026-12-20	shema_gra	09:22	floor	Moreshet Maran 'סוף זמן שמע גר'א'; d -25 vs sea.shemaGRA
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2026-12-20	tefillah_gra	10:12	floor	Moreshet Maran 'סוף זמן ברכות שמע (GRA 4 h)'; d +9 vs sea.tefilaGRA
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2026-12-20	chatzot	11:51	floor	Moreshet Maran 'חצות'; d +17 vs sea.transit
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2026-12-20	mincha_gedolah	12:16	ceil	Moreshet Maran 'מנחה גדולה (6.5 seasonal hours)'; d +35 vs sea.mgedola30z
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2026-12-20	mincha_ketanah	14:44	ceil	Moreshet Maran 'מנחה קטנה'; d +18 vs sea.mketana
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2026-12-20	plag	15:57	ceil	Moreshet Maran 'פלג המנחה (Yalkut Yosef)'; d +24 vs sea.plagYY
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2026-12-20	shkia	16:47	floor	Moreshet Maran 'שקיעה'; d -16 vs sea.sunset
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2026-12-20	tzeit	16:58	ceil	Moreshet Maran 'צאת הכוכבים 13.5z'; d -23 vs sea.tzeit13.5z
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2026-12-20	rabbeinu_tam	17:47	ceil	Moreshet Maran 'ר"ת (זמנית) 72z'; d +25 vs sea.rt72z
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2027-06-25	alot	04:17	floor	Moreshet Maran 'עלות השחר'; d +27 vs sea.alot72z
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2027-06-25	misheyakir	04:31	ceil	Moreshet Maran 'משיכיר (לכתחילה) 60z'; d +2 vs sea.mish60z
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2027-06-25	misheyakir_bedieved	04:24	ceil	Moreshet Maran 'משיכיר (בדיעבד) 66z'; d +14 vs sea.mish66z
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2027-06-25	shema_mga	08:36	floor	Moreshet Maran 'סוף זמן שמע מג'א'; d -6 vs sea.shemaMGA
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2027-06-25	shema_gra	09:19	floor	Moreshet Maran 'סוף זמן שמע גר'א'; d -21 vs sea.shemaGRA
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2027-06-25	tefillah_gra	10:31	floor	Moreshet Maran 'סוף זמן ברכות שמע (GRA 4 h)'; d -27 vs sea.tefilaGRA
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2027-06-25	chatzot	12:55	floor	Moreshet Maran 'חצות'; d -40 vs sea.transit
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2027-06-25	mincha_gedolah	13:32	ceil	Moreshet Maran 'מנחה גדולה (6.5 seasonal hours)'; d +19 vs sea.mgedola30z
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2027-06-25	mincha_ketanah	17:08	ceil	Moreshet Maran 'מנחה קטנה'; d +1 vs sea.mketana
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2027-06-25	plag	18:54	ceil	Moreshet Maran 'פלג המנחה (Yalkut Yosef)'; d -19 vs sea.plagYY
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2027-06-25	shkia	20:08	floor	Moreshet Maran 'שקיעה'; d -13 vs sea.sunset
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2027-06-25	tzeit	20:24	ceil	Moreshet Maran 'צאת הכוכבים 13.5z'; d -26 vs sea.tzeit13.5z
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2027-06-25	rabbeinu_tam	21:35	ceil	Moreshet Maran 'ר"ת (זמנית) 72z'; d +16 vs sea.rt72z
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2026-12-20	fast_start	05:55	floor	Moreshet Maran card 10 Tevet, תחילת הצום; d +10 vs sea.alot72z
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2026-12-20	fast_end	17:07	ceil	Moreshet Maran card 10 Tevet, סיום הצום; d -16 vs sea.ss+20
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2027-03-22	fast_start	05:41	floor	Moreshet Maran card Taanit Esther, תחילת הצום; d +14 vs sea.alot72z
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2027-03-22	fast_end	19:26	ceil	Moreshet Maran card Taanit Esther, סיום הצום; d -7 vs sea.ss+20
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2027-07-22	fast_start	04:33	floor	Moreshet Maran card 17 Tammuz, תחילת הצום; d +6 vs sea.alot72z
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2027-07-22	fast_end	20:21	ceil	Moreshet Maran card 17 Tammuz, סיום הצום; d -16 vs sea.ss+20
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2027-10-04	fast_start	05:39	floor	Moreshet Maran card Tzom Gedaliah 5788, תחילת הצום; d -16 vs sea.alot72z
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2027-10-04	fast_end	18:53	ceil	Moreshet Maran card Tzom Gedaliah 5788, סיום הצום; d -12 vs sea.ss+20
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2027-08-11	tisha_bav_start	19:44	floor	Moreshet Maran card Tisha B'Av eve, תחילת הצום; d -16 vs sea.sunset
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2027-08-12	tisha_bav_end	20:03	ceil	Moreshet Maran card Tisha B'Av, סיום הצום; d -12 vs sea.ss+20
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2026-12-26	shabbat_end	17:25	ceil	Moreshet Maran card Shabbat, צאת מלאכה; d +31 vs deg.dusk7.165
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2027-06-26	shabbat_end	20:44	ceil	Moreshet Maran card Shabbat, צאת מלאכה; d -19 vs deg.dusk7.165
+moreshet-maran	Los Angeles	34.05223	-118.24368	America/Los_Angeles	0	US	2027-10-11	shabbat_end	18:54	ceil	Moreshet Maran card Yom Kippur end, צאת מלאכה; d -40 vs deg.dusk7.165

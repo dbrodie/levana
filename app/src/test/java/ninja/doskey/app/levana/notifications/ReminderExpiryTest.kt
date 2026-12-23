@@ -155,7 +155,7 @@ class ReminderExpiryTest {
         assertEquals(sunrise.atZone(nyZone).toLocalDateTime(), expiryOf(omerEvening().intent))
         assertTrue(expiryOf(omerEvening().intent).toLocalTime().isBefore(LocalTime.of(6, 0)))
 
-        val nightfall = zmanim.getTzaitInstant(may25, newYork)!!
+        val nightfall = zmanim.getReminderNightfall(may25, newYork)!!
         assertEquals(nightfall.atZone(nyZone).toLocalDateTime(), expiryOf(omerMorning().intent))
         // ... the same moment the evening notice of that date fires
         assertEquals(nightfall.truncatedTo(ChronoUnit.MILLIS), omerEvening(may25).triggerAt)

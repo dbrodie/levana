@@ -11,6 +11,7 @@ import ninja.doskey.app.levana.domain.model.SystemCalendarEvent
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import ninja.doskey.app.levana.domain.model.ZmanName
 import ninja.doskey.app.levana.domain.model.ZmanTime
+import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import ninja.doskey.app.levana.notifications.ReminderAlarm
 import ninja.doskey.app.levana.notifications.planReminderAlarms
 import ninja.doskey.app.levana.widget.nextSelectedZman
@@ -45,7 +46,11 @@ class ZmanimHighLatitudeTest {
     private val paris = Location(48.8566, 2.3522, timezoneId = "Europe/Paris", name = "Paris")
     private val newYork = Location(40.7128, -74.006, timezoneId = "America/New_York", name = "New York")
 
-    private fun List<ZmanTime>.time(name: ZmanName) = single { it.name == name.english }.time?.exactTime
+    /** The row's time; null when it is hidden because it doesn't occur (TASK-133). */
+    private fun List<ZmanTime>.time(name: ZmanName) = singleOrNull { it.name == name.english }?.time?.exactTime
+
+    /** Method 1 keeps the 16.1° dawn and 8.5° nightfall these checks were written for. */
+    private val degrees = ZmanimMethod.ASHKENAZ_DEGREES
 
     // --- White night: St. Petersburg ---------------------------------------------------
 
@@ -68,8 +73,10 @@ class ZmanimHighLatitudeTest {
         assertNull(info.havdalahTime)
         assertTrue(info.showHavdalah)
 
-        val zmanim = repo.getZmanim(stPeteShabbat, stPetersburg)
+        val zmanim = repo.getZmanim(stPeteShabbat, stPetersburg, degrees)
         assertNull(zmanim.time(ZmanimRepository.NIGHTFALL))
+        // Method 3's 4.65° nightfall still occurs there
+        assertNotNull(repo.getZmanim(stPeteShabbat, stPetersburg).time(ZmanimRepository.NIGHTFALL))
         assertNull(zmanim.time(ZmanimRepository.ALOT_HASHACHAR))
         assertNotNull(zmanim.time(ZmanimRepository.SUNRISE))
         assertNotNull(zmanim.time(ZmanimRepository.SUNSET))
@@ -147,8 +154,8 @@ class ZmanimHighLatitudeTest {
         assertNull(zmanim.time(ZmanimRepository.NIGHTFALL))
         assertNotNull(zmanim.time(ZmanimRepository.CHATZOT))
         assertNotNull(zmanim.time(ZmanimRepository.CHATZOT_HALAYLAH))
-        assertNull(repo.getTzaitTime(polarShabbat, longyearbyen))
-        assertNull(repo.getTzaitInstant(polarShabbat, longyearbyen))
+        assertNull(repo.reminderNightfallTime(polarShabbat, longyearbyen))
+        assertNull(repo.getReminderNightfall(polarShabbat, longyearbyen))
     }
 
     @Test
@@ -177,8 +184,9 @@ class ZmanimHighLatitudeTest {
     }
 
     @Test
-    fun `a fast in a white night has no 7_083 degree end, like the 8_5 degree nightfall`() {
-        // 17 Tammuz 5786, Thursday 2 July 2026, in Reykjavik: the sun sets but stays above 7.083°
+    fun `a fast in a white night has no end where the sun stays above the method's angle`() {
+        // 17 Tammuz 5786, Thursday 2 July 2026, in Reykjavik: the sun sets but stays above 7.083°,
+        // so above method 1's 6.45° fast end too
         val reykjavik = Location(64.1466, -21.9426, 0.0, "Atlantic/Reykjavik", "Reykjavik", "Iceland")
         val tammuz17 = LocalDate.of(2026, 7, 2)
         assertTrue(calendar.getDayInfo(tammuz17).holidays.any { it.category == HolidayCategory.FAST })
@@ -186,10 +194,12 @@ class ZmanimHighLatitudeTest {
         assertNotNull(crossings.seaLevelSunset)
         assertNull(crossings.tzaisGeonim7Point083Degrees)
 
-        val (start, end) = requireNotNull(repo.getFastTimes(tammuz17, reykjavik))
+        val (start, end) = requireNotNull(repo.getFastTimes(tammuz17, reykjavik, degrees))
         assertNull(start)
         assertNull(end)
-        assertNull(repo.getTzaitTime(tammuz17, reykjavik))
+        assertNull(repo.reminderNightfallTime(tammuz17, reykjavik))
+        // Method 2's fixed minutes always occur where the sun sets
+        assertNotNull(repo.getFastTimes(tammuz17, reykjavik, ZmanimMethod.ASHKENAZ_72_MINUTES)!!.end)
     }
 
     @Test
@@ -218,15 +228,15 @@ class ZmanimHighLatitudeTest {
                 val czc = raw(location, date)
                 val zone = ZoneId.of(location.timezoneId)
                 fun local(d: java.time.Instant?) = d?.atZone(zone)?.toLocalTime()
-                val zmanim = repo.getZmanim(date, location)
+                val zmanim = repo.getZmanim(date, location, degrees)
                 assertEquals("$date", local(czc.alos16Point1Degrees), zmanim.time(ZmanimRepository.ALOT_HASHACHAR))
-                assertEquals("$date", local(czc.misheyakir11Degrees), zmanim.time(ZmanimRepository.MISHEYAKIR))
+                assertEquals("$date", local(czc.misheyakir10Point2Degrees), zmanim.time(ZmanimRepository.MISHEYAKIR))
                 assertEquals("$date", local(czc.tzaisGeonim8Point5Degrees), zmanim.time(ZmanimRepository.NIGHTFALL))
-                assertEquals("$date", czc.tzaisGeonim8Point5Degrees, repo.getTzaitInstant(date, location))
+                assertEquals("$date", czc.tzaisGeonim8Point5Degrees, repo.getReminderNightfall(date, location))
             }
         }
         // St. Petersburg's white night is still missing nightfall and Alot, Misheyakir in mid-June
-        assertNull(repo.getTzaitTime(LocalDate.of(2027, 6, 21), stPetersburg))
+        assertNull(repo.reminderNightfallTime(LocalDate.of(2027, 6, 21), stPetersburg))
         val tammuz17 = LocalDate.of(2027, 7, 22)
         assertTrue(calendar.getDayInfo(tammuz17, inIsrael = true).holidays.any { it.category == HolidayCategory.FAST })
         val (start, end) = requireNotNull(repo.getFastTimes(tammuz17, Location.JERUSALEM))
@@ -297,7 +307,7 @@ class ZmanimHighLatitudeTest {
             assertFalse(it.name, yearHasMissingTimes(it))
         }
         // London loses only Alot in June, which doesn't earn the note
-        assertNull(repo.getZmanim(LocalDate.of(2027, 6, 21), london).time(ZmanimRepository.ALOT_HASHACHAR))
+        assertNull(repo.getZmanim(LocalDate.of(2027, 6, 21), london, degrees).time(ZmanimRepository.ALOT_HASHACHAR))
     }
 
     @Test
@@ -316,7 +326,7 @@ class ZmanimHighLatitudeTest {
     /** Whether [location] misses sunrise, sunset, candle lighting or nightfall on a day of 2027, via the repository. */
     private fun yearHasMissingTimes(location: Location): Boolean =
         generateSequence(LocalDate.of(2027, 1, 1)) { it.plusDays(1) }.takeWhile { it.year == 2027 }.any { date ->
-            val zmanim = repo.getZmanim(date, location)
+            val zmanim = repo.getZmanim(date, location, degrees)
             zmanim.time(ZmanimRepository.SUNRISE) == null || zmanim.time(ZmanimRepository.SUNSET) == null ||
                 zmanim.time(ZmanimRepository.NIGHTFALL) == null ||
                 (date.dayOfWeek == DayOfWeek.FRIDAY && repo.getShabbatInfo(date, location).candleLightingTime == null)

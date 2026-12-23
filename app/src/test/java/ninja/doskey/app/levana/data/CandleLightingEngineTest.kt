@@ -6,6 +6,7 @@ import ninja.doskey.app.levana.domain.candle.SunsetBasis
 import ninja.doskey.app.levana.domain.model.CandleLightingBasis
 import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import ninja.doskey.app.levana.domain.model.Location
+import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -194,8 +195,9 @@ class CandleLightingEngineTest {
         val info = repo.getShabbatInfo(LocalDate.of(2026, 9, 12), Location.JERUSALEM, inIsrael = true)
         assertEquals(CandleLightingBasis.AfterNightfall, info.candleLightingBasis)
         assertEquals(40, info.candleLightingMinutes)
-        val tzeit = repo.getZmanim(LocalDate.of(2026, 9, 12), Location.JERUSALEM).single { it.name == ZmanimRepository.NIGHTFALL.english }.time?.exactTime
-        assertEquals(tzeit, info.candleLightingTime?.exactTime)
+        // The method's Shabbat end (8.5° in the default method), not its weekday Tzeit row
+        val end = ZmanimMethodCalendar(ZmanimMethod.DEFAULT, LocalDate.of(2026, 9, 12), Location.JERUSALEM).shabbatEnd
+        assertEquals(end, info.candleLightingTime?.exact?.toInstant())
     }
 
     @Test

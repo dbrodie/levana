@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.data.reminderNightfallTime
 import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import android.Manifest
 import android.app.AlarmManager
@@ -201,7 +202,7 @@ class VerifyTimeZoneCrossingTest {
         assertEquals(window(fri).associateWith { listOf(at7(it, moscow)) }, morning())
         // Nightfall stays at New York tzait for every date planned before and after
         for (d in window(fri).dropLast(1)) assertEquals("tzait $d", tzaitBefore[d], tzait()[d])
-        val nyTzait = ZmanimRepository().getTzaitTime(fri, newYork)!!
+        val nyTzait = ZmanimRepository().reminderNightfallTime(fri, newYork)!!
         assertEquals(
             ZonedDateTime.of(fri, nyTzait, ny).toInstant().toEpochMilli(),
             tzait().getValue(fri).single()
@@ -323,7 +324,7 @@ class VerifyTimeZoneCrossingTest {
         // The morning notice is 09:00 in the device zone (TASK-5). Moscow and Jerusalem share
         // UTC+3 in April 2030, so this states the rule; the eastward test above checks the move.
         assertEquals(listOf(at(fri, 9, 0, moscow)), candle()[fri])
-        val tz = ZmanimRepository().getTzaitTime(fri, jerusalem)!!
+        val tz = ZmanimRepository().reminderNightfallTime(fri, jerusalem)!!
         assertEquals(
             listOf(ZonedDateTime.of(fri, tz, jerusalemZone).toInstant().toEpochMilli()),
             tzait()[fri]

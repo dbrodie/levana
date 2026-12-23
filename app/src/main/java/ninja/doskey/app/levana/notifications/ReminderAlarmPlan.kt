@@ -177,7 +177,7 @@ internal fun planReminderAlarms(
     val previousEvening = start.minusDays(1)
     if (prefs.notifyOmer && prefs.notifyOmerTzait) {
         planOmerReminders(previousEvening, notifyTzait = true, notifyMorning = false, calendarRepository) {
-            zmanimRepository.getTzaitInstant(previousEvening, location)
+            zmanimRepository.getReminderNightfall(previousEvening, location)
         }.evening?.let {
             val alarm = ReminderAlarm.OmerEvening(
                 previousEvening, it.tzaitAt, it.omerDay,
@@ -212,7 +212,7 @@ internal fun planReminderAlarms(
                 prefs.notifyOmerTzait,
                 prefs.notifyOmerMorning,
                 calendarRepository
-            ) { zmanimRepository.getTzaitInstant(date, location) }
+            ) { zmanimRepository.getReminderNightfall(date, location) }
 
             plan.evening?.let { evening ->
                 val alarm = ReminderAlarm.OmerEvening(
@@ -225,7 +225,7 @@ internal fun planReminderAlarms(
                 val morningTime = minutesToTime(prefs.notifyOmerMorningTime)
                 val triggerAt = ZonedDateTime.of(date, morningTime, deviceZone).toInstant()
                 // Its count ends at nightfall, when the evening notice announces the next one
-                val expiresAt = zmanimRepository.getTzaitInstant(date, location)
+                val expiresAt = zmanimRepository.getReminderNightfall(date, location)
                     ?.atZone(deviceZone)?.toLocalDateTime()
                     ?: date.plusDays(1).atStartOfDay()
                 val alarm = ReminderAlarm.OmerMorning(date, triggerAt, omerDay, expiresAt)
@@ -252,12 +252,13 @@ private fun candleLightingAlarm(
         date,
         location,
         prefs.candleLighting,
-        prefs.isInIsrael
+        prefs.isInIsrael,
+        prefs.zmanimMethod,
     )?.inZone(deviceZone) ?: return null
     val candleLightingAt = candleLighting.exact.toInstant()
 
     // Havdalah after the last of consecutive Shabbat / Yom Tov days
-    val end = zmanimRepository.getObservanceEnd(date, location, prefs.isInIsrael)
+    val end = zmanimRepository.getObservanceEnd(date, location, prefs.isInIsrael, prefs.zmanimMethod)
 
     val trigger = when (prefs.candleLightingNotifyMode) {
         CandleLightingNotifyMode.MORNING -> ZonedDateTime.of(
@@ -297,7 +298,8 @@ private fun laterCandleLightings(
             evening,
             location,
             prefs.candleLighting,
-            prefs.isInIsrael
+            prefs.isInIsrael,
+            prefs.zmanimMethod,
         )?.let {
             LaterCandleLighting(
                 evening,

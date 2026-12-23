@@ -91,7 +91,7 @@ Build new UI from these; add a shared composable only for a pattern that appears
 - `LevanaTheme` (`ui/theme/Theme.kt`): theme for every screen and preview; widgets use `levanaColorScheme`.
 - `LevanaTopBar`, `SearchTopBar` (`ui/navigation/`, `ui/`): the top bars.
 - `EventRow`, `EventBar`, `EventRowTitle`, `EventRowSecondary` (`ui/EventRow.kt`): any event or birthday entry, in a list or inside a card.
-- `DayCard` (`ui/daydetail/DayDetailScreen.kt`): a day's observance card (Shabbat, holiday, Rosh Chodesh, Omer, fast, Tonight) with up to two key times.
+- `DayCard` (`ui/daydetail/DayDetailScreen.kt`): a day's observance card (Shabbat, holiday, Rosh Chodesh, Omer, fast, Tonight) with every key time it has: a fast with a second end, or a havdalah with a Rabbeinu Tam line, shows three (TASK-133.1).
 - `AgendaCard` (`ui/agenda/AgendaScreen.kt`): an Agenda entry in its outlined, tonal or tinted style.
 - `SettingsSection`, `SettingsSwitchRow`, `SettingsCheckboxRow`, `SettingsStepperRow`, `OptionDialog` (`ui/settings/`): settings and any list of options.
 - `HebrewDatePickerDialog`, `HebrewDateField` (`ui/datepicker/`): the one date picker and the field that opens it.

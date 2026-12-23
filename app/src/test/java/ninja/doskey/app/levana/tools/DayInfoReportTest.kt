@@ -100,12 +100,15 @@ class DayInfoReportTest {
     @Test
     fun tishaBavNidchehStartsAtShabbatSunset() {
         val out = report("2029-07-21", "2029-07-22", "--set", "notifyFasts=true")
-        assertTrue(out, out.day("2029-07-21").contains("daily run, fast: \"Fast day\" — Tisha B'Av · Begins 19:42 · Ends 20:16"))
-        assertTrue(out, out.day("2029-07-22").contains("Fast: begins 19:42 (previous evening) · ends 20:16"))
-        // The fast ends at 7.083°, Tzeit stays at 8.5° (TASK-122); the eve's card has the start
-        assertTrue(out, out.day("2029-07-22").contains("Tisha B'Av [FAST] | Fast began, Saturday 19:42 | Fast ends 20:16"))
-        assertTrue(out, out.day("2029-07-22").contains("Tzeit hakochavim           20:23"))
-        assertTrue(out, out.day("2029-07-21").contains("Erev Tisha B'Av [FAST] | Fast begins 19:42 | Fast ends, tomorrow 20:16"))
+        // The default method begins it at Jerusalem's sunset from 786 m (the sea-level Shkia is
+        // 19:42) and ends it at 6.45°, while its Tzeit row is 4.65° (TASK-133.1); the eve's card
+        // has the start
+        assertTrue(out, out.day("2029-07-21").contains("daily run, fast: \"Fast day\" — Tisha B'Av · Begins 19:47 · Ends 20:12"))
+        assertTrue(out, out.day("2029-07-22").contains("Fast: begins 19:47 (previous evening) · ends 20:12"))
+        assertTrue(out, out.day("2029-07-22").contains("Tisha B'Av [FAST] | Fast began, Saturday 19:47 | Fast ends 20:12"))
+        assertTrue(out, out.day("2029-07-22").contains("Shkia                      19:42"))
+        assertTrue(out, out.day("2029-07-22").contains("Tzeit hakochavim           20:03"))
+        assertTrue(out, out.day("2029-07-21").contains("Erev Tisha B'Av [FAST] | Fast begins 19:47 | Fast ends, tomorrow 20:12"))
     }
 
     @Test
@@ -156,7 +159,7 @@ class DayInfoReportTest {
     fun secondsShowTheComputedTimes() {
         val friday = report("2026-12-18", "--seconds", "--all-zmanim").day("2026-12-18")
         assertTrue(friday, friday.contains("Shkia                      16:38:03"))
-        assertTrue(friday, friday.contains("Tzeit hakochavim           17:17:47"))
+        assertTrue(friday, friday.contains("Tzeit hakochavim           16:58:02"))
         assertTrue(friday, friday.contains("Candle lighting 16:02:48"))
     }
 
@@ -167,8 +170,8 @@ class DayInfoReportTest {
         assertEquals(
             listOf(
                 "2026-12-18 Fri 8 Tevet 5787 · Shabbat (coming, erev) · Parashat Vayigash | Candle lighting 16:02",
-                "2026-12-19 Sat 9 Tevet 5787 · Shabbat · Parashat Vayigash | Havdalah 17:19",
-                "2026-12-20 Sun 10 Tevet 5787 · 10 of Tevet [FAST] | Fast begins 05:16 | Fast ends 17:12 ; Fast 05:16–17:12"
+                "2026-12-19 Sat 9 Tevet 5787 · Shabbat · Parashat Vayigash | Havdalah 17:19 | Havdalah (Rabbeinu Tam) 17:56",
+                "2026-12-20 Sun 10 Tevet 5787 · 10 of Tevet [FAST] | Fast begins 04:58 | Fast ends 16:59 | Fast ends (lechumra) 17:09 ; Fast 04:58–16:59"
             ),
             days
         )

@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.ui.settings
 
+import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import ninja.doskey.app.levana.domain.model.IsraelMode
@@ -44,5 +45,6 @@ data class SettingsState(
     val notifyOmerMorning: Boolean = false,
     val notifyOmerMorningTime: Int = 420,
     val selectedZmanim: Set<String> = setOf("Netz hachama", "Shkia", "Tzeit hakochavim"),
+    val zmanimMethod: ZmanimMethod = ZmanimMethod.DEFAULT,
     val yahrzeitRules: YahrzeitRules = YahrzeitRules()
 )

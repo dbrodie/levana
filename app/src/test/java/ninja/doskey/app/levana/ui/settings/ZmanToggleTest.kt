@@ -55,8 +55,8 @@ class ZmanToggleTest {
         assertEquals(initial, vm.state.value.selectedZmanim)
 
         // Both before the preferences flow reports the first change back to the view model
-        vm.onIntent(SettingsIntent.ToggleZman("Alot hashachar", true))
-        vm.onIntent(SettingsIntent.ToggleZman("Shkia", false))
+        vm.onIntent(SettingsIntent.ToggleZman(setOf("Alot hashachar"), true))
+        vm.onIntent(SettingsIntent.ToggleZman(setOf("Shkia"), false))
         settle()
 
         val expected = setOf("Netz hachama", "Tzeit hakochavim", "Alot hashachar")
