@@ -5,9 +5,9 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-20T21:52:46Z'
-updated_date: '2026-12-23T10:07:03Z'
+updated_date: '2026-12-23T10:32:08Z'
 field_updated_at:
-  content: '2026-12-23T10:07:03.997Z'
+  content: '2026-12-23T10:32:08.205Z'
 labels:
   - review
   - halacha
@@ -113,4 +113,6 @@ Finding 8 (presets), owner decisions 2026-12-23 on preset 2:
 Owner decision (2026-12-23), preset 2 "Ashkenaz – 72 minutes", fast end: show both printed times, as HaMefarsem and Luach Hatzibur Lakewood print them (/tmp/preset2-fastend/REPORT.md). "Fast ends" = sea-level sunset + 60 fixed minutes (getTzais60); a second row "Fast ends (Rabbeinu Tam)" = sunset + 72 (getTzais72). Applies to every minor fast and Tisha B'Av (Taanit Esther too, same system). Yom Kippur ends at sunset + 72 like Shabbat. Fast start = the preset's dawn (sunrise − 72); Tisha B'Av starts at sea-level sunset. Implementation note: FastTimes today has one end; add an optional second end, shown as an extra row on the fast card and the Tisha B'Av eve card; the fast notification keeps the first (60) time only. Build it in the presets engine, together with preset 1's Rabbeinu Tam line for the end of Shabbat. Still open for preset 2: misheyakir (60 before sunrise recommended) and plag (72-to-72 day recommended, vs Ezras Torah's GRA plag).
 
 Owner decisions (2026-12-23), preset 2 "Ashkenaz – 72 minutes", last rows: follow jewishluach.com (default Kiryas Joel; rules page saved at /tmp/preset2-fastend/sources/copied_from_v3/jewishluach/). Misheyakir = sea-level sunrise − 50 fixed minutes (its "22 minutes after alos"). Plag = 10¾ hours of the 72-to-72 day (getPlagHamincha72Minutes), listed first. Add GRA lines under mincha gedolah (no 30-minute floor), mincha ketanah and plag, as it does under Shema and tefillah. This completes preset 2. Verification: jewishluach.com Borough Park (40.6323, -73.9929), 2026-12-23 and 2026-06-23, with seconds, every row including the GRA lines, against these rules computed from Levana's sea-level sunrise and sunset at the same point: all within 5 s (winter −2 to +5 s, summer −3 to +2 s; the spread comes from their sunrise/sunset differing from KosherJava's by 2-5 s). Not used from jewishluach.com: its 15-minute candle lighting (candle lighting stays the city's custom) and its nearest-minute rounding for alos, chatzot and tzeit (Levana rounds towards the stricter side, up to 1 minute apart).
+
+Owner decisions (2026-12-23), preset 3 "Eretz Yisrael, Ashkenaz": it is sky-view's (Chazon Shamayim) "Ashkenazim" method, with Itim LeBina as the second calculator of the same Tukachinsky system. Weekday nightfall follows Itim LeBina (its definitions describe 6.45°, "medium stars, about 30 minutes"); the exact printed default is being pinned down by a browser check of Itim LeBina and sky-view (/tmp/preset3-itim/REPORT.md), which also covers its fast end, sunrise and elevation rows. Kipa / Yeshiva.org.il (Dati-Leumi sites) are not this system and are not a preset.
 <!-- SECTION:NOTES:END -->
