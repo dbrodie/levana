@@ -1,12 +1,15 @@
 ---
 id: TASK-137
 title: About's city-data row links only to GeoNames
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T20:36:43Z'
-updated_date: '2026-12-23T15:13:11Z'
+updated_date: '2026-12-23T15:18:04Z'
 field_updated_at:
   content: '2026-12-23T15:13:11.095Z'
+  status: '2026-12-23T15:18:04.443Z'
+  assignee: '2026-12-23T15:18:04.443Z'
 labels:
   - about
   - licensing
@@ -14,6 +17,9 @@ dependencies: []
 workflow_history:
   - at: '2026-12-23T15:13:10Z'
     status: To Do
+  - at: '2026-12-23T15:18:04Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
