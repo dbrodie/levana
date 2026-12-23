@@ -4,7 +4,7 @@ import ninja.doskey.app.levana.domain.agenda.AgendaAssembler
 import ninja.doskey.app.levana.domain.agenda.AgendaDay
 import ninja.doskey.app.levana.domain.model.DayInfo
 import ninja.doskey.app.levana.domain.model.UserPreferences
-import ninja.doskey.app.levana.domain.model.displayCity
+import ninja.doskey.app.levana.domain.model.displayCalendar
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -47,17 +47,17 @@ class AgendaRepository(
             emptyMap()
         }
         // Times are the selected city's, like the day panel; dates and holidays are the device's
-        val city = prefs.displayCity
+        val calendar = prefs.displayCalendar
         val days = withContext(computeDispatcher) {
             // Read once per date: a festival's day n of m reads its neighbouring days too
             val dayInfos = HashMap<LocalDate, DayInfo>()
             fun dayInfo(date: LocalDate) = dayInfos.getOrPut(date) {
-                calendarRepository.getDayInfo(date, prefs.isInIsrael, prefs.showModernIsraeliHolidays)
+                calendarRepository.getDayInfo(date, calendar.inIsrael, calendar.showModernIsraeliHolidays)
             }
             generateSequence(start) { it.plusDays(1) }.takeWhile { !it.isAfter(end) }.mapNotNull { date ->
                 AgendaAssembler.day(
                     dayInfo = dayInfo(date),
-                    shabbatInfo = zmanimRepository.getShabbatInfo(date, city, prefs.candleLighting, prefs.isInIsrael, prefs.zmanimMethod),
+                    shabbatInfo = zmanimRepository.getShabbatInfo(date, calendar.location, calendar.candleLighting, calendar.inIsrael, calendar.method),
                     events = events[date].orEmpty(),
                     birthdays = birthdays[date].orEmpty(),
                     deviceEvents = deviceEvents[date].orEmpty(),

@@ -23,6 +23,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import kotlinx.coroutines.flow.first
 import ninja.doskey.app.levana.domain.model.CandleLightingSetting
+import ninja.doskey.app.levana.domain.model.deviceCalendar
 import kotlinx.coroutines.runBlocking
 
 /**
@@ -78,7 +79,7 @@ class LegacyMinhagPreferenceTest {
 
             val loaded = repo.preferences.first()
             assertEquals(legacy, CandleLightingSetting.Own(40), loaded.candleLighting)
-            assertTrue(legacy, loaded.isInIsrael)
+            assertTrue(legacy, loaded.deviceCalendar.inIsrael)
             assertEquals(legacy, expectedRules, loaded.yahrzeitRules)
 
             // Saving through the repository rewrites the store but keeps the inert legacy key

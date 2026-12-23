@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.israelMode
 import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import com.kosherjava.zmanim.ComprehensiveZmanimCalendar
@@ -46,7 +47,7 @@ class PostMidnightCandleLightingTest {
             candleLightingNotifyMode = mode,
             candleLightingHoursBefore = hoursBefore,
             candleLightingMorningTime = 9 * 60,
-            isInIsrael = inIsrael,
+            israelMode = israelMode(inIsrael),
             notifyOmer = false
         )
 

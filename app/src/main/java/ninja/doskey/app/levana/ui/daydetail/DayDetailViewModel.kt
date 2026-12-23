@@ -11,7 +11,7 @@ import ninja.doskey.app.levana.data.SystemCalendarRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.domain.model.CalendarEvent
 import ninja.doskey.app.levana.device.DeviceContext
-import ninja.doskey.app.levana.domain.model.displayCity
+import ninja.doskey.app.levana.domain.model.displayCalendar
 import ninja.doskey.app.levana.domain.model.isSelectedIn
 import ninja.doskey.app.levana.domain.model.inDayOrder
 import ninja.doskey.app.levana.ui.otherClockCityName
@@ -88,19 +88,15 @@ class DayDetailViewModel(
             if (!keepContent) _state.value = _state.value.copy(isLoading = true)
             val prefs = preferencesRepository.preferences.first()
             // The day panel's times are the selected city's; everything else follows the device
-            val location = prefs.displayCity
-            val dayInfo = calendarRepository.getDayInfo(
-                date,
-                prefs.isInIsrael,
-                prefs.showModernIsraeliHolidays
-            )
-            val shabbatInfo = zmanimRepository.getShabbatInfo(
-                date,
-                location,
-                prefs.candleLighting,
-                prefs.isInIsrael,
-                prefs.zmanimMethod,
-            )
+            val calendar = prefs.displayCalendar
+            val location = calendar.location
+            val method = calendar.method
+            val dayInfoOn = { d: LocalDate -> calendarRepository.getDayInfo(d, calendar.inIsrael, calendar.showModernIsraeliHolidays) }
+            val shabbatInfoOn = { d: LocalDate ->
+                zmanimRepository.getShabbatInfo(d, location, calendar.candleLighting, calendar.inIsrael, method)
+            }
+            val dayInfo = dayInfoOn(date)
+            val shabbatInfo = shabbatInfoOn(date)
 
             val personalEvents =
                 personalEventRepository.getEventsForDate(date)
@@ -127,26 +123,23 @@ class DayDetailViewModel(
                 emptyList()
             }
 
-            val allZmanim = zmanimRepository.getZmanim(date, location, prefs.zmanimMethod)
+            val allZmanim = zmanimRepository.getZmanim(date, location, method)
             val halachicTimes = allZmanim.filter { it.isSelectedIn(prefs.selectedZmanim) }
 
-            val dayInfoOn = { d: LocalDate -> calendarRepository.getDayInfo(d, prefs.isInIsrael, prefs.showModernIsraeliHolidays) }
             val nextDate = date.plusDays(1)
-            val nextDay = dayInfoOn(nextDate).copy(
-                shabbatInfo = zmanimRepository.getShabbatInfo(nextDate, location, prefs.candleLighting, prefs.isInIsrael, prefs.zmanimMethod)
-            )
+            val nextDay = dayInfoOn(nextDate).copy(shabbatInfo = shabbatInfoOn(nextDate))
             val day = dayInfo.copy(shabbatInfo = shabbatInfo)
             val deviceNow = deviceContext.now(prefs)
             val isToday = date == deviceNow.today
             val now = deviceNow.instant.takeIf { isToday }
             // Tomorrow begins at today's sunset, the rule the holiday notices use too
-            val sunset = zmanimRepository.getObservanceStart(nextDate, location, prefs.zmanimMethod)
+            val sunset = zmanimRepository.getObservanceStart(nextDate, location, method)
             val evening = now != null && sunset != null && now >= sunset
             val rows = zmanRows(halachicTimes, now)
 
             // In the evening, once today's rows are all past, Tonight names tomorrow's first one
             val nextZman = if (evening && rows.none { it.status == ZmanRowStatus.NEXT }) {
-                zmanimRepository.getZmanim(nextDate, location, prefs.zmanimMethod)
+                zmanimRepository.getZmanim(nextDate, location, method)
                     .filter { it.isSelectedIn(prefs.selectedZmanim) }
                     .minByOrNull { zmanInstant(it) ?: Instant.MAX }
                     ?.takeIf { it.time != null }
@@ -166,7 +159,7 @@ class DayDetailViewModel(
                 allZmanim = allZmanim,
                 halachicTimes = halachicTimes,
                 zmanRows = rows,
-                dayCards = buildDayCards(day, nextDay, dayInfoOn, prefs.isInIsrael) { zmanimRepository.getFastTimes(it, location, prefs.zmanimMethod) },
+                dayCards = buildDayCards(day, nextDay, dayInfoOn, calendar.inIsrael) { zmanimRepository.getFastTimes(it, location, method) },
                 tonight = if (evening) buildTonight(nextDay, dayInfoOn, nextZman) else null,
                 isToday = isToday,
                 cityName = location.name,

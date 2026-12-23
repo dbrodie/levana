@@ -7,9 +7,12 @@ import java.time.ZoneId
 import ninja.doskey.app.levana.data.CalendarRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.device.DeviceNow
+import ninja.doskey.app.levana.domain.model.IsraelMode
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.SavedLocation
 import ninja.doskey.app.levana.domain.model.UserPreferences
+import ninja.doskey.app.levana.domain.model.calendarAt
+import ninja.doskey.app.levana.domain.model.deviceCalendar
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -18,10 +21,10 @@ import org.junit.Test
 class TodayWidgetSnapshotsTest {
 
     private val snapshots = TodayWidgetSnapshots(ZmanimRepository(), CalendarRepository())
-    private val jerusalem = UserPreferences(currentLocation = Location.JERUSALEM, isInIsrael = true)
+    private val jerusalem = UserPreferences(currentLocation = Location.JERUSALEM, israelMode = IsraelMode.ISRAEL)
     private val newYork = UserPreferences(
         currentLocation = Location(40.7128, -74.006, "America/New_York", "New York"),
-        isInIsrael = false,
+        israelMode = IsraelMode.DIASPORA,
     )
     private val tromso = UserPreferences(
         currentLocation = Location(69.6492, 18.9553, "Europe/Oslo", "Tromsø"),
@@ -35,7 +38,7 @@ class TodayWidgetSnapshotsTest {
     @Test
     fun `next zman is the next selected time later today`() {
         val today = LocalDate.of(2026, 10, 29)
-        val next = snapshots.nextZman(jerusalem, jerusalem.currentLocation, today, at(today, "12:00", jerusalem))
+        val next = snapshots.nextZman(jerusalem, jerusalem.deviceCalendar, today, at(today, "12:00", jerusalem))
         assertEquals("Shkia", next?.name)
         assertEquals(today, next?.at?.exact?.toLocalDate())
     }
@@ -43,7 +46,7 @@ class TodayWidgetSnapshotsTest {
     @Test
     fun `next zman rolls to tomorrow's first selected time after the last one passes`() {
         val today = LocalDate.of(2026, 10, 29)
-        val next = snapshots.nextZman(jerusalem, jerusalem.currentLocation, today, at(today, "23:00", jerusalem))
+        val next = snapshots.nextZman(jerusalem, jerusalem.deviceCalendar, today, at(today, "23:00", jerusalem))
         assertEquals("Netz hachama", next?.name)
         assertEquals(today.plusDays(1), next?.at?.exact?.toLocalDate())
     }
@@ -52,14 +55,14 @@ class TodayWidgetSnapshotsTest {
     fun `no next zman when nothing is selected`() {
         val today = LocalDate.of(2026, 10, 29)
         val prefs = jerusalem.copy(selectedZmanim = emptySet())
-        assertNull(snapshots.nextZman(prefs, prefs.currentLocation, today, at(today, "12:00", prefs)))
+        assertNull(snapshots.nextZman(prefs, prefs.deviceCalendar, today, at(today, "12:00", prefs)))
     }
 
     // --- Shabbat / Yom Tov window ---
 
     @Test
     fun `weekday shows the coming Shabbat`() {
-        val times = snapshots.shabbatTimes(jerusalem, jerusalem.currentLocation, LocalDate.of(2026, 10, 29))!!
+        val times = snapshots.shabbatTimes(jerusalem.deviceCalendar, LocalDate.of(2026, 10, 29))!!
         assertEquals(LocalDate.of(2026, 10, 30), times.candleLightingDate)
         assertEquals(LocalDate.of(2026, 10, 31), times.havdalahDate)
         assertNotNull(times.candleLighting)
@@ -68,14 +71,14 @@ class TodayWidgetSnapshotsTest {
 
     @Test
     fun `Shabbat itself still shows its own times`() {
-        val times = snapshots.shabbatTimes(jerusalem, jerusalem.currentLocation, LocalDate.of(2026, 10, 31))!!
+        val times = snapshots.shabbatTimes(jerusalem.deviceCalendar, LocalDate.of(2026, 10, 31))!!
         assertEquals(LocalDate.of(2026, 10, 30), times.candleLightingDate)
         assertEquals(LocalDate.of(2026, 10, 31), times.havdalahDate)
     }
 
     @Test
     fun `Sunday rolls to the next Shabbat`() {
-        val times = snapshots.shabbatTimes(jerusalem, jerusalem.currentLocation, LocalDate.of(2026, 11, 1))!!
+        val times = snapshots.shabbatTimes(jerusalem.deviceCalendar, LocalDate.of(2026, 11, 1))!!
         assertEquals(LocalDate.of(2026, 11, 6), times.candleLightingDate)
         assertEquals(LocalDate.of(2026, 11, 7), times.havdalahDate)
     }
@@ -84,11 +87,11 @@ class TodayWidgetSnapshotsTest {
     fun `Rosh Hashanah after Shabbat is one run from Friday to Sunday havdalah`() {
         // Rosh Hashanah 5787 falls on Shabbat 12 and Sunday 13 September 2026
         for (day in 10..13) {
-            val times = snapshots.shabbatTimes(jerusalem, jerusalem.currentLocation, LocalDate.of(2026, 9, day))!!
+            val times = snapshots.shabbatTimes(jerusalem.deviceCalendar, LocalDate.of(2026, 9, day))!!
             assertEquals(LocalDate.of(2026, 9, 11), times.candleLightingDate)
             assertEquals(LocalDate.of(2026, 9, 13), times.havdalahDate)
         }
-        val after = snapshots.shabbatTimes(jerusalem, jerusalem.currentLocation, LocalDate.of(2026, 9, 14))!!
+        val after = snapshots.shabbatTimes(jerusalem.deviceCalendar, LocalDate.of(2026, 9, 14))!!
         assertEquals(LocalDate.of(2026, 9, 18), after.candleLightingDate)
     }
 
@@ -96,18 +99,18 @@ class TodayWidgetSnapshotsTest {
     fun `midweek Pesach ends on Yom Tov in Israel but joins Shabbat in the Diaspora`() {
         // 15 Nisan 5786 is Thursday 2 April 2026
         val today = LocalDate.of(2026, 3, 30)
-        val israel = snapshots.shabbatTimes(jerusalem, jerusalem.currentLocation, today)!!
+        val israel = snapshots.shabbatTimes(jerusalem.deviceCalendar, today)!!
         assertEquals(LocalDate.of(2026, 4, 1), israel.candleLightingDate)
         assertEquals(LocalDate.of(2026, 4, 2), israel.havdalahDate)
 
-        val diaspora = snapshots.shabbatTimes(newYork, newYork.currentLocation, today)!!
+        val diaspora = snapshots.shabbatTimes(newYork.deviceCalendar, today)!!
         assertEquals(LocalDate.of(2026, 4, 1), diaspora.candleLightingDate)
         assertEquals(LocalDate.of(2026, 4, 4), diaspora.havdalahDate)
     }
 
     @Test
     fun `high latitude keeps the dates when times are missing`() {
-        val times = snapshots.shabbatTimes(tromso, tromso.currentLocation, LocalDate.of(2026, 6, 17))!!
+        val times = snapshots.shabbatTimes(tromso.deviceCalendar, LocalDate.of(2026, 6, 17))!!
         assertEquals(LocalDate.of(2026, 6, 19), times.candleLightingDate)
         assertEquals(LocalDate.of(2026, 6, 20), times.havdalahDate)
         assertNull(times.havdalah)
@@ -167,6 +170,6 @@ class TodayWidgetSnapshotsTest {
         val selected = snapshots.build(nySelected, device(now, zone, nySelected))
         assertEquals(snapshots.build(jerusalem, device(now, zone, jerusalem)), selected)
         assertEquals("Jerusalem", selected.locationName)
-        assertEquals(snapshots.shabbatTimes(jerusalem, Location.JERUSALEM, today), selected.shabbat)
+        assertEquals(snapshots.shabbatTimes(jerusalem.calendarAt(Location.JERUSALEM), today), selected.shabbat)
     }
 }

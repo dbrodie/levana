@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.data
 
+import ninja.doskey.app.levana.calendarContext
 import ninja.doskey.app.levana.domain.model.HolidayCategory
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.notifications.fastReminders
@@ -58,7 +59,7 @@ class TaanitBechorotTest {
     fun `no fast notification, no fast times, but the fast icon`() {
         for (date in listOf(thursday2025, erevPesach2027)) {
             for (inIsrael in listOf(false, true)) {
-                assertEquals(emptyList<Any>(), fastReminders(date.minusDays(1), newYork, inIsrael, calendar, zmanim))
+                assertEquals(emptyList<Any>(), fastReminders(date.minusDays(1), calendarContext(newYork, inIsrael), calendar, zmanim))
             }
             assertNull(zmanim.getFastTimes(date, newYork))
             val dayInfoOn = { d: LocalDate -> calendar.getDayInfo(d) }

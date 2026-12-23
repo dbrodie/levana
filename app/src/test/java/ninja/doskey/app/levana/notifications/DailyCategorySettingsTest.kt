@@ -1,10 +1,12 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.domain.model.IsraelMode
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.SavedLocation
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import ninja.doskey.app.levana.domain.model.YahrzeitFirstYear
 import ninja.doskey.app.levana.domain.model.YahrzeitRules
+import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import ninja.doskey.app.levana.notifications.DailyCategory.FASTS
 import ninja.doskey.app.levana.notifications.DailyCategory.HOLIDAYS
 import ninja.doskey.app.levana.notifications.DailyCategory.PERSONAL_EVENTS
@@ -43,7 +45,7 @@ class DailyCategorySettingsTest {
         assertEquals(listOf(setOf(FASTS)), set { it.copy(notifyFasts = true) })
         assertEquals(listOf(setOf(PERSONAL_EVENTS)), set { it.copy(notifyPersonalEvents = true) })
         assertEquals(listOf(setOf(HOLIDAYS)), set { it.copy(holidayNotifyDaysBefore = 3) })
-        assertEquals(listOf(setOf(HOLIDAYS, FASTS)), set { it.copy(isInIsrael = true) })
+        assertEquals(listOf(setOf(HOLIDAYS, FASTS)), set { it.copy(israelMode = IsraelMode.ISRAEL) })
         // Fast times are the device position's; the selected city is display-only (TASK-5)
         assertEquals(
             "selected city",
@@ -52,7 +54,10 @@ class DailyCategorySettingsTest {
                 it.copy(savedLocations = listOf(SavedLocation("ny", newYork)), activeLocationId = "ny")
             }
         )
-        assertEquals("device position", listOf(setOf(FASTS)), set { it.copy(currentLocation = newYork) })
+        // The device position's sunset is when a holiday notice's "tonight" begins, and the fast times'
+        assertEquals("device position", listOf(setOf(HOLIDAYS, FASTS)), set { it.copy(currentLocation = newYork) })
+        // So is the zmanim method's (TASK-138): both follow the device's calendar context
+        assertEquals("method", listOf(setOf(HOLIDAYS, FASTS)), set { it.copy(zmanimMethod = ZmanimMethod.CHABAD) })
         assertEquals(
             listOf(setOf(PERSONAL_EVENTS)),
             set { it.copy(yahrzeitRules = YahrzeitRules(firstYear = YahrzeitFirstYear.entries.last())) }

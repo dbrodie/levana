@@ -13,6 +13,7 @@ import ninja.doskey.app.levana.device.DeviceNow
 import ninja.doskey.app.levana.domain.model.HebrewDay
 import ninja.doskey.app.levana.domain.model.HebrewMonth
 import ninja.doskey.app.levana.domain.model.HolidayCategory
+import ninja.doskey.app.levana.domain.model.IsraelMode
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import ninja.doskey.app.levana.ui.calendar.monthGridWeeks
@@ -26,10 +27,10 @@ class MonthWidgetSnapshotsTest {
 
     private val snapshots = MonthWidgetSnapshots(CalendarRepository())
     private val jerusalemZone = ZoneId.of("Asia/Jerusalem")
-    private val israel = UserPreferences(currentLocation = Location.JERUSALEM, isInIsrael = true)
+    private val israel = UserPreferences(currentLocation = Location.JERUSALEM, israelMode = IsraelMode.ISRAEL)
     private val diaspora = UserPreferences(
         currentLocation = Location(40.7128, -74.006, "America/New_York", "New York"),
-        isInIsrael = false,
+        israelMode = IsraelMode.DIASPORA,
     )
 
     private fun device(date: LocalDate, time: String = "15:00", zone: ZoneId = jerusalemZone) =

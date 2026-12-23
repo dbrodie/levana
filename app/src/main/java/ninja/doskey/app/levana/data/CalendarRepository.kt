@@ -3,6 +3,7 @@ package ninja.doskey.app.levana.data
 import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import com.kosherjava.zmanim.hebrewcalendar.JewishDate
 import ninja.doskey.app.levana.domain.model.DayInfo
+import ninja.doskey.app.levana.domain.model.HebrewCalendar
 import ninja.doskey.app.levana.domain.model.HebrewDateText
 import ninja.doskey.app.levana.domain.model.HebrewDay
 import ninja.doskey.app.levana.domain.model.HebrewMonth
@@ -34,13 +35,13 @@ class CalendarRepository {
     ): List<HebrewDay> {
         val daysInMonth = hebrewYearMonth.daysInMonth()
         return (1..daysInMonth).map { day ->
-            val jc = JewishCalendar(
+            val jc = HebrewCalendar.of(
                 hebrewYearMonth.year,
                 hebrewYearMonth.jewishDateMonth,
-                day
+                day,
+                inIsrael,
+                showModernIsraeli
             )
-            jc.setInIsrael(inIsrael)
-            jc.setUseModernHolidays(showModernIsraeli)
             toHebrewDay(jc, jc.localDate, showModernIsraeli)
         }
     }
@@ -100,7 +101,7 @@ class CalendarRepository {
 
         val specialShabbat = getSpecialShabbat(jewishCalendar)
 
-        val molad = if (jewishCalendar.isShabbosMevorchim) moladBlessedOn(date) else null
+        val molad = if (jewishCalendar.isShabbosMevorchim) moladBlessedOn(date, inIsrael) else null
 
         val omerDay = jewishCalendar.dayOfOmer.let {
             if (it == -1) null else it
@@ -145,8 +146,8 @@ class CalendarRepository {
      * reckoning that molad announcements use; getMoladAsInstant() is the same instant in civil
      * time and would differ by about 21 minutes (an hour more in Israeli summer time).
      */
-    private fun moladBlessedOn(date: LocalDate): Molad {
-        val next = createJewishCalendar(date.plusDays(8))
+    private fun moladBlessedOn(date: LocalDate, inIsrael: Boolean): Molad {
+        val next = createJewishCalendar(date.plusDays(8), inIsrael)
         val molad = next.molad
         return Molad(
             month = HebrewMonth.from(next.jewishMonth, next.isJewishLeapYear),
@@ -157,12 +158,8 @@ class CalendarRepository {
         )
     }
 
-    private fun createJewishCalendar(date: LocalDate, inIsrael: Boolean = false, useModernHolidays: Boolean = true): JewishCalendar {
-        return JewishCalendar(date).apply {
-            setInIsrael(inIsrael)
-            setUseModernHolidays(useModernHolidays)
-        }
-    }
+    private fun createJewishCalendar(date: LocalDate, inIsrael: Boolean, useModernHolidays: Boolean = true): JewishCalendar =
+        HebrewCalendar.of(date, inIsrael, useModernHolidays)
 
     private fun toHebrewDay(jewishCalendar: JewishCalendar, date: LocalDate, showModernIsraeli: Boolean = true): HebrewDay {
         val hasCandles = date.dayOfWeek == DayOfWeek.FRIDAY ||

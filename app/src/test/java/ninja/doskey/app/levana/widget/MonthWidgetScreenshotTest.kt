@@ -14,6 +14,7 @@ import java.time.ZoneId
 import kotlinx.coroutines.runBlocking
 import ninja.doskey.app.levana.data.CalendarRepository
 import ninja.doskey.app.levana.device.DeviceNow
+import ninja.doskey.app.levana.domain.model.IsraelMode
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import ninja.doskey.app.levana.screenshots.ScreenshotTest
@@ -49,7 +50,7 @@ class MonthWidgetScreenshotTest(private val variant: ScreenshotTest.Variant) {
         val zone = ZoneId.of("Asia/Jerusalem")
         val now = DeviceNow(LocalDate.of(2026, 10, 29).atTime(LocalTime.NOON).atZone(zone).toInstant(), zone, Location.JERUSALEM)
         val snapshot = MonthWidgetSnapshots(CalendarRepository())
-            .build(UserPreferences(currentLocation = Location.JERUSALEM, isInIsrael = true), now)
+            .build(UserPreferences(currentLocation = Location.JERUSALEM, israelMode = IsraelMode.ISRAEL), now)
         val light = levanaColorScheme(activity, darkTheme = false, snapshot.holidayTheme, materialYou = false)
         val dark = levanaColorScheme(activity, darkTheme = true, snapshot.holidayTheme, materialYou = false)
 

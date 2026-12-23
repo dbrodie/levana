@@ -11,12 +11,11 @@ import ninja.doskey.app.levana.data.PreferencesRepository
 import ninja.doskey.app.levana.data.SystemCalendarRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.device.DeviceContext
-import ninja.doskey.app.levana.domain.model.ZmanimMethod
-import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import ninja.doskey.app.levana.domain.model.HebrewDay
 import ninja.doskey.app.levana.domain.model.HebrewYearMonth
-import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.UserPreferences
+import ninja.doskey.app.levana.domain.model.CalendarContext
+import ninja.doskey.app.levana.domain.model.displayCalendar
 import ninja.doskey.app.levana.domain.model.displayCity
 import ninja.doskey.app.levana.domain.model.inDayOrder
 import ninja.doskey.app.levana.ui.ChangeRefresher
@@ -254,11 +253,9 @@ class CalendarViewModel(
     }
 
     private suspend fun loadMonthDaysOnly(yearMonth: YearMonth): List<HebrewDay> = markDays(
-        calendarRepository.getMonthDays(
-            yearMonth,
-            currentPrefs.isInIsrael,
-            currentPrefs.showModernIsraeliHolidays
-        )
+        currentPrefs.displayCalendar.let { calendar ->
+            calendarRepository.getMonthDays(yearMonth, calendar.inIsrael, calendar.showModernIsraeliHolidays)
+        }
     )
 
     /**
@@ -284,14 +281,14 @@ class CalendarViewModel(
             emptyMap()
         }
 
-        val city = prefs.displayCity
+        val calendar = prefs.displayCalendar
         return days.map { day ->
             val date = day.gregorianDate
             val personalTitles = events[date].orEmpty().map { it.event.title } +
                 birthdays[date].orEmpty().map { it.birthday.contactName }
             // The Agenda's and day sheet's order (TASK-116), not the provider's start order.
             val deviceEvents = systemEvents[date].orEmpty().inDayOrder(date)
-            day.withEveningTimes(zmanimRepository, city, prefs.candleLighting, prefs.isInIsrael, prefs.zmanimMethod).copy(
+            day.withEveningTimes(zmanimRepository, calendar).copy(
                 hasPersonalEvent = personalTitles.isNotEmpty(),
                 personalEventTitles = personalTitles,
                 systemEventColors = deviceEvents.map { it.calendarColor }.distinct().take(SystemCalendarRepository.MAX_DOTS),
@@ -345,11 +342,9 @@ class CalendarViewModel(
     }
 
     private suspend fun loadHebrewMonthDaysOnly(hym: HebrewYearMonth): List<HebrewDay> = markDays(
-        calendarRepository.getHebrewMonthDays(
-            hym,
-            currentPrefs.isInIsrael,
-            currentPrefs.showModernIsraeliHolidays
-        )
+        currentPrefs.displayCalendar.let { calendar ->
+            calendarRepository.getHebrewMonthDays(hym, calendar.inIsrael, calendar.showModernIsraeliHolidays)
+        }
     )
 
     private fun loadHebrewMonth(hym: HebrewYearMonth, keepContent: Boolean = false) {
@@ -403,23 +398,18 @@ class CalendarViewModel(
 }
 
 /**
- * This day with its evening's candle lighting or havdalah in [city], by
- * [ZmanimRepository.getShabbatInfo]'s transition rules (the day sheet's and reminders'): a
- * Shabbat followed by Yom Tov gets candle lighting at nightfall and no havdalah. Only an evening
- * with candles, or a holy day whose evening may end with havdalah, is computed.
+ * This day with its evening's candle lighting or havdalah at [calendar]'s place (the displayed
+ * city), by [ZmanimRepository.getShabbatInfo]'s transition rules (the day sheet's and
+ * reminders'): a Shabbat followed by Yom Tov gets candle lighting at nightfall and no havdalah.
+ * Only an evening with candles, or a holy day whose evening may end with havdalah, is computed.
  */
-internal fun HebrewDay.withEveningTimes(
-    zmanimRepository: ZmanimRepository,
-    city: Location,
-    candleLighting: CandleLightingSetting,
-    inIsrael: Boolean,
-    method: ZmanimMethod = ZmanimMethod.DEFAULT,
-): HebrewDay {
+internal fun HebrewDay.withEveningTimes(zmanimRepository: ZmanimRepository, calendar: CalendarContext): HebrewDay {
     val date = gregorianDate
+    val inIsrael = calendar.inIsrael
     if (!zmanimRepository.hasCandles(date, inIsrael) && !zmanimRepository.hasCandles(date.minusDays(1), inIsrael)) {
         return this
     }
-    val info = zmanimRepository.getShabbatInfo(date, city, candleLighting, inIsrael, method)
+    val info = zmanimRepository.getShabbatInfo(date, calendar.location, calendar.candleLighting, inIsrael, calendar.method)
     return copy(
         candleLightingTime = info.candleLightingTime.takeIf { info.hasCandleLighting },
         hasHavdalah = info.hasHavdalah,

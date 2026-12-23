@@ -15,13 +15,16 @@ import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import ninja.doskey.app.levana.MainActivity
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.data.HolidayMapper
+import ninja.doskey.app.levana.data.PreferencesRepository
 import ninja.doskey.app.levana.device.DeviceContext
+import ninja.doskey.app.levana.domain.model.deviceCalendar
 import ninja.doskey.app.levana.notifications.NotificationPoster
 import java.time.format.TextStyle
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
@@ -29,14 +32,17 @@ import org.koin.android.ext.android.inject
 class HebrewDateTileService : TileService() {
 
     private val deviceContext: DeviceContext by inject()
+    private val preferencesRepository: PreferencesRepository by inject()
     private val serviceScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
     override fun onStartListening() {
         val tile = qsTile ?: return
 
         serviceScope.launch {
-            val today = deviceContext.today()
-            val jc = JewishCalendar(today)
+            val prefs = preferencesRepository.preferences.first()
+            val today = deviceContext.now(prefs).today
+            // The holiday under the user's Israel / Diaspora mode, as the calendar shows it
+            val jc = prefs.deviceCalendar.jewishCalendar(today)
 
             // Effective resources include both an app override and the system-language fallback.
             val isHebrew = resources.configuration.locales[0].language in setOf("he", "iw")

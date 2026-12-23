@@ -8,6 +8,7 @@ import ninja.doskey.app.levana.domain.candle.ruleAt
 import ninja.doskey.app.levana.domain.model.CandleLightingBasis
 import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import ninja.doskey.app.levana.domain.model.FastTimes
+import ninja.doskey.app.levana.domain.model.HebrewCalendar
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.ObservanceEnd
 import ninja.doskey.app.levana.domain.model.ShabbatInfo
@@ -287,7 +288,8 @@ class ZmanimRepository {
      * Yom Kippur isn't one: its Yom Tov candle lighting and havdalah stand for it.
      */
     fun getFastTimes(date: LocalDate, location: Location, method: ZmanimMethod = ZmanimMethod.DEFAULT): FastTimes? {
-        val jc = createJewishCalendar(date)
+        // The fast days are the same in Israel and the Diaspora
+        val jc = createJewishCalendar(date, inIsrael = false)
         val yomTovIndex = jc.yomTovIndex
         if (yomTovIndex < 0) return null
 
@@ -333,8 +335,9 @@ class ZmanimRepository {
         ZmanimMethodCalendar(method, SAMPLE_DATE, location).lines()
             .map { SelectableZman(it.name, it.keys) }
 
-    private fun createJewishCalendar(date: LocalDate, inIsrael: Boolean = false): JewishCalendar =
-        JewishCalendar(date).apply { setInIsrael(inIsrael) }
+    /** Only holy days and fasts are read, which the modern Israeli holidays never are. */
+    private fun createJewishCalendar(date: LocalDate, inIsrael: Boolean): JewishCalendar =
+        HebrewCalendar.of(date, inIsrael, useModernHolidays = false)
 
     /** [date] at its exact moment, seconds kept, in [location]'s zone; rounded only when shown. */
     private fun clock(instant: Instant?, rounding: TimeRounding, location: Location): ZmanClock? = instant?.let {

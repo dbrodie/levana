@@ -1,7 +1,7 @@
 package ninja.doskey.app.levana.notifications
 
+import ninja.doskey.app.levana.domain.model.CalendarContext
 import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
-import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import android.content.Context
 import android.util.Log
 import ninja.doskey.app.levana.data.CalendarRepository
@@ -11,8 +11,8 @@ import ninja.doskey.app.levana.domain.model.YahrzeitRules
 import ninja.doskey.app.levana.data.PreferencesRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
 import ninja.doskey.app.levana.device.DeviceContext
-import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.UserPreferences
+import ninja.doskey.app.levana.domain.model.deviceCalendar
 import java.time.Clock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -36,14 +36,16 @@ internal data class AlarmSettings(
     val candleLightingNotifyMode: CandleLightingNotifyMode,
     val candleLightingMorningTime: Int,
     val candleLightingHoursBefore: Int,
-    val candleLighting: CandleLightingSetting,
     val notifyOmer: Boolean,
     val notifyOmerTzait: Boolean,
     val notifyOmerMorning: Boolean,
     val notifyOmerMorningTime: Int,
-    /** The device position; the selected city has no say in reminders. */
-    val devicePosition: Location,
-    val isInIsrael: Boolean,
+    /**
+     * The device's calendar context: its position (the selected city has no say in reminders),
+     * the Israel mode, the candle lighting and the zmanim method that candle lighting at
+     * nightfall and havdalah follow.
+     */
+    val calendar: CalendarContext,
     val devDateOverride: java.time.LocalDate?
 )
 
@@ -52,13 +54,11 @@ internal fun UserPreferences.alarmSettings() = AlarmSettings(
     candleLightingNotifyMode = candleLightingNotifyMode,
     candleLightingMorningTime = candleLightingMorningTime,
     candleLightingHoursBefore = candleLightingHoursBefore,
-    candleLighting = candleLighting,
     notifyOmer = notifyOmer,
     notifyOmerTzait = notifyOmerTzait,
     notifyOmerMorning = notifyOmerMorning,
     notifyOmerMorningTime = notifyOmerMorningTime,
-    devicePosition = currentLocation,
-    isInIsrael = isInIsrael,
+    calendar = deviceCalendar,
     devDateOverride = devDateOverride
 )
 

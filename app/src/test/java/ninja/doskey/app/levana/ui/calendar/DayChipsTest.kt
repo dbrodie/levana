@@ -4,7 +4,7 @@ import ninja.doskey.app.levana.data.reminderNightfallTime
 import ninja.doskey.app.levana.asZman
 import ninja.doskey.app.levana.domain.model.TimeRounding
 import ninja.doskey.app.levana.ui.formatCompactZmanTime
-import ninja.doskey.app.levana.domain.model.CandleLightingSetting
+import ninja.doskey.app.levana.calendarContext
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
@@ -114,7 +114,7 @@ class DayChipsTest {
 
     private fun chipsOn(date: LocalDate, israel: Boolean = false): List<DayChip> {
         val city = if (israel) Location.JERUSALEM else newYork
-        val day = calendar.getHebrewDay(date, israel).withEveningTimes(zmanim, city, CandleLightingSetting.LocalCustom, israel)
+        val day = calendar.getHebrewDay(date, israel).withEveningTimes(zmanim, calendarContext(city, israel))
         return dayChips(day, holiday = null, parsha = null, untitledEvent = untitled)
     }
 

@@ -5,7 +5,9 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import ninja.doskey.app.levana.R
+import ninja.doskey.app.levana.domain.model.CalendarContext
 import ninja.doskey.app.levana.domain.model.UserPreferences
+import ninja.doskey.app.levana.domain.model.deviceCalendar
 import java.time.LocalDate
 
 /** Holiday accents adapt the Claude Design tone pairs; surfaces remain neutral. */
@@ -62,23 +64,25 @@ enum class HolidayTheme(
 
 /**
  * The holiday theme the app shows on [date]: the Developer Settings forced theme when set,
- * otherwise the date's holiday when dynamic holiday colors are on. Shared by the app and
- * the home-screen widgets.
+ * otherwise the date's holiday when dynamic holiday colors are on, under the user's Israel /
+ * Diaspora mode. Shared by the app and the home-screen widgets.
  */
 fun activeHolidayTheme(prefs: UserPreferences, date: LocalDate): HolidayTheme? {
     val forced = prefs.devForceHolidayTheme?.let { name ->
         HolidayTheme.entries.firstOrNull { it.name == name }
     }
-    return forced ?: if (prefs.dynamicHolidayTheme) HolidayThemeResolver.resolve(date) else null
+    return forced ?: if (prefs.dynamicHolidayTheme) HolidayThemeResolver.resolve(date, prefs.deviceCalendar) else null
 }
 
 object HolidayThemeResolver {
 
-    /** The theme for the device's [date] ([ninja.doskey.app.levana.device.DeviceContext]). */
-    fun resolve(date: LocalDate): HolidayTheme? {
-        val jc = JewishCalendar(date)
-        return resolveFromCalendar(jc)
-    }
+    /**
+     * The theme for the device's [date] ([ninja.doskey.app.levana.device.DeviceContext]) under
+     * [calendar]'s mode: in Israel the Diaspora's extra festival day (the eighth of Pesach, the
+     * second of Shavuot, Simchat Torah on 23 Tishrei) has none (TASK-138).
+     */
+    fun resolve(date: LocalDate, calendar: CalendarContext): HolidayTheme? =
+        resolveFromCalendar(calendar.jewishCalendar(date))
 
     private fun resolveFromCalendar(jc: JewishCalendar): HolidayTheme? {
         val index = jc.yomTovIndex

@@ -5,6 +5,7 @@ import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import ninja.doskey.app.levana.data.CalendarRepository
 import ninja.doskey.app.levana.data.ZmanimRepository
+import ninja.doskey.app.levana.domain.model.IsraelMode
 import ninja.doskey.app.levana.domain.model.Location
 import ninja.doskey.app.levana.domain.model.UserPreferences
 import org.junit.Assert.assertEquals
@@ -311,7 +312,7 @@ class ReminderAlarmPlanTest {
     fun `Pesach window - diaspora lists the second night from tzait on the erev reminder, Israel does not`() {
         val erev = firstNightCivil.minusDays(1)
         val dia = run(erev.minusDays(1), LocalTime.of(5, 0), morningCandles)
-        val isr = run(erev.minusDays(1), LocalTime.of(5, 0), morningCandles.copy(isInIsrael = true), location = jlm, device = jlmZone)
+        val isr = run(erev.minusDays(1), LocalTime.of(5, 0), morningCandles.copy(israelMode = IsraelMode.ISRAEL), location = jlm, device = jlmZone)
         // 15 Nisan 5787 is a Thursday, so its evening is Yom Tov into Yom Tov
         assertEquals(DayOfWeek.THURSDAY, firstNightCivil.dayOfWeek)
         // No reminder on Yom Tov itself (TASK-111): the erev reminder lists the second night
@@ -368,7 +369,7 @@ class ReminderAlarmPlanTest {
         val israelFri = LocalDate.of(2027, 3, 26) // DST starts 02:00 this Friday
         assertTrue(jlmZone.rules.isDaylightSavings(ZonedDateTime.of(israelFri, LocalTime.NOON, jlmZone).toInstant()))
         assertFalse(jlmZone.rules.isDaylightSavings(ZonedDateTime.of(israelFri, LocalTime.of(1, 0), jlmZone).toInstant()))
-        val isr = { h: Int -> hoursBefore(h).copy(isInIsrael = true) }
+        val isr = { h: Int -> hoursBefore(h).copy(israelMode = IsraelMode.ISRAEL) }
         for (h in listOf(1, 6, 12, 18, 20)) {
             val p = run(israelFri.minusDays(2), LocalTime.of(5, 0), isr(h), location = jlm, device = jlmZone)
             val c = p.candles().single { it.date == israelFri }
