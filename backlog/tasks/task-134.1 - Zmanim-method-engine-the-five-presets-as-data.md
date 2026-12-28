@@ -1,13 +1,13 @@
 ---
 id: TASK-134.1
 title: 'Zmanim method engine: the five presets as data'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-28T14:13:19Z'
-updated_date: '2026-12-28T15:03:25Z'
+updated_date: '2026-12-28T15:15:00Z'
 field_updated_at:
-  status: '2026-12-28T14:13:28.033Z'
+  status: '2026-12-28T15:15:00.638Z'
   assignee: '2026-12-28T14:13:28.033Z'
   content: '2026-12-28T15:03:25.031Z'
 labels:
@@ -24,6 +24,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-28T14:44:48Z'
     checked: {ac: [1, 2, 3, 4]}
+  - at: '2026-12-28T15:15:00Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
