@@ -1,6 +1,7 @@
 package ninja.doskey.app.levana.ui.settings
 
 import ninja.doskey.app.levana.domain.model.ZmanimMethod
+import ninja.doskey.app.levana.domain.zmanim.MethodDefinition
 import ninja.doskey.app.levana.domain.model.CandleLightingNotifyMode
 import ninja.doskey.app.levana.domain.model.CandleLightingSetting
 import ninja.doskey.app.levana.domain.model.IsraelMode
@@ -49,7 +50,14 @@ data class SettingsState(
     val notifyOmerMorningTime: Int = 420,
     val selectedZmanim: Set<String> = setOf("Netz hachama", "Shkia", "Tzeit hakochavim"),
     val zmanimMethod: ZmanimMethod = ZmanimMethod.DEFAULT,
+    /** The user's Custom method (TASK-134.2), kept when a preset is chosen; null until made. */
+    val customZmanimMethod: MethodDefinition? = null,
+    /** Whether the times follow [customZmanimMethod] rather than [zmanimMethod]. */
+    val zmanimCustomSelected: Boolean = false,
     /** The selected city, whose lines Settings → Halachic times offers. */
     val zmanimCity: Location = Location.JERUSALEM,
     val yahrzeitRules: YahrzeitRules = YahrzeitRules()
-)
+) {
+    /** The Custom method when the times follow it, else null. */
+    val selectedCustomMethod: MethodDefinition? get() = customZmanimMethod?.takeIf { zmanimCustomSelected }
+}

@@ -1,5 +1,6 @@
 package ninja.doskey.app.levana.ui.settings
 
+import ninja.doskey.app.levana.ui.settings.custommethod.StartFromPresetDialog
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -42,6 +43,8 @@ fun SettingsScreen(
     onZmanimMethodDetails: ((ZmanimMethod) -> Unit)? = null,
     /** Opens the candle-lighting customs page from the candle-lighting dialog; null hides its link. */
     onCandleLightingCustoms: (() -> Unit)? = null,
+    /** Opens the Custom zmanim method's screen (TASK-134.2); null leaves Custom out of the chooser. */
+    onCustomZmanimMethod: (() -> Unit)? = null,
     viewModel: SettingsViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -56,7 +59,8 @@ fun SettingsScreen(
         onAbout = onAbout,
         modifier = modifier,
         onZmanimMethodDetails = onZmanimMethodDetails,
-        onCandleLightingCustoms = onCandleLightingCustoms
+        onCandleLightingCustoms = onCandleLightingCustoms,
+        onCustomZmanimMethod = onCustomZmanimMethod
     )
 }
 
@@ -71,9 +75,11 @@ fun SettingsContent(
     onAbout: () -> Unit,
     modifier: Modifier = Modifier,
     onZmanimMethodDetails: ((ZmanimMethod) -> Unit)? = null,
-    onCandleLightingCustoms: (() -> Unit)? = null
+    onCandleLightingCustoms: (() -> Unit)? = null,
+    onCustomZmanimMethod: (() -> Unit)? = null
 ) {
     var showZmanimMethodDialog by rememberSaveable { mutableStateOf(false) }
+    var showStartCustomDialog by rememberSaveable { mutableStateOf(false) }
     var showYahrzeitLeapDialog by rememberSaveable { mutableStateOf(false) }
     var showYahrzeitFirstYearDialog by rememberSaveable { mutableStateOf(false) }
     var showYahrzeitMissingDayDialog by rememberSaveable { mutableStateOf(false) }
@@ -108,7 +114,12 @@ fun SettingsContent(
         )
         ListItem(
             headlineContent = { Text(stringResource(R.string.settings_zmanim_method_label)) },
-            supportingContent = { Text(zmanimMethodName(state.zmanimMethod)) },
+            supportingContent = {
+                Text(
+                    if (state.selectedCustomMethod != null) stringResource(R.string.zmanim_method_custom)
+                    else zmanimMethodName(state.zmanimMethod)
+                )
+            },
             trailingContent = {
                 Icon(LevanaIcons.OpenDetail, contentDescription = null)
             },
@@ -265,7 +276,35 @@ fun SettingsContent(
                     open(method)
                 }
             },
-            onDismiss = { showZmanimMethodDialog = false }
+            onDismiss = { showZmanimMethodDialog = false },
+            custom = state.customZmanimMethod,
+            customSelected = state.zmanimCustomSelected,
+            onSelectCustom = onCustomZmanimMethod?.let {
+                {
+                    showZmanimMethodDialog = false
+                    // The first time, Custom starts as a copy of a preset the user picks
+                    if (state.customZmanimMethod == null) showStartCustomDialog = true
+                    else onIntent(SettingsIntent.SelectCustomZmanimMethod)
+                }
+            },
+            onEditCustom = onCustomZmanimMethod?.let { open ->
+                {
+                    showZmanimMethodDialog = false
+                    open()
+                }
+            }
+        )
+    }
+
+    if (showStartCustomDialog) {
+        StartFromPresetDialog(
+            initial = state.zmanimMethod,
+            onStart = { preset ->
+                showStartCustomDialog = false
+                onIntent(SettingsIntent.StartCustomZmanimMethod(preset))
+                onCustomZmanimMethod?.invoke()
+            },
+            onDismiss = { showStartCustomDialog = false }
         )
     }
 

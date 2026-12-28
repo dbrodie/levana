@@ -86,5 +86,10 @@ internal fun LevanaTopBar(
     )
 }
 
-/** The routes whose screens register top-bar actions (TASK-57.4.7: the editors' Save and Delete). */
-private val ActionRoutes = listOf(PersonalEventsRoute::class, AddEditEventRoute::class, ContactBirthdayRoute::class)
+/**
+ * The routes whose screens register top-bar actions (TASK-57.4.7: the editors' Save and Delete;
+ * TASK-134.2: the Custom method's details and More options).
+ */
+private val ActionRoutes = listOf(
+    PersonalEventsRoute::class, AddEditEventRoute::class, ContactBirthdayRoute::class, CustomZmanimMethodRoute::class,
+)

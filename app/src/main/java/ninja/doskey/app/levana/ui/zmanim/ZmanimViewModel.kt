@@ -44,13 +44,14 @@ class ZmanimViewModel(
             // The one screen that shows the selected city: its zmanim on the device's date
             val calendar = prefs.displayCalendar
             val location = calendar.location
-            val zmanim = zmanimRepository.getZmanim(date, location, calendar.method)
+            val zmanim = zmanimRepository.getZmanim(date, location, calendar.method, calendar.customMethod)
             _state.value = _state.value.copy(
                 date = date,
                 zmanim = zmanim,
                 locationName = location.name,
                 otherClockCityName = otherClockCityName(location, deviceContext.now(prefs).zone),
                 method = calendar.method,
+                custom = calendar.customMethod != null,
                 isLoading = false
             )
         }

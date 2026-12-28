@@ -259,11 +259,12 @@ private fun candleLightingAlarm(
         calendar.candleLighting,
         inIsrael,
         calendar.method,
+        calendar.customMethod,
     )?.inZone(deviceZone) ?: return null
     val candleLightingAt = candleLighting.exact.toInstant()
 
     // Havdalah after the last of consecutive Shabbat / Yom Tov days
-    val end = zmanimRepository.getObservanceEnd(date, calendar.location, inIsrael, calendar.method)
+    val end = zmanimRepository.getObservanceEnd(date, calendar.location, inIsrael, calendar.method, calendar.customMethod)
 
     val trigger = when (prefs.candleLightingNotifyMode) {
         CandleLightingNotifyMode.MORNING -> ZonedDateTime.of(
@@ -304,6 +305,7 @@ private fun laterCandleLightings(
             calendar.candleLighting,
             calendar.inIsrael,
             calendar.method,
+            calendar.customMethod,
         )?.let {
             LaterCandleLighting(
                 evening,

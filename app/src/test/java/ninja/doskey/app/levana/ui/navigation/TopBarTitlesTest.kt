@@ -12,6 +12,7 @@ class TopBarTitlesTest {
         val expected = mapOf(
             ZmanimRoute::class to R.string.nav_zmanim,
             ZmanimMethodDetailsRoute::class to R.string.method_details_title,
+            CustomZmanimMethodRoute::class to R.string.zmanim_method_custom,
             HalachicTimesSettingsRoute::class to R.string.design_halachic_times,
             CandleLightingCustomsRoute::class to R.string.candle_customs_title,
             DeveloperSettingsRoute::class to R.string.design_developer_settings,

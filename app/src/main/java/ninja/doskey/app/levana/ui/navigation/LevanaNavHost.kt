@@ -14,6 +14,7 @@ import androidx.navigation.toRoute
 import ninja.doskey.app.levana.ui.agenda.AgendaNavigation
 import ninja.doskey.app.levana.ui.agenda.AgendaScreen
 import ninja.doskey.app.levana.ui.birthday.ContactBirthdayScreen
+import ninja.doskey.app.levana.ui.settings.custommethod.CustomMethodScreen
 import ninja.doskey.app.levana.ui.calendar.CalendarScreen
 import ninja.doskey.app.levana.ui.calendarselection.CalendarSelectionScreen
 import ninja.doskey.app.levana.ui.events.AddEditEventScreen
@@ -131,7 +132,18 @@ internal fun LevanaNavHost(
 
         composable<ZmanimMethodDetailsRoute> { backStack ->
             val route = backStack.toRoute<ZmanimMethodDetailsRoute>()
-            ZmanimMethodDetailsScreen(method = ZmanimMethod.entries.firstOrNull { it.name == route.method })
+            ZmanimMethodDetailsScreen(
+                method = ZmanimMethod.entries.firstOrNull { it.name == route.method },
+                custom = route.method == ZmanimMethodDetailsRoute.CUSTOM,
+            )
+        }
+
+        composable<CustomZmanimMethodRoute> {
+            CustomMethodScreen(
+                onOpenDetails = { navController.navigate(ZmanimMethodDetailsRoute(ZmanimMethodDetailsRoute.CUSTOM)) },
+                onRegisterTopBarActions = onRegisterTopBarActions,
+                onUnregisterTopBarActions = onUnregisterTopBarActions,
+            )
         }
 
         composable<SettingsRoute> {
@@ -158,6 +170,10 @@ internal fun LevanaNavHost(
                 // The candle-lighting dialog's customs table (TASK-143)
                 onCandleLightingCustoms = {
                     navController.navigate(CandleLightingCustomsRoute)
+                },
+                // The Custom zmanim method (TASK-134.2)
+                onCustomZmanimMethod = {
+                    navController.navigate(CustomZmanimMethodRoute)
                 }
             )
         }

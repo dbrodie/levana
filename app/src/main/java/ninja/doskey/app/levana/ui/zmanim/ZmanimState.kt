@@ -13,5 +13,7 @@ data class ZmanimState(
     val otherClockCityName: String? = null,
     /** The method the times are by, named in the row that opens its details page (TASK-133.3). */
     val method: ZmanimMethod? = null,
+    /** Whether the times are the user's Custom method's, based on [method] (TASK-134.2). */
+    val custom: Boolean = false,
     val isLoading: Boolean = true
 )

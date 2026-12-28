@@ -76,9 +76,15 @@ class MethodDefinitionJsonTest {
             """"PLAG":{"type":"seasonal_hours","hours":10.75,"day":{"type":"degrees","degrees":1.583}},""" +
             """"SHABBAT_END":{"type":"by_place","israel":{"type":"minutes","minutes":30,"side":"after_sunset","horizon":"place_height"},""" +
             """"abroad":null,"jerusalem":{"type":"minutes","minutes":30,"side":"after_sunset","horizon":"place_height"}}},""" +
-            """"magenAvrahamDay":{"type":"from_dawn"},"fastSecondEndName":"lechumra"}"""
+            """"magenAvrahamDay":{"type":"from_dawn"},"fastSecondEndName":"lechumra","hidden":[]}"""
         assertEquals(expected, MethodDefinitionJson.encode(definition))
         assertEquals(definition, MethodDefinitionJson.decode(expected))
+        // Without the hidden times (TASK-134.2 added them), none are hidden
+        assertEquals(definition, MethodDefinitionJson.decode(expected.replace(""","hidden":[]""", "")))
+        // A hidden time is stored by its name
+        val hidden = definition.copy(hidden = setOf(MethodTime.CHATZOT))
+        assertEquals(true, MethodDefinitionJson.encode(hidden).endsWith(""""hidden":["CHATZOT"]}"""))
+        assertEquals(hidden, MethodDefinitionJson.decode(MethodDefinitionJson.encode(hidden)))
     }
 
     @Test

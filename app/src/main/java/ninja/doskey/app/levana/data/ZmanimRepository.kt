@@ -19,6 +19,8 @@ import ninja.doskey.app.levana.domain.model.ZmanName
 import ninja.doskey.app.levana.domain.model.ZmanTime
 import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import ninja.doskey.app.levana.domain.model.ZmanimMethodDetails
+import ninja.doskey.app.levana.domain.zmanim.MethodDefinition
+import ninja.doskey.app.levana.domain.zmanim.MethodTime
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -42,6 +44,7 @@ class ZmanimRepository {
         candleLighting: CandleLightingSetting = CandleLightingSetting.LocalCustom,
         inIsrael: Boolean = false,
         method: ZmanimMethod = ZmanimMethod.DEFAULT,
+        custom: MethodDefinition? = null,
     ): ShabbatInfo {
         val today = createJewishCalendar(date, inIsrael)
         val tomorrow = createJewishCalendar(date.plusDays(1), inIsrael)
@@ -50,10 +53,10 @@ class ZmanimRepository {
         val isHolyToday = today.isAssurBemelacha
         val isHolyTomorrow = tomorrow.isAssurBemelacha
 
-        val lighting = candleLighting(date, location, candleLighting, isHolyToday, isHolyTomorrow, method)
+        val lighting = candleLighting(date, location, candleLighting, isHolyToday, isHolyTomorrow, method, custom)
 
         val hasHavdalah = isHolyToday && !isHolyTomorrow
-        val end = if (hasHavdalah) havdalah(date, location, inIsrael, method) else null
+        val end = if (hasHavdalah) havdalah(date, location, inIsrael, method, custom) else null
         val havdalahTime = clock(end?.time, HAVDALAH.rounding, location)
 
         return ShabbatInfo(
@@ -100,6 +103,7 @@ class ZmanimRepository {
         candleLighting: CandleLightingSetting = CandleLightingSetting.LocalCustom,
         inIsrael: Boolean = false,
         method: ZmanimMethod = ZmanimMethod.DEFAULT,
+        custom: MethodDefinition? = null,
     ): Instant? = candleLighting(
         date,
         location,
@@ -107,6 +111,7 @@ class ZmanimRepository {
         isHolyToday = createJewishCalendar(date, inIsrael).isAssurBemelacha,
         isHolyTomorrow = createJewishCalendar(date.plusDays(1), inIsrael).isAssurBemelacha,
         method = method,
+        custom = custom,
     )?.time
 
     /**
@@ -120,6 +125,7 @@ class ZmanimRepository {
         candleLighting: CandleLightingSetting = CandleLightingSetting.LocalCustom,
         inIsrael: Boolean = false,
         method: ZmanimMethod = ZmanimMethod.DEFAULT,
+        custom: MethodDefinition? = null,
     ): ZmanClock? = candleLighting(
         date,
         location,
@@ -127,6 +133,7 @@ class ZmanimRepository {
         isHolyToday = createJewishCalendar(date, inIsrael).isAssurBemelacha,
         isHolyTomorrow = createJewishCalendar(date.plusDays(1), inIsrael).isAssurBemelacha,
         method = method,
+        custom = custom,
     )?.let { clock(it.time, it.basis.rounding, location) }
 
     /** A candle-lighting time ([time] null when it can't be computed) and what it is based on. */
@@ -140,6 +147,7 @@ class ZmanimRepository {
         isHolyToday: Boolean,
         isHolyTomorrow: Boolean,
         method: ZmanimMethod,
+        custom: MethodDefinition?,
     ): Lighting? {
         if (!isHolyTomorrow) return null
         val rule = setting.ruleAt(location)
@@ -148,7 +156,7 @@ class ZmanimRepository {
         // Lighting on Shabbat, or from Yom Tov into Yom Tov, waits for the first day's end by
         // the method (see lightsAfterNightfall)
         if (isHolyToday && date.plusDays(1).dayOfWeek != DayOfWeek.SATURDAY) {
-            return Lighting(ZmanimMethodCalendar(method, date, location).shabbatEnd, rule, CandleLightingBasis.AfterNightfall)
+            return Lighting(engine(method, custom, date, location).shabbatEnd, rule, CandleLightingBasis.AfterNightfall)
         }
         val beforeSunset = candleLightingSunset(date, location, rule, czc)?.minusSeconds(minutes * 60L)
         val plag = czc.plagHaminchaGRA
@@ -190,13 +198,13 @@ class ZmanimRepository {
      * lighting is missing too. In the polar night the sun still crosses 8.5° below the horizon
      * around midday; that crossing is never taken as havdalah.
      */
-    private fun havdalah(lastDay: LocalDate, location: Location, inIsrael: Boolean, method: ZmanimMethod): HolyDayEnd {
+    private fun havdalah(lastDay: LocalDate, location: Location, inIsrael: Boolean, method: ZmanimMethod, custom: MethodDefinition?): HolyDayEnd {
         var lightingDay = lastDay.minusDays(1)
         while (createJewishCalendar(lightingDay, inIsrael).isAssurBemelacha) {
             lightingDay = lightingDay.minusDays(1)
         }
         if (createCalendar(lightingDay, location).seaLevelSunset == null) return HolyDayEnd(null, null)
-        val day = ZmanimMethodCalendar(method, lastDay, location)
+        val day = engine(method, custom, lastDay, location)
         return HolyDayEnd(day.shabbatEnd, day.havdalahRabbeinuTam)
     }
 
@@ -211,6 +219,7 @@ class ZmanimRepository {
         location: Location,
         inIsrael: Boolean = false,
         method: ZmanimMethod = ZmanimMethod.DEFAULT,
+        custom: MethodDefinition? = null,
     ): ObservanceEnd? {
         var day = date.plusDays(1)
         var jc = createJewishCalendar(day, inIsrael)
@@ -223,7 +232,7 @@ class ZmanimRepository {
             day = day.plusDays(1)
             jc = next
         }
-        val havdalah = clock(havdalah(day, location, inIsrael, method).time, HAVDALAH.rounding, location)
+        val havdalah = clock(havdalah(day, location, inIsrael, method, custom).time, HAVDALAH.rounding, location)
         return ObservanceEnd(
             date = havdalah?.exact?.toLocalDate() ?: day,
             time = havdalah,
@@ -239,8 +248,13 @@ class ZmanimRepository {
      * out, not shown without a time (TASK-133). Candle lighting and havdalah aren't among them
      * (TASK-125.4): they are on the Shabbat / Yom Tov card from [getShabbatInfo].
      */
-    fun getZmanim(date: LocalDate, location: Location, method: ZmanimMethod = ZmanimMethod.DEFAULT): List<ZmanTime> =
-        ZmanimMethodCalendar(method, date, location).lines()
+    fun getZmanim(
+        date: LocalDate,
+        location: Location,
+        method: ZmanimMethod = ZmanimMethod.DEFAULT,
+        custom: MethodDefinition? = null,
+    ): List<ZmanTime> =
+        engine(method, custom, date, location).lines()
             .filter { it.time != null }
             .map { ZmanTime(it.name.english, it.name.hebrew, clock(it.time, it.name.rounding, location), it.category, it.keys) }
 
@@ -249,8 +263,8 @@ class ZmanimRepository {
      * page, built from the same lines as [getZmanim]. Every line is listed, also one that
      * doesn't occur on [date].
      */
-    fun getMethodDetails(method: ZmanimMethod, date: LocalDate, location: Location): ZmanimMethodDetails =
-        ZmanimMethodCalendar(method, date, location).details()
+    fun getMethodDetails(method: ZmanimMethod, date: LocalDate, location: Location, custom: MethodDefinition? = null): ZmanimMethodDetails =
+        engine(method, custom, date, location).details()
 
     /**
      * Nightfall for reminders: when the Omer evening reminder fires and the Omer morning
@@ -273,8 +287,13 @@ class ZmanimRepository {
      * the Tonight card shows tomorrow from it, and the holiday notices say "begins tonight" /
      * "has begun" by it (TASK-123). Null where the sun does not set.
      */
-    fun getObservanceStart(date: LocalDate, location: Location, method: ZmanimMethod = ZmanimMethod.DEFAULT): Instant? =
-        ZmanimMethodCalendar(method, date.minusDays(1), location).sunset
+    fun getObservanceStart(
+        date: LocalDate,
+        location: Location,
+        method: ZmanimMethod = ZmanimMethod.DEFAULT,
+        custom: MethodDefinition? = null,
+    ): Instant? =
+        engine(method, custom, date.minusDays(1), location).sunset
 
     /** Sea-level sunrise of [date] as an absolute instant; null where the sun does not rise. */
     fun getSunriseInstant(date: LocalDate, location: Location): Instant? =
@@ -287,7 +306,12 @@ class ZmanimRepository {
      * in methods 2 and 3, a second end line are the method's ([ZmanimMethodCalendar.fastEnd]).
      * Yom Kippur isn't one: its Yom Tov candle lighting and havdalah stand for it.
      */
-    fun getFastTimes(date: LocalDate, location: Location, method: ZmanimMethod = ZmanimMethod.DEFAULT): FastTimes? {
+    fun getFastTimes(
+        date: LocalDate,
+        location: Location,
+        method: ZmanimMethod = ZmanimMethod.DEFAULT,
+        custom: MethodDefinition? = null,
+    ): FastTimes? {
         // The fast days are the same in Israel and the Diaspora
         val jc = createJewishCalendar(date, inIsrael = false)
         val yomTovIndex = jc.yomTovIndex
@@ -301,13 +325,13 @@ class ZmanimRepository {
 
         if (!isFast) return null
 
-        val day = ZmanimMethodCalendar(method, date, location)
+        val day = engine(method, custom, date, location)
         val isTishaBav = yomTovIndex == JewishCalendar.TISHA_BEAV
         val secondEndName = day.fastSecondEndName
 
         return if (isTishaBav) {
             // Tisha B'Av (also when nidcheh to Sunday) starts at the previous day's sunset
-            val eve = ZmanimMethodCalendar(method, date.minusDays(1), location)
+            val eve = engine(method, custom, date.minusDays(1), location)
             FastTimes(
                 start = clock(eve.fastSunset, FAST_BEGINS.rounding, location),
                 end = clock(day.tishaBavEnd, FAST_ENDS.rounding, location),
@@ -331,9 +355,32 @@ class ZmanimRepository {
      * `selectedZmanim` keys that select it. A line only some places have (method 3's
      * "Shkia (from height)", Jerusalem's) is offered only there. Jerusalem has every line.
      */
-    fun selectableZmanim(method: ZmanimMethod, location: Location = Location.JERUSALEM): List<SelectableZman> =
-        ZmanimMethodCalendar(method, SAMPLE_DATE, location).lines()
+    fun selectableZmanim(
+        method: ZmanimMethod,
+        location: Location = Location.JERUSALEM,
+        custom: MethodDefinition? = null,
+    ): List<SelectableZman> =
+        engine(method, custom, SAMPLE_DATE, location).lines()
             .map { SelectableZman(it.name, it.keys) }
+
+    /**
+     * Every time [definition] has on [date] at [location], as the Custom screen and its editor
+     * show them (TASK-134.2): each formula's own value, rounded by the time's name, before any
+     * "shown only if later than" rule; null where it doesn't occur.
+     */
+    fun customMethodTimes(definition: MethodDefinition, date: LocalDate, location: Location): Map<MethodTime, ZmanClock?> {
+        val engine = ZmanimMethodCalendar(definition, date, location, isCustom = true)
+        return definition.formulas.keys.associateWith { time ->
+            clock(engine.valueAt(time), CustomMethodText.rowName(time, definition.fastSecondEndName).rounding, location)
+        }
+    }
+
+    /**
+     * The engine for [method], or for the user's [custom] method when given (TASK-134.2): the
+     * Custom method is what the times follow then, everywhere a method is.
+     */
+    private fun engine(method: ZmanimMethod, custom: MethodDefinition?, date: LocalDate, location: Location) =
+        if (custom != null) ZmanimMethodCalendar(custom, date, location, isCustom = true) else ZmanimMethodCalendar(method, date, location)
 
     /** Only holy days and fasts are read, which the modern Israeli holidays never are. */
     private fun createJewishCalendar(date: LocalDate, inIsrael: Boolean): JewishCalendar =

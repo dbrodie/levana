@@ -72,7 +72,7 @@ private fun ZmanimContent(state: ZmanimState, onOpenMethodDetails: () -> Unit, m
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             state.otherClockCityName?.let { item(key = "clock") { CityClockLabel(it) } }
-            state.method?.let { item(key = "method") { MethodRow(it, onOpenMethodDetails) } }
+            state.method?.let { item(key = "method") { MethodRow(it, state.custom, onOpenMethodDetails) } }
             ZmanCategory.entries.forEach { category ->
                 val zmanim = grouped[category].orEmpty()
                 if (zmanim.isNotEmpty()) item(key = category.name) { ZmanGroup(category, zmanim, time) }
@@ -84,7 +84,7 @@ private fun ZmanimContent(state: ZmanimState, onOpenMethodDetails: () -> Unit, m
 
 /** The method the times are by, opening its details page (TASK-133.3). */
 @Composable
-private fun MethodRow(method: ZmanimMethod, onClick: () -> Unit) {
+private fun MethodRow(method: ZmanimMethod, custom: Boolean, onClick: () -> Unit) {
     val hebrewUi = LocalConfiguration.current.locales[0].language in setOf("he", "iw")
     Card(
         onClick = onClick,
@@ -93,7 +93,10 @@ private fun MethodRow(method: ZmanimMethod, onClick: () -> Unit) {
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(if (hebrewUi) method.hebrew else method.english, style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    if (custom) stringResource(R.string.zmanim_method_custom) else if (hebrewUi) method.hebrew else method.english,
+                    style = MaterialTheme.typography.bodyLarge,
+                )
                 Text(stringResource(R.string.method_details_entry_supporting), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

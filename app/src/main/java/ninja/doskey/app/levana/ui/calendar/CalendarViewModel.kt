@@ -409,7 +409,7 @@ internal fun HebrewDay.withEveningTimes(zmanimRepository: ZmanimRepository, cale
     if (!zmanimRepository.hasCandles(date, inIsrael) && !zmanimRepository.hasCandles(date.minusDays(1), inIsrael)) {
         return this
     }
-    val info = zmanimRepository.getShabbatInfo(date, calendar.location, calendar.candleLighting, inIsrael, calendar.method)
+    val info = zmanimRepository.getShabbatInfo(date, calendar.location, calendar.candleLighting, inIsrael, calendar.method, calendar.customMethod)
     return copy(
         candleLightingTime = info.candleLightingTime.takeIf { info.hasCandleLighting },
         hasHavdalah = info.hasHavdalah,

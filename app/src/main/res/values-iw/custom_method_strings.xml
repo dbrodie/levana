@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An LRM (\u200E) after a degree sign keeps it with its number at the end of an RTL run. -->
+<resources>
+    <string name="zmanim_method_custom">מותאם אישית</string>
+    <string name="zmanim_method_custom_new">מתחילים מאחת השיטות ומשנים כל זמן שרוצים</string>
+    <string name="zmanim_method_custom_based_on">על בסיס %1$s, עם השינויים שלך</string>
+    <string name="zmanim_method_custom_edit">עריכת השיטה המותאמת</string>
+
+    <string name="custom_start_title">מאיזו שיטה להתחיל?</string>
+    <string name="custom_start_description">השיטה המותאמת מתחילה כהעתק של השיטה שבוחרים. אחר כך אפשר לשנות איך מחושב כל אחד מהזמנים.</string>
+    <string name="custom_start_continue">המשך</string>
+    <string name="custom_start_again">להתחיל מחדש משיטה</string>
+    <string name="custom_start_again_confirm_title">להתחיל מחדש?</string>
+    <string name="custom_start_again_confirm_body">השינויים שלך יוחלפו בהעתק של השיטה שתבחרו.</string>
+    <string name="custom_start_again_confirm">להתחיל מחדש</string>
+    <string name="custom_details">איך מחושבים הזמנים בשיטה המותאמת</string>
+    <string name="custom_more_options">אפשרויות נוספות</string>
+
+    <string name="custom_summary_title">על בסיס %1$s</string>
+    <string name="custom_summary_body">נוגעים בזמן כדי לשנות איך הוא מחושב. הזמנים הם של היום ב%1$s.</string>
+    <string name="custom_group_mga">מגן אברהם</string>
+    <string name="custom_mga_day">יום המג״א</string>
+    <string name="custom_also_mga">להציג גם את זמן המג״א</string>
+    <string name="custom_changed">שונה</string>
+
+    <string name="custom_editor_today">היום ב%1$s</string>
+    <string name="custom_editor_calculated_by">מחושב לפי</string>
+    <string name="custom_editor_other">אחר</string>
+    <string name="custom_editor_back_to">חזרה ל%1$s</string>
+    <string name="custom_editor_save">שמירה</string>
+    <string name="custom_editor_degrees_always_sea">מעלות תמיד בגובה פני הים.</string>
+    <string name="custom_editor_mga_shema">סוף זמן שמע (מג״א) היום</string>
+
+    <string name="custom_kind_degrees">מעלות</string>
+    <string name="custom_kind_fixed_minutes">דקות קבועות</string>
+    <string name="custom_kind_seasonal_minutes">דקות זמניות</string>
+    <string name="custom_kind_seasonal_hours">שעות זמניות</string>
+    <string name="custom_kind_same_as">כמו זמן אחר</string>
+    <string name="custom_kind_sunrise">הנץ</string>
+    <string name="custom_kind_sunset">שקיעה</string>
+    <string name="custom_kind_transit">השמש בשיא גובהה</string>
+    <string name="custom_kind_half_day">באמצע בין הנץ לשקיעה</string>
+    <string name="custom_kind_twelve_hours">12 שעות אחרי חצות היום</string>
+    <string name="custom_kind_half_night">באמצע בין השקיעה לנץ</string>
+
+    <string name="custom_field_degrees_before">מעלות מתחת לאופק לפני הנץ</string>
+    <string name="custom_field_degrees_after">מעלות מתחת לאופק אחרי השקיעה</string>
+    <string name="custom_field_minutes_before">דקות לפני הנץ</string>
+    <string name="custom_field_minutes_after">דקות אחרי השקיעה</string>
+    <string name="custom_field_seasonal_before">דקות זמניות לפני הנץ</string>
+    <string name="custom_field_seasonal_after">דקות זמניות אחרי השקיעה</string>
+    <string name="custom_field_hours">שעות זמניות מתחילת היום</string>
+    <string name="custom_field_day">איזה יום</string>
+    <string name="custom_field_horizon_sunrise">הנץ</string>
+    <string name="custom_field_horizon_sunset">השקיעה</string>
+    <string name="custom_field_horizon_both">הנץ והשקיעה</string>
+    <string name="custom_field_time">איזה זמן</string>
+    <string name="custom_field_offset">דקות לפניו או אחריו</string>
+    <string name="custom_field_offset_kind">סוג הדקות</string>
+    <string name="custom_field_offset_side">מתי</string>
+    <string name="custom_field_mga_day">מלפני הנץ עד אותו שיעור אחרי השקיעה</string>
+    <string name="custom_unit_degrees">°</string>
+    <string name="custom_unit_minutes">דק׳</string>
+    <string name="custom_unit_hours">שעות</string>
+    <string name="custom_chip_degrees">%1$s°\u200E</string>
+    <string name="custom_chip_minutes">%1$s דק׳</string>
+    <string name="custom_chip_hours">%1$s שעות</string>
+    <string name="custom_chip_sea_level">בגובה פני הים</string>
+    <string name="custom_chip_city_height">מגובה העיר</string>
+    <string name="custom_chip_same_time">אותו זמן</string>
+    <string name="custom_chip_fixed">קבועות</string>
+    <string name="custom_chip_seasonal">זמניות</string>
+    <string name="custom_chip_before">לפניו</string>
+    <string name="custom_chip_after">אחריו</string>
+    <string name="custom_chip_day_gra">יום הגר״א</string>
+    <string name="custom_chip_day_gra_not_before">יום הגר״א, לא לפני חצות + 30 דק׳</string>
+    <string name="custom_chip_day_mga">יום המג״א</string>
+    <string name="custom_chip_day_baal_hatanya">יום בעל התניא</string>
+    <string name="custom_chip_mga_same_as_alot">כמו עלות השחר</string>
+    <string name="custom_chip_mga_seasonal">%1$s דק׳ זמניות</string>
+    <string name="custom_chip_other">אחר</string>
+    <string name="custom_mga_kind_degrees">מעלות</string>
+    <string name="custom_mga_kind_minutes">דקות קבועות</string>
+    <string name="custom_mga_kind_seasonal">דקות זמניות</string>
+
+    <string name="formula_degrees_before">%1$s°\u200E לפני הנץ</string>
+    <string name="formula_degrees_after">%1$s°\u200E אחרי השקיעה</string>
+    <string name="formula_minutes_before">%1$s דק׳ לפני הנץ</string>
+    <string name="formula_minutes_after">%1$s דק׳ אחרי השקיעה</string>
+    <string name="formula_seasonal_minutes_before">%1$s דק׳ זמניות לפני הנץ</string>
+    <string name="formula_seasonal_minutes_after">%1$s דק׳ זמניות אחרי השקיעה</string>
+    <string name="formula_hours">%1$s שעות זמניות, %2$s</string>
+    <string name="formula_not_before_chatzot">%1$s; לא לפני חצות + %2$s דק׳</string>
+    <string name="formula_not_before">%1$s; לא לפני %2$s</string>
+    <string name="formula_sunrise">הנץ בגובה פני הים</string>
+    <string name="formula_sunrise_height">הנץ מגובה העיר</string>
+    <string name="formula_sunset">שקיעה בגובה פני הים</string>
+    <string name="formula_sunset_height">שקיעה מגובה העיר</string>
+    <string name="formula_transit">השמש בשיא גובהה</string>
+    <string name="formula_half_day">באמצע בין הנץ לשקיעה</string>
+    <string name="formula_half_night">באמצע בין השקיעה לנץ</string>
+    <string name="formula_same_as">כמו %1$s</string>
+    <string name="formula_minutes_before_time">%1$s דק׳ לפני %2$s</string>
+    <string name="formula_minutes_after_time">%1$s דק׳ אחרי %2$s</string>
+    <string name="formula_seasonal_minutes_before_time">%1$s דק׳ זמניות לפני %2$s</string>
+    <string name="formula_seasonal_minutes_after_time">%1$s דק׳ זמניות אחרי %2$s</string>
+    <string name="formula_hours_after_time">%1$s שעות אחרי %2$s</string>
+    <string name="formula_from_height">%1$s, מגובה העיר</string>
+    <string name="formula_day_gra">יום הגר״א</string>
+    <string name="formula_day_mga">יום המג״א</string>
+    <string name="formula_day_baal_hatanya">יום בעל התניא</string>
+    <string name="formula_day_degrees">יום של %1$s°\u200E</string>
+    <string name="formula_day_minutes">יום של %1$s דק׳</string>
+    <string name="formula_day_seasonal_minutes">יום של %1$s דק׳ זמניות</string>
+    <string name="formula_day_from_dawn">יום מעלות השחר</string>
+    <string name="mga_day_from_dawn">כמו עלות השחר</string>
+    <string name="mga_day_degrees">%1$s°\u200E לפני הנץ עד %1$s°\u200E אחרי השקיעה</string>
+    <string name="mga_day_minutes">%1$s דק׳ לפני הנץ עד %1$s דק׳ אחרי השקיעה</string>
+    <string name="mga_day_seasonal_minutes">%1$s דק׳ זמניות לפני הנץ עד %1$s אחרי השקיעה</string>
+
+    <string name="method_summary_custom">מותאם אישית, על בסיס %1$s.</string>
+    <string name="method_summary_custom_mga">יום המג״א: %1$s.</string>
+    <string name="method_note_custom_sea_level">הזמנים בגובה פני הים, אלא אם כתוב ״מגובה העיר״.</string>
+</resources>

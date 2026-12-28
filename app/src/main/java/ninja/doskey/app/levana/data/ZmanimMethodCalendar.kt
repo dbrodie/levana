@@ -13,6 +13,7 @@ import ninja.doskey.app.levana.domain.model.ZmanName
 import ninja.doskey.app.levana.domain.model.ZmanText
 import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import ninja.doskey.app.levana.domain.model.ZmanimMethodDetails
+import ninja.doskey.app.levana.domain.zmanim.CustomMethod
 import ninja.doskey.app.levana.domain.zmanim.Day
 import ninja.doskey.app.levana.domain.zmanim.FastSecondEndName
 import ninja.doskey.app.levana.domain.zmanim.Formula
@@ -69,6 +70,12 @@ internal class ZmanimMethodCalendar(
     val definition: MethodDefinition,
     val date: LocalDate,
     val location: Location,
+    /**
+     * A Custom method (TASK-134.2): the details page says how each time is computed in the
+     * formula's short form ([CustomMethodText]), not in the presets' sentences, has its own
+     * summary, and marks what differs from the preset it was copied from.
+     */
+    val isCustom: Boolean = false,
 ) {
     constructor(method: ZmanimMethod, date: LocalDate, location: Location) : this(ZmanimPresets.of(method), date, location)
 
@@ -82,10 +89,14 @@ internal class ZmanimMethodCalendar(
     /** Whether the place is in Israel (its country, else its zone), as the candle customs decide. */
     private val inIsrael: Boolean get() = place != PlaceKind.ABROAD
 
-    /** The method's formulas at this place, each [Formula.ByPlace] resolved; a time not here is off. */
+    /**
+     * The method's formulas at this place, each [Formula.ByPlace] resolved; a time not here is
+     * off. A hidden time ([MethodDefinition.hidden]) is here, for the times that refer to it.
+     */
     private val formulas: Map<MethodTime, Formula> by lazy { definition.resolvedFor(place).formulas }
 
-    private fun has(time: MethodTime) = time in formulas
+    /** Whether the method shows [time]: it has its formula and it isn't hidden. */
+    private fun has(time: MethodTime) = time in formulas && time !in definition.hidden
 
     /**
      * The place's height for [Horizon.PLACE_HEIGHT]: its custom's, as candle lighting has it, else
@@ -132,11 +143,14 @@ internal class ZmanimMethodCalendar(
     private val values = HashMap<MethodTime, Instant?>()
     private val evaluating = HashSet<MethodTime>()
 
+    /** [time]'s value as shown: null when hidden, else [rawValueOf]. */
+    private fun valueOf(time: MethodTime): Instant? = if (time in definition.hidden) null else rawValueOf(time)
+
     /**
-     * [time]'s formula's value here: null when the method doesn't have it, it doesn't occur, or
-     * its formula refers back to itself.
+     * [time]'s formula's value here, hidden or not (what the times that refer to it use): null
+     * when the method doesn't have it, it doesn't occur, or its formula refers back to itself.
      */
-    private fun valueOf(time: MethodTime): Instant? {
+    private fun rawValueOf(time: MethodTime): Instant? {
         if (time in values) return values[time]
         val formula = formulas[time] ?: return null
         if (!evaluating.add(time)) return null
@@ -153,7 +167,7 @@ internal class ZmanimMethodCalendar(
      */
     private fun shownValueOf(time: MethodTime): Instant? {
         val value = valueOf(time) ?: return null
-        val main = time.shownOnlyIfLaterThan?.let(::valueOf) ?: return value
+        val main = time.shownOnlyIfLaterThan?.let(::rawValueOf) ?: return value
         return value.takeIf { it > main }
     }
 
@@ -170,7 +184,7 @@ internal class ZmanimMethodCalendar(
             val next = nextSunrise(formula.horizon)
             if (set != null && next != null) set.plus(Duration.between(set, next).dividedBy(2)) else null
         }
-        is Formula.Relative -> valueOf(formula.to)?.let { moved(it, formula.offset) }
+        is Formula.Relative -> rawValueOf(formula.to)?.let { moved(it, formula.offset) }
         is Formula.NotBefore -> notBefore(evaluate(formula.formula), evaluate(formula.earliest))
         is Formula.ByPlace -> formula.resolvedHere()?.let(::evaluate)
     }
@@ -237,7 +251,7 @@ internal class ZmanimMethodCalendar(
             clockMinutes(day.minutes, Twilight.BEFORE_SUNRISE, day.horizon) to clockMinutes(day.minutes, Twilight.AFTER_SUNSET, day.horizon)
         is Day.SeasonalMinutes ->
             seasonalMinutes(day.minutes, Twilight.BEFORE_SUNRISE, day.horizon) to seasonalMinutes(day.minutes, Twilight.AFTER_SUNSET, day.horizon)
-        Day.FromDawn -> formulas[MethodTime.ALOT]?.mirrored()?.let { valueOf(MethodTime.ALOT) to evaluate(it) }
+        Day.FromDawn -> formulas[MethodTime.ALOT]?.mirrored()?.let { rawValueOf(MethodTime.ALOT) to evaluate(it) }
         Day.MagenAvraham -> definition.magenAvrahamDay.takeIf { it != Day.MagenAvraham }?.let(::dayOf)
     }
 
@@ -279,23 +293,29 @@ internal class ZmanimMethodCalendar(
 
     // --- The times the rest of the app reads ------------------------------------------------
 
+    // The lines' times below are their values whether or not the line is hidden (a Custom method
+    // that hides Shkia still begins Shabbat at it); the card times further on are null when hidden.
+
     /** Chatzot hayom: the sun's transit, or in methods 2 and 4 the midpoint of sunrise and sunset. */
-    val chatzot: Instant? get() = valueOf(MethodTime.CHATZOT)
+    val chatzot: Instant? get() = rawValueOf(MethodTime.CHATZOT)
+
+    /** [time]'s formula's value here, before any "shown only if later than" rule; null when off or not occurring. */
+    fun valueAt(time: MethodTime): Instant? = rawValueOf(time)
 
     /** The method's (first) dawn. */
-    val alot: Instant? get() = valueOf(MethodTime.ALOT)
+    val alot: Instant? get() = rawValueOf(MethodTime.ALOT)
 
     /** When a minor fast begins: in every preset at [alot]. */
     val fastBegins: Instant? get() = valueOf(MethodTime.FAST_BEGINS)
 
     /** The main sunset line: sea level, or in method 5 in Israel from the place's height. */
-    val sunset: Instant? get() = valueOf(MethodTime.SUNSET)
+    val sunset: Instant? get() = rawValueOf(MethodTime.SUNSET)
 
     /** The method's main weekday nightfall (Tzeit hakochavim). Reminders use getReminderNightfall. */
-    val nightfall: Instant? get() = valueOf(MethodTime.NIGHTFALL)
+    val nightfall: Instant? get() = rawValueOf(MethodTime.NIGHTFALL)
 
     /** Rabbeinu Tam's nightfall, for the methods that show it (1, 3 and 5); null otherwise. */
-    val rabbeinuTam: Instant? get() = valueOf(MethodTime.RABBEINU_TAM)
+    val rabbeinuTam: Instant? get() = rawValueOf(MethodTime.RABBEINU_TAM)
 
     /** Whether the method has a Rabbeinu Tam line under havdalah. */
     val hasRabbeinuTam: Boolean get() = has(MethodTime.SHABBAT_END_RABBEINU_TAM)
@@ -411,9 +431,11 @@ internal class ZmanimMethodCalendar(
      * the method, not the day.
      */
     fun details(): ZmanimMethodDetails {
-        val day = lines().map { line -> MethodDetailRow(line.category.detailGroup, line.name, line.rule) }
+        val day = MethodTime.ROWS.filter(::has).map { time ->
+            MethodDetailRow(time.category!!.detailGroup, nameOf(time), ruleOf(time), changed(time))
+        }
         fun row(group: MethodDetailGroup, name: ZmanName?, time: MethodTime) =
-            if (name != null && has(time)) MethodDetailRow(group, name, ruleOf(time)) else null
+            if (name != null && has(time)) MethodDetailRow(group, name, ruleOf(time), changed(time)) else null
         val cards = listOfNotNull(
             row(MethodDetailGroup.SHABBAT, ZmanimRepository.HAVDALAH, MethodTime.SHABBAT_END),
             row(MethodDetailGroup.SHABBAT, ZmanimRepository.HAVDALAH_RABBEINU_TAM, MethodTime.SHABBAT_END_RABBEINU_TAM),
@@ -424,11 +446,14 @@ internal class ZmanimMethodCalendar(
             row(MethodDetailGroup.TISHA_BAV, ZmanimRepository.FAST_ENDS, MethodTime.TISHA_BAV_ENDS),
             row(MethodDetailGroup.TISHA_BAV, fastSecondEndName, MethodTime.TISHA_BAV_SECOND_END),
         )
-        return ZmanimMethodDetails(method, summary, day + cards, notes)
+        return ZmanimMethodDetails(method, summary, day + cards, notes, custom = isCustom)
     }
 
-    /** The method in a paragraph, with how it uses heights here: the preset's. */
-    private val summary: List<ZmanText> get() = when (method) {
+    /** Whether a Custom method's [time] differs from its preset's here; never for a preset. */
+    private fun changed(time: MethodTime): Boolean = isCustom && CustomMethod.isChanged(definition, time, place)
+
+    /** The method in a paragraph, with how it uses heights here: the preset's, or Custom's own. */
+    private val summary: List<ZmanText> get() = if (isCustom) customSummary else when (method) {
         ZmanimMethod.ASHKENAZ_DEGREES -> listOf(text(R.string.method_summary_degrees))
         ZmanimMethod.ASHKENAZ_72_MINUTES -> listOf(text(R.string.method_summary_72_minutes))
         ZmanimMethod.ERETZ_YISRAEL_ASHKENAZ -> listOfNotNull(
@@ -446,8 +471,17 @@ internal class ZmanimMethodCalendar(
         )
     }
 
+    /** "Custom, based on <preset>.", and its Magen Avraham day. */
+    private val customSummary: List<ZmanText>
+        get() = listOf(
+            text(R.string.method_summary_custom, method),
+            text(R.string.method_summary_custom_mga, CustomMethodText.magenAvrahamDay(definition.magenAvrahamDay)),
+        )
+
     /** The notes that apply to the method here: whether any of its times are in degrees, and the rest. */
     private val notes: List<ZmanText> get() = listOfNotNull(
+        // Custom's short forms leave sea level out
+        if (isCustom) text(R.string.method_note_custom_sea_level) else null,
         if (formulas.values.any { it.mentionsDegrees() }) text(R.string.method_note_not_shown) else null,
         text(R.string.method_note_rounding),
         text(R.string.method_note_candle_lighting),
@@ -468,6 +502,7 @@ internal class ZmanimMethodCalendar(
      */
     private fun ruleOf(time: MethodTime): ZmanText {
         val formula = formulas.getValue(time)
+        if (isCustom) return CustomMethodText.shortForm(formula, definition.fastSecondEndName)
         val rule = when (time) {
             MethodTime.RABBEINU_TAM -> phrase(formula)?.let { text(R.string.method_rule_later_than_tzeit, it) }
             MethodTime.SHABBAT_END_RABBEINU_TAM -> phrase(formula)?.let { text(R.string.method_rule_later_than_havdalah, it) }

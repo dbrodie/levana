@@ -8,6 +8,7 @@ import ninja.doskey.app.levana.R
 internal val TitledRoutes: List<KClass<*>> = listOf(
     ZmanimRoute::class,
     ZmanimMethodDetailsRoute::class,
+    CustomZmanimMethodRoute::class,
     HalachicTimesSettingsRoute::class,
     CandleLightingCustomsRoute::class,
     DeveloperSettingsRoute::class,
@@ -30,6 +31,7 @@ internal val TitledRoutes: List<KClass<*>> = listOf(
 internal fun topBarTitleFor(route: KClass<*>?, eventId: Long = 0L, birthdayEditing: Boolean = false): Int = when (route) {
     ZmanimRoute::class -> R.string.nav_zmanim
     ZmanimMethodDetailsRoute::class -> R.string.method_details_title
+    CustomZmanimMethodRoute::class -> R.string.zmanim_method_custom
     HalachicTimesSettingsRoute::class -> R.string.design_halachic_times
     CandleLightingCustomsRoute::class -> R.string.candle_customs_title
     DeveloperSettingsRoute::class -> R.string.design_developer_settings

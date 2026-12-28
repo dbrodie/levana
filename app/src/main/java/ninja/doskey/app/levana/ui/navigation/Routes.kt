@@ -20,10 +20,19 @@ data class ZmanimRoute(val dateEpochDay: Long = 0L)
 
 /**
  * How a zmanim method computes each time (TASK-133.3). [method] is a
- * [ninja.doskey.app.levana.domain.model.ZmanimMethod] constant's name; empty shows the stored method.
+ * [ninja.doskey.app.levana.domain.model.ZmanimMethod] constant's name, or [CUSTOM] for the
+ * user's Custom method (TASK-134.2); empty shows the stored method.
  */
 @Serializable
-data class ZmanimMethodDetailsRoute(val method: String = "")
+data class ZmanimMethodDetailsRoute(val method: String = "") {
+    companion object {
+        const val CUSTOM = "custom"
+    }
+}
+
+/** The Custom zmanim method's screen (TASK-134.2): its times, each with its formula, edited in a sheet. */
+@Serializable
+data object CustomZmanimMethodRoute
 
 @Serializable
 data object SettingsRoute
