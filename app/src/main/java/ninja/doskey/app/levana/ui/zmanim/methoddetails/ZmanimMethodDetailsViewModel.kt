@@ -21,8 +21,11 @@ data class ZmanimMethodDetailsState(
 )
 
 sealed interface ZmanimMethodDetailsIntent {
-    /** Show [method], or the stored method when null. */
-    data class Load(val method: ZmanimMethod?) : ZmanimMethodDetailsIntent
+    /**
+     * Show [method], or the stored method when null (a preset or the Custom method); with
+     * [custom], the user's Custom method (TASK-134.2).
+     */
+    data class Load(val method: ZmanimMethod?, val custom: Boolean = false) : ZmanimMethodDetailsIntent
 }
 
 /**
@@ -52,8 +55,13 @@ class ZmanimMethodDetailsViewModel(
                 _state.value = ZmanimMethodDetailsState()
                 val prefs = preferencesRepository.preferences.first()
                 val calendar = prefs.displayCalendar
-                val method = intent.method ?: calendar.method
-                val details = zmanimRepository.getMethodDetails(method, deviceContext.now(prefs).today, calendar.location)
+                val custom = when {
+                    intent.custom -> prefs.customZmanimMethod
+                    intent.method == null -> calendar.customMethod
+                    else -> null
+                }
+                val method = custom?.basedOn ?: intent.method ?: calendar.method
+                val details = zmanimRepository.getMethodDetails(method, deviceContext.now(prefs).today, calendar.location, custom)
                 _state.value = ZmanimMethodDetailsState(details)
             }
         }

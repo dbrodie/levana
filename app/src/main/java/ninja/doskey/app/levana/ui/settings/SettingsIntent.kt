@@ -40,4 +40,8 @@ sealed interface SettingsIntent {
     /** Checks a line by its first key, or unchecks it by all of them ([ninja.doskey.app.levana.data.SelectableZman.keys]). */
     data class ToggleZman(val keys: Set<String>, val enabled: Boolean) : SettingsIntent
     data class SetZmanimMethod(val method: ZmanimMethod) : SettingsIntent
+    /** Makes the times follow the stored Custom method (TASK-134.2). */
+    data object SelectCustomZmanimMethod : SettingsIntent
+    /** Makes a Custom method as a copy of [preset] at the selected city, and selects it. */
+    data class StartCustomZmanimMethod(val preset: ZmanimMethod) : SettingsIntent
 }

@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -42,12 +44,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ninja.doskey.app.levana.R
 import ninja.doskey.app.levana.domain.model.MethodDetailGroup
 import ninja.doskey.app.levana.domain.model.MethodDetailRow
+import ninja.doskey.app.levana.domain.model.ZmanName
 import ninja.doskey.app.levana.domain.model.ZmanText
 import ninja.doskey.app.levana.domain.model.ZmanimMethod
 import ninja.doskey.app.levana.domain.model.ZmanimMethodDetails
 import ninja.doskey.app.levana.domain.model.displayName
 import ninja.doskey.app.levana.ui.ContentWidthBox
 import ninja.doskey.app.levana.ui.icons.LevanaIcons
+import ninja.doskey.app.levana.ui.settings.custommethod.ChangedTag
 import org.koin.androidx.compose.koinViewModel
 
 /**
@@ -63,11 +67,13 @@ import org.koin.androidx.compose.koinViewModel
 fun ZmanimMethodDetailsScreen(
     method: ZmanimMethod?,
     modifier: Modifier = Modifier,
+    /** The user's Custom method instead (TASK-134.2). */
+    custom: Boolean = false,
     onClose: (() -> Unit)? = null,
     viewModel: ZmanimMethodDetailsViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(method) { viewModel.onIntent(ZmanimMethodDetailsIntent.Load(method)) }
+    LaunchedEffect(method, custom) { viewModel.onIntent(ZmanimMethodDetailsIntent.Load(method, custom)) }
     if (onClose == null) {
         DetailsBody(state, modifier)
         return
@@ -116,7 +122,11 @@ fun ZmanimMethodDetailsContent(details: ZmanimMethodDetails, modifier: Modifier 
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item(key = "summary") {
-                val name = if (hebrewUi) details.method.hebrew else details.method.english
+                val name = when {
+                    details.custom -> stringResource(R.string.zmanim_method_custom)
+                    hebrewUi -> details.method.hebrew
+                    else -> details.method.english
+                }
                 DetailsCard(name) { Paragraphs(details.summary, color = MaterialTheme.colorScheme.onSurface) }
             }
             MethodDetailGroup.entries.forEach { group ->
@@ -182,7 +192,13 @@ private fun Paragraphs(texts: List<ZmanText>, color: androidx.compose.ui.graphic
 private fun DetailRow(row: MethodDetailRow, hebrewUi: Boolean) {
     val name = row.name.displayName(hebrewUi)
     Column(Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics(mergeDescendants = true) {}) {
-        Text(name.primary, style = MaterialTheme.typography.bodyLarge)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(name.primary, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f, fill = false))
+            if (row.changed) {
+                Spacer(Modifier.width(8.dp))
+                ChangedTag()
+            }
+        }
         if (name.secondary.isNotEmpty()) {
             Text(name.secondary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -197,6 +213,15 @@ private fun ZmanText.resolve(): String {
     return resolve(resources)
 }
 
-/** The text, with any [ZmanText] argument resolved first. */
-internal fun ZmanText.resolve(resources: Resources): String =
-    resources.getString(id, *args.map { if (it is ZmanText) it.resolve(resources) else it }.toTypedArray())
+/** The text, with any [ZmanText] argument resolved first, and any name in the UI language. */
+internal fun ZmanText.resolve(resources: Resources): String {
+    val hebrew = resources.configuration.locales[0].language in setOf("he", "iw")
+    return resources.getString(id, *args.map {
+        when (it) {
+            is ZmanText -> it.resolve(resources)
+            is ZmanName -> if (hebrew) it.hebrew else it.english
+            is ZmanimMethod -> if (hebrew) it.hebrew else it.english
+            else -> it
+        }
+    }.toTypedArray())
+}

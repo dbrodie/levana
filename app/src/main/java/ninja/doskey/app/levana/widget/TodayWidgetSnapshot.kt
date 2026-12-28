@@ -87,7 +87,7 @@ class TodayWidgetSnapshots(
             if (zmanimRepository.hasCandles(date, inIsrael) &&
                 !zmanimRepository.hasCandles(date.minusDays(1), inIsrael)
             ) {
-                val end = zmanimRepository.getObservanceEnd(date, location, inIsrael, calendar.method)
+                val end = zmanimRepository.getObservanceEnd(date, location, inIsrael, calendar.method, calendar.customMethod)
                 if (end != null && end.date >= today) {
                     val candles = zmanimRepository.getCandleLighting(
                         date,
@@ -95,6 +95,7 @@ class TodayWidgetSnapshots(
                         calendar.candleLighting,
                         inIsrael,
                         calendar.method,
+                        calendar.customMethod,
                     )
                     return ShabbatTimes(
                         candleLightingDate = date,

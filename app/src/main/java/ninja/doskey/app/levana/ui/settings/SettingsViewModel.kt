@@ -1,5 +1,7 @@
 package ninja.doskey.app.levana.ui.settings
 
+import ninja.doskey.app.levana.domain.zmanim.CustomMethod
+import ninja.doskey.app.levana.domain.zmanim.PlaceKind
 import android.app.LocaleManager
 import android.content.Context
 import android.os.LocaleList
@@ -103,6 +105,12 @@ class SettingsViewModel(
                     preferencesRepository.toggleSelectedZman(intent.keys, intent.enabled)
                 is SettingsIntent.SetZmanimMethod ->
                     preferencesRepository.saveZmanimMethod(intent.method)
+                SettingsIntent.SelectCustomZmanimMethod ->
+                    preferencesRepository.selectCustomZmanimMethod()
+                is SettingsIntent.StartCustomZmanimMethod -> preferencesRepository.saveCustomZmanimMethod(
+                    CustomMethod.copyOf(intent.preset, PlaceKind.of(_state.value.zmanimCity)),
+                    select = true,
+                )
             }
         }
     }
@@ -142,6 +150,8 @@ class SettingsViewModel(
                     notifyOmerMorningTime = prefs.notifyOmerMorningTime,
                     selectedZmanim = prefs.selectedZmanim,
                     zmanimMethod = prefs.zmanimMethod,
+                    customZmanimMethod = prefs.customZmanimMethod,
+                    zmanimCustomSelected = prefs.zmanimCustomSelected,
                     zmanimCity = prefs.displayCity,
                     yahrzeitRules = prefs.yahrzeitRules
                 )

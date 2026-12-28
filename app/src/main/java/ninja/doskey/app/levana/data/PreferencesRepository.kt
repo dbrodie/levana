@@ -42,6 +42,8 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import ninja.doskey.app.levana.domain.zmanim.MethodDefinition
+import ninja.doskey.app.levana.domain.zmanim.MethodDefinitionJson
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
     name = "user_preferences",
@@ -87,6 +89,9 @@ class PreferencesRepository(
         val ISRAEL_MODE = stringPreferencesKey(ISRAEL_MODE_KEY)
         // The zmanim method's constant name (TASK-133); unset reads as ZmanimMethod.DEFAULT
         val ZMANIM_METHOD = stringPreferencesKey(ZMANIM_METHOD_KEY)
+        // The Custom method as MethodDefinitionJson, and whether the times follow it (TASK-134.2)
+        val ZMANIM_CUSTOM_METHOD = stringPreferencesKey("zmanim_custom_method")
+        val ZMANIM_CUSTOM_SELECTED = booleanPreferencesKey("zmanim_custom_selected")
         // A new install whose method isn't chosen yet (ZmanimMethodMigration); saving one removes it
         val ZMANIM_METHOD_UNCHOSEN = booleanPreferencesKey(ZMANIM_METHOD_UNCHOSEN_KEY)
         val SHOW_MODERN_ISRAELI =
@@ -184,6 +189,10 @@ class PreferencesRepository(
             candleLighting = prefs.candleLightingSetting(),
             israelMode = israelMode,
             zmanimMethod = ZmanimMethod.parse(prefs[Keys.ZMANIM_METHOD]),
+            customZmanimMethod = MethodDefinitionJson.decodeOrNull(prefs[Keys.ZMANIM_CUSTOM_METHOD]),
+            // An unreadable Custom method falls back to the preset it can't be
+            zmanimCustomSelected = prefs[Keys.ZMANIM_CUSTOM_SELECTED] == true &&
+                MethodDefinitionJson.decodeOrNull(prefs[Keys.ZMANIM_CUSTOM_METHOD]) != null,
             showModernIsraeliHolidays = prefs[Keys.SHOW_MODERN_ISRAELI] ?: true,
             calendarHebrewMode = prefs[Keys.CALENDAR_HEBREW_MODE] ?: false,
             dynamicHolidayTheme = prefs[Keys.DYNAMIC_HOLIDAY_THEME] ?: true,
@@ -308,10 +317,36 @@ class PreferencesRepository(
         context.dataStore.edit { it.setCandleLightingSetting(setting) }
     }
 
+    /** Chooses a preset; a Custom method is kept, unselected, for choosing it again. */
     suspend fun saveZmanimMethod(method: ZmanimMethod) {
         context.dataStore.edit { prefs ->
             prefs[Keys.ZMANIM_METHOD] = method.name
             prefs.remove(Keys.ZMANIM_METHOD_UNCHOSEN)
+            prefs[Keys.ZMANIM_CUSTOM_SELECTED] = false
+        }
+    }
+
+    /**
+     * Stores [definition] as the user's Custom method (TASK-134.2) and, with [select], makes the
+     * times follow it.
+     */
+    suspend fun saveCustomZmanimMethod(definition: MethodDefinition, select: Boolean = true) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.ZMANIM_CUSTOM_METHOD] = MethodDefinitionJson.encode(definition)
+            if (select) {
+                prefs[Keys.ZMANIM_CUSTOM_SELECTED] = true
+                prefs.remove(Keys.ZMANIM_METHOD_UNCHOSEN)
+            }
+        }
+    }
+
+    /** Makes the times follow the stored Custom method again; nothing when there is none. */
+    suspend fun selectCustomZmanimMethod() {
+        context.dataStore.edit { prefs ->
+            if (MethodDefinitionJson.decodeOrNull(prefs[Keys.ZMANIM_CUSTOM_METHOD]) != null) {
+                prefs[Keys.ZMANIM_CUSTOM_SELECTED] = true
+                prefs.remove(Keys.ZMANIM_METHOD_UNCHOSEN)
+            }
         }
     }
 

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The Custom zmanim method (TASK-134.2): the chooser's sixth option, the Custom screen, its
+  editor sheet and its details page. "formula_" strings are a formula in short form, with the
+  user's numbers; sea level is left out, a time from the city's height says so.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="zmanim_method_custom">Custom</string>
+    <string name="zmanim_method_custom_new">Start from one of these and change any of its times</string>
+    <string name="zmanim_method_custom_based_on">Based on %1$s, with your changes</string>
+    <string name="zmanim_method_custom_edit">Edit Custom</string>
+
+    <string name="custom_start_title">Start from which method?</string>
+    <string name="custom_start_description">Custom starts as a copy of the method you pick. Then you can change how any of its times is calculated.</string>
+    <string name="custom_start_continue">Continue</string>
+    <string name="custom_start_again">Start again from a method</string>
+    <string name="custom_start_again_confirm_title">Start again?</string>
+    <string name="custom_start_again_confirm_body">Your changes to Custom will be replaced by a copy of the method you pick next.</string>
+    <string name="custom_start_again_confirm">Start again</string>
+    <string name="custom_details">How Custom calculates the times</string>
+    <string name="custom_more_options">More options</string>
+
+    <string name="custom_summary_title">Based on %1$s</string>
+    <string name="custom_summary_body">Tap a time to change how it is calculated. Times are for today in %1$s.</string>
+    <string name="custom_group_mga">Magen Avraham</string>
+    <string name="custom_mga_day">Magen Avraham day</string>
+    <string name="custom_also_mga">Also show the Magen Avraham time</string>
+    <string name="custom_changed">Changed</string>
+
+    <string name="custom_editor_today">Today in %1$s</string>
+    <string name="custom_editor_calculated_by">Calculated by</string>
+    <string name="custom_editor_other">Other</string>
+    <string name="custom_editor_back_to">Back to %1$s</string>
+    <string name="custom_editor_save">Save</string>
+    <string name="custom_editor_degrees_always_sea">Degrees are always at sea level.</string>
+    <string name="custom_editor_mga_shema">Sof zman Shema (MGA) today</string>
+
+    <string name="custom_kind_degrees">Degrees</string>
+    <string name="custom_kind_fixed_minutes">Fixed minutes</string>
+    <string name="custom_kind_seasonal_minutes">Seasonal minutes</string>
+    <string name="custom_kind_seasonal_hours">Seasonal hours</string>
+    <string name="custom_kind_same_as">Same as another time</string>
+    <string name="custom_kind_sunrise">Sunrise</string>
+    <string name="custom_kind_sunset">Sunset</string>
+    <string name="custom_kind_transit">The sun at its highest</string>
+    <string name="custom_kind_half_day">Midway between sunrise and sunset</string>
+    <string name="custom_kind_twelve_hours">12 hours after chatzot</string>
+    <string name="custom_kind_half_night">Midway between sunset and sunrise</string>
+
+    <string name="custom_field_degrees_before">Degrees below the horizon before sunrise</string>
+    <string name="custom_field_degrees_after">Degrees below the horizon after sunset</string>
+    <string name="custom_field_minutes_before">Minutes before sunrise</string>
+    <string name="custom_field_minutes_after">Minutes after sunset</string>
+    <string name="custom_field_seasonal_before">Seasonal minutes before sunrise</string>
+    <string name="custom_field_seasonal_after">Seasonal minutes after sunset</string>
+    <string name="custom_field_hours">Seasonal hours into the day</string>
+    <string name="custom_field_day">Which day</string>
+    <string name="custom_field_horizon_sunrise">Sunrise</string>
+    <string name="custom_field_horizon_sunset">Sunset</string>
+    <string name="custom_field_horizon_both">Sunrise and sunset</string>
+    <string name="custom_field_time">Which time</string>
+    <string name="custom_field_offset">Minutes before or after it</string>
+    <string name="custom_field_offset_kind">Kind of minutes</string>
+    <string name="custom_field_offset_side">When</string>
+    <string name="custom_field_mga_day">From before sunrise to as long after sunset</string>
+    <string name="custom_unit_degrees">°</string>
+    <string name="custom_unit_minutes">min</string>
+    <string name="custom_unit_hours">hours</string>
+    <string name="custom_chip_degrees">%1$s°</string>
+    <string name="custom_chip_minutes">%1$s min</string>
+    <string name="custom_chip_hours">%1$s hours</string>
+    <string name="custom_chip_sea_level">At sea level</string>
+    <string name="custom_chip_city_height">From the city\'s height</string>
+    <string name="custom_chip_same_time">The same time</string>
+    <string name="custom_chip_fixed">Fixed</string>
+    <string name="custom_chip_seasonal">Seasonal</string>
+    <string name="custom_chip_before">Before it</string>
+    <string name="custom_chip_after">After it</string>
+    <string name="custom_chip_day_gra">GRA day</string>
+    <string name="custom_chip_day_gra_not_before">GRA day, not before chatzot + 30 min</string>
+    <string name="custom_chip_day_mga">Magen Avraham day</string>
+    <string name="custom_chip_day_baal_hatanya">Baal HaTanya day</string>
+    <string name="custom_chip_mga_same_as_alot" tools:ignore="Typos">Same as Alot hashachar</string>
+    <string name="custom_chip_mga_seasonal">%1$s seasonal min</string>
+    <string name="custom_chip_other">Other</string>
+    <string name="custom_mga_kind_degrees">Degrees</string>
+    <string name="custom_mga_kind_minutes">Fixed minutes</string>
+    <string name="custom_mga_kind_seasonal">Seasonal minutes</string>
+
+    <string name="formula_degrees_before">%1$s° before sunrise</string>
+    <string name="formula_degrees_after">%1$s° after sunset</string>
+    <string name="formula_minutes_before">%1$s min before sunrise</string>
+    <string name="formula_minutes_after">%1$s min after sunset</string>
+    <string name="formula_seasonal_minutes_before">%1$s seasonal min before sunrise</string>
+    <string name="formula_seasonal_minutes_after">%1$s seasonal min after sunset</string>
+    <string name="formula_hours">%1$s seasonal hours, %2$s</string>
+    <string name="formula_not_before_chatzot">%1$s; not before chatzot + %2$s min</string>
+    <string name="formula_not_before">%1$s; not before %2$s</string>
+    <string name="formula_sunrise">Sunrise at sea level</string>
+    <string name="formula_sunrise_height">Sunrise from the city\'s height</string>
+    <string name="formula_sunset">Sunset at sea level</string>
+    <string name="formula_sunset_height">Sunset from the city\'s height</string>
+    <string name="formula_transit">The sun at its highest</string>
+    <string name="formula_half_day">Midway between sunrise and sunset</string>
+    <string name="formula_half_night">Midway between sunset and sunrise</string>
+    <string name="formula_same_as">Same as %1$s</string>
+    <string name="formula_minutes_before_time">%1$s min before %2$s</string>
+    <string name="formula_minutes_after_time">%1$s min after %2$s</string>
+    <string name="formula_seasonal_minutes_before_time">%1$s seasonal min before %2$s</string>
+    <string name="formula_seasonal_minutes_after_time">%1$s seasonal min after %2$s</string>
+    <string name="formula_hours_after_time">%1$s hours after %2$s</string>
+    <string name="formula_from_height">%1$s, from the city\'s height</string>
+    <string name="formula_day_gra">GRA day</string>
+    <string name="formula_day_mga">Magen Avraham day</string>
+    <string name="formula_day_baal_hatanya">Baal HaTanya day</string>
+    <string name="formula_day_degrees">the %1$s° day</string>
+    <string name="formula_day_minutes">the %1$s-minute day</string>
+    <string name="formula_day_seasonal_minutes">the %1$s-seasonal-minute day</string>
+    <string name="formula_day_from_dawn" tools:ignore="Typos">the day from Alot hashachar</string>
+    <string name="mga_day_from_dawn" tools:ignore="Typos">Same as Alot hashachar</string>
+    <string name="mga_day_degrees">%1$s° before sunrise to %1$s° after sunset</string>
+    <string name="mga_day_minutes">%1$s min before sunrise to %1$s min after sunset</string>
+    <string name="mga_day_seasonal_minutes">%1$s seasonal min before sunrise to %1$s after sunset</string>
+
+    <string name="method_summary_custom">Custom, based on %1$s.</string>
+    <string name="method_summary_custom_mga">Magen Avraham day: %1$s.</string>
+    <string name="method_note_custom_sea_level">Times are at sea level unless marked “from the city\'s height”.</string>
+</resources>

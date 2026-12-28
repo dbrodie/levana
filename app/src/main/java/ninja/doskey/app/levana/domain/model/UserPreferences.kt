@@ -1,6 +1,7 @@
 package ninja.doskey.app.levana.domain.model
 
 import ninja.doskey.app.levana.domain.candle.SunsetBasis
+import ninja.doskey.app.levana.domain.zmanim.MethodDefinition
 
 data class UserPreferences(
     /**
@@ -27,6 +28,13 @@ data class UserPreferences(
      * Outside the screens that edit it, read it through a [CalendarContext] (TASK-138).
      */
     val zmanimMethod: ZmanimMethod = ZmanimMethod.DEFAULT,
+    /**
+     * The user's Custom method (TASK-134.2), a copy of a preset with their changes; null until
+     * they make one. Kept when they switch to a preset and back.
+     */
+    val customZmanimMethod: MethodDefinition? = null,
+    /** Whether the times follow [customZmanimMethod] instead of [zmanimMethod]. */
+    val zmanimCustomSelected: Boolean = false,
     val showModernIsraeliHolidays: Boolean = true,
     val calendarHebrewMode: Boolean = false,
     val dynamicHolidayTheme: Boolean = true,
@@ -85,3 +93,7 @@ sealed interface CandleLightingSetting {
         const val LEGACY_DEFAULT_MINUTES = 18.0
     }
 }
+
+/** The Custom method when it is the one the times follow, else null (TASK-134.2). */
+val UserPreferences.selectedCustomMethod: MethodDefinition?
+    get() = customZmanimMethod.takeIf { zmanimCustomSelected }

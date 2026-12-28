@@ -25,7 +25,7 @@ enum class DailyCategory {
         if (!isEnabled(prefs)) return null
         // Holidays and fasts follow the device's Israel mode; their times its position and method
         val calendar = prefs.deviceCalendar
-        val times = listOf(calendar.inIsrael, calendar.location, calendar.method)
+        val times = listOf(calendar.inIsrael, calendar.location, calendar.method, calendar.customMethod)
         return when (this) {
             HOLIDAYS -> listOf(prefs.holidayNotifyDaysBefore, times, prefs.devDateOverride)
             // Fast times are at the device position; the selected city does not matter

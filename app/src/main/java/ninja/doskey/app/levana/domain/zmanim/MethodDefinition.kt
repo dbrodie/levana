@@ -103,6 +103,12 @@ data class MethodDefinition(
     val magenAvrahamDay: Day = Day.FromDawn,
     /** The name of [MethodTime.FAST_SECOND_END] and [MethodTime.TISHA_BAV_SECOND_END]. */
     val fastSecondEndName: FastSecondEndName = FastSecondEndName.LECHUMRA,
+    /**
+     * Times with a formula that aren't shown (TASK-134.2: a Custom method's time switched off):
+     * no line and no card time, but the times that refer to them still have their value, and
+     * switched on again they have the formula they had.
+     */
+    val hidden: Set<MethodTime> = emptySet(),
 ) {
     /**
      * This method as it is at [place]: every [Formula.ByPlace] replaced by its branch there (a

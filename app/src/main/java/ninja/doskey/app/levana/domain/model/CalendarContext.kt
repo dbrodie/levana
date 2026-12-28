@@ -1,6 +1,7 @@
 package ninja.doskey.app.levana.domain.model
 
 import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
+import ninja.doskey.app.levana.domain.zmanim.MethodDefinition
 import java.time.LocalDate
 
 /**
@@ -23,6 +24,11 @@ data class CalendarContext(
     val candleLighting: CandleLightingSetting,
     /** The place times are computed for: the device position or the selected city. */
     val location: Location,
+    /**
+     * The user's Custom method when the times follow it (TASK-134.2), else null and the times
+     * follow [method]. Pass it with [method] to every calculation.
+     */
+    val customMethod: MethodDefinition? = null,
 ) {
     /** Whether Israel's calendar applies: one-day Yom Tov, Israel's parasha cycle. */
     val inIsrael: Boolean get() = israelMode == IsraelMode.ISRAEL
@@ -39,6 +45,7 @@ fun UserPreferences.calendarAt(location: Location): CalendarContext = CalendarCo
     method = zmanimMethod,
     candleLighting = candleLighting,
     location = location,
+    customMethod = selectedCustomMethod,
 )
 
 /**

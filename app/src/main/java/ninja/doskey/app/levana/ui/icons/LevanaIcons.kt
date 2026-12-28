@@ -56,6 +56,7 @@ import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Stars
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.ViewAgenda
 import androidx.compose.material.icons.outlined.WbTwilight
 import androidx.compose.runtime.Composable
@@ -160,6 +161,8 @@ object LevanaIcons {
     val Selected = Icons.Filled.Check
     /** A zmanim method's details page, from its row in the method chooser (TASK-133.2). */
     val MethodDetails = Icons.Outlined.Info
+    /** Opens the Custom zmanim method's screen from its row in the method chooser (TASK-134.2). */
+    val EditCustomMethod = Icons.Outlined.Tune
     /** A row that opens another screen. */
     val OpenDetail = Icons.AutoMirrored.Outlined.ArrowForwardIos
     val Previous = Icons.AutoMirrored.Filled.KeyboardArrowLeft

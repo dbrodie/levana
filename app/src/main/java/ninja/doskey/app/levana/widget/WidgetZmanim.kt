@@ -21,7 +21,7 @@ internal fun ZmanimRepository.selectedZmanimOn(
     prefs: UserPreferences,
     calendar: CalendarContext,
     date: LocalDate,
-): List<DatedZman> = getZmanim(date, calendar.location, calendar.method)
+): List<DatedZman> = getZmanim(date, calendar.location, calendar.method, calendar.customMethod)
     .filter { it.isSelectedIn(prefs.selectedZmanim) }
     .map { zman -> DatedZman(zman.name, zman.hebrewName, zman.time) }
 

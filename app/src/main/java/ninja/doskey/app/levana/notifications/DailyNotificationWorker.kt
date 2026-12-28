@@ -85,7 +85,7 @@ class DailyNotificationWorker(
                 calendarRepository.getDayInfo(date, calendar.inIsrael, showModernIsraeli = false).holidays
             },
             // Where the device is, like the other reminders
-            startOf = { date -> zmanimRepository.getObservanceStart(date, calendar.location, calendar.method) }
+            startOf = { date -> zmanimRepository.getObservanceStart(date, calendar.location, calendar.method, calendar.customMethod) }
         )
         for (reminder in reminders) {
             NotificationPoster.postHoliday(localized, deliveryLog, reminder)
@@ -251,7 +251,7 @@ internal fun fastReminders(
     return calendarRepository.getDayInfo(tomorrow, inIsrael = calendar.inIsrael).holidays
         .filter { it.category == HolidayCategory.FAST }
         .map { holiday ->
-            val fastTimes = zmanimRepository.getFastTimes(tomorrow, calendar.location, calendar.method)
+            val fastTimes = zmanimRepository.getFastTimes(tomorrow, calendar.location, calendar.method, calendar.customMethod)
             FastReminder(tomorrow, holiday, fastTimes?.start, fastTimes?.end)
         }
 }
