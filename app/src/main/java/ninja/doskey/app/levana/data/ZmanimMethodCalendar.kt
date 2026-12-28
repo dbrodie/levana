@@ -3,51 +3,27 @@ package ninja.doskey.app.levana.data
 import com.kosherjava.zmanim.ComprehensiveZmanimCalendar
 import com.kosherjava.zmanim.util.GeoLocation
 import ninja.doskey.app.levana.R
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.ALOT_HASHACHAR
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.ALOT_HASHACHAR_72
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.ALOT_HASHACHAR_90
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.CHATZOT
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.CHATZOT_HALAYLAH
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.MINCHA_GEDOLAH
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.MINCHA_GEDOLAH_GRA
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.MINCHA_GEDOLAH_MGA
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.MINCHA_KETANAH
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.MINCHA_KETANAH_GRA
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.MINCHA_KETANAH_MGA
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.MISHEYAKIR
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.MISHEYAKIR_BEDIEVED
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.MISHEYAKIR_LECHATCHILA
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.NIGHTFALL
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.NIGHTFALL_LECHUMRA
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.PLAG_HAMINCHA
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.PLAG_HAMINCHA_GRA
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.PLAG_HAMINCHA_MGA
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.RABBEINU_TAM
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.SOF_ZMAN_SHEMA_BAAL_HATANYA
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.SOF_ZMAN_SHEMA_GRA
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.SOF_ZMAN_SHEMA_MGA
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.SOF_ZMAN_TEFILLAH_BAAL_HATANYA
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.SOF_ZMAN_TEFILLAH_GRA
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.SOF_ZMAN_TEFILLAH_MGA
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.SUNRISE
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.SUNRISE_SEA_LEVEL
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.SUNSET
-import ninja.doskey.app.levana.data.ZmanimRepository.Companion.SUNSET_FROM_HEIGHT
 import ninja.doskey.app.levana.domain.candle.CandleLightingCustom
 import ninja.doskey.app.levana.domain.candle.CandleLightingCustoms
 import ninja.doskey.app.levana.domain.model.Location
-import ninja.doskey.app.levana.domain.model.ZmanCategory
-import ninja.doskey.app.levana.domain.model.ZmanName
 import ninja.doskey.app.levana.domain.model.MethodDetailGroup
 import ninja.doskey.app.levana.domain.model.MethodDetailRow
+import ninja.doskey.app.levana.domain.model.ZmanCategory
+import ninja.doskey.app.levana.domain.model.ZmanName
 import ninja.doskey.app.levana.domain.model.ZmanText
-import ninja.doskey.app.levana.domain.model.ZmanimMethodDetails
 import ninja.doskey.app.levana.domain.model.ZmanimMethod
-import ninja.doskey.app.levana.domain.model.ZmanimMethod.ASHKENAZ_72_MINUTES
-import ninja.doskey.app.levana.domain.model.ZmanimMethod.ASHKENAZ_DEGREES
-import ninja.doskey.app.levana.domain.model.ZmanimMethod.CHABAD
-import ninja.doskey.app.levana.domain.model.ZmanimMethod.ERETZ_YISRAEL_ASHKENAZ
-import ninja.doskey.app.levana.domain.model.ZmanimMethod.SEPHARDI_RAV_OVADIA
+import ninja.doskey.app.levana.domain.model.ZmanimMethodDetails
+import ninja.doskey.app.levana.domain.zmanim.Day
+import ninja.doskey.app.levana.domain.zmanim.FastSecondEndName
+import ninja.doskey.app.levana.domain.zmanim.Formula
+import ninja.doskey.app.levana.domain.zmanim.Horizon
+import ninja.doskey.app.levana.domain.zmanim.MethodDefinition
+import ninja.doskey.app.levana.domain.zmanim.MethodTime
+import ninja.doskey.app.levana.domain.zmanim.Offset
+import ninja.doskey.app.levana.domain.zmanim.PlaceKind
+import ninja.doskey.app.levana.domain.zmanim.SunEvent
+import ninja.doskey.app.levana.domain.zmanim.Twilight
+import ninja.doskey.app.levana.domain.zmanim.ZmanimPresets
 import java.math.BigDecimal
 import java.time.Duration
 import java.time.Instant
@@ -59,7 +35,7 @@ import java.time.ZoneId
  * that show it on the day panel and widget (TASK-133.1: a key keeps meaning the same line in
  * every method that has it). [time] is null when it doesn't occur at the place and date; such a
  * line is hidden. [rule] says in words how [time] is computed, for the method details page
- * (TASK-133.3); it is chosen beside the calculation, so the two can't disagree.
+ * (TASK-133.3); it is derived from the formula that computes [time], so the two can't disagree.
  */
 internal data class ZmanLine(
     val name: ZmanName,
@@ -73,49 +49,75 @@ internal data class ZmanLine(
 private fun text(id: Int, vararg args: Any) = ZmanText(id, args.toList())
 
 /**
- * [date]'s halachic times at [location] by [method] (TASK-133): every row of the method's
- * specification, which calculation fills it and at which height. The specification and its
- * evidence are TASK-133's description and TASK-121's notes; the tests pin each method to the
- * luachs it was checked against (ZmanimMethodSourcesTest).
+ * [date]'s halachic times at [location] by a zmanim method (TASK-133), computed by running the
+ * method's [definition] (TASK-134: a formula per time, from the vocabulary in ZmanimFormula.kt).
+ * The five built-in methods are [ZmanimPresets]; a Custom method (TASK-134.2) is another
+ * definition run the same way.
  *
- * Heights: the place's height is never a GPS altitude, which is not stored. Method 5 in
- * Israel uses it on every sunrise- and sunset-based row; method 3 only in Jerusalem, for the
- * second sunset line, Rabbeinu Tam and the start of Tisha B'Av. Every other row of every method
- * is at sea level, and degree-based times always are.
+ * The engine, not the data, holds the rules every method follows: a time referring to another
+ * takes that time's formula's value; a second line ([MethodTime.shownOnlyIfLaterThan]) is
+ * hidden unless it is later than its main line; each line's name and keys follow from the time
+ * and the method's other times; each time's details-page sentence follows from its formula. Every
+ * calculation reproduces KosherJava's own step for step (seasonal hours as a twelfth of the
+ * Duration, offsets truncated to the nanosecond), so the presets' times are exactly what they
+ * were when each method was code (ZmanimMethodEngineTest).
+ *
+ * Heights: the place's height is never a GPS altitude, which is not stored; see
+ * [Horizon.PLACE_HEIGHT].
  */
 internal class ZmanimMethodCalendar(
-    val method: ZmanimMethod,
+    val definition: MethodDefinition,
     val date: LocalDate,
     val location: Location,
 ) {
+    constructor(method: ZmanimMethod, date: LocalDate, location: Location) : this(ZmanimPresets.of(method), date, location)
+
+    /** The preset this method is, or was copied from. */
+    val method: ZmanimMethod get() = definition.basedOn
+
     private val custom: CandleLightingCustom by lazy { CandleLightingCustoms.customFor(location) }
 
+    private val place: PlaceKind by lazy { PlaceKind.of(custom) }
+
     /** Whether the place is in Israel (its country, else its zone), as the candle customs decide. */
-    private val inIsrael: Boolean get() = custom != CandleLightingCustom.DIASPORA
+    private val inIsrael: Boolean get() = place != PlaceKind.ABROAD
+
+    /** The method's formulas at this place, each [Formula.ByPlace] resolved; a time not here is off. */
+    private val formulas: Map<MethodTime, Formula> by lazy { definition.resolvedFor(place).formulas }
+
+    private fun has(time: MethodTime) = time in formulas
 
     /**
-     * The height the method's height-based rows use here, 0 for none: in method 5 in Israel the
-     * place's (its custom's, as candle lighting has it, else its bundled GeoNames height); in
-     * method 3 Jerusalem's 786 m.
+     * The place's height for [Horizon.PLACE_HEIGHT]: its custom's, as candle lighting has it, else
+     * its bundled GeoNames height; 0 for none and below sea level.
      */
-    val height: Int by lazy {
-        when (method) {
-            SEPHARDI_RAV_OVADIA -> if (inIsrael) custom.height ?: location.placeHeight ?: 0 else 0
-            ERETZ_YISRAEL_ASHKENAZ -> if (custom == CandleLightingCustom.JERUSALEM) custom.height ?: 0 else 0
-            else -> 0
-        }
-    }
+    private val placeHeight: Int by lazy { (custom.height ?: location.placeHeight ?: 0).coerceAtLeast(0) }
 
-    /** The sea-level calendar: every degree time, and every row the method keeps at sea level. */
+    /**
+     * The height the method's height-based times use here, 0 for none: in Sephardi in Israel the
+     * place's, in Eretz Yisrael Jerusalem's 786 m.
+     */
+    val height: Int by lazy { if (formulas.values.any { it.mentionsHeight() }) placeHeight else 0 }
+
+    /** The sea-level calendar: every degree time, and every time the method keeps at sea level. */
     val sea: ComprehensiveZmanimCalendar by lazy { calendar(date, location, 0) }
 
-    /** The calendar at [height] with KosherJava's elevation on; [sea] when there is no height. */
+    /** The calendar at the place's height with KosherJava's elevation on; [sea] when there is none. */
     private val high: ComprehensiveZmanimCalendar by lazy {
-        if (height > 0) calendar(date, location, height).apply { isUseElevation = true } else sea
+        if (placeHeight > 0) calendar(date, location, placeHeight).apply { isUseElevation = true } else sea
     }
 
-    /** Method 5's calendar: sunrise, sunset and the seasonal hour from the height in Israel. */
-    private val sephardi: ComprehensiveZmanimCalendar get() = high
+    private fun calendarFor(horizon: Horizon) = if (horizon == Horizon.PLACE_HEIGHT) high else sea
+
+    /** Whether [horizon] is a height here, not sea level. */
+    private fun isHeight(horizon: Horizon) = horizon == Horizon.PLACE_HEIGHT && placeHeight > 0
+
+    private fun sunrise(horizon: Horizon): Instant? = calendarFor(horizon).run { if (isUseElevation) sunrise else seaLevelSunrise }
+
+    private fun sunset(horizon: Horizon): Instant? = calendarFor(horizon).run { if (isUseElevation) sunset else seaLevelSunset }
+
+    /** A twelfth of the day from sunrise to sunset seen from [horizon]. */
+    private fun seasonalHour(horizon: Horizon): Duration? = calendarFor(horizon).shaahZmanisGRA
 
     /**
      * A polar day has no sunrise and/or no sunset. In the polar night the sun still crosses the
@@ -125,290 +127,316 @@ internal class ZmanimMethodCalendar(
      */
     private val isPolarDay: Boolean get() = sea.seaLevelSunrise == null || sea.seaLevelSunset == null
 
-    /** The sun [degrees] below the horizon before sunrise, at sea level. */
-    private fun dawn(degrees: Double): Instant? =
-        if (isPolarDay) null else sea.getSunriseOffsetByDegrees(90 + degrees)
+    // --- Evaluation ---------------------------------------------------------------------------
 
-    /** The sun [degrees] below the horizon after sunset, at sea level. */
-    private fun dusk(degrees: Double): Instant? =
-        if (isPolarDay) null else sea.getSunsetOffsetByDegrees(90 + degrees)
-
-    private fun Instant?.plusMinutes(minutes: Long): Instant? = this?.plus(Duration.ofMinutes(minutes))
+    private val values = HashMap<MethodTime, Instant?>()
+    private val evaluating = HashSet<MethodTime>()
 
     /**
-     * This second line of a time (Rabbeinu Tam, a second fast end), or null when it isn't later
-     * than [main], the line it accompanies. Owner decision (TASK-133.1): such a line is hidden
-     * like every time we can't show well; it happens to Sephardi's seasonal 72 minutes against
-     * 7.165° on short days far north, and to sunset + 72 against 8.5° on long ones.
+     * [time]'s formula's value here: null when the method doesn't have it, it doesn't occur, or
+     * its formula refers back to itself.
      */
-    private fun Instant?.ifLaterThan(main: Instant?): Instant? =
-        this?.takeIf { main == null || it > main }
-
-    /** [hours] seasonal hours of method 5's day after (positive) or before its sunset or sunrise. */
-    private fun seasonalFromSunset(hours: Double): Instant? {
-        val hour = sephardi.shaahZmanisGRA ?: return null
-        return sephardi.sunsetOrSeaLevel?.plus(Duration.ofNanos((hour.toNanos() * hours).toLong()))
+    private fun valueOf(time: MethodTime): Instant? {
+        if (time in values) return values[time]
+        val formula = formulas[time] ?: return null
+        if (!evaluating.add(time)) return null
+        val value = try { evaluate(formula) } finally { evaluating.remove(time) }
+        values[time] = value
+        return value
     }
 
-    private fun seasonalFromSunrise(hours: Double): Instant? {
-        val hour = sephardi.shaahZmanisGRA ?: return null
-        return sephardi.sunriseOrSeaLevel?.minus(Duration.ofNanos((hour.toNanos() * hours).toLong()))
+    /**
+     * [time] as shown: its value, unless it is a second line that isn't later than its main one.
+     * Owner decision (TASK-133.1): such a line is hidden like every time we can't show well; it
+     * happens to Sephardi's seasonal 72 minutes against 7.165° on short days far north, and to
+     * sunset + 72 against 8.5° on long ones.
+     */
+    private fun shownValueOf(time: MethodTime): Instant? {
+        val value = valueOf(time) ?: return null
+        val main = time.shownOnlyIfLaterThan?.let(::valueOf) ?: return value
+        return value.takeIf { it > main }
     }
 
-    private val ComprehensiveZmanimCalendar.sunriseOrSeaLevel: Instant?
-        get() = if (isUseElevation) sunrise else seaLevelSunrise
+    private fun evaluate(formula: Formula): Instant? = when (formula) {
+        is Formula.Sun -> if (formula.event == SunEvent.SUNRISE) sunrise(formula.horizon) else sunset(formula.horizon)
+        is Formula.Degrees -> degrees(formula.degrees, formula.side)
+        is Formula.FixedMinutes -> clockMinutes(formula.minutes, formula.side, formula.horizon)
+        is Formula.SeasonalMinutes -> seasonalMinutes(formula.minutes, formula.side, formula.horizon)
+        is Formula.SeasonalHours -> dayOf(formula.day)?.let { (start, end) -> sea.getShaahZmanisBasedZman(start, end, formula.hours) }
+        Formula.Transit -> sea.chatzosHayom
+        is Formula.HalfDay -> sea.getSunTransit(sunrise(formula.horizon), sunset(formula.horizon))
+        is Formula.HalfNight -> {
+            val set = sunset(formula.horizon)
+            val next = nextSunrise(formula.horizon)
+            if (set != null && next != null) set.plus(Duration.between(set, next).dividedBy(2)) else null
+        }
+        is Formula.Relative -> valueOf(formula.to)?.let { moved(it, formula.offset) }
+        is Formula.NotBefore -> notBefore(evaluate(formula.formula), evaluate(formula.earliest))
+        is Formula.ByPlace -> formula.resolvedHere()?.let(::evaluate)
+    }
 
-    private val ComprehensiveZmanimCalendar.sunsetOrSeaLevel: Instant?
-        get() = if (isUseElevation) sunset else seaLevelSunset
+    private fun Formula.ByPlace.resolvedHere(): Formula? = when (place) {
+        PlaceKind.JERUSALEM -> jerusalem
+        PlaceKind.ISRAEL -> israel
+        PlaceKind.ABROAD -> abroad
+    }
 
-    // --- Days ------------------------------------------------------------------------------
+    /** The sun [degrees] below the horizon before sunrise or after sunset, at sea level; null on a polar day. */
+    private fun degrees(degrees: Double, side: Twilight): Instant? = when {
+        isPolarDay -> null
+        side == Twilight.BEFORE_SUNRISE -> sea.getSunriseOffsetByDegrees(90 + degrees)
+        else -> sea.getSunsetOffsetByDegrees(90 + degrees)
+    }
 
-    /** Method 3's Magen Avraham day: 19.75° before sunrise to 19.75° after sunset. */
-    private val alot1975: Instant? by lazy { dawn(19.75) }
-    private val tzeit1975: Instant? by lazy { dusk(19.75) }
+    private fun clockMinutes(minutes: Int, side: Twilight, horizon: Horizon): Instant? = when (side) {
+        Twilight.BEFORE_SUNRISE -> sunrise(horizon)?.plus(Duration.ofMinutes(-minutes.toLong()))
+        Twilight.AFTER_SUNSET -> sunset(horizon)?.plus(Duration.ofMinutes(minutes.toLong()))
+    }
 
-    // --- Rows -------------------------------------------------------------------------------
+    /** [minutes] seasonal minutes as KosherJava counts them: the hour's nanoseconds times the hours, truncated. */
+    private fun seasonal(minutes: Double, horizon: Horizon): Duration? =
+        seasonalHour(horizon)?.let { Duration.ofNanos((it.toNanos() * (minutes / 60)).toLong()) }
+
+    private fun seasonalMinutes(minutes: Double, side: Twilight, horizon: Horizon): Instant? {
+        val span = seasonal(minutes, horizon) ?: return null
+        return when (side) {
+            Twilight.BEFORE_SUNRISE -> sunrise(horizon)?.minus(span)
+            Twilight.AFTER_SUNSET -> sunset(horizon)?.plus(span)
+        }
+    }
+
+    private fun moved(time: Instant, offset: Offset?): Instant? = when (offset) {
+        null -> time
+        is Offset.Clock -> time.plus(Duration.ofMinutes(offset.minutes.toLong()))
+        is Offset.Seasonal -> seasonal(offset.minutes, offset.horizon)?.let(time::plus)
+    }
+
+    /** KosherJava's "greater than 30": an [earliest] after sunset at sea level doesn't apply. */
+    private fun notBefore(time: Instant?, earliest: Instant?): Instant? {
+        time ?: return null
+        earliest ?: return time
+        val set = sea.seaLevelSunset
+        return if (set != null && earliest > set) time else maxOf(time, earliest)
+    }
+
+    private fun nextSunrise(horizon: Horizon): Instant? {
+        val next = if (isHeight(horizon)) {
+            calendar(date.plusDays(1), location, placeHeight).apply { isUseElevation = true }
+        } else {
+            calendar(date.plusDays(1), location, 0)
+        }
+        return if (next.isUseElevation) next.sunrise else next.seaLevelSunrise
+    }
+
+    /** The start and end of [day]; null when it isn't a day here (a dawn with no mirror). */
+    private fun dayOf(day: Day): Pair<Instant?, Instant?>? = when (day) {
+        is Day.SunriseToSunset -> sunrise(day.horizon) to sunset(day.horizon)
+        // KosherJava's Baal HaTanya day, without the polar-day rule of a degree time
+        is Day.Degrees -> sea.getSunriseOffsetByDegrees(90 + day.degrees) to sea.getSunsetOffsetByDegrees(90 + day.degrees)
+        is Day.FixedMinutes ->
+            clockMinutes(day.minutes, Twilight.BEFORE_SUNRISE, day.horizon) to clockMinutes(day.minutes, Twilight.AFTER_SUNSET, day.horizon)
+        is Day.SeasonalMinutes ->
+            seasonalMinutes(day.minutes, Twilight.BEFORE_SUNRISE, day.horizon) to seasonalMinutes(day.minutes, Twilight.AFTER_SUNSET, day.horizon)
+        Day.FromDawn -> formulas[MethodTime.ALOT]?.mirrored()?.let { valueOf(MethodTime.ALOT) to evaluate(it) }
+        Day.MagenAvraham -> definition.magenAvrahamDay.takeIf { it != Day.MagenAvraham }?.let(::dayOf)
+    }
+
+    /** A dawn formula's mirror after sunset: the same degrees, clock or seasonal minutes. */
+    private fun Formula.mirrored(): Formula? = when (this) {
+        is Formula.Degrees -> if (side == Twilight.BEFORE_SUNRISE) copy(side = Twilight.AFTER_SUNSET) else null
+        is Formula.FixedMinutes -> if (side == Twilight.BEFORE_SUNRISE) copy(side = Twilight.AFTER_SUNSET) else null
+        is Formula.SeasonalMinutes -> if (side == Twilight.BEFORE_SUNRISE) copy(side = Twilight.AFTER_SUNSET) else null
+        else -> null
+    }
+
+    /** Whether this formula itself counts from the place's height (not through another time). */
+    private fun Formula.mentionsHeight(): Boolean = when (this) {
+        is Formula.Sun -> horizon == Horizon.PLACE_HEIGHT
+        is Formula.FixedMinutes -> horizon == Horizon.PLACE_HEIGHT
+        is Formula.SeasonalMinutes -> horizon == Horizon.PLACE_HEIGHT
+        is Formula.SeasonalHours -> when (day) {
+            is Day.SunriseToSunset -> day.horizon == Horizon.PLACE_HEIGHT
+            is Day.FixedMinutes -> day.horizon == Horizon.PLACE_HEIGHT
+            is Day.SeasonalMinutes -> day.horizon == Horizon.PLACE_HEIGHT
+            else -> false
+        }
+        is Formula.HalfDay -> horizon == Horizon.PLACE_HEIGHT
+        is Formula.HalfNight -> horizon == Horizon.PLACE_HEIGHT
+        is Formula.Relative -> (offset as? Offset.Seasonal)?.horizon == Horizon.PLACE_HEIGHT
+        is Formula.NotBefore -> formula.mentionsHeight() || earliest.mentionsHeight()
+        is Formula.ByPlace -> resolvedHere()?.mentionsHeight() == true
+        Formula.Transit, is Formula.Degrees -> false
+    }
+
+    /** Whether this formula itself is a degree time or on a degrees day. */
+    private fun Formula.mentionsDegrees(): Boolean = when (this) {
+        is Formula.Degrees -> true
+        is Formula.SeasonalHours -> day is Day.Degrees
+        is Formula.NotBefore -> formula.mentionsDegrees() || earliest.mentionsDegrees()
+        is Formula.ByPlace -> resolvedHere()?.mentionsDegrees() == true
+        else -> false
+    }
+
+    // --- The times the rest of the app reads ------------------------------------------------
 
     /** Chatzot hayom: the sun's transit, or in methods 2 and 4 the midpoint of sunrise and sunset. */
-    val chatzot: Instant? by lazy {
-        when (method) {
-            ASHKENAZ_72_MINUTES, CHABAD -> sea.chatzosHayomAsHalfDay
-            else -> sea.chatzosHayom
-        }
-    }
+    val chatzot: Instant? get() = valueOf(MethodTime.CHATZOT)
 
-    private val chatzotRule: ZmanText get() = when (method) {
-        ASHKENAZ_72_MINUTES, CHABAD -> text(R.string.method_rule_chatzot_half_day)
-        else -> text(R.string.method_rule_chatzot_transit)
-    }
+    /** The method's (first) dawn. */
+    val alot: Instant? get() = valueOf(MethodTime.ALOT)
 
-    /** The method's (first) dawn, which is also when a minor fast begins. */
-    val alot: Instant? by lazy {
-        when (method) {
-            ASHKENAZ_DEGREES -> dawn(16.1)
-            ASHKENAZ_72_MINUTES -> sea.alos72Minutes
-            ERETZ_YISRAEL_ASHKENAZ -> alot1975
-            // Not occurring north of about 49.7° in June: hidden, and the fast has no start
-            // (TASK-133.1; the owner may choose Chabad.org's midnight instead)
-            CHABAD -> if (isPolarDay) null else sea.alosBaalHatanya
-            SEPHARDI_RAV_OVADIA -> sephardi.alos72Zmanis
-        }
-    }
-
-    private val alotPhrase: ZmanText get() = when (method) {
-        ASHKENAZ_DEGREES -> degreesPhrase(16.1)
-        ASHKENAZ_72_MINUTES -> minutesBeforeSunrise(72)
-        ERETZ_YISRAEL_ASHKENAZ -> degreesPhrase(19.75)
-        CHABAD -> degreesPhrase(16.9)
-        SEPHARDI_RAV_OVADIA -> seasonalMinutesBeforeSunrise(72.0)
-    }
-
-    private val alotRule: ZmanText get() = sentence(alotPhrase)
-
-    /** A minor fast begins at [alot]. */
-    private val fastBeginsRule: ZmanText get() = text(R.string.method_rule_at_dawn, alotPhrase)
+    /** When a minor fast begins: in every preset at [alot]. */
+    val fastBegins: Instant? get() = valueOf(MethodTime.FAST_BEGINS)
 
     /** The main sunset line: sea level, or in method 5 in Israel from the place's height. */
-    val sunset: Instant? by lazy {
-        if (method == SEPHARDI_RAV_OVADIA) sephardi.sunsetOrSeaLevel else sea.seaLevelSunset
-    }
-
-    private val sunsetRule: ZmanText get() =
-        if (method == SEPHARDI_RAV_OVADIA && height > 0) text(R.string.method_rule_sunset_height, height) else seaLevel
-
-    /** The sunset a fast or Rabbeinu Tam counts from: method 3's height sunset in Jerusalem. */
-    private val luachSunset: Instant? by lazy {
-        if (method == ERETZ_YISRAEL_ASHKENAZ && height > 0) high.sunset else sunset
-    }
+    val sunset: Instant? get() = valueOf(MethodTime.SUNSET)
 
     /** The method's main weekday nightfall (Tzeit hakochavim). Reminders use getReminderNightfall. */
-    val nightfall: Instant? by lazy {
-        when (method) {
-            ASHKENAZ_DEGREES -> dusk(8.5)
-            ASHKENAZ_72_MINUTES -> sunset.plusMinutes(72)
-            ERETZ_YISRAEL_ASHKENAZ -> dusk(4.65)
-            CHABAD -> dusk(6.0)
-            SEPHARDI_RAV_OVADIA -> seasonalFromSunset(0.225)
-        }
-    }
-
-    private val nightfallRule: ZmanText get() = when (method) {
-        ASHKENAZ_DEGREES -> degreesRule(8.5)
-        ASHKENAZ_72_MINUTES -> sentence(minutesAfterSunset(72))
-        ERETZ_YISRAEL_ASHKENAZ -> degreesRule(4.65)
-        CHABAD -> degreesRule(6.0)
-        SEPHARDI_RAV_OVADIA -> sentence(seasonalMinutesAfterSunset(13.5))
-    }
+    val nightfall: Instant? get() = valueOf(MethodTime.NIGHTFALL)
 
     /** Rabbeinu Tam's nightfall, for the methods that show it (1, 3 and 5); null otherwise. */
-    val rabbeinuTam: Instant? by lazy {
-        when (method) {
-            ASHKENAZ_DEGREES, ERETZ_YISRAEL_ASHKENAZ -> luachSunset.plusMinutes(72)
-            SEPHARDI_RAV_OVADIA -> sephardi.tzais72Zmanis
-            ASHKENAZ_72_MINUTES, CHABAD -> null
-        }
-    }
+    val rabbeinuTam: Instant? get() = valueOf(MethodTime.RABBEINU_TAM)
 
-    /**
-     * How [rabbeinuTam] is computed, and that it is shown only after the line it follows: the
-     * weekday Tzeit hakochavim, or Havdalah when [afterHavdalah].
-     */
-    private fun rabbeinuTamRule(afterHavdalah: Boolean): ZmanText {
-        val phrase = when (method) {
-            // Only method 3 in Jerusalem has a height here; its Rabbeinu Tam counts from it
-            ASHKENAZ_DEGREES, ERETZ_YISRAEL_ASHKENAZ -> minutesAfterSunset(72, if (height > 0) fromCityHeight else atSeaLevel)
-            SEPHARDI_RAV_OVADIA -> seasonalMinutesAfterSunset(72.0)
-            ASHKENAZ_72_MINUTES, CHABAD -> error("$method has no Rabbeinu Tam line")
-        }
-        return text(if (afterHavdalah) R.string.method_rule_later_than_havdalah else R.string.method_rule_later_than_tzeit, phrase)
-    }
-
-    val hasRabbeinuTam: Boolean get() = method in setOf(ASHKENAZ_DEGREES, ERETZ_YISRAEL_ASHKENAZ, SEPHARDI_RAV_OVADIA)
-
-    /** The daily Rabbeinu Tam line under Tzeit hakochavim: shown only when later than [nightfall]. */
-    private val rabbeinuTamLine: Instant? get() = rabbeinuTam.ifLaterThan(nightfall)
+    /** Whether the method has a Rabbeinu Tam line under havdalah. */
+    val hasRabbeinuTam: Boolean get() = has(MethodTime.SHABBAT_END_RABBEINU_TAM)
 
     /**
      * When Shabbat and Yom Tov (and Yom Kippur) end on this evening: 8.5° in methods 1, 3 and 4,
      * sunset + 72 in method 2, and in method 5 sunset + 30 in Israel, the sun at 7.165° abroad.
      */
-    val shabbatEnd: Instant? by lazy {
-        when (method) {
-            ASHKENAZ_DEGREES, ERETZ_YISRAEL_ASHKENAZ, CHABAD -> dusk(8.5)
-            ASHKENAZ_72_MINUTES -> sunset.plusMinutes(72)
-            SEPHARDI_RAV_OVADIA -> if (inIsrael) sunset.plusMinutes(30) else dusk(7.165)
-        }
-    }
-
-    private val shabbatEndRule: ZmanText get() = when (method) {
-        ASHKENAZ_DEGREES, ERETZ_YISRAEL_ASHKENAZ, CHABAD -> degreesRule(8.5)
-        ASHKENAZ_72_MINUTES -> sentence(minutesAfterSunset(72))
-        SEPHARDI_RAV_OVADIA -> if (inIsrael) sentence(minutesAfterSunset(30)) else degreesRule(7.165)
-    }
+    val shabbatEnd: Instant? get() = valueOf(MethodTime.SHABBAT_END)
 
     /**
      * The Rabbeinu Tam line under havdalah, in the methods that have one, shown only when it is
      * later than [shabbatEnd] (owner decision, TASK-133.1).
      */
-    val havdalahRabbeinuTam: Instant? get() = if (hasRabbeinuTam) rabbeinuTam.ifLaterThan(shabbatEnd) else null
+    val havdalahRabbeinuTam: Instant? get() = shownValueOf(MethodTime.SHABBAT_END_RABBEINU_TAM)
 
     /** When a minor fast ends, and its second end line where the method has one. */
-    val fastEnd: Instant? by lazy {
-        when (method) {
-            ASHKENAZ_DEGREES -> dusk(6.45)
-            ASHKENAZ_72_MINUTES -> sunset.plusMinutes(60)
-            ERETZ_YISRAEL_ASHKENAZ -> dusk(4.65)
-            CHABAD -> dusk(6.0)
-            SEPHARDI_RAV_OVADIA -> sunset.plusMinutes(20)
-        }
-    }
+    val fastEnd: Instant? get() = valueOf(MethodTime.FAST_ENDS)
 
-    private val fastEndRule: ZmanText get() = when (method) {
-        ASHKENAZ_DEGREES -> degreesRule(6.45)
-        ASHKENAZ_72_MINUTES -> sentence(minutesAfterSunset(60))
-        ERETZ_YISRAEL_ASHKENAZ -> degreesRule(4.65)
-        CHABAD -> degreesRule(6.0)
-        SEPHARDI_RAV_OVADIA -> sentence(minutesAfterSunset(20))
-    }
+    val fastSecondEnd: Instant? get() = shownValueOf(MethodTime.FAST_SECOND_END)
 
-    val fastSecondEnd: Instant? by lazy {
-        when (method) {
-            ASHKENAZ_72_MINUTES -> sunset.plusMinutes(72)
-            ERETZ_YISRAEL_ASHKENAZ -> dusk(6.45)
-            else -> null
-        }.ifLaterThan(fastEnd)
-    }
-
-    val fastSecondEndName: ZmanName? get() = when (method) {
-        ASHKENAZ_72_MINUTES -> ZmanimRepository.FAST_ENDS_RABBEINU_TAM
-        ERETZ_YISRAEL_ASHKENAZ -> ZmanimRepository.FAST_ENDS_LECHUMRA
-        else -> null
-    }
-
-    private val fastSecondEndRule: ZmanText? get() = when (method) {
-        ASHKENAZ_72_MINUTES -> sentence(minutesAfterSunset(72))
-        ERETZ_YISRAEL_ASHKENAZ -> degreesRule(6.45)
-        else -> null
-    }
+    val fastSecondEndName: ZmanName?
+        get() = if (has(MethodTime.FAST_SECOND_END) || has(MethodTime.TISHA_BAV_SECOND_END)) {
+            when (definition.fastSecondEndName) {
+                FastSecondEndName.RABBEINU_TAM -> ZmanimRepository.FAST_ENDS_RABBEINU_TAM
+                FastSecondEndName.LECHUMRA -> ZmanimRepository.FAST_ENDS_LECHUMRA
+            }
+        } else null
 
     /** When Tisha B'Av ends: as a minor fast, except method 3, which ends it at 6.45° only. */
-    val tishaBavEnd: Instant? by lazy { if (method == ERETZ_YISRAEL_ASHKENAZ) dusk(6.45) else fastEnd }
+    val tishaBavEnd: Instant? get() = valueOf(MethodTime.TISHA_BAV_ENDS)
 
-    private val tishaBavEndRule: ZmanText get() =
-        if (method == ERETZ_YISRAEL_ASHKENAZ) degreesRule(6.45) else fastEndRule
+    val tishaBavSecondEnd: Instant? get() = shownValueOf(MethodTime.TISHA_BAV_SECOND_END)
 
-    val tishaBavSecondEnd: Instant? by lazy { if (method == ASHKENAZ_72_MINUTES) fastSecondEnd else null }
-
-    private val tishaBavSecondEndRule: ZmanText? get() = if (method == ASHKENAZ_72_MINUTES) fastSecondEndRule else null
-
-    /** The sunset Tisha B'Av begins at, on the evening before it: the luach's sunset. */
-    val fastSunset: Instant? get() = luachSunset
-
-    private val fastSunsetRule: ZmanText get() =
-        // The luach's sunset is from the height wherever the method has one (3 in Jerusalem, 5 in Israel)
-        text(R.string.method_rule_tisha_bav_begins, if (height > 0) fromCityHeight else atSeaLevel)
-
-    /** Chatzot halaylah: 12 hours after chatzot, or in Chabad halfway from sunset to sunrise. */
-    private val chatzotHalaylah: Instant? by lazy {
-        if (method == CHABAD) {
-            val next = calendar(date.plusDays(1), location, 0).seaLevelSunrise
-            val set = sea.seaLevelSunset
-            if (set != null && next != null) set.plus(Duration.between(set, next).dividedBy(2)) else null
-        } else chatzot?.plus(Duration.ofHours(12))
-    }
-
-    private val chatzotHalaylahRule: ZmanText get() =
-        text(if (method == CHABAD) R.string.method_rule_chatzot_halaylah_midpoint else R.string.method_rule_chatzot_halaylah_12_hours)
+    /** The sunset Tisha B'Av begins at, when this is the evening before it: the luach's sunset. */
+    val fastSunset: Instant? get() = valueOf(MethodTime.TISHA_BAV_BEGINS)
 
     /** Every line of the method, in its display order. */
-    fun lines(): List<ZmanLine> = when (method) {
-        ASHKENAZ_DEGREES -> degreesLines()
-        ASHKENAZ_72_MINUTES -> minutesLines()
-        ERETZ_YISRAEL_ASHKENAZ -> eretzYisraelLines()
-        CHABAD -> chabadLines()
-        SEPHARDI_RAV_OVADIA -> sephardiLines()
+    fun lines(): List<ZmanLine> = MethodTime.ROWS.filter(::has).map { time ->
+        val name = nameOf(time)
+        ZmanLine(name, time.category!!, shownValueOf(time), ruleOf(time), keysOf(time, name))
+    }
+
+    // --- Names and keys -------------------------------------------------------------------------
+
+    private fun nameOf(time: MethodTime): ZmanName = with(ZmanimRepository) {
+        when (time) {
+            MethodTime.ALOT -> if (has(MethodTime.ALOT_72)) ALOT_HASHACHAR_90 else ALOT_HASHACHAR
+            MethodTime.ALOT_72 -> ALOT_HASHACHAR_72
+            MethodTime.MISHEYAKIR -> if (has(MethodTime.MISHEYAKIR_BEDIEVED)) MISHEYAKIR_LECHATCHILA else MISHEYAKIR
+            MethodTime.MISHEYAKIR_BEDIEVED -> MISHEYAKIR_BEDIEVED
+            // "(sea level)" where the method's sunset may be from a height but its sunrise isn't
+            MethodTime.SUNRISE ->
+                if (definition.formulas[MethodTime.SUNSET]?.mayUseHeight() == true && formulas[MethodTime.SUNRISE]?.mayUseHeight() == false) {
+                    SUNRISE_SEA_LEVEL
+                } else SUNRISE
+            MethodTime.SHEMA_MGA -> SOF_ZMAN_SHEMA_MGA
+            MethodTime.SHEMA_GRA -> SOF_ZMAN_SHEMA_GRA
+            MethodTime.SHEMA_BAAL_HATANYA -> SOF_ZMAN_SHEMA_BAAL_HATANYA
+            MethodTime.TEFILLAH_MGA -> SOF_ZMAN_TEFILLAH_MGA
+            MethodTime.TEFILLAH_GRA -> SOF_ZMAN_TEFILLAH_GRA
+            MethodTime.TEFILLAH_BAAL_HATANYA -> SOF_ZMAN_TEFILLAH_BAAL_HATANYA
+            MethodTime.CHATZOT -> CHATZOT
+            MethodTime.MINCHA_GEDOLAH_MGA -> if (has(MethodTime.MINCHA_GEDOLAH)) MINCHA_GEDOLAH_MGA else MINCHA_GEDOLAH
+            MethodTime.MINCHA_GEDOLAH -> if (has(MethodTime.MINCHA_GEDOLAH_MGA)) MINCHA_GEDOLAH_GRA else MINCHA_GEDOLAH
+            MethodTime.MINCHA_KETANAH_MGA -> if (has(MethodTime.MINCHA_KETANAH)) MINCHA_KETANAH_MGA else MINCHA_KETANAH
+            MethodTime.MINCHA_KETANAH -> if (has(MethodTime.MINCHA_KETANAH_MGA)) MINCHA_KETANAH_GRA else MINCHA_KETANAH
+            MethodTime.PLAG_MGA -> if (has(MethodTime.PLAG)) PLAG_HAMINCHA_MGA else PLAG_HAMINCHA
+            MethodTime.PLAG -> if (has(MethodTime.PLAG_MGA)) PLAG_HAMINCHA_GRA else PLAG_HAMINCHA
+            MethodTime.SUNSET -> SUNSET
+            MethodTime.SUNSET_FROM_HEIGHT -> SUNSET_FROM_HEIGHT
+            MethodTime.NIGHTFALL -> NIGHTFALL
+            MethodTime.NIGHTFALL_LECHUMRA -> NIGHTFALL_LECHUMRA
+            MethodTime.RABBEINU_TAM -> RABBEINU_TAM
+            MethodTime.CHATZOT_HALAYLAH -> CHATZOT_HALAYLAH
+            else -> error("$time is not a line")
+        }
     }
 
     /**
-     * The method details page (TASK-133.3) for this place: every line of [lines] and every
-     * Shabbat, fast and Tisha B'Av time, each with what it is for and the rule its calculation
-     * here uses, then the method's summary and notes. Lines that don't occur today are listed
-     * too: the page explains the method, not the day.
+     * The `selectedZmanim` keys of [time]'s line: a row's main line has the row's key whatever it
+     * is called (method 3's 90-minute dawn, method 5's lechatchila misheyakir and sea-level
+     * sunrise, method 2's MGA mincha lines); Chabad's one Shema and tefillah line is selected by
+     * either the MGA or the GRA key. Every other line has its own name's.
      */
-    fun details(): ZmanimMethodDetails {
-        val day = lines().map { line ->
-            MethodDetailRow(line.category.detailGroup, line.name, line.rule)
+    private fun keysOf(time: MethodTime, name: ZmanName): Set<String> = with(ZmanimRepository) {
+        when (time) {
+            MethodTime.ALOT -> setOf(ALOT_HASHACHAR.english)
+            MethodTime.MISHEYAKIR -> setOf(MISHEYAKIR.english)
+            MethodTime.SUNRISE -> setOf(SUNRISE.english)
+            MethodTime.SHEMA_BAAL_HATANYA -> setOf(SOF_ZMAN_SHEMA_MGA.english, SOF_ZMAN_SHEMA_GRA.english)
+            MethodTime.TEFILLAH_BAAL_HATANYA -> setOf(SOF_ZMAN_TEFILLAH_MGA.english, SOF_ZMAN_TEFILLAH_GRA.english)
+            MethodTime.MINCHA_GEDOLAH_MGA -> setOf(MINCHA_GEDOLAH.english)
+            MethodTime.MINCHA_KETANAH_MGA -> setOf(MINCHA_KETANAH.english)
+            MethodTime.PLAG_MGA -> setOf(PLAG_HAMINCHA.english)
+            else -> setOf(name.english)
         }
-        val shabbat = buildList {
-            add(MethodDetailRow(MethodDetailGroup.SHABBAT, ZmanimRepository.HAVDALAH, shabbatEndRule))
-            if (hasRabbeinuTam) {
-                add(MethodDetailRow(MethodDetailGroup.SHABBAT, ZmanimRepository.HAVDALAH_RABBEINU_TAM, rabbeinuTamRule(afterHavdalah = true)))
-            }
-        }
-        fun secondEnd(group: MethodDetailGroup, rule: ZmanText?) = fastSecondEndName?.let { name ->
-            rule?.let { MethodDetailRow(group, name, it) }
-        }
-        val fasts = listOfNotNull(
-            MethodDetailRow(MethodDetailGroup.FASTS, ZmanimRepository.FAST_BEGINS, fastBeginsRule),
-            MethodDetailRow(MethodDetailGroup.FASTS, ZmanimRepository.FAST_ENDS, fastEndRule),
-            secondEnd(MethodDetailGroup.FASTS, fastSecondEndRule),
-            MethodDetailRow(MethodDetailGroup.TISHA_BAV, ZmanimRepository.FAST_BEGINS, fastSunsetRule),
-            MethodDetailRow(MethodDetailGroup.TISHA_BAV, ZmanimRepository.FAST_ENDS, tishaBavEndRule),
-            secondEnd(MethodDetailGroup.TISHA_BAV, tishaBavSecondEndRule),
-        )
-        return ZmanimMethodDetails(method, summary, day + shabbat + fasts, notes)
     }
 
-    /** The method in a paragraph, with how it uses heights here. */
+    /** Whether this formula counts from the place's height at some place (any [Formula.ByPlace] branch). */
+    private fun Formula.mayUseHeight(): Boolean = when (this) {
+        is Formula.ByPlace -> listOfNotNull(israel, abroad, jerusalem).any { it.mayUseHeight() }
+        is Formula.Sun -> horizon == Horizon.PLACE_HEIGHT
+        else -> false
+    }
+
+    // --- The details page (TASK-133.3) ------------------------------------------------------------
+
+    /**
+     * The method details page for this place: every line of [lines] and every Shabbat, fast and
+     * Tisha B'Av time, each with what it is for and the rule its calculation here uses, then the
+     * method's summary and notes. Lines that don't occur today are listed too: the page explains
+     * the method, not the day.
+     */
+    fun details(): ZmanimMethodDetails {
+        val day = lines().map { line -> MethodDetailRow(line.category.detailGroup, line.name, line.rule) }
+        fun row(group: MethodDetailGroup, name: ZmanName?, time: MethodTime) =
+            if (name != null && has(time)) MethodDetailRow(group, name, ruleOf(time)) else null
+        val cards = listOfNotNull(
+            row(MethodDetailGroup.SHABBAT, ZmanimRepository.HAVDALAH, MethodTime.SHABBAT_END),
+            row(MethodDetailGroup.SHABBAT, ZmanimRepository.HAVDALAH_RABBEINU_TAM, MethodTime.SHABBAT_END_RABBEINU_TAM),
+            row(MethodDetailGroup.FASTS, ZmanimRepository.FAST_BEGINS, MethodTime.FAST_BEGINS),
+            row(MethodDetailGroup.FASTS, ZmanimRepository.FAST_ENDS, MethodTime.FAST_ENDS),
+            row(MethodDetailGroup.FASTS, fastSecondEndName, MethodTime.FAST_SECOND_END),
+            row(MethodDetailGroup.TISHA_BAV, ZmanimRepository.FAST_BEGINS, MethodTime.TISHA_BAV_BEGINS),
+            row(MethodDetailGroup.TISHA_BAV, ZmanimRepository.FAST_ENDS, MethodTime.TISHA_BAV_ENDS),
+            row(MethodDetailGroup.TISHA_BAV, fastSecondEndName, MethodTime.TISHA_BAV_SECOND_END),
+        )
+        return ZmanimMethodDetails(method, summary, day + cards, notes)
+    }
+
+    /** The method in a paragraph, with how it uses heights here: the preset's. */
     private val summary: List<ZmanText> get() = when (method) {
-        ASHKENAZ_DEGREES -> listOf(text(R.string.method_summary_degrees))
-        ASHKENAZ_72_MINUTES -> listOf(text(R.string.method_summary_72_minutes))
-        ERETZ_YISRAEL_ASHKENAZ -> listOfNotNull(
+        ZmanimMethod.ASHKENAZ_DEGREES -> listOf(text(R.string.method_summary_degrees))
+        ZmanimMethod.ASHKENAZ_72_MINUTES -> listOf(text(R.string.method_summary_72_minutes))
+        ZmanimMethod.ERETZ_YISRAEL_ASHKENAZ -> listOfNotNull(
             text(R.string.method_summary_eretz_yisrael),
             if (height > 0) text(R.string.method_summary_eretz_yisrael_jerusalem, height) else null,
         )
-        CHABAD -> listOf(text(R.string.method_summary_chabad))
-        SEPHARDI_RAV_OVADIA -> listOfNotNull(
+        ZmanimMethod.CHABAD -> listOf(text(R.string.method_summary_chabad))
+        ZmanimMethod.SEPHARDI_RAV_OVADIA -> listOfNotNull(
             text(R.string.method_summary_sephardi),
             when {
                 height > 0 -> text(R.string.method_summary_sephardi_israel, height)
@@ -418,15 +446,12 @@ internal class ZmanimMethodCalendar(
         )
     }
 
-    /** The notes that apply to the method here: which of its times are in degrees, and the rest. */
-    private val notes: List<ZmanText> get() {
-        val hasDegrees = method != ASHKENAZ_72_MINUTES && !(method == SEPHARDI_RAV_OVADIA && inIsrael)
-        return listOfNotNull(
-            if (hasDegrees) text(R.string.method_note_not_shown) else null,
-            text(R.string.method_note_rounding),
-            text(R.string.method_note_candle_lighting),
-        )
-    }
+    /** The notes that apply to the method here: whether any of its times are in degrees, and the rest. */
+    private val notes: List<ZmanText> get() = listOfNotNull(
+        if (formulas.values.any { it.mentionsDegrees() }) text(R.string.method_note_not_shown) else null,
+        text(R.string.method_note_rounding),
+        text(R.string.method_note_candle_lighting),
+    )
 
     private val ZmanCategory.detailGroup: MethodDetailGroup get() = when (this) {
         ZmanCategory.MORNING -> MethodDetailGroup.MORNING
@@ -435,48 +460,101 @@ internal class ZmanimMethodCalendar(
         ZmanCategory.NIGHT -> MethodDetailGroup.NIGHT
     }
 
-    private fun morning(name: ZmanName, time: Instant?, rule: ZmanText, keys: Set<String> = setOf(name.english)) =
-        ZmanLine(name, ZmanCategory.MORNING, time, rule, keys)
+    /**
+     * How [time] is computed here, in a sentence of the details page, derived from its formula
+     * with the numbers the calculation uses. The presets have one for every time. A formula the
+     * page has no sentence for (a Custom method's, TASK-134.2) fails here; Custom's page shows
+     * each formula in its own short form instead.
+     */
+    private fun ruleOf(time: MethodTime): ZmanText {
+        val formula = formulas.getValue(time)
+        val rule = when (time) {
+            MethodTime.RABBEINU_TAM -> phrase(formula)?.let { text(R.string.method_rule_later_than_tzeit, it) }
+            MethodTime.SHABBAT_END_RABBEINU_TAM -> phrase(formula)?.let { text(R.string.method_rule_later_than_havdalah, it) }
+            MethodTime.FAST_BEGINS -> phrase(formula)?.let { text(R.string.method_rule_at_dawn, it) }
+            MethodTime.TISHA_BAV_BEGINS -> sunOf(formula)?.takeIf { it.event == SunEvent.SUNSET }
+                ?.let { text(R.string.method_rule_tisha_bav_begins, basis(it.horizon)) }
+            else -> rule(formula)
+        }
+        return checkNotNull(rule) { "No details sentence for $time = $formula" }
+    }
 
-    private fun afternoon(name: ZmanName, time: Instant?, rule: ZmanText, keys: Set<String> = setOf(name.english)) =
-        ZmanLine(name, ZmanCategory.AFTERNOON, time, rule, keys)
+    /** The formula [formula] is, following references to another time unmoved. */
+    private fun followed(formula: Formula, depth: Int = 0): Formula? = when {
+        depth > MethodTime.entries.size -> null
+        formula is Formula.Relative && formula.offset == null -> formulas[formula.to]?.let { followed(it, depth + 1) }
+        formula is Formula.ByPlace -> formula.resolvedHere()?.let { followed(it, depth + 1) }
+        else -> formula
+    }
 
-    private fun evening(name: ZmanName, time: Instant?, rule: ZmanText, keys: Set<String> = setOf(name.english)) =
-        ZmanLine(name, ZmanCategory.EVENING, time, rule, keys)
+    private fun sunOf(formula: Formula): Formula.Sun? = followed(formula) as? Formula.Sun
 
-    private fun night() = ZmanLine(CHATZOT_HALAYLAH, ZmanCategory.NIGHT, chatzotHalaylah, chatzotHalaylahRule)
+    /** The phrase of a twilight time ("16.1° below the horizon, at sea level"), which some sentences wrap. */
+    private fun phrase(formula: Formula): ZmanText? = when (val f = followed(formula)) {
+        is Formula.Degrees -> text(R.string.method_phrase_degrees, f.degrees.label)
+        is Formula.FixedMinutes -> text(
+            if (f.side == Twilight.BEFORE_SUNRISE) R.string.method_phrase_minutes_before_sunrise else R.string.method_phrase_minutes_after_sunset,
+            f.minutes, basis(f.horizon),
+        )
+        is Formula.SeasonalMinutes -> text(
+            if (f.side == Twilight.BEFORE_SUNRISE) R.string.method_phrase_seasonal_minutes_before_sunrise
+            else R.string.method_phrase_seasonal_minutes_after_sunset,
+            f.minutes.label, basis(f.horizon),
+        )
+        else -> null
+    }
 
-    // --- The details page's rules (TASK-133.3), with the numbers the calculations use ---------
+    private fun rule(formula: Formula): ZmanText? {
+        phrase(formula)?.let { return sentence(it) }
+        return when (val f = followed(formula)) {
+            is Formula.Sun -> when {
+                isHeight(f.horizon) -> text(R.string.method_rule_sunset_height, placeHeight)
+                // Sephardi in Israel: the one time at sea level
+                f.event == SunEvent.SUNRISE && formulas[MethodTime.SUNSET]?.let(::sunOf)?.horizon?.let(::isHeight) == true ->
+                    text(R.string.method_rule_sunrise_sea_level_others_height)
+                else -> text(R.string.method_rule_sea_level)
+            }
+            is Formula.SeasonalHours -> dayRule(f.hours, f.day)
+            Formula.Transit -> text(R.string.method_rule_chatzot_transit)
+            is Formula.HalfDay -> if (isHeight(f.horizon)) null else text(R.string.method_rule_chatzot_half_day)
+            is Formula.HalfNight -> if (isHeight(f.horizon)) null else text(R.string.method_rule_chatzot_halaylah_midpoint)
+            is Formula.Relative -> when {
+                f.to == MethodTime.CHATZOT && f.offset == Offset.Clock(12 * 60) -> text(R.string.method_rule_chatzot_halaylah_12_hours)
+                f.to == MethodTime.NIGHTFALL && (f.offset as? Offset.Seasonal)?.minutes == -75.0 -> text(R.string.method_rule_plag_before_tzeit)
+                else -> null
+            }
+            is Formula.NotBefore ->
+                if (f.formula == Formula.SeasonalHours(6.5, Day.SunriseToSunset()) && f.earliest == Formula.Relative(MethodTime.CHATZOT, Offset.Clock(30))) {
+                    text(R.string.method_rule_mincha_gedolah_later_of)
+                } else null
+            else -> null
+        }
+    }
+
+    /** [hours] seasonal hours into [day], in words. */
+    private fun dayRule(hours: Double, day: Day): ZmanText? = when (day) {
+        is Day.SunriseToSunset -> sentence(text(R.string.method_phrase_hours_after_sunrise, hoursLabel(hours), basis(day.horizon)))
+        is Day.Degrees -> sentence(text(R.string.method_phrase_hours_degrees_day, hoursLabel(hours), day.degrees.label))
+        // The sentence says "at sea level"
+        is Day.FixedMinutes -> if (isHeight(day.horizon)) null else sentence(text(R.string.method_phrase_hours_minutes_day, hoursLabel(hours), day.minutes))
+        is Day.SeasonalMinutes ->
+            sentence(text(R.string.method_phrase_hours_seasonal_minutes_day, hoursLabel(hours), day.minutes.label, basis(day.horizon)))
+        Day.FromDawn -> when (val dawn = formulas[MethodTime.ALOT]?.let(::followed)) {
+            is Formula.Degrees -> dayRule(hours, Day.Degrees(dawn.degrees))
+            is Formula.FixedMinutes -> dayRule(hours, Day.FixedMinutes(dawn.minutes, dawn.horizon))
+            is Formula.SeasonalMinutes -> dayRule(hours, Day.SeasonalMinutes(dawn.minutes, dawn.horizon))
+            else -> null
+        }
+        Day.MagenAvraham -> definition.magenAvrahamDay.takeIf { it != Day.MagenAvraham }?.let { dayRule(hours, it) }
+    }
 
     private val atSeaLevel get() = text(R.string.method_basis_sea_level)
     private val fromCityHeight get() = text(R.string.method_basis_city_height)
 
-    /** Where sunrise and sunset are taken: method 5's height in Israel, else sea level. */
-    private val basis get() = if (method == SEPHARDI_RAV_OVADIA && height > 0) fromCityHeight else atSeaLevel
+    /** Where sunrise and sunset are taken for a time counted from them. */
+    private fun basis(horizon: Horizon) = if (isHeight(horizon)) fromCityHeight else atSeaLevel
 
     private fun sentence(phrase: ZmanText) = text(R.string.method_sentence, phrase)
-    private fun degreesPhrase(degrees: Double) = text(R.string.method_phrase_degrees, degrees.label)
-    private fun degreesRule(degrees: Double) = sentence(degreesPhrase(degrees))
-    private fun minutesBeforeSunrise(minutes: Int) = text(R.string.method_phrase_minutes_before_sunrise, minutes, basis)
-    private fun minutesAfterSunset(minutes: Int, from: ZmanText = basis) = text(R.string.method_phrase_minutes_after_sunset, minutes, from)
-    private fun seasonalMinutesBeforeSunrise(minutes: Double) =
-        text(R.string.method_phrase_seasonal_minutes_before_sunrise, minutes.label, basis)
-    private fun seasonalMinutesAfterSunset(minutes: Double) = text(R.string.method_phrase_seasonal_minutes_after_sunset, minutes.label, basis)
-
-    /** [hours] seasonal hours of the day from sunrise to sunset. */
-    private fun hoursAfterSunrise(hours: Double) = sentence(text(R.string.method_phrase_hours_after_sunrise, hoursLabel(hours), basis))
-
-    /** [hours] seasonal hours of the day from the sun at [degrees] before sunrise to [degrees] after sunset. */
-    private fun hoursOfDegreesDay(hours: Double, degrees: Double) =
-        sentence(text(R.string.method_phrase_hours_degrees_day, hoursLabel(hours), degrees.label))
-
-    /** [hours] seasonal hours of the day from [minutes] before sunrise to [minutes] after sunset. */
-    private fun hoursOfMinutesDay(hours: Double, minutes: Int) =
-        sentence(text(R.string.method_phrase_hours_minutes_day, hoursLabel(hours), minutes))
-
-    /** [hours] seasonal hours of the day from [minutes] seasonal minutes before sunrise to as many after sunset. */
-    private fun hoursOfSeasonalMinutesDay(hours: Double, minutes: Int) =
-        sentence(text(R.string.method_phrase_hours_seasonal_minutes_day, hoursLabel(hours), minutes, basis))
 
     /** A number of hours as each language writes it (6½ in English, 6.5 in Hebrew). */
     private fun hoursLabel(hours: Double): Any = when (hours) {
@@ -487,125 +565,6 @@ internal class ZmanimMethodCalendar(
     }
 
     private val Double.label: String get() = BigDecimal.valueOf(this).stripTrailingZeros().toPlainString()
-
-    private val seaLevel get() = text(R.string.method_rule_sea_level)
-    private val shemaGra get() = hoursAfterSunrise(3.0)
-    private val tefillahGra get() = hoursAfterSunrise(4.0)
-    private val minchaGedolahGra get() = hoursAfterSunrise(6.5)
-    private val minchaGedolahGra30 get() = text(R.string.method_rule_mincha_gedolah_later_of)
-    private val minchaKetanahGra get() = hoursAfterSunrise(9.5)
-    private val plagGra get() = hoursAfterSunrise(10.75)
-
-    private fun degreesLines(): List<ZmanLine> {
-        val tzeit161 = dusk(16.1)
-        return listOf(
-            morning(ALOT_HASHACHAR, alot, alotRule),
-            morning(MISHEYAKIR, dawn(10.2), degreesRule(10.2)),
-            morning(SUNRISE, sea.seaLevelSunrise, seaLevel),
-            morning(SOF_ZMAN_SHEMA_MGA, sea.getSofZmanShma(alot, tzeit161, true), hoursOfDegreesDay(3.0, 16.1)),
-            morning(SOF_ZMAN_SHEMA_GRA, sea.sofZmanShmaGRA, shemaGra),
-            morning(SOF_ZMAN_TEFILLAH_MGA, sea.getSofZmanTfila(alot, tzeit161, true), hoursOfDegreesDay(4.0, 16.1)),
-            morning(SOF_ZMAN_TEFILLAH_GRA, sea.sofZmanTfilaGRA, tefillahGra),
-            afternoon(CHATZOT, chatzot, chatzotRule),
-            afternoon(MINCHA_GEDOLAH, sea.minchaGedolaGRAGreaterThan30, minchaGedolahGra30),
-            afternoon(MINCHA_KETANAH, sea.minchaKetanaGRA, minchaKetanahGra),
-            afternoon(PLAG_HAMINCHA, sea.plagHaminchaGRA, plagGra),
-            evening(SUNSET, sunset, sunsetRule),
-            evening(NIGHTFALL, nightfall, nightfallRule),
-            evening(RABBEINU_TAM, rabbeinuTamLine, rabbeinuTamRule(afterHavdalah = false)),
-            night(),
-        )
-    }
-
-    private fun minutesLines(): List<ZmanLine> {
-        val tzeit72 = sunset.plusMinutes(72)
-        return listOf(
-            morning(ALOT_HASHACHAR, alot, alotRule),
-            morning(MISHEYAKIR, sea.seaLevelSunrise.plusMinutes(-50), sentence(minutesBeforeSunrise(50))),
-            morning(SUNRISE, sea.seaLevelSunrise, seaLevel),
-            morning(SOF_ZMAN_SHEMA_MGA, sea.getSofZmanShma(alot, tzeit72, true), hoursOfMinutesDay(3.0, 72)),
-            morning(SOF_ZMAN_SHEMA_GRA, sea.sofZmanShmaGRA, shemaGra),
-            morning(SOF_ZMAN_TEFILLAH_MGA, sea.getSofZmanTfila(alot, tzeit72, true), hoursOfMinutesDay(4.0, 72)),
-            morning(SOF_ZMAN_TEFILLAH_GRA, sea.sofZmanTfilaGRA, tefillahGra),
-            afternoon(CHATZOT, chatzot, chatzotRule),
-            afternoon(MINCHA_GEDOLAH_MGA, sea.getMinchaGedola(alot, tzeit72, true), hoursOfMinutesDay(6.5, 72), setOf(MINCHA_GEDOLAH.english)),
-            afternoon(MINCHA_GEDOLAH_GRA, sea.minchaGedolaGRA, minchaGedolahGra),
-            afternoon(MINCHA_KETANAH_MGA, sea.getMinchaKetana(alot, tzeit72, true), hoursOfMinutesDay(9.5, 72), setOf(MINCHA_KETANAH.english)),
-            afternoon(MINCHA_KETANAH_GRA, sea.minchaKetanaGRA, minchaKetanahGra),
-            afternoon(PLAG_HAMINCHA_MGA, sea.getPlagHamincha(alot, tzeit72, true), hoursOfMinutesDay(10.75, 72), setOf(PLAG_HAMINCHA.english)),
-            afternoon(PLAG_HAMINCHA_GRA, sea.plagHaminchaGRA, plagGra),
-            evening(SUNSET, sunset, sunsetRule),
-            evening(NIGHTFALL, nightfall, nightfallRule),
-            night(),
-        )
-    }
-
-    private fun eretzYisraelLines(): List<ZmanLine> = buildList {
-        add(morning(ALOT_HASHACHAR_90, alot, alotRule, setOf(ALOT_HASHACHAR.english)))
-        add(morning(ALOT_HASHACHAR_72, dawn(16.01), degreesRule(16.01)))
-        add(morning(MISHEYAKIR, dawn(11.5), degreesRule(11.5)))
-        add(morning(SUNRISE, sea.seaLevelSunrise, seaLevel))
-        add(morning(SOF_ZMAN_SHEMA_MGA, sea.getSofZmanShma(alot1975, tzeit1975, true), hoursOfDegreesDay(3.0, 19.75)))
-        add(morning(SOF_ZMAN_SHEMA_GRA, sea.sofZmanShmaGRA, shemaGra))
-        add(morning(SOF_ZMAN_TEFILLAH_MGA, sea.getSofZmanTfila(alot1975, tzeit1975, true), hoursOfDegreesDay(4.0, 19.75)))
-        add(morning(SOF_ZMAN_TEFILLAH_GRA, sea.sofZmanTfilaGRA, tefillahGra))
-        add(afternoon(CHATZOT, chatzot, chatzotRule))
-        add(afternoon(MINCHA_GEDOLAH, sea.minchaGedolaGRAGreaterThan30, minchaGedolahGra30))
-        add(afternoon(MINCHA_KETANAH, sea.minchaKetanaGRA, minchaKetanahGra))
-        add(afternoon(PLAG_HAMINCHA, sea.plagHaminchaGRA, plagGra))
-        add(evening(SUNSET, sunset, sunsetRule))
-        if (height > 0) add(evening(SUNSET_FROM_HEIGHT, high.sunset, text(R.string.method_rule_sunset_height, height)))
-        add(evening(NIGHTFALL, nightfall, nightfallRule))
-        add(evening(NIGHTFALL_LECHUMRA, dusk(6.45), degreesRule(6.45)))
-        add(evening(RABBEINU_TAM, rabbeinuTamLine, rabbeinuTamRule(afterHavdalah = false)))
-        add(night())
-    }
-
-    private fun chabadLines(): List<ZmanLine> = listOf(
-        morning(ALOT_HASHACHAR, alot, alotRule),
-        morning(MISHEYAKIR, dawn(10.2), degreesRule(10.2)),
-        morning(SUNRISE, sea.seaLevelSunrise, seaLevel),
-        // One Shema and one tefillah line, which either of the other methods' keys selects
-        morning(SOF_ZMAN_SHEMA_BAAL_HATANYA, sea.sofZmanShmaBaalHatanya, hoursOfDegreesDay(3.0, 1.583),
-            setOf(SOF_ZMAN_SHEMA_MGA.english, SOF_ZMAN_SHEMA_GRA.english)),
-        morning(SOF_ZMAN_TEFILLAH_BAAL_HATANYA, sea.sofZmanTfilaBaalHatanya, hoursOfDegreesDay(4.0, 1.583),
-            setOf(SOF_ZMAN_TEFILLAH_MGA.english, SOF_ZMAN_TEFILLAH_GRA.english)),
-        afternoon(CHATZOT, chatzot, chatzotRule),
-        afternoon(MINCHA_GEDOLAH, sea.minchaGedolaBaalHatanya, hoursOfDegreesDay(6.5, 1.583)),
-        afternoon(MINCHA_KETANAH, sea.minchaKetanaBaalHatanya, hoursOfDegreesDay(9.5, 1.583)),
-        afternoon(PLAG_HAMINCHA, sea.plagHaminchaBaalHatanya, hoursOfDegreesDay(10.75, 1.583)),
-        evening(SUNSET, sunset, sunsetRule),
-        evening(NIGHTFALL, nightfall, nightfallRule),
-        night(),
-    )
-
-    private fun sephardiLines(): List<ZmanLine> {
-        val tzeit = nightfall
-        val hour = sephardi.shaahZmanisGRA
-        return listOf(
-            morning(ALOT_HASHACHAR, alot, alotRule),
-            morning(MISHEYAKIR_LECHATCHILA, seasonalFromSunrise(1.0), sentence(seasonalMinutesBeforeSunrise(60.0)), setOf(MISHEYAKIR.english)),
-            morning(MISHEYAKIR_BEDIEVED, seasonalFromSunrise(1.1), sentence(seasonalMinutesBeforeSunrise(66.0))),
-            // The one row at sea level; in Israel every other row counts from the height sunrise
-            morning(SUNRISE_SEA_LEVEL, sea.seaLevelSunrise,
-                if (height > 0) text(R.string.method_rule_sunrise_sea_level_others_height) else seaLevel, setOf(SUNRISE.english)),
-            morning(SOF_ZMAN_SHEMA_MGA, sephardi.sofZmanShmaMGA72MinutesZmanis, hoursOfSeasonalMinutesDay(3.0, 72)),
-            morning(SOF_ZMAN_SHEMA_GRA, sephardi.sofZmanShmaGRA, shemaGra),
-            morning(SOF_ZMAN_TEFILLAH_MGA, sephardi.sofZmanTfilaMGA72MinutesZmanis, hoursOfSeasonalMinutesDay(4.0, 72)),
-            morning(SOF_ZMAN_TEFILLAH_GRA, sephardi.sofZmanTfilaGRA, tefillahGra),
-            afternoon(CHATZOT, chatzot, chatzotRule),
-            // 6½ seasonal hours, 30 seasonal minutes after the day's midpoint, with no 30-minute floor
-            afternoon(MINCHA_GEDOLAH, sephardi.minchaGedolaGRA, minchaGedolahGra),
-            afternoon(MINCHA_KETANAH, sephardi.minchaKetanaGRA, minchaKetanahGra),
-            // 1¼ seasonal hours before nightfall (Yalkut Yosef)
-            afternoon(PLAG_HAMINCHA, if (tzeit != null && hour != null) tzeit.minus(Duration.ofNanos((hour.toNanos() * 1.25).toLong())) else null,
-                text(R.string.method_rule_plag_before_tzeit)),
-            evening(SUNSET, sunset, sunsetRule),
-            evening(NIGHTFALL, tzeit, nightfallRule),
-            evening(RABBEINU_TAM, rabbeinuTamLine, rabbeinuTamRule(afterHavdalah = false)),
-            night(),
-        )
-    }
 
     companion object {
         /**

@@ -282,7 +282,7 @@ class ZmanimRepository {
 
     /**
      * When the fast on [date] begins and ends at [location] by [method]; null when [date] isn't a
-     * fast day. Minor fasts begin at the method's dawn; Tisha B'Av, also when postponed to Sunday,
+     * fast day. Minor fasts begin at the method's dawn ([ZmanimMethodCalendar.fastBegins]); Tisha B'Av, also when postponed to Sunday,
      * at the previous evening's sunset (in method 3 the height sunset in Jerusalem). The end and,
      * in methods 2 and 3, a second end line are the method's ([ZmanimMethodCalendar.fastEnd]).
      * Yom Kippur isn't one: its Yom Tov candle lighting and havdalah stand for it.
@@ -317,7 +317,7 @@ class ZmanimRepository {
             )
         } else {
             FastTimes(
-                start = clock(day.alot, FAST_BEGINS.rounding, location),
+                start = clock(day.fastBegins, FAST_BEGINS.rounding, location),
                 end = clock(day.fastEnd, FAST_ENDS.rounding, location),
                 secondEnd = day.fastSecondEnd?.let { clock(it, secondEndName!!.rounding, location) },
                 secondEndName = secondEndName.takeIf { day.fastSecondEnd != null },
