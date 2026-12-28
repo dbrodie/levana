@@ -1,13 +1,13 @@
 ---
 id: TASK-134.2
 title: 'Custom zmanim method: copy a preset and edit its rows'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-28T14:13:19Z'
-updated_date: '2026-12-28T19:29:42Z'
+updated_date: '2026-12-28T19:42:03Z'
 field_updated_at:
-  status: '2026-12-28T14:13:28.332Z'
+  status: '2026-12-28T19:42:03.710Z'
   assignee: '2026-12-28T14:13:28.332Z'
   content: '2026-12-28T19:29:42.509Z'
 labels:
@@ -29,6 +29,9 @@ workflow_history:
     checked: {ac: [1, 2, 3]}
   - at: '2026-12-28T19:29:04Z'
     checked: {ac: [4]}
+  - at: '2026-12-28T19:42:03Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
