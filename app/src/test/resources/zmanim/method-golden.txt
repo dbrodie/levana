@@ -1,0 +1,933 @@
+# Golden snapshot of the zmanim methods (TASK-134.1); see ZmanimMethodGoldenTest. Do not edit by hand.
+
+##### ASHKENAZ_DEGREES
+=== details Jerusalem, Tiberias, Tel Aviv, Bnei Brak, Be'er Sheva, Beitar Illit, Safed, Haifa, Fix near Beit Shemesh, New York, London, Anchorage, Reykjavik, Bodø, Tromsø, Melbourne, Johannesburg
+summary method_summary_degrees
+row MORNING Alot hashachar [עלות השחר, EARLIER]: method_sentence(method_phrase_degrees(16.1))
+row MORNING Misheyakir [משיכיר, LATER]: method_sentence(method_phrase_degrees(10.2))
+row MORNING Netz hachama [הנץ החמה, LATER]: method_rule_sea_level
+row MORNING Sof zman Shema (MGA) [סוף זמן שמע (מג״א), EARLIER]: method_sentence(method_phrase_hours_degrees_day(3, 16.1))
+row MORNING Sof zman Shema (GRA) [סוף זמן שמע (גר״א), EARLIER]: method_sentence(method_phrase_hours_after_sunrise(3, method_basis_sea_level))
+row MORNING Sof zman tefillah (MGA) [סוף זמן תפילה (מג״א), EARLIER]: method_sentence(method_phrase_hours_degrees_day(4, 16.1))
+row MORNING Sof zman tefillah (GRA) [סוף זמן תפילה (גר״א), EARLIER]: method_sentence(method_phrase_hours_after_sunrise(4, method_basis_sea_level))
+row AFTERNOON Chatzot hayom [חצות היום, EARLIER]: method_rule_chatzot_transit
+row AFTERNOON Mincha gedolah [מנחה גדולה, LATER]: method_rule_mincha_gedolah_later_of
+row AFTERNOON Mincha ketanah [מנחה קטנה, EARLIER]: method_sentence(method_phrase_hours_after_sunrise(method_hours_9_5, method_basis_sea_level))
+row AFTERNOON Plag hamincha [פלג המנחה, LATER]: method_sentence(method_phrase_hours_after_sunrise(method_hours_10_75, method_basis_sea_level))
+row EVENING Shkia [שקיעה, EARLIER]: method_rule_sea_level
+row EVENING Tzeit hakochavim [צאת הכוכבים, LATER]: method_sentence(method_phrase_degrees(8.5))
+row EVENING Tzeit hakochavim (Rabbeinu Tam) [צאת הכוכבים (ר״ת), LATER]: method_rule_later_than_tzeit(method_phrase_minutes_after_sunset(72, method_basis_sea_level))
+row NIGHT Chatzot halaylah [חצות הלילה, EARLIER]: method_rule_chatzot_halaylah_12_hours
+row SHABBAT Havdalah [הבדלה, LATER]: method_sentence(method_phrase_degrees(8.5))
+row SHABBAT Havdalah (Rabbeinu Tam) [הבדלה (ר״ת), LATER]: method_rule_later_than_havdalah(method_phrase_minutes_after_sunset(72, method_basis_sea_level))
+row FASTS Fast begins [תחילת הצום, EARLIER]: method_rule_at_dawn(method_phrase_degrees(16.1))
+row FASTS Fast ends [סוף הצום, LATER]: method_sentence(method_phrase_degrees(6.45))
+row TISHA_BAV Fast begins [תחילת הצום, EARLIER]: method_rule_tisha_bav_begins(method_basis_sea_level)
+row TISHA_BAV Fast ends [סוף הצום, LATER]: method_sentence(method_phrase_degrees(6.45))
+note method_note_not_shown
+note method_note_rounding
+note method_note_candle_lighting
+=== days Jerusalem: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+2026-09-13 05:08/EM 05:38/LM 06:22/LM 08:51/EM 09:28/EM 10:06/EM 10:30/EM 12:35/EA 13:06/LA 16:12/EA 17:31/LA 18:47/EE 19:25/LE 20:00/LE 2026-09-14T00:35/EN | light - havdalah 19:25/L rt 20:00/L lightInstant null | nofast | noend | start 29820469
+2026-09-14 05:09/EM 05:38/LM 06:23/LM 08:51/EM 09:28/EM 10:06/EM 10:30/EM 12:34/EA 13:06/LA 16:11/EA 17:30/LA 18:46/EE 19:23/LE 19:59/LE 2026-09-15T00:34/EN | light - havdalah - rt - lightInstant null | fast 05:09/E 19:14/L - null false | noend | start 29821907
+2026-12-19 05:16/EM 05:46/LM 06:34/LM 08:26/EM 09:05/EM 09:29/EM 09:55/EM 11:36/EA 12:07/LA 14:32/EA 15:36/LA 16:38/EE 17:19/LE 17:51/LE 23:36/EN | light - havdalah 17:19/L rt 17:51/L lightInstant null | nofast | noend | start 29960078
+2026-12-20 05:16/EM 05:47/LM 06:35/LM 08:26/EM 09:05/EM 09:29/EM 09:55/EM 11:36/EA 12:07/LA 14:32/EA 15:36/LA 16:38/EE 17:19/LE 17:51/LE 23:36/EN | light - havdalah - rt - lightInstant null | fast 05:16/E 17:09/L - null false | noend | start 29961518
+2026-12-21 05:17/EM 05:47/LM 06:35/LM 08:27/EM 09:06/EM 09:30/EM 09:56/EM 11:37/EA 12:08/LA 14:33/EA 15:37/LA 16:39/EE 17:20/LE 17:52/LE 23:37/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 29962958
+2027-03-14 04:39/EM 05:08/LM 05:52/LM 08:13/EM 08:49/EM 09:25/EM 09:49/EM 11:48/EA 12:19/LA 15:17/EA 16:32/LA 17:46/EE 18:23/LE 18:59/LE 23:48/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30082545
+2027-03-21 04:30/EM 04:59/LM 05:43/LM 08:08/EM 08:44/EM 09:21/EM 09:45/EM 11:46/EA 12:17/LA 15:19/EA 16:36/LA 17:51/EE 18:28/LE 19:04/LE 23:46/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30092630
+2027-03-22 04:28/EM 04:57/LM 05:41/LM 08:07/EM 08:43/EM 09:20/EM 09:44/EM 11:46/EA 12:17/LA 15:19/EA 16:36/LA 17:51/EE 18:28/LE 19:04/LE 23:46/EN | light - havdalah - rt - lightInstant null | fast 04:28/E 18:19/L - null false | noend | start 30094071
+2027-03-26 05:23/EM 05:52/LM 06:36/LM 09:04/EM 09:40/EM 10:17/EM 10:42/EM 12:44/EA 13:16/LA 16:20/EA 17:38/LA 18:54/EE 19:31/LE 20:07/LE 2027-03-27T00:44/EN | light 18:18/E BeforeSunset havdalah - rt - lightInstant 30101238 | nofast | end 2027-03-27 2027-03-27T19:32/L false 2027-03-27 | start 30099833
+2027-03-28 05:20/EM 05:49/LM 06:34/LM 09:02/EM 09:38/EM 10:16/EM 10:40/EM 12:44/EA 13:16/LA 16:21/EA 17:39/LA 18:55/EE 19:33/LE 20:08/LE 2027-03-29T00:44/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30102715
+2027-04-04 05:10/EM 05:40/LM 06:25/LM 08:56/EM 09:33/EM 10:12/EM 10:36/EM 12:42/EA 13:14/LA 16:22/EA 17:42/LA 19:00/EE 19:38/LE 20:13/LE 2027-04-05T00:42/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30112799
+2027-04-21 04:47/EM 05:19/LM 06:05/LM 08:43/EM 09:21/EM 10:01/EM 10:26/EM 12:37/EA 13:11/LA 16:27/EA 17:50/LA 19:12/EE 19:50/LE 20:25/LE 2027-04-22T00:37/EN | light 18:36/E BeforeSunset havdalah - rt - lightInstant 30138696 | nofast | end 2027-04-22 2027-04-22T19:51/L true 2027-04-22 | start 30137291
+2027-06-21 04:06/EM 04:43/LM 05:35/LM 08:23/EM 09:07/EM 09:49/EM 10:18/EM 12:40/EA 13:17/LA 16:49/EA 18:19/LA 19:47/EE 20:30/LE 21:00/LE 2027-06-22T00:40/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30225167
+2027-07-21 04:23/EM 04:58/LM 05:48/LM 08:34/EM 09:16/EM 09:58/EM 10:26/EM 12:45/EA 13:21/LA 16:49/EA 18:17/LA 19:43/EE 20:24/LE 20:56/LE 2027-07-22T00:45/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30268363
+2027-07-22 04:24/EM 04:59/LM 05:49/LM 08:34/EM 09:16/EM 09:58/EM 10:26/EM 12:45/EA 13:21/LA 16:48/EA 18:16/LA 19:42/EE 20:24/LE 20:55/LE 2027-07-23T00:45/EN | light - havdalah - rt - lightInstant null | fast 04:24/E 20:13/L - null false | noend | start 30269803
+2027-08-11 04:42/EM 05:14/LM 06:02/LM 08:43/EM 09:22/EM 10:03/EM 10:29/EM 12:44/EA 13:18/LA 16:39/EA 18:04/LA 19:27/EE 20:06/LE 20:40/LE 2027-08-12T00:44/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30298588
+2027-08-12 04:43/EM 05:15/LM 06:02/LM 08:43/EM 09:22/EM 10:03/EM 10:29/EM 12:44/EA 13:18/LA 16:38/EA 18:03/LA 19:26/EE 20:05/LE 20:39/LE 2027-08-13T00:44/EN | light - havdalah - rt - lightInstant null | fast 2027-08-11T19:27/E 19:55/L - null true | noend | start 30300027
+2027-09-23 05:15/EM 05:44/LM 06:28/LM 08:53/EM 09:29/EM 10:06/EM 10:30/EM 12:31/EA 13:02/LA 16:03/EA 17:20/LA 18:35/EE 19:12/LE 19:48/LE 2027-09-24T00:31/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30360456
+2029-07-21 04:24/EM 04:58/LM 05:48/LM 08:34/EM 09:16/EM 09:58/EM 10:26/EM 12:45/EA 13:21/LA 16:48/EA 18:16/LA 19:42/EE 20:24/LE 20:55/LE 2029-07-22T00:45/EN | light - havdalah 20:24/L rt 20:55/L lightInstant null | nofast | noend | start 31321003
+2029-07-22 04:24/EM 04:59/LM 05:49/LM 08:35/EM 09:17/EM 09:58/EM 10:26/EM 12:45/EA 13:21/LA 16:48/EA 18:16/LA 19:42/EE 20:23/LE 20:55/LE 2029-07-23T00:45/EN | light - havdalah - rt - lightInstant null | fast 2029-07-21T19:42/E 20:12/L - null true | noend | start 31322442
+scan 2026-09-01..2032-07-18 (765 days) sha256 5bab38fbf82bac2d1c6b704906dd754e8c26cd0be55dfa6e9a8ecc9257068352
+=== days Tiberias: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 180e257b3fd7e373aaf52899e9601da3b6703248a50cc7883e18887b8adfa830
+=== days Tel Aviv: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 6a86529ce3f222cdf9abf6bcd375fbc33356c8fb410153ee2f9a524f1c4c589e
+=== days Bnei Brak: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+2026-09-13 05:09/EM 05:39/LM 06:24/LM 08:53/EM 09:29/EM 10:07/EM 10:31/EM 12:36/EA 13:08/LA 16:14/EA 17:32/LA 18:49/EE 19:27/LE 20:02/LE 2026-09-14T00:36/EN | light - havdalah 19:27/L rt 20:02/L lightInstant null | nofast | noend | start 29820470
+2026-09-14 05:10/EM 05:40/LM 06:24/LM 08:53/EM 09:29/EM 10:07/EM 10:31/EM 12:36/EA 13:08/LA 16:13/EA 17:31/LA 18:48/EE 19:25/LE 20:01/LE 2026-09-15T00:36/EN | light - havdalah - rt - lightInstant null | fast 05:10/E 19:15/L - null false | noend | start 29821909
+2026-12-19 05:18/EM 05:48/LM 06:37/LM 08:27/EM 09:06/EM 09:31/EM 09:57/EM 11:37/EA 12:08/LA 14:33/EA 15:37/LA 16:39/EE 17:20/LE 17:52/LE 23:37/EN | light - havdalah 17:20/L rt 17:52/L lightInstant null | nofast | noend | start 29960078
+2026-12-20 05:18/EM 05:49/LM 06:37/LM 08:28/EM 09:07/EM 09:31/EM 09:57/EM 11:38/EA 12:09/LA 14:34/EA 15:37/LA 16:39/EE 17:20/LE 17:52/LE 23:38/EN | light - havdalah - rt - lightInstant null | fast 05:18/E 17:10/L - null false | noend | start 29961519
+2026-12-21 05:19/EM 05:49/LM 06:38/LM 08:28/EM 09:07/EM 09:32/EM 09:58/EM 11:38/EA 12:09/LA 14:34/EA 15:38/LA 16:40/EE 17:21/LE 17:53/LE 23:38/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 29962959
+2027-03-14 04:40/EM 05:09/LM 05:53/LM 08:15/EM 08:51/EM 09:26/EM 09:50/EM 11:49/EA 12:20/LA 15:18/EA 16:34/LA 17:47/EE 18:24/LE 19:00/LE 23:49/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30082546
+2027-03-21 04:31/EM 05:00/LM 05:44/LM 08:09/EM 08:45/EM 09:22/EM 09:46/EM 11:47/EA 12:19/LA 15:20/EA 16:37/LA 17:52/EE 18:29/LE 19:05/LE 23:47/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30092631
+2027-03-22 04:29/EM 04:59/LM 05:43/LM 08:08/EM 08:45/EM 09:21/EM 09:46/EM 11:47/EA 12:19/LA 15:20/EA 16:38/LA 17:53/EE 18:30/LE 19:06/LE 23:47/EN | light - havdalah - rt - lightInstant null | fast 04:29/E 18:20/L - null false | noend | start 30094072
+2027-03-26 05:24/EM 05:53/LM 06:38/LM 09:05/EM 09:41/EM 10:19/EM 10:43/EM 12:46/EA 13:18/LA 16:22/EA 17:40/LA 18:56/EE 19:33/LE 20:09/LE 2027-03-27T00:46/EN | light 18:34/E BeforeSunset havdalah - rt - lightInstant 30101254 | nofast | end 2027-03-27 2027-03-27T19:34/L false 2027-03-27 | start 30099835
+2027-03-28 05:21/EM 05:51/LM 06:35/LM 09:03/EM 09:40/EM 10:17/EM 10:42/EM 12:45/EA 13:17/LA 16:22/EA 17:41/LA 18:57/EE 19:34/LE 20:10/LE 2027-03-29T00:45/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30102716
+2027-04-04 05:12/EM 05:41/LM 06:26/LM 08:58/EM 09:34/EM 10:13/EM 10:37/EM 12:43/EA 13:16/LA 16:24/EA 17:44/LA 19:02/EE 19:39/LE 20:15/LE 2027-04-05T00:43/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30112801
+2027-04-21 04:48/EM 05:20/LM 06:06/LM 08:44/EM 09:22/EM 10:02/EM 10:28/EM 12:39/EA 13:13/LA 16:29/EA 17:52/LA 19:13/EE 19:52/LE 20:26/LE 2027-04-22T00:39/EN | light 18:51/E BeforeSunset havdalah - rt - lightInstant 30138711 | nofast | end 2027-04-22 2027-04-22T19:53/L true 2027-04-22 | start 30137293
+2027-06-21 04:06/EM 04:43/LM 05:35/LM 08:24/EM 09:08/EM 09:50/EM 10:19/EM 12:42/EA 13:19/LA 16:51/EA 18:21/LA 19:50/EE 20:33/LE 21:03/LE 2027-06-22T00:42/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30225169
+2027-07-21 04:24/EM 04:59/LM 05:49/LM 08:35/EM 09:17/EM 09:59/EM 10:27/EM 12:47/EA 13:22/LA 16:51/EA 18:19/LA 19:45/EE 20:27/LE 20:58/LE 2027-07-22T00:47/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30268365
+2027-07-22 04:24/EM 04:59/LM 05:50/LM 08:35/EM 09:18/EM 09:59/EM 10:27/EM 12:47/EA 13:22/LA 16:50/EA 18:18/LA 19:44/EE 20:26/LE 20:57/LE 2027-07-23T00:47/EN | light - havdalah - rt - lightInstant null | fast 04:24/E 20:15/L - null false | noend | start 30269805
+2027-08-11 04:42/EM 05:15/LM 06:03/LM 08:44/EM 09:23/EM 10:04/EM 10:31/EM 12:45/EA 13:20/LA 16:41/EA 18:06/LA 19:29/EE 20:09/LE 20:42/LE 2027-08-12T00:45/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30298590
+2027-08-12 04:43/EM 05:16/LM 06:03/LM 08:44/EM 09:24/EM 10:04/EM 10:31/EM 12:45/EA 13:20/LA 16:40/EA 18:05/LA 19:28/EE 20:07/LE 20:41/LE 2027-08-13T00:45/EN | light - havdalah - rt - lightInstant null | fast 2027-08-11T19:29/E 19:57/L - null true | noend | start 30300029
+2027-09-23 05:16/EM 05:45/LM 06:30/LM 08:54/EM 09:31/EM 10:07/EM 10:31/EM 12:33/EA 13:04/LA 16:05/EA 17:21/LA 18:36/EE 19:13/LE 19:49/LE 2027-09-24T00:33/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30360457
+2029-07-21 04:24/EM 04:59/LM 05:49/LM 08:35/EM 09:17/EM 09:59/EM 10:27/EM 12:47/EA 13:22/LA 16:50/EA 18:19/LA 19:45/EE 20:26/LE 20:58/LE 2029-07-22T00:47/EN | light - havdalah 20:26/L rt 20:58/L lightInstant null | nofast | noend | start 31321005
+2029-07-22 04:25/EM 05:00/LM 05:50/LM 08:36/EM 09:18/EM 09:59/EM 10:27/EM 12:47/EA 13:22/LA 16:50/EA 18:18/LA 19:44/EE 20:26/LE 20:57/LE 2029-07-23T00:47/EN | light - havdalah - rt - lightInstant null | fast 2029-07-21T19:45/E 20:15/L - null true | noend | start 31322445
+scan 2026-09-01..2032-07-18 (765 days) sha256 9556dbb2e78bb9ac48872fff60e41e78f066cadc1f2d014de7f1fbab501ba6cf
+=== days Be'er Sheva: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 e882856aed1477087186afd85ff57d219a2baa144eb665eaaa790c2898e08518
+=== days Beitar Illit: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 5cbe3699d94672ad17a1e21834efee51a0bbf82d9b5dee39b4e71bb37c926896
+=== days Safed: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 9e7c8ca8bd0713f5c4d6310842b5cba6c54aae7450aa0e98600bb75e4171c771
+=== days Haifa: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 1f2da99c2bb2892bbbb89157f7eb1ac43ba8a3c106abb87102d9531b6ce8da1b
+=== days Fix near Beit Shemesh: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 8e9a894b69c7f5eec819784730f69796fac65bfe4df1ab898cadc359a3ef3059
+=== days New York: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+2026-09-13 05:12/EM 05:45/LM 06:35/LM 09:01/EM 09:43/EM 10:18/EM 10:45/EM 12:51/EA 13:23/LA 16:31/EA 17:50/LA 19:08/EE 19:50/LE 20:21/LE 2026-09-14T00:51/EN | light - havdalah 19:50/L rt 20:21/L lightInstant null | nofast | noend | start 29820909
+2026-09-14 05:13/EM 05:46/LM 06:36/LM 09:02/EM 09:43/EM 10:18/EM 10:46/EM 12:51/EA 13:23/LA 16:30/EA 17:49/LA 19:06/EE 19:48/LE 20:19/LE 2026-09-15T00:51/EN | light - havdalah - rt - lightInstant null | fast 05:13/E 19:37/L - null false | noend | start 29822348
+2026-12-19 05:47/EM 06:21/LM 07:16/LM 08:50/EM 09:34/EM 09:51/EM 10:20/EM 11:53/EA 12:24/LA 14:35/EA 15:34/LA 16:30/EE 17:17/LE 17:43/LE 23:53/EN | light - havdalah 17:17/L rt 17:43/L lightInstant null | nofast | noend | start 29960490
+2026-12-20 05:47/EM 06:21/LM 07:17/LM 08:50/EM 09:34/EM 09:51/EM 10:21/EM 11:53/EA 12:24/LA 14:35/EA 15:34/LA 16:31/EE 17:17/LE 17:44/LE 23:53/EN | light - havdalah - rt - lightInstant null | fast 05:47/E 17:05/L - null false | noend | start 29961930
+2026-12-21 05:48/EM 06:22/LM 07:17/LM 08:51/EM 09:35/EM 09:52/EM 10:21/EM 11:54/EA 12:25/LA 14:36/EA 15:34/LA 16:31/EE 17:18/LE 17:44/LE 23:54/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 29963371
+2027-03-14 05:48/EM 06:21/LM 07:10/LM 09:27/EM 10:07/EM 10:39/EM 11:06/EM 13:05/EA 13:36/LA 16:33/EA 17:48/LA 19:01/EE 19:43/LE 20:14/LE 2027-03-15T01:05/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30082980
+2027-03-21 05:36/EM 06:09/LM 06:59/LM 09:20/EM 10:00/EM 10:34/EM 11:01/EM 13:03/EA 13:34/LA 16:36/EA 17:53/LA 19:09/EE 19:50/LE 20:22/LE 2027-03-22T01:03/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30093067
+2027-03-22 05:34/EM 06:07/LM 06:57/LM 09:19/EM 09:59/EM 10:33/EM 11:00/EM 13:02/EA 13:34/LA 16:37/EA 17:54/LA 19:10/EE 19:51/LE 20:23/LE 2027-03-23T01:02/EN | light - havdalah - rt - lightInstant null | fast 05:34/E 19:40/L - null false | noend | start 30094509
+2027-03-26 05:27/EM 06:00/LM 06:50/LM 09:14/EM 09:55/EM 10:30/EM 10:57/EM 13:01/EA 13:34/LA 16:39/EA 17:57/LA 19:14/EE 19:56/LE 20:27/LE 2027-03-27T01:01/EN | light 18:56/E BeforeSunset havdalah - rt - lightInstant 30101696 | nofast | end 2027-03-27 2027-03-27T19:57/L false 2027-03-27 | start 30100273
+2027-03-28 05:24/EM 05:57/LM 06:47/LM 09:12/EM 09:53/EM 10:29/EM 10:56/EM 13:01/EA 13:33/LA 16:40/EA 17:59/LA 19:16/EE 19:58/LE 20:29/LE 2027-03-29T01:01/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30103155
+2027-04-04 05:11/EM 05:45/LM 06:35/LM 09:05/EM 09:47/EM 10:23/EM 10:51/EM 12:58/EA 13:32/LA 16:43/EA 18:04/LA 19:23/EE 20:06/LE 20:36/LE 2027-04-05T00:58/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30113242
+2027-04-21 04:40/EM 05:16/LM 06:09/LM 08:47/EM 09:31/EM 10:10/EM 10:39/EM 12:54/EA 13:29/LA 16:52/EA 18:17/LA 19:41/EE 20:25/LE 20:54/LE 2027-04-22T00:54/EN | light 19:23/E BeforeSunset havdalah - rt - lightInstant 30139163 | nofast | end 2027-04-24 2027-04-24T20:29/L true 2027-04-24 | start 30137740
+2027-06-21 03:35/EM 04:23/LM 05:25/LM 08:16/EM 09:11/EM 09:50/EM 10:26/EM 12:57/EA 13:36/LA 17:22/EA 18:57/LA 20:30/EE 21:22/LE 21:43/LE 2027-06-22T00:57/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30225630
+2027-07-21 04:00/EM 04:44/LM 05:43/LM 08:31/EM 09:22/EM 10:01/EM 10:35/EM 13:02/EA 13:39/LA 17:18/EA 18:51/LA 20:21/EE 21:10/LE 21:34/LE 2027-07-22T01:02/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30268822
+2027-07-22 04:02/EM 04:45/LM 05:44/LM 08:32/EM 09:22/EM 10:02/EM 10:35/EM 13:02/EA 13:39/LA 17:18/EA 18:50/LA 20:21/EE 21:09/LE 21:34/LE 2027-07-23T01:02/EN | light - havdalah - rt - lightInstant null | fast 04:02/E 20:56/L - null false | noend | start 30270261
+2027-08-11 04:29/EM 05:08/LM 06:03/LM 08:45/EM 09:31/EM 10:10/EM 10:41/EM 13:01/EA 13:36/LA 17:05/EA 18:33/LA 19:59/EE 20:45/LE 21:12/LE 2027-08-12T01:01/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30299040
+2027-08-12 04:31/EM 05:09/LM 06:04/LM 08:45/EM 09:31/EM 10:10/EM 10:41/EM 13:01/EA 13:36/LA 17:04/EA 18:32/LA 19:58/EE 20:43/LE 21:11/LE 2027-08-13T01:01/EN | light - havdalah - rt - lightInstant null | fast 2027-08-11T19:59/E 20:31/L - null true | noend | start 30300479
+2027-09-23 05:22/EM 05:55/LM 06:45/LM 09:05/EM 09:46/EM 10:19/EM 10:46/EM 12:48/EA 13:19/LA 16:20/EA 17:37/LA 18:51/EE 19:33/LE 20:04/LE 2027-09-24T00:48/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30360893
+2029-07-21 04:01/EM 04:44/LM 05:43/LM 08:31/EM 09:22/EM 10:01/EM 10:35/EM 13:02/EA 13:39/LA 17:18/EA 18:51/LA 20:21/EE 21:10/LE 21:34/LE 2029-07-22T01:02/EN | light - havdalah 21:10/L rt 21:34/L lightInstant null | nofast | noend | start 31321462
+2029-07-22 04:02/EM 04:45/LM 05:44/LM 08:32/EM 09:23/EM 10:02/EM 10:36/EM 13:02/EA 13:39/LA 17:18/EA 18:50/LA 20:20/EE 21:09/LE 21:33/LE 2029-07-23T01:02/EN | light - havdalah - rt - lightInstant null | fast 2029-07-21T20:21/E 20:56/L - null true | noend | start 31322901
+scan 2026-09-01..2032-07-18 (765 days) sha256 f2884b19e5d7bdb470c66b0fe21e1c881e9d961326913661b7b4eb1a70853a98
+=== days London: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 d720a464f747934c5d7d4c51c44e6586fe6f45caaddd0f8fc1121fd56c803f09
+=== days Anchorage: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 4695cd1b6bc054f04042a748e34428ef43daeadfb160aad219c99ecfbbe1421a
+=== days Reykjavik: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 7dda4bd7b8611944d601b011d4d39d93fcbe10aa924a844e4400daca80d29a13
+=== days Bodø: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 d66e613197adc009eb21c5a5e4ae89edd9c555402a131b8a7482106b0baf2302
+=== days Tromsø: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+2026-09-13 01:24/EM 03:46/LM 05:50/LM 06:57/EM 09:14/EM 08:49/EM 10:22/EM 12:40/EA 13:14/LA 16:38/EA 18:04/LA 19:28/EE 21:06/LE - 2026-09-14T00:40/EN | light - havdalah 21:06/L rt - lightInstant null | nofast | noend | start 29820573
+2026-09-14 01:42/EM 03:51/LM 05:54/LM 07:07/EM 09:15/EM 08:56/EM 10:23/EM 12:39/EA 13:13/LA 16:35/EA 18:00/LA 19:24/EE 21:01/LE - 2026-09-15T00:39/EN | light - havdalah - rt - lightInstant null | fast 01:42/E 20:33/L - null false | noend | start 29822008
+2026-12-19 - - - - - - - 11:41/EA - - - - - - 23:41/EN | light - havdalah - rt - lightInstant null | nofast | noend | nostart
+2026-12-20 - - - - - - - 11:41/EA - - - - - - 23:41/EN | light - havdalah - rt - lightInstant null | fast - - - null false | noend | nostart
+2026-12-21 - - - - - - - 11:42/EA - - - - - - 23:42/EN | light - havdalah - rt - lightInstant null | nofast | noend | nostart
+2027-03-14 03:04/EM 04:23/LM 06:13/LM 07:30/EM 09:03/EM 08:58/EM 10:00/EM 11:53/EA 12:24/LA 15:14/EA 16:26/LA 17:36/EE 19:07/LE - 23:53/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30082592
+2027-03-21 02:18/EM 03:48/LM 05:41/LM 07:06/EM 08:46/EM 08:42/EM 09:48/EM 11:51/EA 12:24/LA 15:29/EA 16:48/LA 18:04/EE 19:37/LE - 23:51/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30092700
+2027-03-22 02:11/EM 03:43/LM 05:36/LM 07:02/EM 08:44/EM 08:39/EM 09:46/EM 11:51/EA 12:24/LA 15:31/EA 16:51/LA 18:08/EE 19:41/LE - 23:51/EN | light - havdalah - rt - lightInstant null | fast 02:11/E 19:16/L - null false | noend | start 30094144
+2027-03-26 01:36/EM 03:21/LM 05:18/LM 06:45/EM 08:34/EM 08:28/EM 09:39/EM 11:49/EA 12:24/LA 15:40/EA 17:03/LA 18:24/EE 20:00/LE - 23:49/EN | light 18:06/E BeforeSunset havdalah - rt - lightInstant 30101346 | nofast | end 2027-03-27 2027-03-27T20:05/L false 2027-03-27 | start 30099920
+2027-03-28 01:15/EM 04:10/LM 06:09/LM 07:34/EM 09:29/EM 09:21/EM 10:36/EM 12:49/EA 13:24/LA 16:45/EA 18:09/LA 19:32/EE 21:09/LE - 2027-03-29T00:49/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30102808
+2027-04-04 - 03:25/LM 05:37/LM - 09:12/EM - 10:24/EM 12:47/EA 13:25/LA 17:00/EA 18:31/LA 20:00/EE 21:46/LE - 2027-04-05T00:47/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30112916
+2027-04-21 - - 04:15/LM - 08:29/EM - 09:54/EM 12:42/EA 13:28/LA 17:42/EA 19:29/LA 21:14/EE - 22:27/LE 2027-04-22T00:42/EN | light 20:56/E BeforeSunset havdalah - rt - lightInstant 30138896 | nofast | end 2027-04-24 - true 2027-04-24 | start 30137470
+2027-06-21 - - - - - - - 12:45/EA - - - - - - 2027-06-22T00:45/EN | light - havdalah - rt - lightInstant null | nofast | noend | nostart
+2027-07-21 - - - - - - - 12:50/EA - - - - - - 2027-07-22T00:50/EN | light - havdalah - rt - lightInstant null | nofast | noend | nostart
+2027-07-22 - - - - - - - 12:50/EA - - - - - - 2027-07-23T00:50/EN | light - havdalah - rt - lightInstant null | fast - - - null false | noend | nostart
+2027-08-11 - - 03:23/LM - 08:05/EM - 09:39/EM 12:49/EA 13:35/LA 18:16/EA 20:15/LA 22:11/EE - 23:24/LE 2027-08-12T00:49/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30298817
+2027-08-12 - - 03:29/LM - 08:07/EM - 09:40/EM 12:49/EA 13:34/LA 18:13/EA 20:10/LA 22:06/EE - 23:19/LE 2027-08-13T00:49/EN | light - havdalah - rt - lightInstant null | fast 2027-08-11T22:11/E - - null true | noend | start 30300251
+2027-09-23 03:03/EM 04:34/LM 06:27/LM 07:48/EM 09:31/EM 09:23/EM 10:32/EM 12:36/EA 13:07/LA 16:10/EA 17:28/LA 18:44/EE 20:15/LE - 2027-09-24T00:36/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30360528
+2029-07-21 - - - - - - - 12:50/EA - - - - - - 2029-07-22T00:50/EN | light - havdalah - rt - lightInstant null | nofast | noend | nostart
+2029-07-22 - - - - - - - 12:50/EA - - - - - - 2029-07-23T00:50/EN | light - havdalah - rt - lightInstant null | fast - - - null true | noend | nostart
+scan 2026-09-01..2032-07-18 (765 days) sha256 15c21e8b85448b557b7fa5b5a55b5f22664e64b31784948064ff41b3047f5593
+=== days Melbourne: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 40a82c527d55ab63b2c046657fe542f92c548a3d786272ceb8fb095f35988577
+=== days Johannesburg: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 e52c1b814da0c6f18ceebf91e1504914441af7e1dfecc404f5724fe49d84530d
+
+##### ASHKENAZ_72_MINUTES
+=== details Jerusalem, Tiberias, Tel Aviv, Bnei Brak, Be'er Sheva, Beitar Illit, Safed, Haifa, Fix near Beit Shemesh, New York, London, Anchorage, Reykjavik, Bodø, Tromsø, Melbourne, Johannesburg
+summary method_summary_72_minutes
+row MORNING Alot hashachar [עלות השחר, EARLIER]: method_sentence(method_phrase_minutes_before_sunrise(72, method_basis_sea_level))
+row MORNING Misheyakir [משיכיר, LATER]: method_sentence(method_phrase_minutes_before_sunrise(50, method_basis_sea_level))
+row MORNING Netz hachama [הנץ החמה, LATER]: method_rule_sea_level
+row MORNING Sof zman Shema (MGA) [סוף זמן שמע (מג״א), EARLIER]: method_sentence(method_phrase_hours_minutes_day(3, 72))
+row MORNING Sof zman Shema (GRA) [סוף זמן שמע (גר״א), EARLIER]: method_sentence(method_phrase_hours_after_sunrise(3, method_basis_sea_level))
+row MORNING Sof zman tefillah (MGA) [סוף זמן תפילה (מג״א), EARLIER]: method_sentence(method_phrase_hours_minutes_day(4, 72))
+row MORNING Sof zman tefillah (GRA) [סוף זמן תפילה (גר״א), EARLIER]: method_sentence(method_phrase_hours_after_sunrise(4, method_basis_sea_level))
+row AFTERNOON Chatzot hayom [חצות היום, EARLIER]: method_rule_chatzot_half_day
+row AFTERNOON Mincha gedolah (MGA) [מנחה גדולה (מג״א), LATER]: method_sentence(method_phrase_hours_minutes_day(method_hours_6_5, 72))
+row AFTERNOON Mincha gedolah (GRA) [מנחה גדולה (גר״א), LATER]: method_sentence(method_phrase_hours_after_sunrise(method_hours_6_5, method_basis_sea_level))
+row AFTERNOON Mincha ketanah (MGA) [מנחה קטנה (מג״א), EARLIER]: method_sentence(method_phrase_hours_minutes_day(method_hours_9_5, 72))
+row AFTERNOON Mincha ketanah (GRA) [מנחה קטנה (גר״א), EARLIER]: method_sentence(method_phrase_hours_after_sunrise(method_hours_9_5, method_basis_sea_level))
+row AFTERNOON Plag hamincha (MGA) [פלג המנחה (מג״א), LATER]: method_sentence(method_phrase_hours_minutes_day(method_hours_10_75, 72))
+row AFTERNOON Plag hamincha (GRA) [פלג המנחה (גר״א), LATER]: method_sentence(method_phrase_hours_after_sunrise(method_hours_10_75, method_basis_sea_level))
+row EVENING Shkia [שקיעה, EARLIER]: method_rule_sea_level
+row EVENING Tzeit hakochavim [צאת הכוכבים, LATER]: method_sentence(method_phrase_minutes_after_sunset(72, method_basis_sea_level))
+row NIGHT Chatzot halaylah [חצות הלילה, EARLIER]: method_rule_chatzot_halaylah_12_hours
+row SHABBAT Havdalah [הבדלה, LATER]: method_sentence(method_phrase_minutes_after_sunset(72, method_basis_sea_level))
+row FASTS Fast begins [תחילת הצום, EARLIER]: method_rule_at_dawn(method_phrase_minutes_before_sunrise(72, method_basis_sea_level))
+row FASTS Fast ends [סוף הצום, LATER]: method_sentence(method_phrase_minutes_after_sunset(60, method_basis_sea_level))
+row FASTS Fast ends (Rabbeinu Tam) [סוף הצום (ר״ת), LATER]: method_sentence(method_phrase_minutes_after_sunset(72, method_basis_sea_level))
+row TISHA_BAV Fast begins [תחילת הצום, EARLIER]: method_rule_tisha_bav_begins(method_basis_sea_level)
+row TISHA_BAV Fast ends [סוף הצום, LATER]: method_sentence(method_phrase_minutes_after_sunset(60, method_basis_sea_level))
+row TISHA_BAV Fast ends (Rabbeinu Tam) [סוף הצום (ר״ת), LATER]: method_sentence(method_phrase_minutes_after_sunset(72, method_basis_sea_level))
+note method_note_rounding
+note method_note_candle_lighting
+=== days Jerusalem: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah (MGA) | Mincha gedolah (GRA) | Mincha ketanah (MGA) | Mincha ketanah (GRA) | Plag hamincha (MGA) | Plag hamincha (GRA) | Shkia | Tzeit hakochavim | Chatzot halaylah
+2026-09-13 05:09/EM 05:32/LM 06:22/LM 08:52/EM 09:28/EM 10:06/EM 10:30/EM 12:34/EA 13:12/L[Mincha gedolah]A 13:06/LA 16:54/E[Mincha ketanah]A 16:12/EA 18:28/L[Plag hamincha]A 17:31/LA 18:47/EE 20:00/LE 2026-09-14T00:34/EN | light - havdalah 20:00/L rt - lightInstant null | nofast | noend | start 29820469
+2026-09-14 05:10/EM 05:33/LM 06:23/LM 08:52/EM 09:28/EM 10:06/EM 10:30/EM 12:34/EA 13:12/L[Mincha gedolah]A 13:06/LA 16:53/E[Mincha ketanah]A 16:11/EA 18:27/L[Plag hamincha]A 17:30/LA 18:46/EE 19:59/LE 2026-09-15T00:34/EN | light - havdalah - rt - lightInstant null | fast 05:10/E 19:47/L 19:59/L Fast ends (Rabbeinu Tam) false | noend | start 29821907
+2026-12-19 05:21/EM 05:44/LM 06:34/LM 08:29/EM 09:05/EM 09:31/EM 09:55/EM 11:36/EA 12:08/L[Mincha gedolah]A 12:02/LA 15:14/E[Mincha ketanah]A 14:32/EA 16:33/L[Plag hamincha]A 15:36/LA 16:38/EE 17:51/LE 23:36/EN | light - havdalah 17:51/L rt - lightInstant null | nofast | noend | start 29960078
+2026-12-20 05:22/EM 05:45/LM 06:35/LM 08:29/EM 09:05/EM 09:31/EM 09:55/EM 11:36/EA 12:08/L[Mincha gedolah]A 12:02/LA 15:14/E[Mincha ketanah]A 14:32/EA 16:33/L[Plag hamincha]A 15:36/LA 16:38/EE 17:51/LE 23:36/EN | light - havdalah - rt - lightInstant null | fast 05:22/E 17:39/L 17:51/L Fast ends (Rabbeinu Tam) false | noend | start 29961518
+2026-12-21 05:22/EM 05:45/LM 06:35/LM 08:30/EM 09:06/EM 09:32/EM 09:56/EM 11:37/EA 12:09/L[Mincha gedolah]A 12:03/LA 15:15/E[Mincha ketanah]A 14:33/EA 16:34/L[Plag hamincha]A 15:37/LA 16:39/EE 17:52/LE 23:37/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 29962958
+2027-03-14 04:39/EM 05:02/LM 05:52/LM 08:13/EM 08:49/EM 09:25/EM 09:49/EM 11:48/EA 12:25/L[Mincha gedolah]A 12:19/LA 15:59/E[Mincha ketanah]A 15:17/EA 17:29/L[Plag hamincha]A 16:32/LA 17:46/EE 18:59/LE 23:48/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30082545
+2027-03-21 04:30/EM 04:53/LM 05:43/LM 08:08/EM 08:44/EM 09:21/EM 09:45/EM 11:46/EA 12:23/L[Mincha gedolah]A 12:17/LA 16:01/E[Mincha ketanah]A 15:19/EA 17:33/L[Plag hamincha]A 16:36/LA 17:51/EE 19:04/LE 23:46/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30092630
+2027-03-22 04:28/EM 04:51/LM 05:41/LM 08:07/EM 08:43/EM 09:20/EM 09:44/EM 11:46/EA 12:23/L[Mincha gedolah]A 12:17/LA 16:01/E[Mincha ketanah]A 15:19/EA 17:33/L[Plag hamincha]A 16:36/LA 17:51/EE 19:04/LE 23:46/EN | light - havdalah - rt - lightInstant null | fast 04:28/E 18:52/L 19:04/L Fast ends (Rabbeinu Tam) false | noend | start 30094071
+2027-03-26 05:23/EM 05:46/LM 06:36/LM 09:04/EM 09:40/EM 10:18/EM 10:42/EM 12:45/EA 13:22/L[Mincha gedolah]A 13:16/LA 17:02/E[Mincha ketanah]A 16:20/EA 18:35/L[Plag hamincha]A 17:38/LA 18:54/EE 20:07/LE 2027-03-27T00:45/EN | light 18:18/E BeforeSunset havdalah - rt - lightInstant 30101238 | nofast | end 2027-03-27 2027-03-27T20:08/L false 2027-03-27 | start 30099833
+2027-03-28 05:21/EM 05:44/LM 06:34/LM 09:02/EM 09:38/EM 10:16/EM 10:40/EM 12:44/EA 13:22/L[Mincha gedolah]A 13:16/LA 17:03/E[Mincha ketanah]A 16:21/EA 18:36/L[Plag hamincha]A 17:39/LA 18:55/EE 20:08/LE 2027-03-29T00:44/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30102715
+2027-04-04 05:12/EM 05:35/LM 06:25/LM 08:57/EM 09:33/EM 10:12/EM 10:36/EM 12:42/EA 13:20/L[Mincha gedolah]A 13:14/LA 17:04/E[Mincha ketanah]A 16:22/EA 18:39/L[Plag hamincha]A 17:42/LA 19:00/EE 20:13/LE 2027-04-05T00:42/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30112799
+2027-04-21 04:52/EM 05:15/LM 06:05/LM 08:45/EM 09:21/EM 10:02/EM 10:26/EM 12:38/EA 13:17/L[Mincha gedolah]A 13:11/LA 17:09/E[Mincha ketanah]A 16:27/EA 18:47/L[Plag hamincha]A 17:50/LA 19:12/EE 20:25/LE 2027-04-22T00:38/EN | light 18:36/E BeforeSunset havdalah - rt - lightInstant 30138696 | nofast | end 2027-04-22 2027-04-22T20:25/L true 2027-04-22 | start 30137291
+2027-06-21 04:22/EM 04:45/LM 05:35/LM 08:31/EM 09:07/EM 09:54/EM 10:18/EM 12:40/EA 13:23/L[Mincha gedolah]A 13:17/LA 17:31/E[Mincha ketanah]A 16:49/EA 19:16/L[Plag hamincha]A 18:19/LA 19:47/EE 21:00/LE 2027-06-22T00:40/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30225167
+2027-07-21 04:35/EM 04:58/LM 05:48/LM 08:40/EM 09:16/EM 10:02/EM 10:26/EM 12:45/EA 13:27/L[Mincha gedolah]A 13:21/LA 17:31/E[Mincha ketanah]A 16:49/EA 19:14/L[Plag hamincha]A 18:17/LA 19:43/EE 20:56/LE 2027-07-22T00:45/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30268363
+2027-07-22 04:36/EM 04:59/LM 05:49/LM 08:40/EM 09:16/EM 10:02/EM 10:26/EM 12:45/EA 13:27/L[Mincha gedolah]A 13:21/LA 17:30/E[Mincha ketanah]A 16:48/EA 19:13/L[Plag hamincha]A 18:16/LA 19:42/EE 20:55/LE 2027-07-23T00:45/EN | light - havdalah - rt - lightInstant null | fast 04:36/E 20:43/L 20:55/L Fast ends (Rabbeinu Tam) false | noend | start 30269803
+2027-08-11 04:49/EM 05:12/LM 06:02/LM 08:46/EM 09:22/EM 10:05/EM 10:29/EM 12:44/EA 13:24/L[Mincha gedolah]A 13:18/LA 17:21/E[Mincha ketanah]A 16:39/EA 19:01/L[Plag hamincha]A 18:04/LA 19:27/EE 20:40/LE 2027-08-12T00:44/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30298588
+2027-08-12 04:49/EM 05:12/LM 06:02/LM 08:46/EM 09:22/EM 10:05/EM 10:29/EM 12:44/EA 13:24/L[Mincha gedolah]A 13:18/LA 17:20/E[Mincha ketanah]A 16:38/EA 19:00/L[Plag hamincha]A 18:03/LA 19:26/EE 20:39/LE 2027-08-13T00:44/EN | light - havdalah - rt - lightInstant null | fast 2027-08-11T19:27/E 20:27/L 20:39/L Fast ends (Rabbeinu Tam) true | noend | start 30300027
+2027-09-23 05:15/EM 05:38/LM 06:28/LM 08:53/EM 09:29/EM 10:06/EM 10:30/EM 12:31/EA 13:08/L[Mincha gedolah]A 13:02/LA 16:45/E[Mincha ketanah]A 16:03/EA 18:17/L[Plag hamincha]A 17:20/LA 18:35/EE 19:48/LE 2027-09-24T00:31/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30360456
+2029-07-21 04:35/EM 04:58/LM 05:48/LM 08:40/EM 09:16/EM 10:02/EM 10:26/EM 12:45/EA 13:27/L[Mincha gedolah]A 13:21/LA 17:30/E[Mincha ketanah]A 16:48/EA 19:13/L[Plag hamincha]A 18:16/LA 19:42/EE 20:55/LE 2029-07-22T00:45/EN | light - havdalah 20:55/L rt - lightInstant null | nofast | noend | start 31321003
+2029-07-22 04:36/EM 04:59/LM 05:49/LM 08:41/EM 09:17/EM 10:02/EM 10:26/EM 12:45/EA 13:27/L[Mincha gedolah]A 13:21/LA 17:30/E[Mincha ketanah]A 16:48/EA 19:13/L[Plag hamincha]A 18:16/LA 19:42/EE 20:55/LE 2029-07-23T00:45/EN | light - havdalah - rt - lightInstant null | fast 2029-07-21T19:42/E 20:43/L 20:55/L Fast ends (Rabbeinu Tam) true | noend | start 31322442
+scan 2026-09-01..2032-07-18 (765 days) sha256 f2b53bb4cbee7c87f712940e98a2c1c70618f40ea8580dc4125f9cfbc31edf27
+=== days Tiberias: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah (MGA) | Mincha gedolah (GRA) | Mincha ketanah (MGA) | Mincha ketanah (GRA) | Plag hamincha (MGA) | Plag hamincha (GRA) | Shkia | Tzeit hakochavim | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 829968141d57d453eb01e2c397b7f27d83b557ac44fb2b3b775245235d7c2467
+=== days Tel Aviv: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah (MGA) | Mincha gedolah (GRA) | Mincha ketanah (MGA) | Mincha ketanah (GRA) | Plag hamincha (MGA) | Plag hamincha (GRA) | Shkia | Tzeit hakochavim | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 9631b9a28735025d68c54284528595edc21eaa24da43460e5bad4d0b3cc14269
+=== days Bnei Brak: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah (MGA) | Mincha gedolah (GRA) | Mincha ketanah (MGA) | Mincha ketanah (GRA) | Plag hamincha (MGA) | Plag hamincha (GRA) | Shkia | Tzeit hakochavim | Chatzot halaylah
+2026-09-13 05:11/EM 05:34/LM 06:24/LM 08:53/EM 09:29/EM 10:07/EM 10:31/EM 12:36/EA 13:14/L[Mincha gedolah]A 13:08/LA 16:56/E[Mincha ketanah]A 16:14/EA 18:29/L[Plag hamincha]A 17:32/LA 18:49/EE 20:02/LE 2026-09-14T00:36/EN | light - havdalah 20:02/L rt - lightInstant null | nofast | noend | start 29820470
+2026-09-14 05:11/EM 05:34/LM 06:24/LM 08:53/EM 09:29/EM 10:07/EM 10:31/EM 12:36/EA 13:14/L[Mincha gedolah]A 13:08/LA 16:55/E[Mincha ketanah]A 16:13/EA 18:28/L[Plag hamincha]A 17:31/LA 18:48/EE 20:01/LE 2026-09-15T00:36/EN | light - havdalah - rt - lightInstant null | fast 05:11/E 19:49/L 20:01/L Fast ends (Rabbeinu Tam) false | noend | start 29821909
+2026-12-19 05:24/EM 05:47/LM 06:37/LM 08:30/EM 09:06/EM 09:33/EM 09:57/EM 11:37/EA 12:09/L[Mincha gedolah]A 12:03/LA 15:15/E[Mincha ketanah]A 14:33/EA 16:34/L[Plag hamincha]A 15:37/LA 16:39/EE 17:52/LE 23:37/EN | light - havdalah 17:52/L rt - lightInstant null | nofast | noend | start 29960078
+2026-12-20 05:24/EM 05:47/LM 06:37/LM 08:31/EM 09:07/EM 09:33/EM 09:57/EM 11:38/EA 12:10/L[Mincha gedolah]A 12:04/LA 15:16/E[Mincha ketanah]A 14:34/EA 16:34/L[Plag hamincha]A 15:37/LA 16:39/EE 17:52/LE 23:38/EN | light - havdalah - rt - lightInstant null | fast 05:24/E 17:40/L 17:52/L Fast ends (Rabbeinu Tam) false | noend | start 29961519
+2026-12-21 05:25/EM 05:48/LM 06:38/LM 08:31/EM 09:07/EM 09:34/EM 09:58/EM 11:38/EA 12:10/L[Mincha gedolah]A 12:04/LA 15:16/E[Mincha ketanah]A 14:34/EA 16:35/L[Plag hamincha]A 15:38/LA 16:40/EE 17:53/LE 23:38/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 29962959
+2027-03-14 04:40/EM 05:03/LM 05:53/LM 08:15/EM 08:51/EM 09:26/EM 09:50/EM 11:50/EA 12:26/L[Mincha gedolah]A 12:20/LA 16:00/E[Mincha ketanah]A 15:18/EA 17:31/L[Plag hamincha]A 16:34/LA 17:47/EE 19:00/LE 23:50/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30082546
+2027-03-21 04:31/EM 04:54/LM 05:44/LM 08:09/EM 08:45/EM 09:22/EM 09:46/EM 11:48/EA 12:25/L[Mincha gedolah]A 12:19/LA 16:02/E[Mincha ketanah]A 15:20/EA 17:34/L[Plag hamincha]A 16:37/LA 17:52/EE 19:05/LE 23:48/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30092631
+2027-03-22 04:30/EM 04:53/LM 05:43/LM 08:09/EM 08:45/EM 09:22/EM 09:46/EM 11:47/EA 12:25/L[Mincha gedolah]A 12:19/LA 16:02/E[Mincha ketanah]A 15:20/EA 17:35/L[Plag hamincha]A 16:38/LA 17:53/EE 19:06/LE 23:47/EN | light - havdalah - rt - lightInstant null | fast 04:30/E 18:54/L 19:06/L Fast ends (Rabbeinu Tam) false | noend | start 30094072
+2027-03-26 05:25/EM 05:48/LM 06:38/LM 09:05/EM 09:41/EM 10:19/EM 10:43/EM 12:46/EA 13:24/L[Mincha gedolah]A 13:18/LA 17:04/E[Mincha ketanah]A 16:22/EA 18:37/L[Plag hamincha]A 17:40/LA 18:56/EE 20:09/LE 2027-03-27T00:46/EN | light 18:34/E BeforeSunset havdalah - rt - lightInstant 30101254 | nofast | end 2027-03-27 2027-03-27T20:09/L false 2027-03-27 | start 30099835
+2027-03-28 05:22/EM 05:45/LM 06:35/LM 09:04/EM 09:40/EM 10:18/EM 10:42/EM 12:46/EA 13:23/L[Mincha gedolah]A 13:17/LA 17:04/E[Mincha ketanah]A 16:22/EA 18:38/L[Plag hamincha]A 17:41/LA 18:57/EE 20:10/LE 2027-03-29T00:46/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30102716
+2027-04-04 05:13/EM 05:36/LM 06:26/LM 08:58/EM 09:34/EM 10:13/EM 10:37/EM 12:43/EA 13:22/L[Mincha gedolah]A 13:16/LA 17:06/E[Mincha ketanah]A 16:24/EA 18:41/L[Plag hamincha]A 17:44/LA 19:02/EE 20:15/LE 2027-04-05T00:43/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30112801
+2027-04-21 04:53/EM 05:16/LM 06:06/LM 08:46/EM 09:22/EM 10:04/EM 10:28/EM 12:39/EA 13:19/L[Mincha gedolah]A 13:13/LA 17:11/E[Mincha ketanah]A 16:29/EA 18:49/L[Plag hamincha]A 17:52/LA 19:13/EE 20:26/LE 2027-04-22T00:39/EN | light 18:51/E BeforeSunset havdalah - rt - lightInstant 30138711 | nofast | end 2027-04-22 2027-04-22T20:27/L true 2027-04-22 | start 30137293
+2027-06-21 04:22/EM 04:45/LM 05:35/LM 08:32/EM 09:08/EM 09:55/EM 10:19/EM 12:42/EA 13:25/L[Mincha gedolah]A 13:19/LA 17:33/E[Mincha ketanah]A 16:51/EA 19:18/L[Plag hamincha]A 18:21/LA 19:50/EE 21:03/LE 2027-06-22T00:42/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30225169
+2027-07-21 04:36/EM 04:59/LM 05:49/LM 08:41/EM 09:17/EM 10:03/EM 10:27/EM 12:46/EA 13:28/L[Mincha gedolah]A 13:22/LA 17:33/E[Mincha ketanah]A 16:51/EA 19:16/L[Plag hamincha]A 18:19/LA 19:45/EE 20:58/LE 2027-07-22T00:46/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30268365
+2027-07-22 04:37/EM 05:00/LM 05:50/LM 08:42/EM 09:18/EM 10:03/EM 10:27/EM 12:46/EA 13:28/L[Mincha gedolah]A 13:22/LA 17:32/E[Mincha ketanah]A 16:50/EA 19:15/L[Plag hamincha]A 18:18/LA 19:44/EE 20:57/LE 2027-07-23T00:46/EN | light - havdalah - rt - lightInstant null | fast 04:37/E 20:45/L 20:57/L Fast ends (Rabbeinu Tam) false | noend | start 30269805
+2027-08-11 04:50/EM 05:13/LM 06:03/LM 08:47/EM 09:23/EM 10:07/EM 10:31/EM 12:45/EA 13:26/L[Mincha gedolah]A 13:20/LA 17:23/E[Mincha ketanah]A 16:41/EA 19:03/L[Plag hamincha]A 18:06/LA 19:29/EE 20:42/LE 2027-08-12T00:45/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30298590
+2027-08-12 04:50/EM 05:13/LM 06:03/LM 08:48/EM 09:24/EM 10:07/EM 10:31/EM 12:45/EA 13:26/L[Mincha gedolah]A 13:20/LA 17:22/E[Mincha ketanah]A 16:40/EA 19:02/L[Plag hamincha]A 18:05/LA 19:28/EE 20:41/LE 2027-08-13T00:45/EN | light - havdalah - rt - lightInstant null | fast 2027-08-11T19:29/E 20:29/L 20:41/L Fast ends (Rabbeinu Tam) true | noend | start 30300029
+2027-09-23 05:17/EM 05:40/LM 06:30/LM 08:55/EM 09:31/EM 10:07/EM 10:31/EM 12:32/EA 13:10/L[Mincha gedolah]A 13:04/LA 16:47/E[Mincha ketanah]A 16:05/EA 18:18/L[Plag hamincha]A 17:21/LA 18:36/EE 19:49/LE 2027-09-24T00:32/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30360457
+2029-07-21 04:36/EM 04:59/LM 05:49/LM 08:41/EM 09:17/EM 10:03/EM 10:27/EM 12:46/EA 13:28/L[Mincha gedolah]A 13:22/LA 17:32/E[Mincha ketanah]A 16:50/EA 19:16/L[Plag hamincha]A 18:19/LA 19:45/EE 20:58/LE 2029-07-22T00:46/EN | light - havdalah 20:58/L rt - lightInstant null | nofast | noend | start 31321005
+2029-07-22 04:37/EM 05:00/LM 05:50/LM 08:42/EM 09:18/EM 10:03/EM 10:27/EM 12:46/EA 13:28/L[Mincha gedolah]A 13:22/LA 17:32/E[Mincha ketanah]A 16:50/EA 19:15/L[Plag hamincha]A 18:18/LA 19:44/EE 20:57/LE 2029-07-23T00:46/EN | light - havdalah - rt - lightInstant null | fast 2029-07-21T19:45/E 20:45/L 20:57/L Fast ends (Rabbeinu Tam) true | noend | start 31322445
+scan 2026-09-01..2032-07-18 (765 days) sha256 ad0dd96ece94da142673d9d06f03f75d21d0ea3b35b615e2acd327f7c8747640
+=== days Be'er Sheva: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah (MGA) | Mincha gedolah (GRA) | Mincha ketanah (MGA) | Mincha ketanah (GRA) | Plag hamincha (MGA) | Plag hamincha (GRA) | Shkia | Tzeit hakochavim | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 0b1ec0ff0b086e317f88328dda99c54167650979767fae754a93f596b942e281
+=== days Beitar Illit: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah (MGA) | Mincha gedolah (GRA) | Mincha ketanah (MGA) | Mincha ketanah (GRA) | Plag hamincha (MGA) | Plag hamincha (GRA) | Shkia | Tzeit hakochavim | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 5aa94d44d43b664f84a0540b612521524d7d56fb168beac8cdfacd1bf2e7cbc8
+=== days Safed: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah (MGA) | Mincha gedolah (GRA) | Mincha ketanah (MGA) | Mincha ketanah (GRA) | Plag hamincha (MGA) | Plag hamincha (GRA) | Shkia | Tzeit hakochavim | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 919f56062c631b40a58e3f5ebd0a158cda0b836e5cabf6ee7117d7f7e6701558
+=== days Haifa: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah (MGA) | Mincha gedolah (GRA) | Mincha ketanah (MGA) | Mincha ketanah (GRA) | Plag hamincha (MGA) | Plag hamincha (GRA) | Shkia | Tzeit hakochavim | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 d9db24846d781a25173365d5b3beac7021fd6f4e90d5116c76291f17482cff98
+=== days Fix near Beit Shemesh: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah (MGA) | Mincha gedolah (GRA) | Mincha ketanah (MGA) | Mincha ketanah (GRA) | Plag hamincha (MGA) | Plag hamincha (GRA) | Shkia | Tzeit hakochavim | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 a63e7ae614ea16f363222d44428abffb59300c8cf0a344e0e6bdad223dfe07e2
+=== days New York: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah (MGA) | Mincha gedolah (GRA) | Mincha ketanah (MGA) | Mincha ketanah (GRA) | Plag hamincha (MGA) | Plag hamincha (GRA) | Shkia | Tzeit hakochavim | Chatzot halaylah
+2026-09-13 05:22/EM 05:45/LM 06:35/LM 09:07/EM 09:43/EM 10:21/EM 10:45/EM 12:51/EA 13:29/L[Mincha gedolah]A 13:23/LA 17:13/E[Mincha ketanah]A 16:31/EA 18:47/L[Plag hamincha]A 17:50/LA 19:08/EE 20:21/LE 2026-09-14T00:51/EN | light - havdalah 20:21/L rt - lightInstant null | nofast | noend | start 29820909
+2026-09-14 05:23/EM 05:46/LM 06:36/LM 09:07/EM 09:43/EM 10:22/EM 10:46/EM 12:51/EA 13:29/L[Mincha gedolah]A 13:23/LA 17:12/E[Mincha ketanah]A 16:30/EA 18:46/L[Plag hamincha]A 17:49/LA 19:06/EE 20:19/LE 2026-09-15T00:51/EN | light - havdalah - rt - lightInstant null | fast 05:23/E 20:07/L 20:19/L Fast ends (Rabbeinu Tam) false | noend | start 29822348
+2026-12-19 06:03/EM 06:26/LM 07:16/LM 08:58/EM 09:34/EM 09:56/EM 10:20/EM 11:53/EA 12:23/L[Mincha gedolah]A 12:17/LA 15:17/E[Mincha ketanah]A 14:35/EA 16:31/L[Plag hamincha]A 15:34/LA 16:30/EE 17:43/LE 23:53/EN | light - havdalah 17:43/L rt - lightInstant null | nofast | noend | start 29960490
+2026-12-20 06:04/EM 06:27/LM 07:17/LM 08:58/EM 09:34/EM 09:57/EM 10:21/EM 11:53/EA 12:23/L[Mincha gedolah]A 12:17/LA 15:17/E[Mincha ketanah]A 14:35/EA 16:31/L[Plag hamincha]A 15:34/LA 16:31/EE 17:44/LE 23:53/EN | light - havdalah - rt - lightInstant null | fast 06:04/E 17:32/L 17:44/L Fast ends (Rabbeinu Tam) false | noend | start 29961930
+2026-12-21 06:04/EM 06:27/LM 07:17/LM 08:59/EM 09:35/EM 09:57/EM 10:21/EM 11:54/EA 12:24/L[Mincha gedolah]A 12:18/LA 15:18/E[Mincha ketanah]A 14:36/EA 16:31/L[Plag hamincha]A 15:34/LA 16:31/EE 17:44/LE 23:54/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 29963371
+2027-03-14 05:57/EM 06:20/LM 07:10/LM 09:31/EM 10:07/EM 10:42/EM 11:06/EM 13:05/EA 13:42/L[Mincha gedolah]A 13:36/LA 17:15/E[Mincha ketanah]A 16:33/EA 18:45/L[Plag hamincha]A 17:48/LA 19:01/EE 20:14/LE 2027-03-15T01:05/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30082980
+2027-03-21 05:46/EM 06:09/LM 06:59/LM 09:24/EM 10:00/EM 10:37/EM 11:01/EM 13:03/EA 13:40/L[Mincha gedolah]A 13:34/LA 17:18/E[Mincha ketanah]A 16:36/EA 18:50/L[Plag hamincha]A 17:53/LA 19:09/EE 20:22/LE 2027-03-22T01:03/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30093067
+2027-03-22 05:44/EM 06:07/LM 06:57/LM 09:23/EM 09:59/EM 10:36/EM 11:00/EM 13:03/EA 13:40/L[Mincha gedolah]A 13:34/LA 17:19/E[Mincha ketanah]A 16:37/EA 18:51/L[Plag hamincha]A 17:54/LA 19:10/EE 20:23/LE 2027-03-23T01:03/EN | light - havdalah - rt - lightInstant null | fast 05:44/E 20:11/L 20:23/L Fast ends (Rabbeinu Tam) false | noend | start 30094509
+2027-03-26 05:37/EM 06:00/LM 06:50/LM 09:19/EM 09:55/EM 10:33/EM 10:57/EM 13:02/EA 13:40/L[Mincha gedolah]A 13:34/LA 17:21/E[Mincha ketanah]A 16:39/EA 18:54/L[Plag hamincha]A 17:57/LA 19:14/EE 20:27/LE 2027-03-27T01:02/EN | light 18:56/E BeforeSunset havdalah - rt - lightInstant 30101696 | nofast | end 2027-03-27 2027-03-27T20:28/L false 2027-03-27 | start 30100273
+2027-03-28 05:34/EM 05:57/LM 06:47/LM 09:17/EM 09:53/EM 10:32/EM 10:56/EM 13:01/EA 13:39/L[Mincha gedolah]A 13:33/LA 17:22/E[Mincha ketanah]A 16:40/EA 18:56/L[Plag hamincha]A 17:59/LA 19:16/EE 20:29/LE 2027-03-29T01:01/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30103155
+2027-04-04 05:22/EM 05:45/LM 06:35/LM 09:11/EM 09:47/EM 10:27/EM 10:51/EM 12:59/EA 13:38/L[Mincha gedolah]A 13:32/LA 17:25/E[Mincha ketanah]A 16:43/EA 19:01/L[Plag hamincha]A 18:04/LA 19:23/EE 20:36/LE 2027-04-05T00:59/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30113242
+2027-04-21 04:56/EM 05:19/LM 06:09/LM 08:55/EM 09:31/EM 10:15/EM 10:39/EM 12:55/EA 13:35/L[Mincha gedolah]A 13:29/LA 17:34/E[Mincha ketanah]A 16:52/EA 19:14/L[Plag hamincha]A 18:17/LA 19:41/EE 20:54/LE 2027-04-22T00:55/EN | light 19:23/E BeforeSunset havdalah - rt - lightInstant 30139163 | nofast | end 2027-04-24 2027-04-24T20:57/L true 2027-04-24 | start 30137740
+2027-06-21 04:12/EM 04:35/LM 05:25/LM 08:35/EM 09:11/EM 10:02/EM 10:26/EM 12:57/EA 13:42/L[Mincha gedolah]A 13:36/LA 18:04/E[Mincha ketanah]A 17:22/EA 19:54/L[Plag hamincha]A 18:57/LA 20:30/EE 21:43/LE 2027-06-22T00:57/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30225630
+2027-07-21 04:30/EM 04:53/LM 05:43/LM 08:46/EM 09:22/EM 10:11/EM 10:35/EM 13:02/EA 13:45/L[Mincha gedolah]A 13:39/LA 18:00/E[Mincha ketanah]A 17:18/EA 19:48/L[Plag hamincha]A 18:51/LA 20:21/EE 21:34/LE 2027-07-22T01:02/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30268822
+2027-07-22 04:31/EM 04:54/LM 05:44/LM 08:46/EM 09:22/EM 10:11/EM 10:35/EM 13:02/EA 13:45/L[Mincha gedolah]A 13:39/LA 18:00/E[Mincha ketanah]A 17:18/EA 19:47/L[Plag hamincha]A 18:50/LA 20:21/EE 21:34/LE 2027-07-23T01:02/EN | light - havdalah - rt - lightInstant null | fast 04:31/E 21:22/L 21:34/L Fast ends (Rabbeinu Tam) false | noend | start 30270261
+2027-08-11 04:50/EM 05:13/LM 06:03/LM 08:55/EM 09:31/EM 10:17/EM 10:41/EM 13:00/EA 13:42/L[Mincha gedolah]A 13:36/LA 17:47/E[Mincha ketanah]A 17:05/EA 19:30/L[Plag hamincha]A 18:33/LA 19:59/EE 21:12/LE 2027-08-12T01:00/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30299040
+2027-08-12 04:51/EM 05:14/LM 06:04/LM 08:55/EM 09:31/EM 10:17/EM 10:41/EM 13:00/EA 13:42/L[Mincha gedolah]A 13:36/LA 17:46/E[Mincha ketanah]A 17:04/EA 19:29/L[Plag hamincha]A 18:32/LA 19:58/EE 21:11/LE 2027-08-13T01:00/EN | light - havdalah - rt - lightInstant null | fast 2027-08-11T19:59/E 20:59/L 21:11/L Fast ends (Rabbeinu Tam) true | noend | start 30300479
+2027-09-23 05:32/EM 05:55/LM 06:45/LM 09:10/EM 09:46/EM 10:22/EM 10:46/EM 12:48/EA 13:25/L[Mincha gedolah]A 13:19/LA 17:02/E[Mincha ketanah]A 16:20/EA 18:34/L[Plag hamincha]A 17:37/LA 18:51/EE 20:04/LE 2027-09-24T00:48/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30360893
+2029-07-21 04:30/EM 04:53/LM 05:43/LM 08:46/EM 09:22/EM 10:11/EM 10:35/EM 13:02/EA 13:45/L[Mincha gedolah]A 13:39/LA 18:00/E[Mincha ketanah]A 17:18/EA 19:48/L[Plag hamincha]A 18:51/LA 20:21/EE 21:34/LE 2029-07-22T01:02/EN | light - havdalah 21:34/L rt - lightInstant null | nofast | noend | start 31321462
+2029-07-22 04:31/EM 04:54/LM 05:44/LM 08:47/EM 09:23/EM 10:12/EM 10:36/EM 13:02/EA 13:45/L[Mincha gedolah]A 13:39/LA 18:00/E[Mincha ketanah]A 17:18/EA 19:47/L[Plag hamincha]A 18:50/LA 20:20/EE 21:33/LE 2029-07-23T01:02/EN | light - havdalah - rt - lightInstant null | fast 2029-07-21T20:21/E 21:21/L 21:33/L Fast ends (Rabbeinu Tam) true | noend | start 31322901
+scan 2026-09-01..2032-07-18 (765 days) sha256 09de0217db7767c5b3adff596943d8c3f482d050d4f506d4962b74c371aaa013
+=== days London: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah (MGA) | Mincha gedolah (GRA) | Mincha ketanah (MGA) | Mincha ketanah (GRA) | Plag hamincha (MGA) | Plag hamincha (GRA) | Shkia | Tzeit hakochavim | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 4dec3e5d65de96714a3c45bd334117bd984013962b07b2559c084aba57e27a9d
+=== days Anchorage: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah (MGA) | Mincha gedolah (GRA) | Mincha ketanah (MGA) | Mincha ketanah (GRA) | Plag hamincha (MGA) | Plag hamincha (GRA) | Shkia | Tzeit hakochavim | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 288eb21a212bff0c7b471553b50750b3bc5f41f43e85986984d04f52dd61bbc8
+=== days Reykjavik: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah (MGA) | Mincha gedolah (GRA) | Mincha ketanah (MGA) | Mincha ketanah (GRA) | Plag hamincha (MGA) | Plag hamincha (GRA) | Shkia | Tzeit hakochavim | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 87aa917fe69d47770cc88eaea8f89e6869f7b0d58182d80e9756742355c8870f
+=== days Bodø: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah (MGA) | Mincha gedolah (GRA) | Mincha ketanah (MGA) | Mincha ketanah (GRA) | Plag hamincha (MGA) | Plag hamincha (GRA) | Shkia | Tzeit hakochavim | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 68c51beaebcc6ad67bfa8771dc4854b1376e7b025165e193fdcd92859ec3d1e5
+=== days Tromsø: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah (MGA) | Mincha gedolah (GRA) | Mincha ketanah (MGA) | Mincha ketanah (GRA) | Plag hamincha (MGA) | Plag hamincha (GRA) | Shkia | Tzeit hakochavim | Chatzot halaylah
+2026-09-13 04:37/EM 05:00/LM 05:50/LM 08:38/EM 09:14/EM 09:58/EM 10:22/EM 12:38/EA 13:20/L[Mincha gedolah]A 13:14/LA 17:20/E[Mincha ketanah]A 16:38/EA 19:01/L[Plag hamincha]A 18:04/LA 19:28/EE 20:41/LE 2026-09-14T00:38/EN | light - havdalah 20:41/L rt - lightInstant null | nofast | noend | start 29820573
+2026-09-14 04:41/EM 05:04/LM 05:54/LM 08:39/EM 09:15/EM 09:59/EM 10:23/EM 12:38/EA 13:19/L[Mincha gedolah]A 13:13/LA 17:17/E[Mincha ketanah]A 16:35/EA 18:57/L[Plag hamincha]A 18:00/LA 19:24/EE 20:37/LE 2026-09-15T00:38/EN | light - havdalah - rt - lightInstant null | fast 04:41/E 20:25/L 20:37/L Fast ends (Rabbeinu Tam) false | noend | start 29822008
+2026-12-19 - - - - - - - - - - - - - - - - - | light - havdalah - rt - lightInstant null | nofast | noend | nostart
+2026-12-20 - - - - - - - - - - - - - - - - - | light - havdalah - rt - lightInstant null | fast - - - null false | noend | nostart
+2026-12-21 - - - - - - - - - - - - - - - - - | light - havdalah - rt - lightInstant null | nofast | noend | nostart
+2027-03-14 05:00/EM 05:23/LM 06:13/LM 08:27/EM 09:03/EM 09:36/EM 10:00/EM 11:54/EA 12:29/L[Mincha gedolah]A 12:23/LA 15:56/E[Mincha ketanah]A 15:14/EA 17:23/L[Plag hamincha]A 16:26/LA 17:36/EE 18:49/LE 23:54/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30082592
+2027-03-21 04:28/EM 04:51/LM 05:41/LM 08:10/EM 08:46/EM 09:24/EM 09:48/EM 11:52/EA 12:30/L[Mincha gedolah]A 12:24/LA 16:11/E[Mincha ketanah]A 15:29/EA 17:45/L[Plag hamincha]A 16:48/LA 18:04/EE 19:17/LE 23:52/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30092700
+2027-03-22 04:23/EM 04:46/LM 05:36/LM 08:08/EM 08:44/EM 09:22/EM 09:46/EM 11:52/EA 12:30/L[Mincha gedolah]A 12:24/LA 16:13/E[Mincha ketanah]A 15:31/EA 17:48/L[Plag hamincha]A 16:51/LA 18:08/EE 19:21/LE 23:52/EN | light - havdalah - rt - lightInstant null | fast 04:23/E 19:09/L 19:21/L Fast ends (Rabbeinu Tam) false | noend | start 30094144
+2027-03-26 04:05/EM 04:28/LM 05:18/LM 07:58/EM 08:34/EM 09:15/EM 09:39/EM 11:51/EA 12:30/L[Mincha gedolah]A 12:24/LA 16:22/E[Mincha ketanah]A 15:40/EA 18:00/L[Plag hamincha]A 17:03/LA 18:24/EE 19:37/LE 23:51/EN | light 18:06/E BeforeSunset havdalah - rt - lightInstant 30101346 | nofast | end 2027-03-27 2027-03-27T19:41/L false 2027-03-27 | start 30099920
+2027-03-28 04:56/EM 05:19/LM 06:09/LM 08:53/EM 09:29/EM 10:12/EM 10:36/EM 12:50/EA 13:30/L[Mincha gedolah]A 13:24/LA 17:27/E[Mincha ketanah]A 16:45/EA 19:06/L[Plag hamincha]A 18:09/LA 19:32/EE 20:45/LE 2027-03-29T00:50/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30102808
+2027-04-04 04:24/EM 04:47/LM 05:37/LM 08:36/EM 09:12/EM 10:00/EM 10:24/EM 12:48/EA 13:31/L[Mincha gedolah]A 13:25/LA 17:42/E[Mincha ketanah]A 17:00/EA 19:28/L[Plag hamincha]A 18:31/LA 20:00/EE 21:13/LE 2027-04-05T00:48/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30112916
+2027-04-21 03:02/EM 03:25/LM 04:15/LM 07:53/EM 08:29/EM 09:30/EM 09:54/EM 12:44/EA 13:34/L[Mincha gedolah]A 13:28/LA 18:24/E[Mincha ketanah]A 17:42/EA 20:26/L[Plag hamincha]A 19:29/LA 21:14/EE 22:27/LE 2027-04-22T00:44/EN | light 20:56/E BeforeSunset havdalah - rt - lightInstant 30138896 | nofast | end 2027-04-24 2027-04-24T22:41/L true 2027-04-24 | start 30137470
+2027-06-21 - - - - - - - - - - - - - - - - - | light - havdalah - rt - lightInstant null | nofast | noend | nostart
+2027-07-21 - - - - - - - - - - - - - - - - - | light - havdalah - rt - lightInstant null | nofast | noend | nostart
+2027-07-22 - - - - - - - - - - - - - - - - - | light - havdalah - rt - lightInstant null | fast - - - null false | noend | nostart
+2027-08-11 02:10/EM 02:33/LM 03:23/LM 07:29/EM 08:05/EM 09:15/EM 09:39/EM 12:47/EA 13:41/L[Mincha gedolah]A 13:35/LA 18:58/E[Mincha ketanah]A 18:16/EA 21:12/L[Plag hamincha]A 20:15/LA 22:11/EE 23:24/LE 2027-08-12T00:47/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30298817
+2027-08-12 02:16/EM 02:39/LM 03:29/LM 07:31/EM 08:07/EM 09:16/EM 09:40/EM 12:47/EA 13:40/L[Mincha gedolah]A 13:34/LA 18:55/E[Mincha ketanah]A 18:13/EA 21:07/L[Plag hamincha]A 20:10/LA 22:06/EE 23:19/LE 2027-08-13T00:47/EN | light - havdalah - rt - lightInstant null | fast 2027-08-11T22:11/E 23:07/L 23:19/L Fast ends (Rabbeinu Tam) true | noend | start 30300251
+2027-09-23 05:14/EM 05:37/LM 06:27/LM 08:55/EM 09:31/EM 10:08/EM 10:32/EM 12:35/EA 13:13/L[Mincha gedolah]A 13:07/LA 16:52/E[Mincha ketanah]A 16:10/EA 18:25/L[Plag hamincha]A 17:28/LA 18:44/EE 19:57/LE 2027-09-24T00:35/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30360528
+2029-07-21 - - - - - - - - - - - - - - - - - | light - havdalah - rt - lightInstant null | nofast | noend | nostart
+2029-07-22 - - - - - - - - - - - - - - - - - | light - havdalah - rt - lightInstant null | fast - - - null true | noend | nostart
+scan 2026-09-01..2032-07-18 (765 days) sha256 e1a27f7d1d1190ac215fe0de5ce28510e03ad19201106405cd2913a2a54f0885
+=== days Melbourne: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah (MGA) | Mincha gedolah (GRA) | Mincha ketanah (MGA) | Mincha ketanah (GRA) | Plag hamincha (MGA) | Plag hamincha (GRA) | Shkia | Tzeit hakochavim | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 1922d3a1e0a46b703ecf0acd9a1f3f86504c1d2578ed4d9f61cf7befef24406c
+=== days Johannesburg: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah (MGA) | Mincha gedolah (GRA) | Mincha ketanah (MGA) | Mincha ketanah (GRA) | Plag hamincha (MGA) | Plag hamincha (GRA) | Shkia | Tzeit hakochavim | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 742b1d28a4fbcc6781a8bf05ef1fdf7312c6d6f4e57727820090a0cfbc18292d
+
+##### ERETZ_YISRAEL_ASHKENAZ
+=== details Jerusalem
+summary method_summary_eretz_yisrael
+summary method_summary_eretz_yisrael_jerusalem(786)
+row MORNING Alot hashachar (90 min.) [עלות השחר (90 דק׳), EARLIER]: method_sentence(method_phrase_degrees(19.75))
+row MORNING Alot hashachar (72 min.) [עלות השחר (72 דק׳), EARLIER]: method_sentence(method_phrase_degrees(16.01))
+row MORNING Misheyakir [משיכיר, LATER]: method_sentence(method_phrase_degrees(11.5))
+row MORNING Netz hachama [הנץ החמה, LATER]: method_rule_sea_level
+row MORNING Sof zman Shema (MGA) [סוף זמן שמע (מג״א), EARLIER]: method_sentence(method_phrase_hours_degrees_day(3, 19.75))
+row MORNING Sof zman Shema (GRA) [סוף זמן שמע (גר״א), EARLIER]: method_sentence(method_phrase_hours_after_sunrise(3, method_basis_sea_level))
+row MORNING Sof zman tefillah (MGA) [סוף זמן תפילה (מג״א), EARLIER]: method_sentence(method_phrase_hours_degrees_day(4, 19.75))
+row MORNING Sof zman tefillah (GRA) [סוף זמן תפילה (גר״א), EARLIER]: method_sentence(method_phrase_hours_after_sunrise(4, method_basis_sea_level))
+row AFTERNOON Chatzot hayom [חצות היום, EARLIER]: method_rule_chatzot_transit
+row AFTERNOON Mincha gedolah [מנחה גדולה, LATER]: method_rule_mincha_gedolah_later_of
+row AFTERNOON Mincha ketanah [מנחה קטנה, EARLIER]: method_sentence(method_phrase_hours_after_sunrise(method_hours_9_5, method_basis_sea_level))
+row AFTERNOON Plag hamincha [פלג המנחה, LATER]: method_sentence(method_phrase_hours_after_sunrise(method_hours_10_75, method_basis_sea_level))
+row EVENING Shkia [שקיעה, EARLIER]: method_rule_sea_level
+row EVENING Shkia (from height) [שקיעה (מהגובה), EARLIER]: method_rule_sunset_height(786)
+row EVENING Tzeit hakochavim [צאת הכוכבים, LATER]: method_sentence(method_phrase_degrees(4.65))
+row EVENING Tzeit hakochavim (lechumra) [צאת הכוכבים (לחומרא), LATER]: method_sentence(method_phrase_degrees(6.45))
+row EVENING Tzeit hakochavim (Rabbeinu Tam) [צאת הכוכבים (ר״ת), LATER]: method_rule_later_than_tzeit(method_phrase_minutes_after_sunset(72, method_basis_city_height))
+row NIGHT Chatzot halaylah [חצות הלילה, EARLIER]: method_rule_chatzot_halaylah_12_hours
+row SHABBAT Havdalah [הבדלה, LATER]: method_sentence(method_phrase_degrees(8.5))
+row SHABBAT Havdalah (Rabbeinu Tam) [הבדלה (ר״ת), LATER]: method_rule_later_than_havdalah(method_phrase_minutes_after_sunset(72, method_basis_city_height))
+row FASTS Fast begins [תחילת הצום, EARLIER]: method_rule_at_dawn(method_phrase_degrees(19.75))
+row FASTS Fast ends [סוף הצום, LATER]: method_sentence(method_phrase_degrees(4.65))
+row FASTS Fast ends (lechumra) [סוף הצום (לחומרא), LATER]: method_sentence(method_phrase_degrees(6.45))
+row TISHA_BAV Fast begins [תחילת הצום, EARLIER]: method_rule_tisha_bav_begins(method_basis_city_height)
+row TISHA_BAV Fast ends [סוף הצום, LATER]: method_sentence(method_phrase_degrees(6.45))
+note method_note_not_shown
+note method_note_rounding
+note method_note_candle_lighting
+=== details Tiberias, Tel Aviv, Bnei Brak, Be'er Sheva, Beitar Illit, Safed, Haifa, Fix near Beit Shemesh, New York, London, Anchorage, Reykjavik, Bodø, Tromsø, Melbourne, Johannesburg
+summary method_summary_eretz_yisrael
+row MORNING Alot hashachar (90 min.) [עלות השחר (90 דק׳), EARLIER]: method_sentence(method_phrase_degrees(19.75))
+row MORNING Alot hashachar (72 min.) [עלות השחר (72 דק׳), EARLIER]: method_sentence(method_phrase_degrees(16.01))
+row MORNING Misheyakir [משיכיר, LATER]: method_sentence(method_phrase_degrees(11.5))
+row MORNING Netz hachama [הנץ החמה, LATER]: method_rule_sea_level
+row MORNING Sof zman Shema (MGA) [סוף זמן שמע (מג״א), EARLIER]: method_sentence(method_phrase_hours_degrees_day(3, 19.75))
+row MORNING Sof zman Shema (GRA) [סוף זמן שמע (גר״א), EARLIER]: method_sentence(method_phrase_hours_after_sunrise(3, method_basis_sea_level))
+row MORNING Sof zman tefillah (MGA) [סוף זמן תפילה (מג״א), EARLIER]: method_sentence(method_phrase_hours_degrees_day(4, 19.75))
+row MORNING Sof zman tefillah (GRA) [סוף זמן תפילה (גר״א), EARLIER]: method_sentence(method_phrase_hours_after_sunrise(4, method_basis_sea_level))
+row AFTERNOON Chatzot hayom [חצות היום, EARLIER]: method_rule_chatzot_transit
+row AFTERNOON Mincha gedolah [מנחה גדולה, LATER]: method_rule_mincha_gedolah_later_of
+row AFTERNOON Mincha ketanah [מנחה קטנה, EARLIER]: method_sentence(method_phrase_hours_after_sunrise(method_hours_9_5, method_basis_sea_level))
+row AFTERNOON Plag hamincha [פלג המנחה, LATER]: method_sentence(method_phrase_hours_after_sunrise(method_hours_10_75, method_basis_sea_level))
+row EVENING Shkia [שקיעה, EARLIER]: method_rule_sea_level
+row EVENING Tzeit hakochavim [צאת הכוכבים, LATER]: method_sentence(method_phrase_degrees(4.65))
+row EVENING Tzeit hakochavim (lechumra) [צאת הכוכבים (לחומרא), LATER]: method_sentence(method_phrase_degrees(6.45))
+row EVENING Tzeit hakochavim (Rabbeinu Tam) [צאת הכוכבים (ר״ת), LATER]: method_rule_later_than_tzeit(method_phrase_minutes_after_sunset(72, method_basis_sea_level))
+row NIGHT Chatzot halaylah [חצות הלילה, EARLIER]: method_rule_chatzot_halaylah_12_hours
+row SHABBAT Havdalah [הבדלה, LATER]: method_sentence(method_phrase_degrees(8.5))
+row SHABBAT Havdalah (Rabbeinu Tam) [הבדלה (ר״ת), LATER]: method_rule_later_than_havdalah(method_phrase_minutes_after_sunset(72, method_basis_sea_level))
+row FASTS Fast begins [תחילת הצום, EARLIER]: method_rule_at_dawn(method_phrase_degrees(19.75))
+row FASTS Fast ends [סוף הצום, LATER]: method_sentence(method_phrase_degrees(4.65))
+row FASTS Fast ends (lechumra) [סוף הצום (לחומרא), LATER]: method_sentence(method_phrase_degrees(6.45))
+row TISHA_BAV Fast begins [תחילת הצום, EARLIER]: method_rule_tisha_bav_begins(method_basis_sea_level)
+row TISHA_BAV Fast ends [סוף הצום, LATER]: method_sentence(method_phrase_degrees(6.45))
+note method_note_not_shown
+note method_note_rounding
+note method_note_candle_lighting
+=== days Jerusalem: Alot hashachar (90 min.) | Alot hashachar (72 min.) | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Shkia (from height) | Tzeit hakochavim | Tzeit hakochavim (lechumra) | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+2026-09-13 04:50/E[Alot hashachar]M 05:09/EM 05:32/LM 06:22/LM 08:42/EM 09:28/EM 10:00/EM 10:30/EM 12:35/EA 13:06/LA 16:12/EA 17:31/LA 18:47/EE 18:52/EE 19:06/LE 19:15/LE 20:05/LE 2026-09-14T00:35/EN | light - havdalah 19:25/L rt 20:05/L lightInstant null | nofast | noend | start 29820469
+2026-09-14 04:51/E[Alot hashachar]M 05:09/EM 05:32/LM 06:23/LM 08:43/EM 09:28/EM 10:00/EM 10:30/EM 12:34/EA 13:06/LA 16:11/EA 17:30/LA 18:46/EE 18:50/EE 19:05/LE 19:14/LE 20:03/LE 2026-09-15T00:34/EN | light - havdalah - rt - lightInstant null | fast 04:51/E 19:05/L 19:14/L Fast ends (lechumra) false | noend | start 29821907
+2026-12-19 04:58/E[Alot hashachar]M 05:16/EM 05:39/LM 06:34/LM 08:17/EM 09:05/EM 09:23/EM 09:55/EM 11:36/EA 12:07/LA 14:32/EA 15:36/LA 16:38/EE 16:43/EE 16:59/LE 17:08/LE 17:56/LE 23:36/EN | light - havdalah 17:19/L rt 17:56/L lightInstant null | nofast | noend | start 29960078
+2026-12-20 04:58/E[Alot hashachar]M 05:16/EM 05:40/LM 06:35/LM 08:17/EM 09:05/EM 09:23/EM 09:55/EM 11:36/EA 12:07/LA 14:32/EA 15:36/LA 16:38/EE 16:43/EE 16:59/LE 17:09/LE 17:56/LE 23:36/EN | light - havdalah - rt - lightInstant null | fast 04:58/E 16:59/L 17:09/L Fast ends (lechumra) false | noend | start 29961518
+2026-12-21 04:59/E[Alot hashachar]M 05:17/EM 05:40/LM 06:35/LM 08:18/EM 09:06/EM 09:24/EM 09:56/EM 11:37/EA 12:08/LA 14:33/EA 15:37/LA 16:39/EE 16:44/EE 17:00/LE 17:09/LE 17:57/LE 23:37/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 29962958
+2027-03-14 04:21/E[Alot hashachar]M 04:39/EM 05:01/LM 05:52/LM 08:05/EM 08:49/EM 09:19/EM 09:49/EM 11:48/EA 12:19/LA 15:17/EA 16:32/LA 17:46/EE 17:50/EE 18:05/LE 18:13/LE 19:03/LE 23:48/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30082545
+2027-03-21 04:12/E[Alot hashachar]M 04:30/EM 04:52/LM 05:43/LM 07:59/EM 08:44/EM 09:15/EM 09:45/EM 11:46/EA 12:17/LA 15:19/EA 16:36/LA 17:51/EE 17:55/EE 18:09/LE 18:18/LE 19:08/LE 23:46/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30092630
+2027-03-22 04:11/E[Alot hashachar]M 04:29/EM 04:51/LM 05:41/LM 07:58/EM 08:43/EM 09:14/EM 09:44/EM 11:46/EA 12:17/LA 15:19/EA 16:36/LA 17:51/EE 17:55/EE 18:10/LE 18:19/LE 19:08/LE 23:46/EN | light - havdalah - rt - lightInstant null | fast 04:11/E 18:10/L 18:19/L Fast ends (lechumra) false | noend | start 30094071
+2027-03-26 05:05/E[Alot hashachar]M 05:23/EM 05:46/LM 06:36/LM 08:55/EM 09:40/EM 10:12/EM 10:42/EM 12:44/EA 13:16/LA 16:20/EA 17:38/LA 18:54/EE 18:58/EE 19:13/LE 19:21/LE 20:11/LE 2027-03-27T00:44/EN | light 18:18/E BeforeSunset havdalah - rt - lightInstant 30101238 | nofast | end 2027-03-27 2027-03-27T19:32/L false 2027-03-27 | start 30099833
+2027-03-28 05:02/E[Alot hashachar]M 05:21/EM 05:43/LM 06:34/LM 08:53/EM 09:38/EM 10:10/EM 10:40/EM 12:44/EA 13:16/LA 16:21/EA 17:39/LA 18:55/EE 18:59/EE 19:14/LE 19:23/LE 20:12/LE 2027-03-29T00:44/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30102715
+2027-04-04 04:52/E[Alot hashachar]M 05:11/EM 05:34/LM 06:25/LM 08:47/EM 09:33/EM 10:06/EM 10:36/EM 12:42/EA 13:14/LA 16:22/EA 17:42/LA 19:00/EE 19:04/EE 19:19/LE 19:28/LE 20:17/LE 2027-04-05T00:42/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30112799
+2027-04-21 04:28/E[Alot hashachar]M 04:48/EM 05:12/LM 06:05/LM 08:33/EM 09:21/EM 09:55/EM 10:26/EM 12:37/EA 13:11/LA 16:27/EA 17:50/LA 19:12/EE 19:16/EE 19:31/LE 19:40/LE 20:29/LE 2027-04-22T00:37/EN | light 18:36/E BeforeSunset havdalah - rt - lightInstant 30138696 | nofast | end 2027-04-22 2027-04-22T19:51/L true 2027-04-22 | start 30137291
+2027-06-21 03:42/E[Alot hashachar]M 04:06/EM 04:35/LM 05:35/LM 08:11/EM 09:07/EM 09:41/EM 10:18/EM 12:40/EA 13:17/LA 16:49/EA 18:19/LA 19:47/EE 19:52/EE 20:09/LE 20:19/LE 21:05/LE 2027-06-22T00:40/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30225167
+2027-07-21 04:01/E[Alot hashachar]M 04:24/EM 04:51/LM 05:48/LM 08:23/EM 09:16/EM 09:50/EM 10:26/EM 12:45/EA 13:21/LA 16:49/EA 18:17/LA 19:43/EE 19:47/EE 20:04/LE 20:13/LE 21:00/LE 2027-07-22T00:45/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30268363
+2027-07-22 04:02/E[Alot hashachar]M 04:25/EM 04:51/LM 05:49/LM 08:23/EM 09:16/EM 09:50/EM 10:26/EM 12:45/EA 13:21/LA 16:48/EA 18:16/LA 19:42/EE 19:47/EE 20:03/LE 20:13/LE 21:00/LE 2027-07-23T00:45/EN | light - havdalah - rt - lightInstant null | fast 04:02/E 20:03/L 20:13/L Fast ends (lechumra) false | noend | start 30269803
+2027-08-11 04:21/E[Alot hashachar]M 04:42/EM 05:07/LM 06:02/LM 08:33/EM 09:22/EM 09:56/EM 10:29/EM 12:44/EA 13:18/LA 16:39/EA 18:04/LA 19:27/EE 19:31/EE 19:47/LE 19:56/LE 20:44/LE 2027-08-12T00:44/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30298588
+2027-08-12 04:22/E[Alot hashachar]M 04:43/EM 05:08/LM 06:02/LM 08:33/EM 09:22/EM 09:56/EM 10:29/EM 12:44/EA 13:18/LA 16:38/EA 18:03/LA 19:26/EE 19:30/EE 19:46/LE 19:55/LE 20:43/LE 2027-08-13T00:44/EN | light - havdalah - rt - lightInstant null | fast 2027-08-11T19:31/E 19:55/L - null true | noend | start 30300027
+2027-09-23 04:57/E[Alot hashachar]M 05:15/EM 05:38/LM 06:28/LM 08:44/EM 09:29/EM 10:00/EM 10:30/EM 12:31/EA 13:02/LA 16:03/EA 17:20/LA 18:35/EE 18:39/EE 18:54/LE 19:02/LE 19:52/LE 2027-09-24T00:31/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30360456
+2029-07-21 04:01/E[Alot hashachar]M 04:24/EM 04:51/LM 05:48/LM 08:23/EM 09:16/EM 09:50/EM 10:26/EM 12:45/EA 13:21/LA 16:48/EA 18:16/LA 19:42/EE 19:47/EE 20:03/LE 20:13/LE 21:00/LE 2029-07-22T00:45/EN | light - havdalah 20:24/L rt 21:00/L lightInstant null | nofast | noend | start 31321003
+2029-07-22 04:02/E[Alot hashachar]M 04:25/EM 04:52/LM 05:49/LM 08:24/EM 09:17/EM 09:51/EM 10:26/EM 12:45/EA 13:21/LA 16:48/EA 18:16/LA 19:42/EE 19:47/EE 20:03/LE 20:12/LE 21:00/LE 2029-07-23T00:45/EN | light - havdalah - rt - lightInstant null | fast 2029-07-21T19:47/E 20:12/L - null true | noend | start 31322442
+scan 2026-09-01..2032-07-18 (765 days) sha256 e91cfcb90c420ecdd67e0de79af432d205f7bc31f1b2a831c52310373d8de753
+=== days Tiberias: Alot hashachar (90 min.) | Alot hashachar (72 min.) | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (lechumra) | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 cf3b5ce18e074c0b40b2862c23f1b8d1945e7b4add59e1e4e7c2d2f5e3ba86b0
+=== days Tel Aviv: Alot hashachar (90 min.) | Alot hashachar (72 min.) | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (lechumra) | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 3dc7e4e1104b32b10ea4e6bbe3ce365dee8ecdc3bee4f02432c0b86b498f4314
+=== days Bnei Brak: Alot hashachar (90 min.) | Alot hashachar (72 min.) | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (lechumra) | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+2026-09-13 04:51/E[Alot hashachar]M 05:10/EM 05:33/LM 06:24/LM 08:44/EM 09:29/EM 10:01/EM 10:31/EM 12:36/EA 13:08/LA 16:14/EA 17:32/LA 18:49/EE 19:08/LE 19:17/LE 20:02/LE 2026-09-14T00:36/EN | light - havdalah 19:27/L rt 20:02/L lightInstant null | nofast | noend | start 29820470
+2026-09-14 04:52/E[Alot hashachar]M 05:11/EM 05:33/LM 06:24/LM 08:44/EM 09:29/EM 10:01/EM 10:31/EM 12:36/EA 13:08/LA 16:13/EA 17:31/LA 18:48/EE 19:07/LE 19:15/LE 20:01/LE 2026-09-15T00:36/EN | light - havdalah - rt - lightInstant null | fast 04:52/E 19:07/L 19:15/L Fast ends (lechumra) false | noend | start 29821909
+2026-12-19 04:59/E[Alot hashachar]M 05:18/EM 05:42/LM 06:37/LM 08:18/EM 09:06/EM 09:25/EM 09:57/EM 11:37/EA 12:08/LA 14:33/EA 15:37/LA 16:39/EE 17:00/LE 17:09/LE 17:52/LE 23:37/EN | light - havdalah 17:20/L rt 17:52/L lightInstant null | nofast | noend | start 29960078
+2026-12-20 05:00/E[Alot hashachar]M 05:18/EM 05:42/LM 06:37/LM 08:19/EM 09:07/EM 09:25/EM 09:57/EM 11:38/EA 12:09/LA 14:34/EA 15:37/LA 16:39/EE 17:00/LE 17:10/LE 17:52/LE 23:38/EN | light - havdalah - rt - lightInstant null | fast 05:00/E 17:00/L 17:10/L Fast ends (lechumra) false | noend | start 29961519
+2026-12-21 05:01/E[Alot hashachar]M 05:19/EM 05:43/LM 06:38/LM 08:19/EM 09:07/EM 09:26/EM 09:58/EM 11:38/EA 12:09/LA 14:34/EA 15:38/LA 16:40/EE 17:01/LE 17:10/LE 17:53/LE 23:38/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 29962959
+2027-03-14 04:23/E[Alot hashachar]M 04:40/EM 05:03/LM 05:53/LM 08:06/EM 08:51/EM 09:21/EM 09:50/EM 11:49/EA 12:20/LA 15:18/EA 16:34/LA 17:47/EE 18:06/LE 18:15/LE 19:00/LE 23:49/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30082546
+2027-03-21 04:13/E[Alot hashachar]M 04:31/EM 04:54/LM 05:44/LM 08:00/EM 08:45/EM 09:16/EM 09:46/EM 11:47/EA 12:19/LA 15:20/EA 16:37/LA 17:52/EE 18:11/LE 18:20/LE 19:05/LE 23:47/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30092631
+2027-03-22 04:12/E[Alot hashachar]M 04:30/EM 04:52/LM 05:43/LM 08:00/EM 08:45/EM 09:16/EM 09:46/EM 11:47/EA 12:19/LA 15:20/EA 16:38/LA 17:53/EE 18:12/LE 18:20/LE 19:06/LE 23:47/EN | light - havdalah - rt - lightInstant null | fast 04:12/E 18:12/L 18:20/L Fast ends (lechumra) false | noend | start 30094072
+2027-03-26 05:06/E[Alot hashachar]M 05:24/EM 05:47/LM 06:38/LM 08:56/EM 09:41/EM 10:13/EM 10:43/EM 12:46/EA 13:18/LA 16:22/EA 17:40/LA 18:56/EE 19:15/LE 19:23/LE 20:09/LE 2027-03-27T00:46/EN | light 18:34/E BeforeSunset havdalah - rt - lightInstant 30101254 | nofast | end 2027-03-27 2027-03-27T19:34/L false 2027-03-27 | start 30099835
+2027-03-28 05:03/E[Alot hashachar]M 05:22/EM 05:44/LM 06:35/LM 08:55/EM 09:40/EM 10:12/EM 10:42/EM 12:45/EA 13:17/LA 16:22/EA 17:41/LA 18:57/EE 19:16/LE 19:25/LE 20:10/LE 2027-03-29T00:45/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30102716
+2027-04-04 04:53/E[Alot hashachar]M 05:12/EM 05:35/LM 06:26/LM 08:48/EM 09:34/EM 10:07/EM 10:37/EM 12:43/EA 13:16/LA 16:24/EA 17:44/LA 19:02/EE 19:21/LE 19:30/LE 20:15/LE 2027-04-05T00:43/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30112801
+2027-04-21 04:29/E[Alot hashachar]M 04:49/EM 05:13/LM 06:06/LM 08:34/EM 09:22/EM 09:56/EM 10:28/EM 12:39/EA 13:13/LA 16:29/EA 17:52/LA 19:13/EE 19:33/LE 19:42/LE 20:26/LE 2027-04-22T00:39/EN | light 18:51/E BeforeSunset havdalah - rt - lightInstant 30138711 | nofast | end 2027-04-22 2027-04-22T19:53/L true 2027-04-22 | start 30137293
+2027-06-21 03:42/E[Alot hashachar]M 04:07/EM 04:35/LM 05:35/LM 08:12/EM 09:08/EM 09:42/EM 10:19/EM 12:42/EA 13:19/LA 16:51/EA 18:21/LA 19:50/EE 20:11/LE 20:21/LE 21:03/LE 2027-06-22T00:42/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30225169
+2027-07-21 04:01/E[Alot hashachar]M 04:24/EM 04:51/LM 05:49/LM 08:24/EM 09:17/EM 09:51/EM 10:27/EM 12:47/EA 13:22/LA 16:51/EA 18:19/LA 19:45/EE 20:06/LE 20:16/LE 20:58/LE 2027-07-22T00:47/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30268365
+2027-07-22 04:02/E[Alot hashachar]M 04:25/EM 04:52/LM 05:50/LM 08:24/EM 09:18/EM 09:52/EM 10:27/EM 12:47/EA 13:22/LA 16:50/EA 18:18/LA 19:44/EE 20:05/LE 20:15/LE 20:57/LE 2027-07-23T00:47/EN | light - havdalah - rt - lightInstant null | fast 04:02/E 20:05/L 20:15/L Fast ends (lechumra) false | noend | start 30269805
+2027-08-11 04:22/E[Alot hashachar]M 04:43/EM 05:08/LM 06:03/LM 08:34/EM 09:23/EM 09:57/EM 10:31/EM 12:45/EA 13:20/LA 16:41/EA 18:06/LA 19:29/EE 19:49/LE 19:58/LE 20:42/LE 2027-08-12T00:45/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30298590
+2027-08-12 04:23/E[Alot hashachar]M 04:44/EM 05:09/LM 06:03/LM 08:34/EM 09:24/EM 09:58/EM 10:31/EM 12:45/EA 13:20/LA 16:40/EA 18:05/LA 19:28/EE 19:48/LE 19:57/LE 20:41/LE 2027-08-13T00:45/EN | light - havdalah - rt - lightInstant null | fast 2027-08-11T19:29/E 19:57/L - null true | noend | start 30300029
+2027-09-23 04:59/E[Alot hashachar]M 05:17/EM 05:39/LM 06:30/LM 08:45/EM 09:31/EM 10:01/EM 10:31/EM 12:33/EA 13:04/LA 16:05/EA 17:21/LA 18:36/EE 18:55/LE 19:04/LE 19:49/LE 2027-09-24T00:33/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30360457
+2029-07-21 04:02/E[Alot hashachar]M 04:25/EM 04:52/LM 05:49/LM 08:24/EM 09:17/EM 09:51/EM 10:27/EM 12:47/EA 13:22/LA 16:50/EA 18:19/LA 19:45/EE 20:06/LE 20:15/LE 20:58/LE 2029-07-22T00:47/EN | light - havdalah 20:26/L rt 20:58/L lightInstant null | nofast | noend | start 31321005
+2029-07-22 04:03/E[Alot hashachar]M 04:25/EM 04:52/LM 05:50/LM 08:24/EM 09:18/EM 09:52/EM 10:27/EM 12:47/EA 13:22/LA 16:50/EA 18:18/LA 19:44/EE 20:05/LE 20:15/LE 20:57/LE 2029-07-23T00:47/EN | light - havdalah - rt - lightInstant null | fast 2029-07-21T19:45/E 20:15/L - null true | noend | start 31322445
+scan 2026-09-01..2032-07-18 (765 days) sha256 a4eaf48b96547749c691ececae42aec0a88ef6ad7e54dc1de34bd14e3d84e809
+=== days Be'er Sheva: Alot hashachar (90 min.) | Alot hashachar (72 min.) | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (lechumra) | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 625363aca3ec5a39e777c6028825dfad14655a13ad1d4fcd437347c2f83a4b30
+=== days Beitar Illit: Alot hashachar (90 min.) | Alot hashachar (72 min.) | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (lechumra) | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 a3d0a4c9e5fcc47772ac5a9cbdd669cec700a1abfb885e20b3c9c3f66df5d24f
+=== days Safed: Alot hashachar (90 min.) | Alot hashachar (72 min.) | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (lechumra) | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 202bec372c1399479d8d4dc4780eafb976e7f2b8276995007f504e09b7e8adff
+=== days Haifa: Alot hashachar (90 min.) | Alot hashachar (72 min.) | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (lechumra) | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 1aa98cc42b37a776ca2a5c01d01f6b179337f81bc6b59303a9d53b59230cdda8
+=== days Fix near Beit Shemesh: Alot hashachar (90 min.) | Alot hashachar (72 min.) | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (lechumra) | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 fa1548375a5da587668b16cbe5ab3add1d7237b14d84def2259a21cc6e7d2744
+=== days New York: Alot hashachar (90 min.) | Alot hashachar (72 min.) | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (lechumra) | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+2026-09-13 04:51/E[Alot hashachar]M 05:12/EM 05:38/LM 06:35/LM 08:51/EM 09:43/EM 10:11/EM 10:45/EM 12:51/EA 13:23/LA 16:31/EA 17:50/LA 19:08/EE 19:29/LE 19:39/LE 20:21/LE 2026-09-14T00:51/EN | light - havdalah 19:50/L rt 20:21/L lightInstant null | nofast | noend | start 29820909
+2026-09-14 04:52/E[Alot hashachar]M 05:13/EM 05:39/LM 06:36/LM 08:51/EM 09:43/EM 10:11/EM 10:46/EM 12:51/EA 13:23/LA 16:30/EA 17:49/LA 19:06/EE 19:27/LE 19:37/LE 20:19/LE 2026-09-15T00:51/EN | light - havdalah - rt - lightInstant null | fast 04:52/E 19:27/L 19:37/L Fast ends (lechumra) false | noend | start 29822348
+2026-12-19 05:27/E[Alot hashachar]M 05:47/EM 06:13/LM 07:16/LM 08:40/EM 09:34/EM 09:44/EM 10:20/EM 11:53/EA 12:24/LA 14:35/EA 15:34/LA 16:30/EE 16:54/LE 17:05/LE 17:43/LE 23:53/EN | light - havdalah 17:17/L rt 17:43/L lightInstant null | nofast | noend | start 29960490
+2026-12-20 05:27/E[Alot hashachar]M 05:48/EM 06:14/LM 07:17/LM 08:40/EM 09:34/EM 09:45/EM 10:21/EM 11:53/EA 12:24/LA 14:35/EA 15:34/LA 16:31/EE 16:55/LE 17:05/LE 17:44/LE 23:53/EN | light - havdalah - rt - lightInstant null | fast 05:27/E 16:55/L 17:05/L Fast ends (lechumra) false | noend | start 29961930
+2026-12-21 05:28/E[Alot hashachar]M 05:48/EM 06:14/LM 07:17/LM 08:41/EM 09:35/EM 09:45/EM 10:21/EM 11:54/EA 12:25/LA 14:36/EA 15:34/LA 16:31/EE 16:55/LE 17:06/LE 17:44/LE 23:54/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 29963371
+2027-03-14 05:28/E[Alot hashachar]M 05:49/EM 06:14/LM 07:10/LM 09:17/EM 10:07/EM 10:33/EM 11:06/EM 13:05/EA 13:36/LA 16:33/EA 17:48/LA 19:01/EE 19:22/LE 19:32/LE 20:14/LE 2027-03-15T01:05/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30082980
+2027-03-21 05:16/E[Alot hashachar]M 05:37/EM 06:02/LM 06:59/LM 09:10/EM 10:00/EM 10:27/EM 11:01/EM 13:03/EA 13:34/LA 16:36/EA 17:53/LA 19:09/EE 19:30/LE 19:39/LE 20:22/LE 2027-03-22T01:03/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30093067
+2027-03-22 05:14/E[Alot hashachar]M 05:35/EM 06:00/LM 06:57/LM 09:09/EM 09:59/EM 10:27/EM 11:00/EM 13:02/EA 13:34/LA 16:37/EA 17:54/LA 19:10/EE 19:31/LE 19:40/LE 20:23/LE 2027-03-23T01:02/EN | light - havdalah - rt - lightInstant null | fast 05:14/E 19:31/L 19:40/L Fast ends (lechumra) false | noend | start 30094509
+2027-03-26 05:07/E[Alot hashachar]M 05:28/EM 05:53/LM 06:50/LM 09:04/EM 09:55/EM 10:23/EM 10:57/EM 13:01/EA 13:34/LA 16:39/EA 17:57/LA 19:14/EE 19:35/LE 19:45/LE 20:27/LE 2027-03-27T01:01/EN | light 18:56/E BeforeSunset havdalah - rt - lightInstant 30101696 | nofast | end 2027-03-27 2027-03-27T19:57/L false 2027-03-27 | start 30100273
+2027-03-28 05:03/E[Alot hashachar]M 05:24/EM 05:50/LM 06:47/LM 09:02/EM 09:53/EM 10:22/EM 10:56/EM 13:01/EA 13:33/LA 16:40/EA 17:59/LA 19:16/EE 19:37/LE 19:47/LE 20:29/LE 2027-03-29T01:01/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30103155
+2027-04-04 04:50/E[Alot hashachar]M 05:11/EM 05:38/LM 06:35/LM 08:54/EM 09:47/EM 10:16/EM 10:51/EM 12:58/EA 13:32/LA 16:43/EA 18:04/LA 19:23/EE 19:45/LE 19:54/LE 20:36/LE 2027-04-05T00:58/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30113242
+2027-04-21 04:16/E[Alot hashachar]M 04:40/EM 05:09/LM 06:09/LM 08:36/EM 09:31/EM 10:02/EM 10:39/EM 12:54/EA 13:29/LA 16:52/EA 18:17/LA 19:41/EE 20:03/LE 20:14/LE 20:54/LE 2027-04-22T00:54/EN | light 19:23/E BeforeSunset havdalah - rt - lightInstant 30139163 | nofast | end 2027-04-24 2027-04-24T20:29/L true 2027-04-24 | start 30137740
+2027-06-21 03:00/E[Alot hashachar]M 03:36/EM 04:13/LM 05:25/LM 07:59/EM 09:11/EM 09:38/EM 10:26/EM 12:57/EA 13:36/LA 17:22/EA 18:57/LA 20:30/EE 20:56/LE 21:08/LE 21:43/LE 2027-06-22T00:57/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30225630
+2027-07-21 03:30/E[Alot hashachar]M 04:01/EM 04:35/LM 05:43/LM 08:16/EM 09:22/EM 09:51/EM 10:35/EM 13:02/EA 13:39/LA 17:18/EA 18:51/LA 20:21/EE 20:46/LE 20:57/LE 21:34/LE 2027-07-22T01:02/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30268822
+2027-07-22 03:32/E[Alot hashachar]M 04:02/EM 04:36/LM 05:44/LM 08:17/EM 09:22/EM 09:52/EM 10:35/EM 13:02/EA 13:39/LA 17:18/EA 18:50/LA 20:21/EE 20:45/LE 20:56/LE 21:34/LE 2027-07-23T01:02/EN | light - havdalah - rt - lightInstant null | fast 03:32/E 20:45/L 20:56/L Fast ends (lechumra) false | noend | start 30270261
+2027-08-11 04:04/E[Alot hashachar]M 04:30/EM 05:00/LM 06:03/LM 08:32/EM 09:31/EM 10:01/EM 10:41/EM 13:01/EA 13:36/LA 17:05/EA 18:33/LA 19:59/EE 20:22/LE 20:32/LE 21:12/LE 2027-08-12T01:01/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30299040
+2027-08-12 04:05/E[Alot hashachar]M 04:31/EM 05:01/LM 06:04/LM 08:33/EM 09:31/EM 10:02/EM 10:41/EM 13:01/EA 13:36/LA 17:04/EA 18:32/LA 19:58/EE 20:21/LE 20:31/LE 21:11/LE 2027-08-13T01:01/EN | light - havdalah - rt - lightInstant null | fast 2027-08-11T19:59/E 20:31/L - null true | noend | start 30300479
+2027-09-23 05:02/E[Alot hashachar]M 05:23/EM 05:48/LM 06:45/LM 08:55/EM 09:46/EM 10:12/EM 10:46/EM 12:48/EA 13:19/LA 16:20/EA 17:37/LA 18:51/EE 19:12/LE 19:22/LE 20:04/LE 2027-09-24T00:48/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30360893
+2029-07-21 03:31/E[Alot hashachar]M 04:02/EM 04:35/LM 05:43/LM 08:16/EM 09:22/EM 09:51/EM 10:35/EM 13:02/EA 13:39/LA 17:18/EA 18:51/LA 20:21/EE 20:45/LE 20:57/LE 21:34/LE 2029-07-22T01:02/EN | light - havdalah 21:10/L rt 21:34/L lightInstant null | nofast | noend | start 31321462
+2029-07-22 03:33/E[Alot hashachar]M 04:03/EM 04:37/LM 05:44/LM 08:17/EM 09:23/EM 09:52/EM 10:36/EM 13:02/EA 13:39/LA 17:18/EA 18:50/LA 20:20/EE 20:44/LE 20:56/LE 21:33/LE 2029-07-23T01:02/EN | light - havdalah - rt - lightInstant null | fast 2029-07-21T20:21/E 20:56/L - null true | noend | start 31322901
+scan 2026-09-01..2032-07-18 (765 days) sha256 e8dcc2d520735a15c652201c99922699626d7de4e433f1c4c84f6d39e0beaf32
+=== days London: Alot hashachar (90 min.) | Alot hashachar (72 min.) | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (lechumra) | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 0bfa003fa19b95f41d2e737da3c3573b38d8d38c820f00ee3f0535f1d995fe04
+=== days Anchorage: Alot hashachar (90 min.) | Alot hashachar (72 min.) | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (lechumra) | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 00cd6d85041aa89cbe81bd5801551a1c72ce6f562f7747a20f822504208d1385
+=== days Reykjavik: Alot hashachar (90 min.) | Alot hashachar (72 min.) | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (lechumra) | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 7cce721daff448ce0f05530ed6ba5b2e8b2fbeb4f201247779207033f753d11d
+=== days Bodø: Alot hashachar (90 min.) | Alot hashachar (72 min.) | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (lechumra) | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 2e3c6f96a1b7eaa3ea57dc1361875993f2c6c1b27e3f4a7a9138db1447b8e6db
+=== days Tromsø: Alot hashachar (90 min.) | Alot hashachar (72 min.) | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (lechumra) | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+2026-09-13 - 01:29/EM 03:24/LM 05:50/LM - 09:14/EM - 10:22/EM 12:40/EA 13:14/LA 16:38/EA 18:04/LA 19:28/EE 20:15/LE 20:38/LE 20:41/LE 2026-09-14T00:40/EN | light - havdalah 21:06/L rt - lightInstant null | nofast | noend | start 29820573
+2026-09-14 - 01:45/EM 03:30/LM 05:54/LM - 09:15/EM - 10:23/EM 12:39/EA 13:13/LA 16:35/EA 18:00/LA 19:24/EE 20:10/LE 20:33/LE 20:37/LE 2026-09-15T00:39/EN | light - havdalah - rt - lightInstant null | fast - 20:10/L 20:33/L Fast ends (lechumra) false | noend | start 29822008
+2026-12-19 - - - - - - - - 11:41/EA - - - - - - - 23:41/EN | light - havdalah - rt - lightInstant null | nofast | noend | nostart
+2026-12-20 - - - - - - - - 11:41/EA - - - - - - - 23:41/EN | light - havdalah - rt - lightInstant null | fast - - - null false | noend | nostart
+2026-12-21 - - - - - - - - 11:42/EA - - - - - - - 23:42/EN | light - havdalah - rt - lightInstant null | nofast | noend | nostart
+2027-03-14 02:02/E[Alot hashachar]M 03:05/EM 04:07/LM 06:13/LM 06:59/EM 09:03/EM 08:38/EM 10:00/EM 11:53/EA 12:24/LA 15:14/EA 16:26/LA 17:36/EE 18:21/LE 18:42/LE 18:49/LE 23:53/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30082592
+2027-03-21 00:43/E[Alot hashachar]M 02:20/EM 03:31/LM 05:41/LM 06:23/EM 08:46/EM 08:16/EM 09:48/EM 11:51/EA 12:24/LA 15:29/EA 16:48/LA 18:04/EE 18:50/LE 19:11/LE 19:17/LE 23:51/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30092700
+2027-03-22 00:19/E[Alot hashachar]M 02:12/EM 03:25/LM 05:36/LM - 08:44/EM - 09:46/EM 11:51/EA 12:24/LA 15:31/EA 16:51/LA 18:08/EE 18:54/LE 19:16/LE 19:21/LE 23:51/EN | light - havdalah - rt - lightInstant null | fast 00:19/E 18:54/L 19:16/L Fast ends (lechumra) false | noend | start 30094144
+2027-03-26 - 01:38/EM 03:02/LM 05:18/LM - 08:34/EM - 09:39/EM 11:49/EA 12:24/LA 15:40/EA 17:03/LA 18:24/EE 19:11/LE 19:33/LE 19:37/LE 23:49/EN | light 18:06/E BeforeSunset havdalah - rt - lightInstant 30101346 | nofast | end 2027-03-27 2027-03-27T20:05/L false 2027-03-27 | start 30099920
+2027-03-28 - 01:17/EM 03:50/LM 06:09/LM - 09:29/EM - 10:36/EM 12:49/EA 13:24/LA 16:45/EA 18:09/LA 19:32/EE 20:19/LE 20:42/LE 20:45/LE 2027-03-29T00:49/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30102808
+2027-04-04 - - 03:00/LM 05:37/LM - 09:12/EM - 10:24/EM 12:47/EA 13:25/LA 17:00/EA 18:31/LA 20:00/EE 20:50/LE 21:15/LE 21:13/LE 2027-04-05T00:47/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30112916
+2027-04-21 - - - 04:15/LM - 08:29/EM - 09:54/EM 12:42/EA 13:28/LA 17:42/EA 19:29/LA 21:14/EE 22:20/LE 23:02/LE 22:27/LE 2027-04-22T00:42/EN | light 20:56/E BeforeSunset havdalah - rt - lightInstant 30138896 | nofast | end 2027-04-24 - true 2027-04-24 | start 30137470
+2027-06-21 - - - - - - - - 12:45/EA - - - - - - - 2027-06-22T00:45/EN | light - havdalah - rt - lightInstant null | nofast | noend | nostart
+2027-07-21 - - - - - - - - 12:50/EA - - - - - - - 2027-07-22T00:50/EN | light - havdalah - rt - lightInstant null | nofast | noend | nostart
+2027-07-22 - - - - - - - - 12:50/EA - - - - - - - 2027-07-23T00:50/EN | light - havdalah - rt - lightInstant null | fast - - - null false | noend | nostart
+2027-08-11 - - - 03:23/LM - 08:05/EM - 09:39/EM 12:49/EA 13:35/LA 18:16/EA 20:15/LA 22:11/EE 23:54/LE - - 2027-08-12T00:49/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30298817
+2027-08-12 - - - 03:29/LM - 08:07/EM - 09:40/EM 12:49/EA 13:34/LA 18:13/EA 20:10/LA 22:06/EE 23:40/LE - - 2027-08-13T00:49/EN | light - havdalah - rt - lightInstant null | fast 2027-08-11T22:11/E - - null true | noend | start 30300251
+2027-09-23 01:26/E[Alot hashachar]M 03:05/EM 04:17/LM 06:27/LM 06:57/EM 09:31/EM 08:48/EM 10:32/EM 12:36/EA 13:07/LA 16:10/EA 17:28/LA 18:44/EE 19:29/LE 19:50/LE 19:57/LE 2027-09-24T00:36/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30360528
+2029-07-21 - - - - - - - - 12:50/EA - - - - - - - 2029-07-22T00:50/EN | light - havdalah - rt - lightInstant null | nofast | noend | nostart
+2029-07-22 - - - - - - - - 12:50/EA - - - - - - - 2029-07-23T00:50/EN | light - havdalah - rt - lightInstant null | fast - - - null true | noend | nostart
+scan 2026-09-01..2032-07-18 (765 days) sha256 fb31fc0b11a835895a45961e4bfa9cb8da2d63642393bc314bb0da6a1dbc8ebd
+=== days Melbourne: Alot hashachar (90 min.) | Alot hashachar (72 min.) | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (lechumra) | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 903f639c9dd8597f4172ce83c376f9dd4e5240009c090d29e0bcf3d42676096c
+=== days Johannesburg: Alot hashachar (90 min.) | Alot hashachar (72 min.) | Misheyakir | Netz hachama | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (lechumra) | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 2836ff5a34ae0926b86d149586e9850592ff5bb4ac215b60ab393744bf23b7ae
+
+##### CHABAD
+=== details Jerusalem, Tiberias, Tel Aviv, Bnei Brak, Be'er Sheva, Beitar Illit, Safed, Haifa, Fix near Beit Shemesh, New York, London, Anchorage, Reykjavik, Bodø, Tromsø, Melbourne, Johannesburg
+summary method_summary_chabad
+row MORNING Alot hashachar [עלות השחר, EARLIER]: method_sentence(method_phrase_degrees(16.9))
+row MORNING Misheyakir [משיכיר, LATER]: method_sentence(method_phrase_degrees(10.2))
+row MORNING Netz hachama [הנץ החמה, LATER]: method_rule_sea_level
+row MORNING Sof zman Shema (Baal HaTanya) [סוף זמן שמע (בעל התניא), EARLIER]: method_sentence(method_phrase_hours_degrees_day(3, 1.583))
+row MORNING Sof zman tefillah (Baal HaTanya) [סוף זמן תפילה (בעל התניא), EARLIER]: method_sentence(method_phrase_hours_degrees_day(4, 1.583))
+row AFTERNOON Chatzot hayom [חצות היום, EARLIER]: method_rule_chatzot_half_day
+row AFTERNOON Mincha gedolah [מנחה גדולה, LATER]: method_sentence(method_phrase_hours_degrees_day(method_hours_6_5, 1.583))
+row AFTERNOON Mincha ketanah [מנחה קטנה, EARLIER]: method_sentence(method_phrase_hours_degrees_day(method_hours_9_5, 1.583))
+row AFTERNOON Plag hamincha [פלג המנחה, LATER]: method_sentence(method_phrase_hours_degrees_day(method_hours_10_75, 1.583))
+row EVENING Shkia [שקיעה, EARLIER]: method_rule_sea_level
+row EVENING Tzeit hakochavim [צאת הכוכבים, LATER]: method_sentence(method_phrase_degrees(6))
+row NIGHT Chatzot halaylah [חצות הלילה, EARLIER]: method_rule_chatzot_halaylah_midpoint
+row SHABBAT Havdalah [הבדלה, LATER]: method_sentence(method_phrase_degrees(8.5))
+row FASTS Fast begins [תחילת הצום, EARLIER]: method_rule_at_dawn(method_phrase_degrees(16.9))
+row FASTS Fast ends [סוף הצום, LATER]: method_sentence(method_phrase_degrees(6))
+row TISHA_BAV Fast begins [תחילת הצום, EARLIER]: method_rule_tisha_bav_begins(method_basis_sea_level)
+row TISHA_BAV Fast ends [סוף הצום, LATER]: method_sentence(method_phrase_degrees(6))
+note method_note_not_shown
+note method_note_rounding
+note method_note_candle_lighting
+=== days Jerusalem: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (Baal HaTanya) | Sof zman tefillah (Baal HaTanya) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Chatzot halaylah
+2026-09-13 05:04/EM 05:38/LM 06:22/LM 09:26/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:29/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:34/EA 13:07/LA 16:14/EA 17:34/LA 18:47/EE 19:13/LE 2026-09-14T00:35/EN | light - havdalah 19:25/L rt - lightInstant null | nofast | noend | start 29820469
+2026-09-14 05:05/EM 05:38/LM 06:23/LM 09:26/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:29/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:34/EA 13:06/LA 16:13/EA 17:32/LA 18:46/EE 19:12/LE 2026-09-15T00:34/EN | light - havdalah - rt - lightInstant null | fast 05:05/E 19:12/L - null false | noend | start 29821907
+2026-12-19 05:12/EM 05:46/LM 06:34/LM 09:03/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 09:54/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 11:36/EA 12:02/LA 14:34/EA 15:39/LA 16:38/EE 17:06/LE 23:36/EN | light - havdalah 17:19/L rt - lightInstant null | nofast | noend | start 29960078
+2026-12-20 05:12/EM 05:47/LM 06:35/LM 09:03/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 09:54/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 11:36/EA 12:03/LA 14:35/EA 15:40/LA 16:38/EE 17:06/LE 23:36/EN | light - havdalah - rt - lightInstant null | fast 05:12/E 17:06/L - null false | noend | start 29961518
+2026-12-21 05:13/EM 05:47/LM 06:35/LM 09:04/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 09:55/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 11:37/EA 12:03/LA 14:35/EA 15:40/LA 16:39/EE 17:07/LE 23:37/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 29962958
+2027-03-14 04:35/EM 05:08/LM 05:52/LM 08:48/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 09:48/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 11:48/EA 12:19/LA 15:19/EA 16:35/LA 17:46/EE 18:11/LE 23:48/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30082545
+2027-03-21 04:26/EM 04:59/LM 05:43/LM 08:42/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 09:43/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 11:46/EA 12:18/LA 15:21/EA 16:38/LA 17:51/EE 18:16/LE 23:45/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30092630
+2027-03-22 04:24/EM 04:57/LM 05:41/LM 08:41/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 09:43/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 11:46/EA 12:18/LA 15:21/EA 16:39/LA 17:51/EE 18:17/LE 23:45/EN | light - havdalah - rt - lightInstant null | fast 04:24/E 18:17/L - null false | noend | start 30094071
+2027-03-26 05:19/EM 05:52/LM 06:36/LM 09:38/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:40/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:45/EA 13:17/LA 16:22/EA 17:41/LA 18:54/EE 19:19/LE 2027-03-27T00:44/EN | light 18:18/E BeforeSunset havdalah - rt - lightInstant 30101238 | nofast | end 2027-03-27 2027-03-27T19:32/L false 2027-03-27 | start 30099833
+2027-03-28 05:16/EM 05:49/LM 06:34/LM 09:37/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:39/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:44/EA 13:16/LA 16:23/EA 17:42/LA 18:55/EE 19:21/LE 2027-03-29T00:43/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30102715
+2027-04-04 05:07/EM 05:40/LM 06:25/LM 09:31/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:35/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:42/EA 13:15/LA 16:25/EA 17:45/LA 19:00/EE 19:26/LE 2027-04-05T00:41/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30112799
+2027-04-21 04:43/EM 05:19/LM 06:05/LM 09:19/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:25/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:38/EA 13:12/LA 16:30/EA 17:53/LA 19:12/EE 19:38/LE 2027-04-22T00:37/EN | light 18:36/E BeforeSunset havdalah - rt - lightInstant 30138696 | nofast | end 2027-04-22 2027-04-22T19:51/L true 2027-04-22 | start 30137291
+2027-06-21 04:01/EM 04:43/LM 05:35/LM 09:05/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:17/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:40/EA 13:17/LA 16:52/EA 18:22/LA 19:47/EE 20:16/LE 2027-06-22T00:41/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30225167
+2027-07-21 04:18/EM 04:58/LM 05:48/LM 09:14/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:24/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:45/EA 13:21/LA 16:51/EA 18:20/LA 19:43/EE 20:11/LE 2027-07-22T00:45/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30268363
+2027-07-22 04:19/EM 04:59/LM 05:49/LM 09:14/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:25/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:45/EA 13:21/LA 16:51/EA 18:19/LA 19:42/EE 20:10/LE 2027-07-23T00:45/EN | light - havdalah - rt - lightInstant null | fast 04:19/E 20:10/L - null false | noend | start 30269803
+2027-08-11 04:37/EM 05:14/LM 06:02/LM 09:20/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:28/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:44/EA 13:19/LA 16:41/EA 18:07/LA 19:27/EE 19:54/LE 2027-08-12T00:44/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30298588
+2027-08-12 04:38/EM 05:15/LM 06:02/LM 09:21/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:28/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:44/EA 13:18/LA 16:40/EA 18:06/LA 19:26/EE 19:53/LE 2027-08-13T00:44/EN | light - havdalah - rt - lightInstant null | fast 2027-08-11T19:27/E 19:53/L - null true | noend | start 30300027
+2027-09-23 05:11/EM 05:44/LM 06:28/LM 09:27/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:29/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:31/EA 13:03/LA 16:05/EA 17:23/LA 18:35/EE 19:00/LE 2027-09-24T00:31/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30360456
+2029-07-21 04:19/EM 04:58/LM 05:48/LM 09:14/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:24/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:45/EA 13:21/LA 16:51/EA 18:20/LA 19:42/EE 20:11/LE 2029-07-22T00:45/EN | light - havdalah 20:24/L rt - lightInstant null | nofast | noend | start 31321003
+2029-07-22 04:20/EM 04:59/LM 05:49/LM 09:15/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:25/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:45/EA 13:21/LA 16:50/EA 18:19/LA 19:42/EE 20:10/LE 2029-07-23T00:45/EN | light - havdalah - rt - lightInstant null | fast 2029-07-21T19:42/E 20:10/L - null true | noend | start 31322442
+scan 2026-09-01..2032-07-18 (765 days) sha256 2f7d65e558a5dc9b299c4c9865fc8cb52ea1694a21fedcb62c5bc8ca93b07e46
+=== days Tiberias: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (Baal HaTanya) | Sof zman tefillah (Baal HaTanya) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 e3f239d6df104afec7e46189336ed2a9d1d53d35357298224d48aa498fbda4a8
+=== days Tel Aviv: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (Baal HaTanya) | Sof zman tefillah (Baal HaTanya) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 eb9194d396b77a7cba01f28a5ba2444b57917253dd43adbcdc557f428124eae9
+=== days Bnei Brak: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (Baal HaTanya) | Sof zman tefillah (Baal HaTanya) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Chatzot halaylah
+2026-09-13 05:05/EM 05:39/LM 06:24/LM 09:28/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:30/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:36/EA 13:08/LA 16:16/EA 17:35/LA 18:49/EE 19:15/LE 2026-09-14T00:36/EN | light - havdalah 19:27/L rt - lightInstant null | nofast | noend | start 29820470
+2026-09-14 05:06/EM 05:40/LM 06:24/LM 09:28/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:30/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:36/EA 13:08/LA 16:15/EA 17:34/LA 18:48/EE 19:13/LE 2026-09-15T00:36/EN | light - havdalah - rt - lightInstant null | fast 05:06/E 19:13/L - null false | noend | start 29821909
+2026-12-19 05:14/EM 05:48/LM 06:37/LM 09:04/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 09:55/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 11:37/EA 12:04/LA 14:35/EA 15:40/LA 16:39/EE 17:07/LE 23:37/EN | light - havdalah 17:20/L rt - lightInstant null | nofast | noend | start 29960078
+2026-12-20 05:14/EM 05:49/LM 06:37/LM 09:05/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 09:56/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 11:38/EA 12:04/LA 14:36/EA 15:41/LA 16:39/EE 17:07/LE 23:38/EN | light - havdalah - rt - lightInstant null | fast 05:14/E 17:07/L - null false | noend | start 29961519
+2026-12-21 05:15/EM 05:49/LM 06:38/LM 09:05/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 09:56/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 11:38/EA 12:05/LA 14:36/EA 15:41/LA 16:40/EE 17:08/LE 23:38/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 29962959
+2027-03-14 04:36/EM 05:09/LM 05:53/LM 08:49/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 09:49/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 11:50/EA 12:21/LA 15:20/EA 16:36/LA 17:47/EE 18:13/LE 23:49/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30082546
+2027-03-21 04:27/EM 05:00/LM 05:44/LM 08:44/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 09:45/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 11:48/EA 12:19/LA 15:22/EA 16:40/LA 17:52/EE 18:17/LE 23:47/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30092631
+2027-03-22 04:26/EM 04:59/LM 05:43/LM 08:43/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 09:44/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 11:47/EA 12:19/LA 15:23/EA 16:40/LA 17:53/EE 18:18/LE 23:47/EN | light - havdalah - rt - lightInstant null | fast 04:26/E 18:18/L - null false | noend | start 30094072
+2027-03-26 05:20/EM 05:53/LM 06:38/LM 09:40/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:42/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:46/EA 13:18/LA 16:24/EA 17:42/LA 18:56/EE 19:21/LE 2027-03-27T00:46/EN | light 18:34/E BeforeSunset havdalah - rt - lightInstant 30101254 | nofast | end 2027-03-27 2027-03-27T19:34/L false 2027-03-27 | start 30099835
+2027-03-28 05:17/EM 05:51/LM 06:35/LM 09:38/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:41/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:46/EA 13:18/LA 16:24/EA 17:43/LA 18:57/EE 19:22/LE 2027-03-29T00:45/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30102716
+2027-04-04 05:08/EM 05:41/LM 06:26/LM 09:33/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:36/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:43/EA 13:16/LA 16:26/EA 17:47/LA 19:02/EE 19:27/LE 2027-04-05T00:43/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30112801
+2027-04-21 04:44/EM 05:20/LM 06:06/LM 09:20/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:27/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:39/EA 13:13/LA 16:31/EA 17:55/LA 19:13/EE 19:40/LE 2027-04-22T00:39/EN | light 18:51/E BeforeSunset havdalah - rt - lightInstant 30138711 | nofast | end 2027-04-22 2027-04-22T19:53/L true 2027-04-22 | start 30137293
+2027-06-21 04:01/EM 04:43/LM 05:35/LM 09:06/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:18/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:42/EA 13:19/LA 16:54/EA 18:25/LA 19:50/EE 20:19/LE 2027-06-22T00:42/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30225169
+2027-07-21 04:19/EM 04:59/LM 05:49/LM 09:15/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:26/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:46/EA 13:23/LA 16:53/EA 18:22/LA 19:45/EE 20:13/LE 2027-07-22T00:47/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30268365
+2027-07-22 04:20/EM 04:59/LM 05:50/LM 09:16/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:26/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:46/EA 13:23/LA 16:53/EA 18:21/LA 19:44/EE 20:13/LE 2027-07-23T00:47/EN | light - havdalah - rt - lightInstant null | fast 04:20/E 20:13/L - null false | noend | start 30269805
+2027-08-11 04:38/EM 05:15/LM 06:03/LM 09:22/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:29/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:45/EA 13:20/LA 16:43/EA 18:09/LA 19:29/EE 19:56/LE 2027-08-12T00:46/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30298590
+2027-08-12 04:39/EM 05:16/LM 06:03/LM 09:22/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:30/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:45/EA 13:20/LA 16:42/EA 18:08/LA 19:28/EE 19:55/LE 2027-08-13T00:45/EN | light - havdalah - rt - lightInstant null | fast 2027-08-11T19:29/E 19:55/L - null true | noend | start 30300029
+2027-09-23 05:12/EM 05:45/LM 06:30/LM 09:29/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:30/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:32/EA 13:04/LA 16:07/EA 17:24/LA 18:36/EE 19:02/LE 2027-09-24T00:33/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30360457
+2029-07-21 04:19/EM 04:59/LM 05:49/LM 09:15/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:26/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:46/EA 13:23/LA 16:53/EA 18:22/LA 19:45/EE 20:13/LE 2029-07-22T00:47/EN | light - havdalah 20:26/L rt - lightInstant null | nofast | noend | start 31321005
+2029-07-22 04:20/EM 05:00/LM 05:50/LM 09:16/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:26/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:46/EA 13:23/LA 16:52/EA 18:21/LA 19:44/EE 20:12/LE 2029-07-23T00:47/EN | light - havdalah - rt - lightInstant null | fast 2029-07-21T19:45/E 20:12/L - null true | noend | start 31322445
+scan 2026-09-01..2032-07-18 (765 days) sha256 63396d9cb800d0565e9552bcda515b3a04435acaca5920bf7af4879466b2f33e
+=== days Be'er Sheva: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (Baal HaTanya) | Sof zman tefillah (Baal HaTanya) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 3930c05fda2ca7c7901146cb639494991785d4425b11a8c76e25195e900686ca
+=== days Beitar Illit: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (Baal HaTanya) | Sof zman tefillah (Baal HaTanya) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 8a274e30b66b03107222fa749933a4d29abae35e8dd99c41fb0003c75e27fe91
+=== days Safed: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (Baal HaTanya) | Sof zman tefillah (Baal HaTanya) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 af2dd6aae0a92bda75d6c59d6e372f9d4e1eca07e1ebbcb02222e1d90523c020
+=== days Haifa: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (Baal HaTanya) | Sof zman tefillah (Baal HaTanya) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 5c4ec55ecc51ed29507012ed6aa36b6658730bee25b0e7940d8c2949493b8cb3
+=== days Fix near Beit Shemesh: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (Baal HaTanya) | Sof zman tefillah (Baal HaTanya) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 0da70ef1d68c61dfee423ec5393946e5c60c64c36a2433cd60bb32421703c68f
+=== days New York: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (Baal HaTanya) | Sof zman tefillah (Baal HaTanya) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Chatzot halaylah
+2026-09-13 05:07/EM 05:45/LM 06:35/LM 09:41/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:44/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:51/EA 13:24/LA 16:33/EA 17:53/LA 19:08/EE 19:36/LE 2026-09-14T00:52/EN | light - havdalah 19:50/L rt - lightInstant null | nofast | noend | start 29820909
+2026-09-14 05:08/EM 05:46/LM 06:36/LM 09:41/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:44/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:51/EA 13:23/LA 16:32/EA 17:52/LA 19:06/EE 19:35/LE 2026-09-15T00:51/EN | light - havdalah - rt - lightInstant null | fast 05:08/E 19:35/L - null false | noend | start 29822348
+2026-12-19 05:42/EM 06:21/LM 07:16/LM 09:32/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:19/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 11:53/EA 12:17/LA 14:37/EA 15:37/LA 16:30/EE 17:02/LE 23:53/EN | light - havdalah 17:17/L rt - lightInstant null | nofast | noend | start 29960490
+2026-12-20 05:43/EM 06:21/LM 07:17/LM 09:32/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:19/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 11:53/EA 12:18/LA 14:38/EA 15:38/LA 16:31/EE 17:03/LE 23:53/EN | light - havdalah - rt - lightInstant null | fast 05:43/E 17:03/L - null false | noend | start 29961930
+2026-12-21 05:43/EM 06:22/LM 07:17/LM 09:33/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:20/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 11:54/EA 12:18/LA 14:38/EA 15:38/LA 16:31/EE 17:03/LE 23:54/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 29963371
+2027-03-14 05:44/EM 06:21/LM 07:10/LM 10:05/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 11:05/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 13:05/EA 13:36/LA 16:35/EA 17:51/LA 19:01/EE 19:29/LE 2027-03-15T01:04/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30082980
+2027-03-21 05:32/EM 06:09/LM 06:59/LM 09:58/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 11:00/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 13:03/EA 13:35/LA 16:39/EA 17:56/LA 19:09/EE 19:37/LE 2027-03-22T01:02/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30093067
+2027-03-22 05:30/EM 06:07/LM 06:57/LM 09:57/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:59/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 13:03/EA 13:35/LA 16:39/EA 17:57/LA 19:10/EE 19:38/LE 2027-03-23T01:02/EN | light - havdalah - rt - lightInstant null | fast 05:30/E 19:38/L - null false | noend | start 30094509
+2027-03-26 05:23/EM 06:00/LM 06:50/LM 09:53/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:56/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 13:02/EA 13:34/LA 16:41/EA 18:00/LA 19:14/EE 19:42/LE 2027-03-27T01:01/EN | light 18:56/E BeforeSunset havdalah - rt - lightInstant 30101696 | nofast | end 2027-03-27 2027-03-27T19:57/L false 2027-03-27 | start 30100273
+2027-03-28 05:19/EM 05:57/LM 06:47/LM 09:51/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:55/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 13:01/EA 13:34/LA 16:42/EA 18:02/LA 19:16/EE 19:44/LE 2027-03-29T01:00/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30103155
+2027-04-04 05:06/EM 05:45/LM 06:35/LM 09:45/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:49/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:59/EA 13:32/LA 16:45/EA 18:07/LA 19:23/EE 19:52/LE 2027-04-05T00:58/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30113242
+2027-04-21 04:35/EM 05:16/LM 06:09/LM 09:29/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:38/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:55/EA 13:30/LA 16:54/EA 18:21/LA 19:41/EE 20:11/LE 2027-04-22T00:54/EN | light 19:23/E BeforeSunset havdalah - rt - lightInstant 30139163 | nofast | end 2027-04-24 2027-04-24T20:29/L true 2027-04-24 | start 30137740
+2027-06-21 03:28/EM 04:23/LM 05:25/LM 09:09/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:25/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:57/EA 13:36/LA 17:24/EA 19:01/LA 20:30/EE 21:05/LE 2027-06-22T00:57/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30225630
+2027-07-21 03:54/EM 04:44/LM 05:43/LM 09:20/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:34/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 13:02/EA 13:40/LA 17:21/EA 18:54/LA 20:21/EE 20:54/LE 2027-07-22T01:02/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30268822
+2027-07-22 03:55/EM 04:45/LM 05:44/LM 09:20/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:34/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 13:02/EA 13:40/LA 17:20/EA 18:54/LA 20:21/EE 20:53/LE 2027-07-23T01:02/EN | light - havdalah - rt - lightInstant null | fast 03:55/E 20:53/L - null false | noend | start 30270261
+2027-08-11 04:24/EM 05:08/LM 06:03/LM 09:29/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:39/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 13:00/EA 13:37/LA 17:07/EA 18:36/LA 19:59/EE 20:30/LE 2027-08-12T01:01/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30299040
+2027-08-12 04:25/EM 05:09/LM 06:04/LM 09:29/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:40/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 13:00/EA 13:36/LA 17:06/EA 18:35/LA 19:58/EE 20:28/LE 2027-08-13T01:01/EN | light - havdalah - rt - lightInstant null | fast 2027-08-11T19:59/E 20:28/L - null true | noend | start 30300479
+2027-09-23 05:18/EM 05:55/LM 06:45/LM 09:44/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:45/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:48/EA 13:19/LA 16:22/EA 17:40/LA 18:51/EE 19:20/LE 2027-09-24T00:48/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30360893
+2029-07-21 03:55/EM 04:44/LM 05:43/LM 09:20/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:34/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 13:02/EA 13:40/LA 17:21/EA 18:54/LA 20:21/EE 20:54/LE 2029-07-22T01:02/EN | light - havdalah 21:10/L rt - lightInstant null | nofast | noend | start 31321462
+2029-07-22 03:56/EM 04:45/LM 05:44/LM 09:20/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:34/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 13:02/EA 13:40/LA 17:20/EA 18:53/LA 20:20/EE 20:53/LE 2029-07-23T01:02/EN | light - havdalah - rt - lightInstant null | fast 2029-07-21T20:21/E 20:53/L - null true | noend | start 31322901
+scan 2026-09-01..2032-07-18 (765 days) sha256 a80eb858788c78562b6829155870d1905562473c29aebcd5408b39bd23260130
+=== days London: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (Baal HaTanya) | Sof zman tefillah (Baal HaTanya) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 2381afb5d5b89035fa7ba0a2484eee47ec8ecbae136ed0064b225f2d7dd27ee4
+=== days Anchorage: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (Baal HaTanya) | Sof zman tefillah (Baal HaTanya) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 df698f3e0bc2195112cbc599984980598c281b8b8cabb0483a8cc22f40016e36
+=== days Reykjavik: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (Baal HaTanya) | Sof zman tefillah (Baal HaTanya) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 bdc32e3e3e28ae7d06b8c11995553761116e6165c4f80838cbeaee7307decb2a
+=== days Bodø: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (Baal HaTanya) | Sof zman tefillah (Baal HaTanya) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 8f6f71d43e5cd8a38a265a89f48ae071e5859cbffd9bd1d92d03888b456d9a12
+=== days Tromsø: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (Baal HaTanya) | Sof zman tefillah (Baal HaTanya) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Chatzot halaylah
+2026-09-13 - 03:46/LM 05:50/LM 09:09/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:19/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:38/EA 13:14/LA 16:43/EA 18:11/LA 19:28/EE 20:33/LE 2026-09-14T00:40/EN | light - havdalah 21:06/L rt - lightInstant null | nofast | noend | start 29820573
+2026-09-14 - 03:51/LM 05:54/LM 09:11/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:20/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:38/EA 13:14/LA 16:40/EA 18:07/LA 19:24/EE 20:27/LE 2026-09-15T00:40/EN | light - havdalah - rt - lightInstant null | fast - 20:27/L - null false | noend | start 29822008
+2026-12-19 - - - - - - - - - - - - | light - havdalah - rt - lightInstant null | nofast | noend | nostart
+2026-12-20 - - - - - - - - - - - - | light - havdalah - rt - lightInstant null | fast - - - null false | noend | nostart
+2026-12-21 - - - - - - - - - - - - | light - havdalah - rt - lightInstant null | nofast | noend | nostart
+2027-03-14 02:52/EM 04:23/LM 06:13/LM 08:59/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 09:57/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 11:54/EA 12:24/LA 15:19/EA 16:33/LA 17:36/EE 18:37/LE 23:52/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30082592
+2027-03-21 02:03/EM 03:48/LM 05:41/LM 08:42/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 09:45/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 11:52/EA 12:25/LA 15:34/EA 16:54/LA 18:04/EE 19:06/LE 23:50/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30092700
+2027-03-22 01:54/EM 03:43/LM 05:36/LM 08:39/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 09:43/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 11:52/EA 12:25/LA 15:36/EA 16:58/LA 18:08/EE 19:10/LE 23:49/EN | light - havdalah - rt - lightInstant null | fast 01:54/E 19:10/L - null false | noend | start 30094144
+2027-03-26 01:14/EM 03:21/LM 05:18/LM 08:30/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 09:37/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 11:51/EA 12:25/LA 15:45/EA 17:10/LA 18:24/EE 19:27/LE 23:48/EN | light 18:06/E BeforeSunset havdalah - rt - lightInstant 30101346 | nofast | end 2027-03-27 2027-03-27T20:05/L false 2027-03-27 | start 30099920
+2027-03-28 00:46/EM 04:10/LM 06:09/LM 09:25/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:33/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:50/EA 13:25/LA 16:50/EA 18:16/LA 19:32/EE 20:36/LE 2027-03-29T00:48/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30102808
+2027-04-04 - 03:25/LM 05:37/LM 09:07/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:21/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:48/EA 13:26/LA 17:06/EA 18:39/LA 20:00/EE 21:09/LE 2027-04-05T00:46/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30112916
+2027-04-21 - - 04:15/LM 08:24/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 09:50/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:44/EA 13:29/LA 17:48/EA 19:38/LA 21:14/EE 22:50/LE 2027-04-22T00:42/EN | light 20:56/E BeforeSunset havdalah - rt - lightInstant 30138896 | nofast | end 2027-04-24 - true 2027-04-24 | start 30137470
+2027-06-21 - - - - - - - - - - - - | light - havdalah - rt - lightInstant null | nofast | noend | nostart
+2027-07-21 - - - - - - - - - - - - | light - havdalah - rt - lightInstant null | nofast | noend | nostart
+2027-07-22 - - - - - - - - - - - - | light - havdalah - rt - lightInstant null | fast - - - null false | noend | nostart
+2027-08-11 - - 03:23/LM 07:57/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 09:33/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:47/EA 13:36/LA 18:25/EA 20:26/LA 22:11/EE - 2027-08-12T00:49/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30298817
+2027-08-12 - - 03:29/LM 08:00/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 09:35/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:47/EA 13:35/LA 18:21/EA 20:21/LA 22:06/EE - 2027-08-13T00:49/EN | light - havdalah - rt - lightInstant null | fast 2027-08-11T22:11/E - - null true | noend | start 30300251
+2027-09-23 02:48/EM 04:34/LM 06:27/LM 09:26/E[Sof zman Shema (GRA), Sof zman Shema (MGA)]M 10:29/E[Sof zman tefillah (GRA), Sof zman tefillah (MGA)]M 12:35/EA 13:08/LA 16:15/EA 17:35/LA 18:44/EE 19:45/LE 2027-09-24T00:37/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30360528
+2029-07-21 - - - - - - - - - - - - | light - havdalah - rt - lightInstant null | nofast | noend | nostart
+2029-07-22 - - - - - - - - - - - - | light - havdalah - rt - lightInstant null | fast - - - null true | noend | nostart
+scan 2026-09-01..2032-07-18 (765 days) sha256 96d8b15a5187c3cf3cc19dceadc9d3b2b7b8a4797b78982897d732fb05f020f1
+=== days Melbourne: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (Baal HaTanya) | Sof zman tefillah (Baal HaTanya) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 b3a19e172618b4ca59d6e8650a3f8f01ffd46fe49c82e18157ed3d8d212457bd
+=== days Johannesburg: Alot hashachar | Misheyakir | Netz hachama | Sof zman Shema (Baal HaTanya) | Sof zman tefillah (Baal HaTanya) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 911dce5b3a17177302a5a92a7633aafdec4e81e7cf6c54bf10fedae22df94321
+
+##### SEPHARDI_RAV_OVADIA
+=== details Jerusalem
+summary method_summary_sephardi
+summary method_summary_sephardi_israel(786)
+row MORNING Alot hashachar [עלות השחר, EARLIER]: method_sentence(method_phrase_seasonal_minutes_before_sunrise(72, method_basis_city_height))
+row MORNING Misheyakir (lechatchila) [משיכיר (לכתחילה), LATER]: method_sentence(method_phrase_seasonal_minutes_before_sunrise(60, method_basis_city_height))
+row MORNING Misheyakir (bedieved) [משיכיר (בדיעבד), LATER]: method_sentence(method_phrase_seasonal_minutes_before_sunrise(66, method_basis_city_height))
+row MORNING Netz hachama (sea level) [הנץ החמה (מישורי), LATER]: method_rule_sunrise_sea_level_others_height
+row MORNING Sof zman Shema (MGA) [סוף זמן שמע (מג״א), EARLIER]: method_sentence(method_phrase_hours_seasonal_minutes_day(3, 72, method_basis_city_height))
+row MORNING Sof zman Shema (GRA) [סוף זמן שמע (גר״א), EARLIER]: method_sentence(method_phrase_hours_after_sunrise(3, method_basis_city_height))
+row MORNING Sof zman tefillah (MGA) [סוף זמן תפילה (מג״א), EARLIER]: method_sentence(method_phrase_hours_seasonal_minutes_day(4, 72, method_basis_city_height))
+row MORNING Sof zman tefillah (GRA) [סוף זמן תפילה (גר״א), EARLIER]: method_sentence(method_phrase_hours_after_sunrise(4, method_basis_city_height))
+row AFTERNOON Chatzot hayom [חצות היום, EARLIER]: method_rule_chatzot_transit
+row AFTERNOON Mincha gedolah [מנחה גדולה, LATER]: method_sentence(method_phrase_hours_after_sunrise(method_hours_6_5, method_basis_city_height))
+row AFTERNOON Mincha ketanah [מנחה קטנה, EARLIER]: method_sentence(method_phrase_hours_after_sunrise(method_hours_9_5, method_basis_city_height))
+row AFTERNOON Plag hamincha [פלג המנחה, LATER]: method_rule_plag_before_tzeit
+row EVENING Shkia [שקיעה, EARLIER]: method_rule_sunset_height(786)
+row EVENING Tzeit hakochavim [צאת הכוכבים, LATER]: method_sentence(method_phrase_seasonal_minutes_after_sunset(13.5, method_basis_city_height))
+row EVENING Tzeit hakochavim (Rabbeinu Tam) [צאת הכוכבים (ר״ת), LATER]: method_rule_later_than_tzeit(method_phrase_seasonal_minutes_after_sunset(72, method_basis_city_height))
+row NIGHT Chatzot halaylah [חצות הלילה, EARLIER]: method_rule_chatzot_halaylah_12_hours
+row SHABBAT Havdalah [הבדלה, LATER]: method_sentence(method_phrase_minutes_after_sunset(30, method_basis_city_height))
+row SHABBAT Havdalah (Rabbeinu Tam) [הבדלה (ר״ת), LATER]: method_rule_later_than_havdalah(method_phrase_seasonal_minutes_after_sunset(72, method_basis_city_height))
+row FASTS Fast begins [תחילת הצום, EARLIER]: method_rule_at_dawn(method_phrase_seasonal_minutes_before_sunrise(72, method_basis_city_height))
+row FASTS Fast ends [סוף הצום, LATER]: method_sentence(method_phrase_minutes_after_sunset(20, method_basis_city_height))
+row TISHA_BAV Fast begins [תחילת הצום, EARLIER]: method_rule_tisha_bav_begins(method_basis_city_height)
+row TISHA_BAV Fast ends [סוף הצום, LATER]: method_sentence(method_phrase_minutes_after_sunset(20, method_basis_city_height))
+note method_note_rounding
+note method_note_candle_lighting
+=== details Tiberias, Haifa, Fix near Beit Shemesh
+summary method_summary_sephardi
+row MORNING Alot hashachar [עלות השחר, EARLIER]: method_sentence(method_phrase_seasonal_minutes_before_sunrise(72, method_basis_sea_level))
+row MORNING Misheyakir (lechatchila) [משיכיר (לכתחילה), LATER]: method_sentence(method_phrase_seasonal_minutes_before_sunrise(60, method_basis_sea_level))
+row MORNING Misheyakir (bedieved) [משיכיר (בדיעבד), LATER]: method_sentence(method_phrase_seasonal_minutes_before_sunrise(66, method_basis_sea_level))
+row MORNING Netz hachama (sea level) [הנץ החמה (מישורי), LATER]: method_rule_sea_level
+row MORNING Sof zman Shema (MGA) [סוף זמן שמע (מג״א), EARLIER]: method_sentence(method_phrase_hours_seasonal_minutes_day(3, 72, method_basis_sea_level))
+row MORNING Sof zman Shema (GRA) [סוף זמן שמע (גר״א), EARLIER]: method_sentence(method_phrase_hours_after_sunrise(3, method_basis_sea_level))
+row MORNING Sof zman tefillah (MGA) [סוף זמן תפילה (מג״א), EARLIER]: method_sentence(method_phrase_hours_seasonal_minutes_day(4, 72, method_basis_sea_level))
+row MORNING Sof zman tefillah (GRA) [סוף זמן תפילה (גר״א), EARLIER]: method_sentence(method_phrase_hours_after_sunrise(4, method_basis_sea_level))
+row AFTERNOON Chatzot hayom [חצות היום, EARLIER]: method_rule_chatzot_transit
+row AFTERNOON Mincha gedolah [מנחה גדולה, LATER]: method_sentence(method_phrase_hours_after_sunrise(method_hours_6_5, method_basis_sea_level))
+row AFTERNOON Mincha ketanah [מנחה קטנה, EARLIER]: method_sentence(method_phrase_hours_after_sunrise(method_hours_9_5, method_basis_sea_level))
+row AFTERNOON Plag hamincha [פלג המנחה, LATER]: method_rule_plag_before_tzeit
+row EVENING Shkia [שקיעה, EARLIER]: method_rule_sea_level
+row EVENING Tzeit hakochavim [צאת הכוכבים, LATER]: method_sentence(method_phrase_seasonal_minutes_after_sunset(13.5, method_basis_sea_level))
+row EVENING Tzeit hakochavim (Rabbeinu Tam) [צאת הכוכבים (ר״ת), LATER]: method_rule_later_than_tzeit(method_phrase_seasonal_minutes_after_sunset(72, method_basis_sea_level))
+row NIGHT Chatzot halaylah [חצות הלילה, EARLIER]: method_rule_chatzot_halaylah_12_hours
+row SHABBAT Havdalah [הבדלה, LATER]: method_sentence(method_phrase_minutes_after_sunset(30, method_basis_sea_level))
+row SHABBAT Havdalah (Rabbeinu Tam) [הבדלה (ר״ת), LATER]: method_rule_later_than_havdalah(method_phrase_seasonal_minutes_after_sunset(72, method_basis_sea_level))
+row FASTS Fast begins [תחילת הצום, EARLIER]: method_rule_at_dawn(method_phrase_seasonal_minutes_before_sunrise(72, method_basis_sea_level))
+row FASTS Fast ends [סוף הצום, LATER]: method_sentence(method_phrase_minutes_after_sunset(20, method_basis_sea_level))
+row TISHA_BAV Fast begins [תחילת הצום, EARLIER]: method_rule_tisha_bav_begins(method_basis_sea_level)
+row TISHA_BAV Fast ends [סוף הצום, LATER]: method_sentence(method_phrase_minutes_after_sunset(20, method_basis_sea_level))
+note method_note_rounding
+note method_note_candle_lighting
+=== details Tel Aviv
+summary method_summary_sephardi
+summary method_summary_sephardi_israel(15)
+row MORNING Alot hashachar [עלות השחר, EARLIER]: method_sentence(method_phrase_seasonal_minutes_before_sunrise(72, method_basis_city_height))
+row MORNING Misheyakir (lechatchila) [משיכיר (לכתחילה), LATER]: method_sentence(method_phrase_seasonal_minutes_before_sunrise(60, method_basis_city_height))
+row MORNING Misheyakir (bedieved) [משיכיר (בדיעבד), LATER]: method_sentence(method_phrase_seasonal_minutes_before_sunrise(66, method_basis_city_height))
+row MORNING Netz hachama (sea level) [הנץ החמה (מישורי), LATER]: method_rule_sunrise_sea_level_others_height
+row MORNING Sof zman Shema (MGA) [סוף זמן שמע (מג״א), EARLIER]: method_sentence(method_phrase_hours_seasonal_minutes_day(3, 72, method_basis_city_height))
+row MORNING Sof zman Shema (GRA) [סוף זמן שמע (גר״א), EARLIER]: method_sentence(method_phrase_hours_after_sunrise(3, method_basis_city_height))
+row MORNING Sof zman tefillah (MGA) [סוף זמן תפילה (מג״א), EARLIER]: method_sentence(method_phrase_hours_seasonal_minutes_day(4, 72, method_basis_city_height))
+row MORNING Sof zman tefillah (GRA) [סוף זמן תפילה (גר״א), EARLIER]: method_sentence(method_phrase_hours_after_sunrise(4, method_basis_city_height))
+row AFTERNOON Chatzot hayom [חצות היום, EARLIER]: method_rule_chatzot_transit
+row AFTERNOON Mincha gedolah [מנחה גדולה, LATER]: method_sentence(method_phrase_hours_after_sunrise(method_hours_6_5, method_basis_city_height))
+row AFTERNOON Mincha ketanah [מנחה קטנה, EARLIER]: method_sentence(method_phrase_hours_after_sunrise(method_hours_9_5, method_basis_city_height))
+row AFTERNOON Plag hamincha [פלג המנחה, LATER]: method_rule_plag_before_tzeit
+row EVENING Shkia [שקיעה, EARLIER]: method_rule_sunset_height(15)
+row EVENING Tzeit hakochavim [צאת הכוכבים, LATER]: method_sentence(method_phrase_seasonal_minutes_after_sunset(13.5, method_basis_city_height))
+row EVENING Tzeit hakochavim (Rabbeinu Tam) [צאת הכוכבים (ר״ת), LATER]: method_rule_later_than_tzeit(method_phrase_seasonal_minutes_after_sunset(72, method_basis_city_height))
+row NIGHT Chatzot halaylah [חצות הלילה, EARLIER]: method_rule_chatzot_halaylah_12_hours
+row SHABBAT Havdalah [הבדלה, LATER]: method_sentence(method_phrase_minutes_after_sunset(30, method_basis_city_height))
+row SHABBAT Havdalah (Rabbeinu Tam) [הבדלה (ר״ת), LATER]: method_rule_later_than_havdalah(method_phrase_seasonal_minutes_after_sunset(72, method_basis_city_height))
+row FASTS Fast begins [תחילת הצום, EARLIER]: method_rule_at_dawn(method_phrase_seasonal_minutes_before_sunrise(72, method_basis_city_height))
+row FASTS Fast ends [סוף הצום, LATER]: method_sentence(method_phrase_minutes_after_sunset(20, method_basis_city_height))
+row TISHA_BAV Fast begins [תחילת הצום, EARLIER]: method_rule_tisha_bav_begins(method_basis_city_height)
+row TISHA_BAV Fast ends [סוף הצום, LATER]: method_sentence(method_phrase_minutes_after_sunset(20, method_basis_city_height))
+note method_note_rounding
+note method_note_candle_lighting
+=== details Bnei Brak
+summary method_summary_sephardi
+summary method_summary_sephardi_israel(51)
+row MORNING Alot hashachar [עלות השחר, EARLIER]: method_sentence(method_phrase_seasonal_minutes_before_sunrise(72, method_basis_city_height))
+row MORNING Misheyakir (lechatchila) [משיכיר (לכתחילה), LATER]: method_sentence(method_phrase_seasonal_minutes_before_sunrise(60, method_basis_city_height))
+row MORNING Misheyakir (bedieved) [משיכיר (בדיעבד), LATER]: method_sentence(method_phrase_seasonal_minutes_before_sunrise(66, method_basis_city_height))
+row MORNING Netz hachama (sea level) [הנץ החמה (מישורי), LATER]: method_rule_sunrise_sea_level_others_height
+row MORNING Sof zman Shema (MGA) [סוף זמן שמע (מג״א), EARLIER]: method_sentence(method_phrase_hours_seasonal_minutes_day(3, 72, method_basis_city_height))
+row MORNING Sof zman Shema (GRA) [סוף זמן שמע (גר״א), EARLIER]: method_sentence(method_phrase_hours_after_sunrise(3, method_basis_city_height))
+row MORNING Sof zman tefillah (MGA) [סוף זמן תפילה (מג״א), EARLIER]: method_sentence(method_phrase_hours_seasonal_minutes_day(4, 72, method_basis_city_height))
+row MORNING Sof zman tefillah (GRA) [סוף זמן תפילה (גר״א), EARLIER]: method_sentence(method_phrase_hours_after_sunrise(4, method_basis_city_height))
+row AFTERNOON Chatzot hayom [חצות היום, EARLIER]: method_rule_chatzot_transit
+row AFTERNOON Mincha gedolah [מנחה גדולה, LATER]: method_sentence(method_phrase_hours_after_sunrise(method_hours_6_5, method_basis_city_height))
+row AFTERNOON Mincha ketanah [מנחה קטנה, EARLIER]: method_sentence(method_phrase_hours_after_sunrise(method_hours_9_5, method_basis_city_height))
+row AFTERNOON Plag hamincha [פלג המנחה, LATER]: method_rule_plag_before_tzeit
+row EVENING Shkia [שקיעה, EARLIER]: method_rule_sunset_height(51)
+row EVENING Tzeit hakochavim [צאת הכוכבים, LATER]: method_sentence(method_phrase_seasonal_minutes_after_sunset(13.5, method_basis_city_height))
+row EVENING Tzeit hakochavim (Rabbeinu Tam) [צאת הכוכבים (ר״ת), LATER]: method_rule_later_than_tzeit(method_phrase_seasonal_minutes_after_sunset(72, method_basis_city_height))
+row NIGHT Chatzot halaylah [חצות הלילה, EARLIER]: method_rule_chatzot_halaylah_12_hours
+row SHABBAT Havdalah [הבדלה, LATER]: method_sentence(method_phrase_minutes_after_sunset(30, method_basis_city_height))
+row SHABBAT Havdalah (Rabbeinu Tam) [הבדלה (ר״ת), LATER]: method_rule_later_than_havdalah(method_phrase_seasonal_minutes_after_sunset(72, method_basis_city_height))
+row FASTS Fast begins [תחילת הצום, EARLIER]: method_rule_at_dawn(method_phrase_seasonal_minutes_before_sunrise(72, method_basis_city_height))
+row FASTS Fast ends [סוף הצום, LATER]: method_sentence(method_phrase_minutes_after_sunset(20, method_basis_city_height))
+row TISHA_BAV Fast begins [תחילת הצום, EARLIER]: method_rule_tisha_bav_begins(method_basis_city_height)
+row TISHA_BAV Fast ends [סוף הצום, LATER]: method_sentence(method_phrase_minutes_after_sunset(20, method_basis_city_height))
+note method_note_rounding
+note method_note_candle_lighting
+=== details Be'er Sheva
+summary method_summary_sephardi
+summary method_summary_sephardi_israel(280)
+row MORNING Alot hashachar [עלות השחר, EARLIER]: method_sentence(method_phrase_seasonal_minutes_before_sunrise(72, method_basis_city_height))
+row MORNING Misheyakir (lechatchila) [משיכיר (לכתחילה), LATER]: method_sentence(method_phrase_seasonal_minutes_before_sunrise(60, method_basis_city_height))
+row MORNING Misheyakir (bedieved) [משיכיר (בדיעבד), LATER]: method_sentence(method_phrase_seasonal_minutes_before_sunrise(66, method_basis_city_height))
+row MORNING Netz hachama (sea level) [הנץ החמה (מישורי), LATER]: method_rule_sunrise_sea_level_others_height
+row MORNING Sof zman Shema (MGA) [סוף זמן שמע (מג״א), EARLIER]: method_sentence(method_phrase_hours_seasonal_minutes_day(3, 72, method_basis_city_height))
+row MORNING Sof zman Shema (GRA) [סוף זמן שמע (גר״א), EARLIER]: method_sentence(method_phrase_hours_after_sunrise(3, method_basis_city_height))
+row MORNING Sof zman tefillah (MGA) [סוף זמן תפילה (מג״א), EARLIER]: method_sentence(method_phrase_hours_seasonal_minutes_day(4, 72, method_basis_city_height))
+row MORNING Sof zman tefillah (GRA) [סוף זמן תפילה (גר״א), EARLIER]: method_sentence(method_phrase_hours_after_sunrise(4, method_basis_city_height))
+row AFTERNOON Chatzot hayom [חצות היום, EARLIER]: method_rule_chatzot_transit
+row AFTERNOON Mincha gedolah [מנחה גדולה, LATER]: method_sentence(method_phrase_hours_after_sunrise(method_hours_6_5, method_basis_city_height))
+row AFTERNOON Mincha ketanah [מנחה קטנה, EARLIER]: method_sentence(method_phrase_hours_after_sunrise(method_hours_9_5, method_basis_city_height))
+row AFTERNOON Plag hamincha [פלג המנחה, LATER]: method_rule_plag_before_tzeit
+row EVENING Shkia [שקיעה, EARLIER]: method_rule_sunset_height(280)
+row EVENING Tzeit hakochavim [צאת הכוכבים, LATER]: method_sentence(method_phrase_seasonal_minutes_after_sunset(13.5, method_basis_city_height))
+row EVENING Tzeit hakochavim (Rabbeinu Tam) [צאת הכוכבים (ר״ת), LATER]: method_rule_later_than_tzeit(method_phrase_seasonal_minutes_after_sunset(72, method_basis_city_height))
+row NIGHT Chatzot halaylah [חצות הלילה, EARLIER]: method_rule_chatzot_halaylah_12_hours
+row SHABBAT Havdalah [הבדלה, LATER]: method_sentence(method_phrase_minutes_after_sunset(30, method_basis_city_height))
+row SHABBAT Havdalah (Rabbeinu Tam) [הבדלה (ר״ת), LATER]: method_rule_later_than_havdalah(method_phrase_seasonal_minutes_after_sunset(72, method_basis_city_height))
+row FASTS Fast begins [תחילת הצום, EARLIER]: method_rule_at_dawn(method_phrase_seasonal_minutes_before_sunrise(72, method_basis_city_height))
+row FASTS Fast ends [סוף הצום, LATER]: method_sentence(method_phrase_minutes_after_sunset(20, method_basis_city_height))
+row TISHA_BAV Fast begins [תחילת הצום, EARLIER]: method_rule_tisha_bav_begins(method_basis_city_height)
+row TISHA_BAV Fast ends [סוף הצום, LATER]: method_sentence(method_phrase_minutes_after_sunset(20, method_basis_city_height))
+note method_note_rounding
+note method_note_candle_lighting
+=== details Beitar Illit
+summary method_summary_sephardi
+summary method_summary_sephardi_israel(675)
+row MORNING Alot hashachar [עלות השחר, EARLIER]: method_sentence(method_phrase_seasonal_minutes_before_sunrise(72, method_basis_city_height))
+row MORNING Misheyakir (lechatchila) [משיכיר (לכתחילה), LATER]: method_sentence(method_phrase_seasonal_minutes_before_sunrise(60, method_basis_city_height))
+row MORNING Misheyakir (bedieved) [משיכיר (בדיעבד), LATER]: method_sentence(method_phrase_seasonal_minutes_before_sunrise(66, method_basis_city_height))
+row MORNING Netz hachama (sea level) [הנץ החמה (מישורי), LATER]: method_rule_sunrise_sea_level_others_height
+row MORNING Sof zman Shema (MGA) [סוף זמן שמע (מג״א), EARLIER]: method_sentence(method_phrase_hours_seasonal_minutes_day(3, 72, method_basis_city_height))
+row MORNING Sof zman Shema (GRA) [סוף זמן שמע (גר״א), EARLIER]: method_sentence(method_phrase_hours_after_sunrise(3, method_basis_city_height))
+row MORNING Sof zman tefillah (MGA) [סוף זמן תפילה (מג״א), EARLIER]: method_sentence(method_phrase_hours_seasonal_minutes_day(4, 72, method_basis_city_height))
+row MORNING Sof zman tefillah (GRA) [סוף זמן תפילה (גר״א), EARLIER]: method_sentence(method_phrase_hours_after_sunrise(4, method_basis_city_height))
+row AFTERNOON Chatzot hayom [חצות היום, EARLIER]: method_rule_chatzot_transit
+row AFTERNOON Mincha gedolah [מנחה גדולה, LATER]: method_sentence(method_phrase_hours_after_sunrise(method_hours_6_5, method_basis_city_height))
+row AFTERNOON Mincha ketanah [מנחה קטנה, EARLIER]: method_sentence(method_phrase_hours_after_sunrise(method_hours_9_5, method_basis_city_height))
+row AFTERNOON Plag hamincha [פלג המנחה, LATER]: method_rule_plag_before_tzeit
+row EVENING Shkia [שקיעה, EARLIER]: method_rule_sunset_height(675)
+row EVENING Tzeit hakochavim [צאת הכוכבים, LATER]: method_sentence(method_phrase_seasonal_minutes_after_sunset(13.5, method_basis_city_height))
+row EVENING Tzeit hakochavim (Rabbeinu Tam) [צאת הכוכבים (ר״ת), LATER]: method_rule_later_than_tzeit(method_phrase_seasonal_minutes_after_sunset(72, method_basis_city_height))
+row NIGHT Chatzot halaylah [חצות הלילה, EARLIER]: method_rule_chatzot_halaylah_12_hours
+row SHABBAT Havdalah [הבדלה, LATER]: method_sentence(method_phrase_minutes_after_sunset(30, method_basis_city_height))
+row SHABBAT Havdalah (Rabbeinu Tam) [הבדלה (ר״ת), LATER]: method_rule_later_than_havdalah(method_phrase_seasonal_minutes_after_sunset(72, method_basis_city_height))
+row FASTS Fast begins [תחילת הצום, EARLIER]: method_rule_at_dawn(method_phrase_seasonal_minutes_before_sunrise(72, method_basis_city_height))
+row FASTS Fast ends [סוף הצום, LATER]: method_sentence(method_phrase_minutes_after_sunset(20, method_basis_city_height))
+row TISHA_BAV Fast begins [תחילת הצום, EARLIER]: method_rule_tisha_bav_begins(method_basis_city_height)
+row TISHA_BAV Fast ends [סוף הצום, LATER]: method_sentence(method_phrase_minutes_after_sunset(20, method_basis_city_height))
+note method_note_rounding
+note method_note_candle_lighting
+=== details Safed
+summary method_summary_sephardi
+summary method_summary_sephardi_israel(900)
+row MORNING Alot hashachar [עלות השחר, EARLIER]: method_sentence(method_phrase_seasonal_minutes_before_sunrise(72, method_basis_city_height))
+row MORNING Misheyakir (lechatchila) [משיכיר (לכתחילה), LATER]: method_sentence(method_phrase_seasonal_minutes_before_sunrise(60, method_basis_city_height))
+row MORNING Misheyakir (bedieved) [משיכיר (בדיעבד), LATER]: method_sentence(method_phrase_seasonal_minutes_before_sunrise(66, method_basis_city_height))
+row MORNING Netz hachama (sea level) [הנץ החמה (מישורי), LATER]: method_rule_sunrise_sea_level_others_height
+row MORNING Sof zman Shema (MGA) [סוף זמן שמע (מג״א), EARLIER]: method_sentence(method_phrase_hours_seasonal_minutes_day(3, 72, method_basis_city_height))
+row MORNING Sof zman Shema (GRA) [סוף זמן שמע (גר״א), EARLIER]: method_sentence(method_phrase_hours_after_sunrise(3, method_basis_city_height))
+row MORNING Sof zman tefillah (MGA) [סוף זמן תפילה (מג״א), EARLIER]: method_sentence(method_phrase_hours_seasonal_minutes_day(4, 72, method_basis_city_height))
+row MORNING Sof zman tefillah (GRA) [סוף זמן תפילה (גר״א), EARLIER]: method_sentence(method_phrase_hours_after_sunrise(4, method_basis_city_height))
+row AFTERNOON Chatzot hayom [חצות היום, EARLIER]: method_rule_chatzot_transit
+row AFTERNOON Mincha gedolah [מנחה גדולה, LATER]: method_sentence(method_phrase_hours_after_sunrise(method_hours_6_5, method_basis_city_height))
+row AFTERNOON Mincha ketanah [מנחה קטנה, EARLIER]: method_sentence(method_phrase_hours_after_sunrise(method_hours_9_5, method_basis_city_height))
+row AFTERNOON Plag hamincha [פלג המנחה, LATER]: method_rule_plag_before_tzeit
+row EVENING Shkia [שקיעה, EARLIER]: method_rule_sunset_height(900)
+row EVENING Tzeit hakochavim [צאת הכוכבים, LATER]: method_sentence(method_phrase_seasonal_minutes_after_sunset(13.5, method_basis_city_height))
+row EVENING Tzeit hakochavim (Rabbeinu Tam) [צאת הכוכבים (ר״ת), LATER]: method_rule_later_than_tzeit(method_phrase_seasonal_minutes_after_sunset(72, method_basis_city_height))
+row NIGHT Chatzot halaylah [חצות הלילה, EARLIER]: method_rule_chatzot_halaylah_12_hours
+row SHABBAT Havdalah [הבדלה, LATER]: method_sentence(method_phrase_minutes_after_sunset(30, method_basis_city_height))
+row SHABBAT Havdalah (Rabbeinu Tam) [הבדלה (ר״ת), LATER]: method_rule_later_than_havdalah(method_phrase_seasonal_minutes_after_sunset(72, method_basis_city_height))
+row FASTS Fast begins [תחילת הצום, EARLIER]: method_rule_at_dawn(method_phrase_seasonal_minutes_before_sunrise(72, method_basis_city_height))
+row FASTS Fast ends [סוף הצום, LATER]: method_sentence(method_phrase_minutes_after_sunset(20, method_basis_city_height))
+row TISHA_BAV Fast begins [תחילת הצום, EARLIER]: method_rule_tisha_bav_begins(method_basis_city_height)
+row TISHA_BAV Fast ends [סוף הצום, LATER]: method_sentence(method_phrase_minutes_after_sunset(20, method_basis_city_height))
+note method_note_rounding
+note method_note_candle_lighting
+=== details New York, London, Anchorage, Reykjavik, Bodø, Tromsø, Melbourne, Johannesburg
+summary method_summary_sephardi
+summary method_summary_sephardi_abroad
+row MORNING Alot hashachar [עלות השחר, EARLIER]: method_sentence(method_phrase_seasonal_minutes_before_sunrise(72, method_basis_sea_level))
+row MORNING Misheyakir (lechatchila) [משיכיר (לכתחילה), LATER]: method_sentence(method_phrase_seasonal_minutes_before_sunrise(60, method_basis_sea_level))
+row MORNING Misheyakir (bedieved) [משיכיר (בדיעבד), LATER]: method_sentence(method_phrase_seasonal_minutes_before_sunrise(66, method_basis_sea_level))
+row MORNING Netz hachama (sea level) [הנץ החמה (מישורי), LATER]: method_rule_sea_level
+row MORNING Sof zman Shema (MGA) [סוף זמן שמע (מג״א), EARLIER]: method_sentence(method_phrase_hours_seasonal_minutes_day(3, 72, method_basis_sea_level))
+row MORNING Sof zman Shema (GRA) [סוף זמן שמע (גר״א), EARLIER]: method_sentence(method_phrase_hours_after_sunrise(3, method_basis_sea_level))
+row MORNING Sof zman tefillah (MGA) [סוף זמן תפילה (מג״א), EARLIER]: method_sentence(method_phrase_hours_seasonal_minutes_day(4, 72, method_basis_sea_level))
+row MORNING Sof zman tefillah (GRA) [סוף זמן תפילה (גר״א), EARLIER]: method_sentence(method_phrase_hours_after_sunrise(4, method_basis_sea_level))
+row AFTERNOON Chatzot hayom [חצות היום, EARLIER]: method_rule_chatzot_transit
+row AFTERNOON Mincha gedolah [מנחה גדולה, LATER]: method_sentence(method_phrase_hours_after_sunrise(method_hours_6_5, method_basis_sea_level))
+row AFTERNOON Mincha ketanah [מנחה קטנה, EARLIER]: method_sentence(method_phrase_hours_after_sunrise(method_hours_9_5, method_basis_sea_level))
+row AFTERNOON Plag hamincha [פלג המנחה, LATER]: method_rule_plag_before_tzeit
+row EVENING Shkia [שקיעה, EARLIER]: method_rule_sea_level
+row EVENING Tzeit hakochavim [צאת הכוכבים, LATER]: method_sentence(method_phrase_seasonal_minutes_after_sunset(13.5, method_basis_sea_level))
+row EVENING Tzeit hakochavim (Rabbeinu Tam) [צאת הכוכבים (ר״ת), LATER]: method_rule_later_than_tzeit(method_phrase_seasonal_minutes_after_sunset(72, method_basis_sea_level))
+row NIGHT Chatzot halaylah [חצות הלילה, EARLIER]: method_rule_chatzot_halaylah_12_hours
+row SHABBAT Havdalah [הבדלה, LATER]: method_sentence(method_phrase_degrees(7.165))
+row SHABBAT Havdalah (Rabbeinu Tam) [הבדלה (ר״ת), LATER]: method_rule_later_than_havdalah(method_phrase_seasonal_minutes_after_sunset(72, method_basis_sea_level))
+row FASTS Fast begins [תחילת הצום, EARLIER]: method_rule_at_dawn(method_phrase_seasonal_minutes_before_sunrise(72, method_basis_sea_level))
+row FASTS Fast ends [סוף הצום, LATER]: method_sentence(method_phrase_minutes_after_sunset(20, method_basis_sea_level))
+row TISHA_BAV Fast begins [תחילת הצום, EARLIER]: method_rule_tisha_bav_begins(method_basis_sea_level)
+row TISHA_BAV Fast ends [סוף הצום, LATER]: method_sentence(method_phrase_minutes_after_sunset(20, method_basis_sea_level))
+note method_note_not_shown
+note method_note_rounding
+note method_note_candle_lighting
+=== days Jerusalem: Alot hashachar | Misheyakir (lechatchila) | Misheyakir (bedieved) | Netz hachama (sea level) | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+2026-09-13 05:02/EM 05:15/L[Misheyakir]M 05:09/LM 06:22/L[Netz hachama]M 08:48/EM 09:26/EM 10:03/EM 10:29/EM 12:35/EA 13:07/LA 16:14/EA 17:48/LA 18:52/EE 19:07/LE 20:08/LE 2026-09-14T00:35/EN | light - havdalah 19:23/L rt 20:08/L lightInstant null | nofast | noend | start 29820473
+2026-09-14 05:02/EM 05:16/L[Misheyakir]M 05:10/LM 06:23/L[Netz hachama]M 08:48/EM 09:26/EM 10:03/EM 10:29/EM 12:34/EA 13:06/LA 16:14/EA 17:47/LA 18:50/EE 19:05/LE 20:07/LE 2026-09-15T00:34/EN | light - havdalah - rt - lightInstant null | fast 05:02/E 19:11/L - null false | noend | start 29821912
+2026-12-19 05:27/EM 05:38/L[Misheyakir]M 05:33/LM 06:34/L[Netz hachama]M 08:31/EM 09:02/EM 09:33/EM 09:53/EM 11:36/EA 12:02/LA 14:35/EA 15:51/LA 16:43/EE 16:55/LE 17:45/LE 23:36/EN | light - havdalah 17:14/L rt 17:45/L lightInstant null | nofast | noend | start 29960082
+2026-12-20 05:28/EM 05:39/L[Misheyakir]M 05:34/LM 06:35/L[Netz hachama]M 08:32/EM 09:03/EM 09:33/EM 09:54/EM 11:36/EA 12:03/LA 14:35/EA 15:52/LA 16:43/EE 16:56/LE 17:46/LE 23:36/EN | light - havdalah - rt - lightInstant null | fast 05:28/E 17:04/L - null false | noend | start 29961523
+2026-12-21 05:28/EM 05:40/L[Misheyakir]M 05:34/LM 06:35/L[Netz hachama]M 08:32/EM 09:03/EM 09:34/EM 09:54/EM 11:37/EA 12:03/LA 14:36/EA 15:52/LA 16:44/EE 16:56/LE 17:46/LE 23:37/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 29962963
+2027-03-14 04:34/EM 04:47/L[Misheyakir]M 04:41/LM 05:52/L[Netz hachama]M 08:11/EM 08:47/EM 09:23/EM 09:48/EM 11:48/EA 12:19/LA 15:19/EA 16:49/LA 17:50/EE 18:04/LE 19:03/LE 23:48/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30082549
+2027-03-21 04:24/EM 04:37/L[Misheyakir]M 04:31/LM 05:43/L[Netz hachama]M 08:05/EM 08:42/EM 09:19/EM 09:43/EM 11:46/EA 12:18/LA 15:21/EA 16:53/LA 17:55/EE 18:10/LE 19:09/LE 23:46/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30092634
+2027-03-22 04:22/EM 04:36/L[Misheyakir]M 04:29/LM 05:41/L[Netz hachama]M 08:04/EM 08:41/EM 09:18/EM 09:43/EM 11:46/EA 12:18/LA 15:21/EA 16:53/LA 17:55/EE 18:10/LE 19:10/LE 23:46/EN | light - havdalah - rt - lightInstant null | fast 04:22/E 18:16/L - null false | noend | start 30094075
+2027-03-26 05:16/EM 05:30/L[Misheyakir]M 05:24/LM 06:36/L[Netz hachama]M 09:01/EM 09:38/EM 10:15/EM 10:40/EM 12:44/EA 13:17/LA 16:23/EA 17:55/LA 18:58/EE 19:13/LE 20:14/LE 2027-03-27T00:44/EN | light 18:18/E BeforeSunset havdalah - rt - lightInstant 30101238 | nofast | end 2027-03-27 2027-03-27T19:30/L false 2027-03-27 | start 30099837
+2027-03-28 05:13/EM 05:27/L[Misheyakir]M 05:21/LM 06:34/L[Netz hachama]M 08:59/EM 09:36/EM 10:14/EM 10:39/EM 12:44/EA 13:16/LA 16:23/EA 17:56/LA 18:59/EE 19:15/LE 20:16/LE 2027-03-29T00:44/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30102719
+2027-04-04 05:03/EM 05:17/L[Misheyakir]M 05:11/LM 06:25/L[Netz hachama]M 08:53/EM 09:31/EM 10:09/EM 10:35/EM 12:42/EA 13:15/LA 16:25/EA 18:00/LA 19:04/EE 19:20/LE 20:22/LE 2027-04-05T00:42/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30112804
+2027-04-21 04:40/EM 04:54/L[Misheyakir]M 04:47/LM 06:05/L[Netz hachama]M 08:39/EM 09:19/EM 09:58/EM 10:25/EM 12:37/EA 13:12/LA 16:30/EA 18:09/LA 19:16/EE 19:32/LE 20:37/LE 2027-04-22T00:37/EN | light 18:36/E BeforeSunset havdalah - rt - lightInstant 30138696 | nofast | end 2027-04-22 2027-04-22T19:48/L true 2027-04-22 | start 30137295
+2027-06-21 04:02/EM 04:18/L[Misheyakir]M 04:11/LM 05:35/L[Netz hachama]M 08:21/EM 09:05/EM 09:48/EM 10:17/EM 12:40/EA 13:17/LA 16:52/EA 18:39/LA 19:52/EE 20:09/LE 21:19/LE 2027-06-22T00:40/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30225172
+2027-07-21 04:18/EM 04:33/L[Misheyakir]M 04:26/LM 05:48/L[Netz hachama]M 08:31/EM 09:14/EM 09:56/EM 10:24/EM 12:45/EA 13:21/LA 16:51/EA 18:36/LA 19:47/EE 20:04/LE 21:13/LE 2027-07-22T00:45/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30268368
+2027-07-22 04:19/EM 04:34/L[Misheyakir]M 04:27/LM 05:49/L[Netz hachama]M 08:32/EM 09:14/EM 09:56/EM 10:24/EM 12:45/EA 13:21/LA 16:51/EA 18:36/LA 19:47/EE 20:04/LE 21:12/LE 2027-07-23T00:45/EN | light - havdalah - rt - lightInstant null | fast 04:19/E 20:08/L - null false | noend | start 30269807
+2027-08-11 04:35/EM 04:49/L[Misheyakir]M 04:42/LM 06:02/L[Netz hachama]M 08:39/EM 09:20/EM 10:01/EM 10:28/EM 12:44/EA 13:19/LA 16:41/EA 18:23/LA 19:31/EE 19:47/LE 20:54/LE 2027-08-12T00:44/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30298592
+2027-08-12 04:36/EM 04:50/L[Misheyakir]M 04:43/LM 06:02/L[Netz hachama]M 08:40/EM 09:20/EM 10:01/EM 10:28/EM 12:44/EA 13:18/LA 16:41/EA 18:22/LA 19:30/EE 19:46/LE 20:53/LE 2027-08-13T00:44/EN | light - havdalah - rt - lightInstant null | fast 2027-08-11T19:31/E 19:51/L - null true | noend | start 30300031
+2027-09-23 05:09/EM 05:23/L[Misheyakir]M 05:17/LM 06:28/L[Netz hachama]M 08:50/EM 09:27/EM 10:04/EM 10:28/EM 12:31/EA 13:03/LA 16:06/EA 17:37/LA 18:39/EE 18:54/LE 19:53/LE 2027-09-24T00:31/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30360460
+2029-07-21 04:18/EM 04:33/L[Misheyakir]M 04:26/LM 05:48/L[Netz hachama]M 08:32/EM 09:14/EM 09:56/EM 10:24/EM 12:45/EA 13:21/LA 16:51/EA 18:36/LA 19:47/EE 20:04/LE 21:13/LE 2029-07-22T00:45/EN | light - havdalah 20:18/L rt 21:13/L lightInstant null | nofast | noend | start 31321008
+2029-07-22 04:19/EM 04:34/L[Misheyakir]M 04:27/LM 05:49/L[Netz hachama]M 08:32/EM 09:14/EM 09:56/EM 10:24/EM 12:45/EA 13:21/LA 16:51/EA 18:36/LA 19:47/EE 20:03/LE 21:12/LE 2029-07-23T00:45/EN | light - havdalah - rt - lightInstant null | fast 2029-07-21T19:47/E 20:08/L - null true | noend | start 31322447
+scan 2026-09-01..2032-07-18 (765 days) sha256 f1e7fd6e5f51c30697d8223e1c1924f0579a4baa7d4f4545caee702d7d824ba2
+=== days Tiberias: Alot hashachar | Misheyakir (lechatchila) | Misheyakir (bedieved) | Netz hachama (sea level) | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 f9538b63975a52d6ccef758410b961e915aa772f38d383fb832907dd7f337041
+=== days Tel Aviv: Alot hashachar | Misheyakir (lechatchila) | Misheyakir (bedieved) | Netz hachama (sea level) | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 8becf82df37624a6afdf65d29a01bdfde4bfa77cf649b5be793a8667dedb2d4a
+=== days Bnei Brak: Alot hashachar | Misheyakir (lechatchila) | Misheyakir (bedieved) | Netz hachama (sea level) | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+2026-09-13 05:07/EM 05:20/L[Misheyakir]M 05:14/LM 06:24/L[Netz hachama]M 08:51/EM 09:29/EM 10:06/EM 10:31/EM 12:36/EA 13:08/LA 16:14/EA 17:47/LA 18:50/EE 19:05/LE 20:06/LE 2026-09-14T00:36/EN | light - havdalah 19:21/L rt 20:06/L lightInstant null | nofast | noend | start 29820471
+2026-09-14 05:08/EM 05:21/L[Misheyakir]M 05:15/LM 06:24/L[Netz hachama]M 08:52/EM 09:29/EM 10:06/EM 10:31/EM 12:36/EA 13:08/LA 16:13/EA 17:46/LA 18:49/EE 19:04/LE 20:04/LE 2026-09-15T00:36/EN | light - havdalah - rt - lightInstant null | fast 05:08/E 19:10/L - null false | noend | start 29821910
+2026-12-19 05:34/EM 05:45/L[Misheyakir]M 05:40/LM 06:37/L[Netz hachama]M 08:36/EM 09:06/EM 09:36/EM 09:56/EM 11:37/EA 12:03/LA 14:34/EA 15:49/LA 16:40/EE 16:52/LE 17:41/LE 23:37/EN | light - havdalah 17:11/L rt 17:41/L lightInstant null | nofast | noend | start 29960080
+2026-12-20 05:34/EM 05:46/L[Misheyakir]M 05:40/LM 06:37/L[Netz hachama]M 08:36/EM 09:06/EM 09:37/EM 09:57/EM 11:38/EA 12:04/LA 14:34/EA 15:50/LA 16:40/EE 16:53/LE 17:42/LE 23:38/EN | light - havdalah - rt - lightInstant null | fast 05:34/E 17:01/L - null false | noend | start 29961520
+2026-12-21 05:35/EM 05:46/L[Misheyakir]M 05:41/LM 06:38/L[Netz hachama]M 08:37/EM 09:07/EM 09:37/EM 09:57/EM 11:38/EA 12:04/LA 14:35/EA 15:50/LA 16:41/EE 16:53/LE 17:42/LE 23:38/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 29962960
+2027-03-14 04:39/EM 04:52/L[Misheyakir]M 04:46/LM 05:53/L[Netz hachama]M 08:15/EM 08:50/EM 09:26/EM 09:50/EM 11:49/EA 12:21/LA 15:19/EA 16:48/LA 17:48/EE 18:03/LE 19:01/LE 23:49/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30082548
+2027-03-21 04:29/EM 04:42/L[Misheyakir]M 04:36/LM 05:44/L[Netz hachama]M 08:08/EM 08:45/EM 09:21/EM 09:46/EM 11:47/EA 12:19/LA 15:21/EA 16:52/LA 17:53/EE 18:08/LE 19:07/LE 23:47/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30092632
+2027-03-22 04:28/EM 04:41/L[Misheyakir]M 04:35/LM 05:43/L[Netz hachama]M 08:07/EM 08:44/EM 09:21/EM 09:45/EM 11:47/EA 12:19/LA 15:21/EA 16:52/LA 17:54/EE 18:09/LE 19:08/LE 23:47/EN | light - havdalah - rt - lightInstant null | fast 04:28/E 18:15/L - null false | noend | start 30094073
+2027-03-26 05:22/EM 05:35/L[Misheyakir]M 05:29/LM 06:38/L[Netz hachama]M 09:04/EM 09:41/EM 10:18/EM 10:43/EM 12:46/EA 13:18/LA 16:22/EA 17:54/LA 18:57/EE 19:11/LE 20:12/LE 2027-03-27T00:46/EN | light 18:34/E BeforeSunset havdalah - rt - lightInstant 30101254 | nofast | end 2027-03-27 2027-03-27T19:28/L false 2027-03-27 | start 30099836
+2027-03-28 05:19/EM 05:32/L[Misheyakir]M 05:26/LM 06:35/L[Netz hachama]M 09:02/EM 09:39/EM 10:17/EM 10:41/EM 12:45/EA 13:18/LA 16:23/EA 17:55/LA 18:58/EE 19:13/LE 20:13/LE 2027-03-29T00:45/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30102717
+2027-04-04 05:08/EM 05:22/L[Misheyakir]M 05:16/LM 06:26/L[Netz hachama]M 08:56/EM 09:34/EM 10:12/EM 10:37/EM 12:43/EA 13:16/LA 16:25/EA 17:59/LA 19:03/EE 19:18/LE 20:20/LE 2027-04-05T00:43/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30112802
+2027-04-21 04:45/EM 04:59/L[Misheyakir]M 04:52/LM 06:06/L[Netz hachama]M 08:42/EM 09:22/EM 10:01/EM 10:27/EM 12:39/EA 13:13/LA 16:30/EA 18:08/LA 19:15/EE 19:30/LE 20:35/LE 2027-04-22T00:39/EN | light 18:51/E BeforeSunset havdalah - rt - lightInstant 30138711 | nofast | end 2027-04-22 2027-04-22T19:46/L true 2027-04-22 | start 30137294
+2027-06-21 04:07/EM 04:23/L[Misheyakir]M 04:15/LM 05:35/L[Netz hachama]M 08:25/EM 09:07/EM 09:50/EM 10:19/EM 12:42/EA 13:19/LA 16:52/EA 18:39/LA 19:51/EE 20:08/LE 21:18/LE 2027-06-22T00:42/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30225171
+2027-07-21 04:23/EM 04:38/L[Misheyakir]M 04:31/LM 05:49/L[Netz hachama]M 08:35/EM 09:17/EM 09:59/EM 10:27/EM 12:47/EA 13:22/LA 16:51/EA 18:35/LA 19:46/EE 20:03/LE 21:11/LE 2027-07-22T00:47/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30268367
+2027-07-22 04:24/EM 04:39/L[Misheyakir]M 04:32/LM 05:50/L[Netz hachama]M 08:35/EM 09:17/EM 09:59/EM 10:27/EM 12:47/EA 13:22/LA 16:51/EA 18:35/LA 19:46/EE 20:02/LE 21:10/LE 2027-07-23T00:47/EN | light - havdalah - rt - lightInstant null | fast 04:24/E 20:07/L - null false | noend | start 30269806
+2027-08-11 04:40/EM 04:54/L[Misheyakir]M 04:47/LM 06:03/L[Netz hachama]M 08:42/EM 09:23/EM 10:03/EM 10:30/EM 12:45/EA 13:20/LA 16:41/EA 18:22/LA 19:30/EE 19:46/LE 20:52/LE 2027-08-12T00:45/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30298591
+2027-08-12 04:40/EM 04:55/L[Misheyakir]M 04:48/LM 06:03/L[Netz hachama]M 08:43/EM 09:23/EM 10:04/EM 10:30/EM 12:45/EA 13:20/LA 16:41/EA 18:21/LA 19:29/EE 19:45/LE 20:51/LE 2027-08-13T00:45/EN | light - havdalah - rt - lightInstant null | fast 2027-08-11T19:30/E 19:50/L - null true | noend | start 30300030
+2027-09-23 05:15/EM 05:28/L[Misheyakir]M 05:22/LM 06:30/L[Netz hachama]M 08:54/EM 09:30/EM 10:07/EM 10:31/EM 12:33/EA 13:04/LA 16:05/EA 17:36/LA 18:37/EE 18:52/LE 19:51/LE 2027-09-24T00:33/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30360459
+2029-07-21 04:23/EM 04:38/L[Misheyakir]M 04:31/LM 05:49/L[Netz hachama]M 08:35/EM 09:17/EM 09:59/EM 10:27/EM 12:47/EA 13:22/LA 16:51/EA 18:35/LA 19:46/EE 20:03/LE 21:11/LE 2029-07-22T00:47/EN | light - havdalah 20:17/L rt 21:11/L lightInstant null | nofast | noend | start 31321006
+2029-07-22 04:24/EM 04:39/L[Misheyakir]M 04:32/LM 05:50/L[Netz hachama]M 08:35/EM 09:17/EM 09:59/EM 10:27/EM 12:47/EA 13:22/LA 16:51/EA 18:35/LA 19:45/EE 20:02/LE 21:10/LE 2029-07-23T00:47/EN | light - havdalah - rt - lightInstant null | fast 2029-07-21T19:46/E 20:06/L - null true | noend | start 31322446
+scan 2026-09-01..2032-07-18 (765 days) sha256 725e072d2c229951d1cb686c92ff1ada062300ee8016e888251efb73229b576b
+=== days Be'er Sheva: Alot hashachar | Misheyakir (lechatchila) | Misheyakir (bedieved) | Netz hachama (sea level) | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 021fa6322db2d90753097f841af9ca947b39a9b841defd3cf79c90dbbf31660d
+=== days Beitar Illit: Alot hashachar | Misheyakir (lechatchila) | Misheyakir (bedieved) | Netz hachama (sea level) | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 902092b8c02a4fd8cc689ff47fb2d13bb5fce27832b2a388d2fd8d9770d017a4
+=== days Safed: Alot hashachar | Misheyakir (lechatchila) | Misheyakir (bedieved) | Netz hachama (sea level) | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 be6f2c191edf02f2894a2016017d27ed7b39f6dedcccc36b0c0b0ad07d28fa6c
+=== days Haifa: Alot hashachar | Misheyakir (lechatchila) | Misheyakir (bedieved) | Netz hachama (sea level) | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 7038f61cd17f22ecfbceb1a2a0fb4af7c9f80c64aeaf4cc02716549a2d0ae7c4
+=== days Fix near Beit Shemesh: Alot hashachar | Misheyakir (lechatchila) | Misheyakir (bedieved) | Netz hachama (sea level) | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 a81f41c40a2ccbe2fd8a154f64bba82346320dd480a756a714a48b2a8fa3274a
+=== days New York: Alot hashachar | Misheyakir (lechatchila) | Misheyakir (bedieved) | Netz hachama (sea level) | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+2026-09-13 05:19/EM 05:33/L[Misheyakir]M 05:26/LM 06:35/L[Netz hachama]M 09:05/EM 09:43/EM 10:20/EM 10:45/EM 12:51/EA 13:23/LA 16:31/EA 18:04/LA 19:08/EE 19:23/LE 20:24/LE 2026-09-14T00:51/EN | light - havdalah 19:43/L rt 20:24/L lightInstant null | nofast | noend | start 29820909
+2026-09-14 05:20/EM 05:34/L[Misheyakir]M 05:27/LM 06:36/L[Netz hachama]M 09:05/EM 09:43/EM 10:21/EM 10:46/EM 12:51/EA 13:23/LA 16:30/EA 18:03/LA 19:06/EE 19:21/LE 20:22/LE 2026-09-15T00:51/EN | light - havdalah - rt - lightInstant null | fast 05:20/E 19:27/L - null false | noend | start 29822348
+2026-12-19 06:19/EM 06:30/L[Misheyakir]M 06:25/LM 07:16/L[Netz hachama]M 09:06/EM 09:34/EM 10:02/EM 10:20/EM 11:53/EA 12:17/LA 14:35/EA 15:44/LA 16:30/EE 16:42/LE 17:27/LE 23:53/EN | light - havdalah 17:09/L rt 17:27/L lightInstant null | nofast | noend | start 29960490
+2026-12-20 06:20/EM 06:30/L[Misheyakir]M 06:26/LM 07:17/L[Netz hachama]M 09:07/EM 09:34/EM 10:02/EM 10:21/EM 11:53/EA 12:17/LA 14:35/EA 15:44/LA 16:31/EE 16:42/LE 17:27/LE 23:53/EN | light - havdalah - rt - lightInstant null | fast 06:20/E 16:52/L - null false | noend | start 29961930
+2026-12-21 06:21/EM 06:31/L[Misheyakir]M 06:26/LM 07:17/L[Netz hachama]M 09:07/EM 09:35/EM 10:03/EM 10:21/EM 11:54/EA 12:18/LA 14:36/EA 15:45/LA 16:31/EE 16:43/LE 17:28/LE 23:54/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 29963371
+2027-03-14 05:58/EM 06:11/L[Misheyakir]M 06:05/LM 07:10/L[Netz hachama]M 09:31/EM 10:07/EM 10:43/EM 11:06/EM 13:05/EA 13:36/LA 16:33/EA 18:01/LA 19:01/EE 19:15/LE 20:13/LE 2027-03-15T01:05/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30082980
+2027-03-21 05:44/EM 05:58/L[Misheyakir]M 05:52/LM 06:59/L[Netz hachama]M 09:24/EM 10:00/EM 10:37/EM 11:01/EM 13:03/EA 13:34/LA 16:36/EA 18:07/LA 19:09/EE 19:23/LE 20:23/LE 2027-03-22T01:03/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30093067
+2027-03-22 05:42/EM 05:56/L[Misheyakir]M 05:50/LM 06:57/L[Netz hachama]M 09:23/EM 09:59/EM 10:36/EM 11:00/EM 13:02/EA 13:34/LA 16:37/EA 18:08/LA 19:10/EE 19:24/LE 20:24/LE 2027-03-23T01:02/EN | light - havdalah - rt - lightInstant null | fast 05:42/E 19:31/L - null false | noend | start 30094509
+2027-03-26 05:35/EM 05:48/L[Misheyakir]M 05:42/LM 06:50/L[Netz hachama]M 09:18/EM 09:55/EM 10:33/EM 10:57/EM 13:01/EA 13:34/LA 16:39/EA 18:11/LA 19:14/EE 19:29/LE 20:29/LE 2027-03-27T01:01/EN | light 18:56/E BeforeSunset havdalah - rt - lightInstant 30101696 | nofast | end 2027-03-27 2027-03-27T19:50/L false 2027-03-27 | start 30100273
+2027-03-28 05:31/EM 05:44/L[Misheyakir]M 05:38/LM 06:47/L[Netz hachama]M 09:16/EM 09:53/EM 10:31/EM 10:56/EM 13:01/EA 13:33/LA 16:40/EA 18:13/LA 19:16/EE 19:31/LE 20:32/LE 2027-03-29T01:01/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30103155
+2027-04-04 05:18/EM 05:31/L[Misheyakir]M 05:25/LM 06:35/L[Netz hachama]M 09:08/EM 09:47/EM 10:25/EM 10:51/EM 12:58/EA 13:32/LA 16:43/EA 18:19/LA 19:23/EE 19:39/LE 20:41/LE 2027-04-05T00:58/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30113242
+2027-04-21 04:47/EM 05:01/L[Misheyakir]M 04:55/LM 06:09/L[Netz hachama]M 08:51/EM 09:31/EM 10:12/EM 10:39/EM 12:54/EA 13:29/LA 16:52/EA 18:33/LA 19:41/EE 19:57/LE 21:03/LE 2027-04-22T00:54/EN | light 19:23/E BeforeSunset havdalah - rt - lightInstant 30139163 | nofast | end 2027-04-24 2027-04-24T20:21/L true 2027-04-24 | start 30137740
+2027-06-21 03:54/EM 04:10/L[Misheyakir]M 04:02/LM 05:25/L[Netz hachama]M 08:26/EM 09:11/EM 09:56/EM 10:26/EM 12:57/EA 13:36/LA 17:22/EA 19:14/LA 20:30/EE 20:48/LE 22:02/LE 2027-06-22T00:57/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30225630
+2027-07-21 04:14/EM 04:30/L[Misheyakir]M 04:22/LM 05:43/L[Netz hachama]M 08:38/EM 09:22/EM 10:06/EM 10:35/EM 13:02/EA 13:39/LA 17:18/EA 19:07/LA 20:21/EE 20:39/LE 21:50/LE 2027-07-22T01:02/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30268822
+2027-07-22 04:15/EM 04:31/L[Misheyakir]M 04:23/LM 05:44/L[Netz hachama]M 08:38/EM 09:22/EM 10:06/EM 10:35/EM 13:02/EA 13:39/LA 17:18/EA 19:07/LA 20:21/EE 20:38/LE 21:49/LE 2027-07-23T01:02/EN | light - havdalah - rt - lightInstant null | fast 04:15/E 20:42/L - null false | noend | start 30270261
+2027-08-11 04:38/EM 04:53/L[Misheyakir]M 04:46/LM 06:03/L[Netz hachama]M 08:49/EM 09:31/EM 10:13/EM 10:41/EM 13:01/EA 13:36/LA 17:05/EA 18:49/LA 19:59/EE 20:16/LE 21:24/LE 2027-08-12T01:01/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30299040
+2027-08-12 04:39/EM 04:54/L[Misheyakir]M 04:47/LM 06:04/L[Netz hachama]M 08:50/EM 09:31/EM 10:13/EM 10:41/EM 13:01/EA 13:36/LA 17:04/EA 18:47/LA 19:58/EE 20:14/LE 21:22/LE 2027-08-13T01:01/EN | light - havdalah - rt - lightInstant null | fast 2027-08-11T19:59/E 20:19/L - null true | noend | start 30300479
+2027-09-23 05:31/EM 05:44/L[Misheyakir]M 05:38/LM 06:45/L[Netz hachama]M 09:09/EM 09:46/EM 10:22/EM 10:46/EM 12:48/EA 13:19/LA 16:20/EA 17:50/LA 18:51/EE 19:06/LE 20:05/LE 2027-09-24T00:48/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30360893
+2029-07-21 04:15/EM 04:30/L[Misheyakir]M 04:23/LM 05:43/L[Netz hachama]M 08:38/EM 09:22/EM 10:06/EM 10:35/EM 13:02/EA 13:39/LA 17:18/EA 19:07/LA 20:21/EE 20:38/LE 21:50/LE 2029-07-22T01:02/EN | light - havdalah 21:01/L rt 21:50/L lightInstant null | nofast | noend | start 31321462
+2029-07-22 04:16/EM 04:31/L[Misheyakir]M 04:24/LM 05:44/L[Netz hachama]M 08:39/EM 09:23/EM 10:06/EM 10:36/EM 13:02/EA 13:39/LA 17:18/EA 19:06/LA 20:20/EE 20:38/LE 21:49/LE 2029-07-23T01:02/EN | light - havdalah - rt - lightInstant null | fast 2029-07-21T20:21/E 20:41/L - null true | noend | start 31322901
+scan 2026-09-01..2032-07-18 (765 days) sha256 3790206b85d135848134ae05cbb310df44d2c5f9dd458fb2d4e8ca9fcc46c44b
+=== days London: Alot hashachar | Misheyakir (lechatchila) | Misheyakir (bedieved) | Netz hachama (sea level) | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 df78f5ef7ac1131591b216ba75bc81a1e35fd44ffc0fea3751260071460b4a97
+=== days Anchorage: Alot hashachar | Misheyakir (lechatchila) | Misheyakir (bedieved) | Netz hachama (sea level) | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 8e8899ec26e75859d81b4aa7a3351229f8ad48501f2b31456a48eff47c16ef3b
+=== days Reykjavik: Alot hashachar | Misheyakir (lechatchila) | Misheyakir (bedieved) | Netz hachama (sea level) | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 9d6de96cdbc21a02fcde8ea54dfd06f02707308f3cd25d617e73a779c2d86a85
+=== days Bodø: Alot hashachar | Misheyakir (lechatchila) | Misheyakir (bedieved) | Netz hachama (sea level) | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 8227ce5f3c2727ed466112439bd02222d6a461950cc3690474bcae78adfe0e0c
+=== days Tromsø: Alot hashachar | Misheyakir (lechatchila) | Misheyakir (bedieved) | Netz hachama (sea level) | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+2026-09-13 04:27/EM 04:41/L[Misheyakir]M 04:34/LM 05:50/L[Netz hachama]M 08:33/EM 09:14/EM 09:54/EM 10:22/EM 12:40/EA 13:14/LA 16:38/EA 18:19/LA 19:28/EE 19:45/LE 20:51/LE 2026-09-14T00:40/EN | light - havdalah 20:48/L rt 20:51/L lightInstant null | nofast | noend | start 29820573
+2026-09-14 04:31/EM 04:46/L[Misheyakir]M 04:39/LM 05:54/L[Netz hachama]M 08:35/EM 09:15/EM 09:56/EM 10:23/EM 12:39/EA 13:13/LA 16:35/EA 18:15/LA 19:24/EE 19:40/LE 20:46/LE 2026-09-15T00:39/EN | light - havdalah - rt - lightInstant null | fast 04:31/E 19:45/L - null false | noend | start 29822008
+2026-12-19 - - - - - - - - 11:41/EA - - - - - - 23:41/EN | light - havdalah - rt - lightInstant null | nofast | noend | nostart
+2026-12-20 - - - - - - - - 11:41/EA - - - - - - 23:41/EN | light - havdalah - rt - lightInstant null | fast - - - null false | noend | nostart
+2026-12-21 - - - - - - - - 11:42/EA - - - - - - 23:42/EN | light - havdalah - rt - lightInstant null | nofast | noend | nostart
+2027-03-14 05:03/EM 05:16/L[Misheyakir]M 05:10/LM 06:13/L[Netz hachama]M 08:29/EM 09:03/EM 09:37/EM 10:00/EM 11:53/EA 12:23/LA 15:14/EA 16:39/LA 17:36/EE 17:50/LE 18:46/LE 23:53/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30082592
+2027-03-21 04:26/EM 04:39/L[Misheyakir]M 04:33/LM 05:41/L[Netz hachama]M 08:09/EM 08:46/EM 09:23/EM 09:48/EM 11:51/EA 12:24/LA 15:29/EA 17:02/LA 18:04/EE 18:19/LE 19:19/LE 23:51/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30092700
+2027-03-22 04:20/EM 04:34/L[Misheyakir]M 04:27/LM 05:36/L[Netz hachama]M 08:06/EM 08:44/EM 09:21/EM 09:46/EM 11:51/EA 12:24/LA 15:31/EA 17:05/LA 18:08/EE 18:23/LE 19:24/LE 23:51/EN | light - havdalah - rt - lightInstant null | fast 04:20/E 18:29/L - null false | noend | start 30094144
+2027-03-26 03:58/EM 04:13/L[Misheyakir]M 04:06/LM 05:18/L[Netz hachama]M 07:55/EM 08:34/EM 09:13/EM 09:39/EM 11:49/EA 12:24/LA 15:40/EA 17:18/LA 18:24/EE 18:40/LE 19:44/LE 23:49/EN | light 18:06/E BeforeSunset havdalah - rt - lightInstant 30101346 | nofast | end 2027-03-27 2027-03-27T19:47/L false 2027-03-27 | start 30099920
+2027-03-28 04:48/EM 05:02/L[Misheyakir]M 04:55/LM 06:09/L[Netz hachama]M 08:49/EM 09:29/EM 10:09/EM 10:36/EM 12:49/EA 13:24/LA 16:45/EA 18:24/LA 19:32/EE 19:48/LE 20:53/LE 2027-03-29T00:49/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30102808
+2027-04-04 04:09/EM 04:25/L[Misheyakir]M 04:17/LM 05:37/L[Netz hachama]M 08:29/EM 09:12/EM 09:55/EM 10:24/EM 12:47/EA 13:25/LA 17:00/EA 18:48/LA 20:00/EE 20:18/LE 21:28/LE 2027-04-05T00:47/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30112916
+2027-04-21 02:32/EM 02:50/L[Misheyakir]M 02:42/LM 04:15/L[Netz hachama]M 07:38/EM 08:29/EM 09:20/EM 09:54/EM 12:42/EA 13:28/LA 17:42/EA 19:48/LA 21:14/EE 21:34/LE 22:57/LE 2027-04-22T00:42/EN | light 20:56/E BeforeSunset havdalah - rt - lightInstant 30138896 | nofast | end 2027-04-25 2027-04-25T00:13/L true 2027-04-24 | start 30137470
+2027-06-21 - - - - - - - - 12:45/EA - - - - - - 2027-06-22T00:45/EN | light - havdalah - rt - lightInstant null | nofast | noend | nostart
+2027-07-21 - - - - - - - - 12:50/EA - - - - - - 2027-07-22T00:50/EN | light - havdalah - rt - lightInstant null | nofast | noend | nostart
+2027-07-22 - - - - - - - - 12:50/EA - - - - - - 2027-07-23T00:50/EN | light - havdalah - rt - lightInstant null | fast - - - null false | noend | nostart
+2027-08-11 01:29/EM 01:49/L[Misheyakir]M 01:40/LM 03:23/L[Netz hachama]M 07:08/EM 08:05/EM 09:01/EM 09:39/EM 12:49/EA 13:35/LA 18:16/EA 20:36/LA 22:11/EE 22:34/LE 2027-08-12T00:05/LE 2027-08-12T00:49/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30298817
+2027-08-12 01:36/EM 01:55/L[Misheyakir]M 01:46/LM 03:29/L[Netz hachama]M 07:11/EM 08:07/EM 09:03/EM 09:40/EM 12:49/EA 13:34/LA 18:13/EA 20:31/LA 22:06/EE 22:28/LE 23:59/LE 2027-08-13T00:49/EN | light - havdalah - rt - lightInstant null | fast 2027-08-11T22:11/E 22:27/L - null true | noend | start 30300251
+2027-09-23 05:13/EM 05:26/L[Misheyakir]M 05:20/LM 06:27/L[Netz hachama]M 08:54/EM 09:31/EM 10:08/EM 10:32/EM 12:36/EA 13:07/LA 16:10/EA 17:42/LA 18:44/EE 18:59/LE 19:59/LE 2027-09-24T00:36/EN | light - havdalah - rt - lightInstant null | nofast | noend | start 30360528
+2029-07-21 - - - - - - - - 12:50/EA - - - - - - 2029-07-22T00:50/EN | light - havdalah - rt - lightInstant null | nofast | noend | nostart
+2029-07-22 - - - - - - - - 12:50/EA - - - - - - 2029-07-23T00:50/EN | light - havdalah - rt - lightInstant null | fast - - - null true | noend | nostart
+scan 2026-09-01..2032-07-18 (765 days) sha256 c247854a742dc4a1e270a700ea40cf72e07967865dd53fe8779071e95679625d
+=== days Melbourne: Alot hashachar | Misheyakir (lechatchila) | Misheyakir (bedieved) | Netz hachama (sea level) | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 0f286405e2bd02a614bf51ca06e6d9f5bf8b5da3992609f867f208208a73eed8
+=== days Johannesburg: Alot hashachar | Misheyakir (lechatchila) | Misheyakir (bedieved) | Netz hachama (sea level) | Sof zman Shema (MGA) | Sof zman Shema (GRA) | Sof zman tefillah (MGA) | Sof zman tefillah (GRA) | Chatzot hayom | Mincha gedolah | Mincha ketanah | Plag hamincha | Shkia | Tzeit hakochavim | Tzeit hakochavim (Rabbeinu Tam) | Chatzot halaylah
+scan 2026-09-01..2032-07-18 (765 days) sha256 3c27925153a35d96e70f888f9cac452726c9b1071639509513d1f2ea8e2c9e34
