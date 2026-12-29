@@ -1,0 +1,5 @@
+• Create a custom zmanim method by copying a preset and editing how each time is calculated
+• See candle lighting and havdalah together on Friday and Shabbat, plus all the times for consecutive days of Yom Tov
+• Compare candle-lighting customs by city
+• Spot today more easily in the month view
+• Levana now asks only for approximate location
